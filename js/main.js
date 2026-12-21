@@ -14,6 +14,7 @@ import * as portfolio from './views/portfolio.js';
 import * as settings from './views/settings.js';
 import * as guide from './views/guide.js';
 import * as wizard from './views/wizard.js';
+import * as certs from './views/certs.js';
 import { applyTheme, effective } from './themes.js';
 import { levelOf } from './quiz.js';
 import { maybeTour } from './tour.js';
@@ -36,10 +37,10 @@ store.registerDemo(() => {
 
 const SPEC_ICON = { soc: 'shield', detection: 'target', cloud: 'chart', ir: 'flame', pentest: 'lock', grc: 'file' };
 const ROUTES = {
-  '': home.render, ruta: route.render, paso: step.render, notas: notes.notes, biblioteca: notes.library, repaso: review.render,
+  '': home.render, ruta: route.render, paso: step.render, notas: notes.notes, biblioteca: notes.library, repaso: review.render, certs: certs.render,
   mercado: market.render, guia: guide.render, perfil: (root) => wizard.run(root, { onDone: () => { location.hash = '#/'; } }), entrenador: coach.render, portfolio: portfolio.render, ajustes: settings.render
 };
-const NAV = [['', 'Hoy', 'home'], ['ruta', 'Mi ruta', 'route'], ['repaso', 'Repaso', 'repeat'], ['notas', 'Mis notas', 'file'], ['biblioteca', 'Biblioteca', 'book'], ['entrenador', 'Entrenador', 'chat'], ['mercado', 'Mercado', 'chart'], ['portfolio', 'Portfolio', 'user'], ['guia', 'Guía', 'spark']];
+const NAV = [['', 'Hoy', 'home'], ['ruta', 'Mi ruta', 'route'], ['repaso', 'Repaso', 'repeat'], ['certs', 'Certificaciones', 'award'], ['notas', 'Mis notas', 'file'], ['biblioteca', 'Biblioteca', 'book'], ['entrenador', 'Entrenador', 'chat'], ['mercado', 'Mercado', 'chart'], ['portfolio', 'Portfolio', 'user'], ['guia', 'Guía', 'spark']];
 
 function shell() {
   const due = dueCards().length;
