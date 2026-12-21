@@ -6,6 +6,11 @@ Mentor de carrera en ciberseguridad, gratuito y sin cuentas. Eliges una especial
 - **Práctica real:** la app te guía y enlaza a laboratorios y cursos reales (TryHackMe, Splunk, AWS Skill Builder…), cada uno marcado como gratuito o con límites.
 - **Método:** calentar → aprender → predecir → hacer → explicar → guardar, con repaso espaciado.
 - **IA opcional:** Claude con tu propia clave (con búsqueda web), IA gratuita en el navegador (WebGPU), un servicio compatible con OpenAI, o ninguna (copias el prompt).
+- **A tu medida:** un cuestionario inicial (estudios, certificaciones, experiencia, horas, objetivo) adapta la ruta y salta lo que ya dominas. El mentor recuerda lo que le cuentas.
+- **Repaso activo:** preguntas de opción múltiple y de respuesta escrita, con experiencia, niveles y rachas, en vez de tarjetas que solo se destapan.
+- **Certificaciones:** Security+, CySA+, AWS (CLF, SAA, Security Specialty), Splunk Core Power User y SC-200. Diagnóstico adaptativo por dominio que estima con un margen de error si estás listo para el examen, práctica del punto débil y simulacros cronometrados. Hay un banco de preguntas en `content/certs/` que funciona sin IA.
+- **16 temas visuales** y diseño adaptado a móvil.
+- **Portfolio al día:** opcionalmente publica un resumen de tu avance (solo porcentajes) en un repositorio tuyo de GitHub para que tu web lo muestre.
 - **Siempre al día:** una tarea semanal de GitHub Actions busca novedades con fuente y fecha y actualiza `data/feed.json`.
 
 ## Privacidad
