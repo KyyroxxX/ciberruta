@@ -20,17 +20,31 @@ export function mount() {
   hist = (store.get().chat || []).slice(-30);
   const fab = document.createElement('button'); fab.id = 'chatFab'; fab.className = 'chat-fab'; fab.setAttribute('aria-label', 'Abrir chat con el mentor'); fab.innerHTML = icon('chat', 22) + '<span>Mentor</span>';
   const dock = document.createElement('aside'); dock.id = 'chatDock'; dock.className = 'chat-dock'; dock.hidden = true;
-  dock.innerHTML = `<div class="cd-h"><div><b>Mentor</b><div class="xs faint" id="cdSt"></div></div><span class="sp"></span><button class="btn ghost sm" id="cdClr" title="Borrar conversación">${icon('trash', 15)}</button><button class="btn ghost sm" id="cdX" aria-label="Cerrar">✕</button></div>
+  dock.innerHTML = `<span class="cd-rs l" data-d="l"></span><span class="cd-rs t" data-d="t"></span><span class="cd-rs c" data-d="c" title="Arrastra para cambiar el tamaño"></span>
+  <div class="cd-h"><span class="cd-av">${icon('shield', 18)}</span><div class="cd-t"><b>Mentor</b><span id="cdSt"></span></div><span class="sp"></span>
+    <button class="btn ghost sm" id="cdMax" title="Ampliar o reducir" aria-label="Ampliar o reducir">${icon('expand', 15)}</button><button class="btn ghost sm" id="cdClr" title="Borrar conversación" aria-label="Borrar conversación">${icon('trash', 15)}</button><button class="btn ghost sm" id="cdX" aria-label="Cerrar">${icon('x', 16)}</button></div>
   <div class="cd-b chat" id="cdMsgs"></div>
   <div class="cd-chips" id="cdChips"></div>
-  <form class="cd-f" id="cdForm"><textarea id="cdIn" rows="1" placeholder="Pregunta lo que quieras…"></textarea><button class="btn primary" id="cdSend" type="submit" aria-label="Enviar">${icon('arrow', 18)}</button></form>`;
+  <form class="cd-f" id="cdForm"><div class="cd-box"><textarea id="cdIn" rows="1" placeholder="Pregunta lo que quieras…"></textarea><button class="btn primary" id="cdSend" type="submit" aria-label="Enviar">${icon('arrow', 18)}</button></div></form>
+  <div class="cd-hint">Enter envía · Mayús+Enter salto de línea · arrastra el borde para cambiar el tamaño</div>`;
   document.body.append(fab, dock);
+  const sz = JSON.parse(localStorage.getItem('ciberruta:chatsize') || 'null'); if (sz) { dock.style.width = sz.w + 'px'; dock.style.height = sz.h + 'px'; }
+  if (localStorage.getItem('ciberruta:chatmax') === '1') dock.classList.add('max');
   fab.onclick = toggle; $('#cdX', dock).onclick = toggle;
+  $('#cdMax', dock).onclick = () => { dock.classList.toggle('max'); localStorage.setItem('ciberruta:chatmax', dock.classList.contains('max') ? '1' : '0'); };
   $('#cdClr', dock).onclick = () => { hist = []; save(); paint(); };
+  dock.querySelectorAll('.cd-rs').forEach(h => h.addEventListener('pointerdown', e => {
+    e.preventDefault(); dock.classList.remove('max'); h.setPointerCapture(e.pointerId);
+    const r = dock.getBoundingClientRect(), sx = e.clientX, sy = e.clientY, d = h.dataset.d, mw = innerWidth - 24, mh = innerHeight - 24; document.body.classList.add('resizing');
+    const mv = ev => { if (d !== 't') dock.style.width = Math.max(320, Math.min(mw, r.width + (sx - ev.clientX))) + 'px'; if (d !== 'l') dock.style.height = Math.max(380, Math.min(mh, r.height + (sy - ev.clientY))) + 'px'; };
+    const up = () => { h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', up); document.body.classList.remove('resizing'); const b = dock.getBoundingClientRect(); localStorage.setItem('ciberruta:chatsize', JSON.stringify({ w: Math.round(b.width), h: Math.round(b.height) })); };
+    h.addEventListener('pointermove', mv); h.addEventListener('pointerup', up);
+  }));
+  addEventListener('resize', () => { const b = dock.getBoundingClientRect(); if (b.width > innerWidth - 24) dock.style.width = innerWidth - 24 + 'px'; if (b.height > innerHeight - 24) dock.style.height = innerHeight - 24 + 'px'; });
   $('#cdForm', dock).addEventListener('submit', e => { e.preventDefault(); send($('#cdIn', dock).value); });
   $('#cdIn', dock).addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(e.target.value); } });
-  $('#cdIn', dock).addEventListener('input', e => { e.target.style.height = 'auto'; e.target.style.height = Math.min(120, e.target.scrollHeight) + 'px'; });
-  addEventListener('keydown', e => { if (e.key === 'Escape' && open) toggle(); });
+  $('#cdIn', dock).addEventListener('input', e => { e.target.style.height = 'auto'; e.target.style.height = Math.min(140, e.target.scrollHeight) + 'px'; });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && open && !$('#tour')) toggle(); });
   addEventListener('hashchange', chips);
   paint();
 }
@@ -43,8 +57,9 @@ function chips() {
 }
 function paint() {
   const m = $('#cdMsgs'); if (!m) return;
-  m.innerHTML = hist.length ? hist.map(x => `<div class="msg ${x.role === 'user' ? 'u' : 'a'}">${x.role === 'user' ? esc(x.content).replace(/\n/g, '<br>') : md(x.content)}</div>`).join('') : `<div class="muted sm" style="padding:6px">Hola. Soy tu mentor. Sé en qué paso estás, así que puedes preguntarme «no entiendo esto» o «dame una pista». No pegues datos reales de tu empresa.</div>`;
-  if (busy) m.insertAdjacentHTML('beforeend', '<div class="msg a"><span class="spin"></span></div>');
+  m.innerHTML = hist.length ? hist.map(x => `<div class="msg ${x.role === 'user' ? 'u' : 'a'}">${x.role === 'user' ? esc(x.content).replace(/\n/g, '<br>') : md(x.content) + (x.copy ? '<button class="btn sm" data-copy style="margin-top:8px">Copiar prompt</button>' : '')}</div>`).join('') : `<div class="cd-welcome"><h3>Hola, soy tu mentor</h3><p class="muted sm" style="margin:0">Sé en qué sesión estás: pregúntame «no entiendo esto», pídeme una pista o un ejemplo. No pegues datos reales de tu empresa ni de clientes.</p></div>`;
+  if (busy) m.insertAdjacentHTML('beforeend', '<div class="msg a"><span class="typing"><i></i><i></i><i></i></span></div>');
+  m.querySelectorAll('[data-copy]').forEach((b, i) => { const item = hist.filter(x => x.copy)[i]; b.onclick = async () => toast((await copy(item.copy)) ? 'Prompt copiado' : 'No se pudo copiar'); });
   m.scrollTop = 1e9;
 }
 async function send(text) {
@@ -55,9 +70,8 @@ async function send(text) {
     const r = await ai.ask({ system: sys(), messages: msgs, tier: 'fast', maxTokens: 700, demo: 'Respuesta de ejemplo (modo demo). Con una IA conectada te contestaría aquí con pistas sobre tu paso actual.' });
     hist.push({ role: 'assistant', content: r.text });
   } catch (e) {
-    hist.push({ role: 'assistant', content: `**No pude usar la IA.** ${e.message}\n\nPuedes configurarla en [Ajustes](#/ajustes) o copiar este prompt a cualquier chat: pulsa el botón de abajo.` });
     const full = `${sys()}\n\n${hist.filter(x => x.role === 'user').slice(-1)[0].content}`;
-    setTimeout(() => { const b = document.createElement('button'); b.className = 'btn sm'; b.textContent = 'Copiar prompt'; b.onclick = async () => toast((await copy(full)) ? 'Prompt copiado' : 'No se pudo copiar'); $('#cdMsgs')?.append(b); }, 50);
+    hist.push({ role: 'assistant', content: `**No pude usar la IA.** ${e.message}\n\nConfigúrala en [Ajustes](#/ajustes) o copia el prompt y pégalo en cualquier chat.`, copy: full });
   }
   busy = false; save(); paint();
 }

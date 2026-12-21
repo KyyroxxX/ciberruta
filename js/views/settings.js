@@ -5,15 +5,18 @@ import { icon } from '../icons.js';
 import { pageH } from '../ui.js';
 import { SPECIALTIES } from '../../data/specialties.js';
 
+const THEMES = [['ciber', 'Ciber', 'Predeterminado: fondo nocturno con acentos menta', 'linear-gradient(135deg,#060a13 40%,#35e8cf)'], ['dark', 'Oscuro clásico', 'Sobrio, el de antes', 'linear-gradient(135deg,#0f0f10 55%,#8b8cf7)'], ['light', 'Claro', 'Papel limpio para el día', 'linear-gradient(135deg,#fbfbfa 55%,#4338ca)']];
 export function render(root) {
   const s = store.get(), c = s.settings.ai, k = store.getKeys(), u = ai.usageSummary();
   root.innerHTML = pageH('Ajustes', 'Tu perfil, la IA y tus datos. Todo vive en este navegador.') + `
+  <div class="card"><h2 style="margin-bottom:6px">Apariencia</h2><p class="muted sm">Elige el aspecto de la app. Se guarda en este navegador.</p>
+    <div class="themes">${THEMES.map(([id, n, d, c]) => `<button class="theme ${(s.settings.themeChosen ? s.settings.theme : 'ciber') === id ? 'on' : ''}" data-t="${id}"><i style="background:${c}"></i><b>${n}</b><span>${d}</span></button>`).join('')}</div></div>
   <div class="card"><h2 style="margin-bottom:6px">Tu perfil</h2>
     <label class="f" for="nm">Nombre (opcional)</label><input type="text" id="nm" value="${esc(s.profile.name)}">
     <label class="f" for="hl">Titular para tu portfolio</label><input type="text" id="hl" value="${esc(s.profile.headline)}" placeholder="Ej.: Estudiante ASIR · eJPTv2 · camino a SOC">
     <label class="f" for="sp">Especialidad</label><select id="sp">${Object.entries(SPECIALTIES).map(([id, v]) => `<option value="${id}" ${s.profile.goal === id ? 'selected' : ''}>${esc(v.t)}</option>`).join('')}</select>
     <label class="f" for="hr">Horas al día que puedes dedicar</label><select id="hr">${[0.5, 1, 1.5, 2, 3, 4, 6, 8, 12].map(h => `<option value="${h}" ${+s.profile.hours === h ? 'selected' : ''}>${h} h</option>`).join('')}</select>
-    <label class="f" for="th">Tema</label><select id="th"><option value="light" ${s.settings.theme === 'light' ? 'selected' : ''}>Claro</option><option value="dark" ${s.settings.theme === 'dark' ? 'selected' : ''}>Oscuro</option></select>
+    
   </div>
   <div class="card"><h2 style="margin-bottom:6px">Inteligencia artificial</h2>
     <p class="muted sm">Elige cómo quieres que funcione el mentor. La app funciona sin IA; con IA corrige, da pistas y revisa tu plan.</p>
@@ -55,7 +58,7 @@ export function render(root) {
   bind('#nm', v => store.update(st => { st.profile.name = v; })); bind('#hl', v => store.update(st => { st.profile.headline = v; }));
   bind('#sp', v => { store.update(st => { st.profile.goal = v; }); toast('Ruta actualizada'); });
   bind('#hr', v => store.update(st => { st.profile.hours = +v; }));
-  bind('#th', v => { store.update(st => { st.settings.theme = v; }); document.documentElement.dataset.theme = v; });
+  root.querySelectorAll('.theme').forEach(b => b.addEventListener('click', () => { const v = b.dataset.t; store.update(st => { st.settings.theme = v; st.settings.themeChosen = true; }); document.documentElement.dataset.theme = v; root.querySelectorAll('.theme').forEach(x => x.classList.toggle('on', x === b)); }));
   $('#ex', root).addEventListener('click', store.exportAll);
   $('#im', root).addEventListener('click', () => $('#fi', root).click());
   $('#fi', root).addEventListener('change', async e => { try { store.importAll(await e.target.files[0].text()); } catch (er) { toast('Archivo no válido'); } });
