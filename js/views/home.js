@@ -1,0 +1,72 @@
+import * as store from '../store.js';
+import * as ai from '../ai.js';
+import { $, esc, today, fmtDate, daysBetween } from '../util.js';
+import { icon } from '../icons.js';
+import { md } from '../md.js';
+import { pageH, runAI, copyPromptBtn, aiStatus } from '../ui.js';
+import { todayPlan, percent, nextStep, currentStage, spec, dueCards, weekStats, routeSteps, isDone, progressSummary, marketContext } from '../core.js';
+import { DAILY_RULES } from '../../data/specialties.js';
+
+function greeting() { const h = new Date().getHours(); return h < 6 ? 'Buenas noches' : h < 13 ? 'Buenos días' : h < 21 ? 'Buenas tardes' : 'Buenas noches'; }
+
+export function mentorPrompt(web) {
+  const s = store.get();
+  return `${ai.mentorSystem()}\n\nDATOS DEL USUARIO\n${progressSummary()}\nObjetivo: ${spec().t}. Rumbo a ${spec().pay} (estimación orientativa, no verificada).\n\nNOVEDADES GUARDADAS EN LA APP (con fuente)\n${marketContext()}\n\nPIDE:\n1) Valoración honesta de mi avance en 2 frases.\n2) Mis 3 prioridades de las próximas 2 semanas, concretas y con tiempo estimado.\n3) Qué de las novedades cambiaría de mi plan (solo si procede; si no, di que nada).\n4) Una advertencia o riesgo que no esté viendo.\n${web ? 'Puedes usar la búsqueda web para comprobar novedades del sector y cita las fuentes con fecha.' : 'No tienes acceso a internet: no afirmes datos de mercado que no estén arriba.'}`;
+}
+
+export function render(root) {
+  const s = store.get(), plan = todayPlan(), step = nextStep(), stage = currentStage(), due = dueCards().length, wk = weekStats();
+  const total = plan.reduce((a, b) => a + b.mins, 0);
+  const main = plan.find(p => p.kind === 'focus') || plan[0];
+  root.innerHTML = `
+  ${pageH(`${greeting()}${s.profile.name ? ', ' + esc(s.profile.name) : ''}`, `Tu ruta: <b>${esc(spec().t)}</b> · etapa <b>${esc(stage.t)}</b>`, fmtToday())}
+  <section class="today">
+    <div class="row"><div class="eyebrow" style="margin:0">Tu plan de hoy</div><span class="sp"></span><span class="pill">${icon('clock', 13)} ~${total} min</span></div>
+    <h1 style="margin-top:8px">${step ? esc(step.t) : 'Ruta completada'}</h1>
+    <p class="muted" style="margin-top:6px">${step ? esc(step.why) : 'Has terminado todos los pasos de tu ruta. Revisa Mercado y elige tu siguiente objetivo.'}</p>
+    <div style="margin:18px 0 6px">${plan.map((p, i) => `
+      <a class="task" href="${p.href}" style="color:inherit;text-decoration:none">
+        <span class="n">${i + 1}</span>
+        <span class="t"><b>${esc(p.t)}</b><span>${p.mins} min${p.note ? ' · ' + esc(p.note) : ''}</span></span>
+        ${icon('arrow', 16)}
+      </a>`).join('')}</div>
+    <div class="row" style="margin-top:14px">
+      ${main ? `<a class="btn primary lg" href="${main.href}">${step ? (s.progress[step.id] ? 'Continuar' : 'Empezar') : 'Ver ruta'} ${icon('arrow', 18)}</a>` : ''}
+      <span class="xs faint">${esc(DAILY_RULES.output)}</span>
+    </div>
+  </section>
+
+  <div class="kpis" style="margin-top:20px">
+    <div class="kpi"><div class="big">${percent()}%</div><div class="bar" style="margin-top:12px"><i style="width:${percent()}%"></i></div><div class="lbl">de tu ruta</div></div>
+    <div class="kpi"><div class="big">${store.streak()}</div><div class="lbl">${icon('flame', 14)} días seguidos</div></div>
+    <div class="kpi"><div class="big">${due}</div><div class="lbl">tarjetas por repasar</div></div>
+    <div class="kpi"><div class="big">${wk.days}<span class="faint" style="font-size:18px">/7</span></div><div class="lbl">días activos esta semana</div></div>
+  </div>
+
+  <div class="mod-h"><h2>Tu camino</h2><span class="sp"></span><a class="sm" href="#/ruta">Ver ruta completa</a></div>
+  <div class="stages">${spec().stages.map(st => {
+    const ids = routeSteps().length; const now = st.id === stage.id;
+    return `<div class="stage ${now ? 'now' : ''}"><div class="m">${esc(st.months)} meses ${now ? '· <b style="color:var(--acc)">estás aquí</b>' : ''}</div><h3>${esc(st.t)}</h3>
+      <div class="chips">${st.skills.slice(0, 4).map(k => `<span class="pill">${esc(k)}</span>`).join('')}</div>
+      ${st.certs.length ? `<div class="xs faint" style="margin-top:12px">Certificaciones: ${esc(st.certs.join(' · '))}</div>` : ''}</div>`;
+  }).join('')}</div>
+
+  <div class="card" style="margin-top:28px">
+    <div class="card-h"><h2>Revisión del mentor</h2>${aiStatus()}</div>
+    <p class="muted sm">Una vez por semana: valora tu avance, ajusta tus prioridades y tiene en cuenta las novedades del sector guardadas en la app.${ai.canWebSearch() ? ' Con tu clave de Claude puede además buscar en la web.' : ''}</p>
+    <div id="mentorOut">${s.mentor ? `<div class="xs faint" style="margin-bottom:8px">Última revisión: ${fmtDate(s.mentor.date)}</div>` : ''}</div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn primary" id="mentorGo">${s.mentor ? 'Nueva revisión' : 'Hacer mi revisión'}</button>
+      ${ai.canWebSearch() ? '<label class="row sm muted" style="gap:6px"><input type="checkbox" id="mentorWeb" checked> Buscar novedades en la web</label>' : ''}
+      ${!ai.hasAI() ? copyPromptBtn(() => mentorPrompt(false)) : ''}
+    </div>
+  </div>`;
+  if (s.mentor) $('#mentorOut', root).innerHTML += md(s.mentor.text);
+  $('#mentorGo', root).addEventListener('click', async () => {
+    const web = !!$('#mentorWeb', root)?.checked;
+    const out = $('#mentorOut', root);
+    const r = await runAI(out, { system: ai.mentorSystem(), messages: [{ role: 'user', content: mentorPrompt(web) }], tier: 'deep', web, maxTokens: 1500, demo: 'Valoración: vas bien. Prioridades: 1) completar Sysmon en laboratorio, 2) repasar tarjetas a diario, 3) escribir un write-up. (Respuesta de ejemplo en modo demo.)' }, { fallbackText: mentorPrompt(false) });
+    if (r) store.update(st => { st.mentor = { date: today(), text: r.text }; });
+  });
+}
+function fmtToday() { return new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }); }

@@ -1,0 +1,152 @@
+[
+    {
+        "id":  "windows-event-ids",
+        "title":  "Windows Event IDs",
+        "type":  "nota",
+        "file":  "content/notas/windows-event-ids.md"
+    },
+    {
+        "id":  "spl-cheatsheet",
+        "title":  "SPL cheatsheet",
+        "type":  "nota",
+        "file":  "content/notas/spl-cheatsheet.md"
+    },
+    {
+        "id":  "kill-chain-y-mitre",
+        "title":  "Kill Chain y MITRE",
+        "type":  "nota",
+        "file":  "content/notas/kill-chain-y-mitre.md"
+    },
+    {
+        "id":  "checklist-phishing",
+        "title":  "Checklist phishing",
+        "type":  "nota",
+        "file":  "content/notas/checklist-phishing.md"
+    },
+    {
+        "id":  "roles-del-soc",
+        "title":  "Roles del SOC",
+        "type":  "nota",
+        "file":  "content/notas/roles-del-soc.md"
+    },
+    {
+        "id":  "glosario-soc",
+        "title":  "Glosario SOC",
+        "type":  "nota",
+        "file":  "content/notas/glosario-soc.md"
+    },
+    {
+        "id":  "comandos-de-triage",
+        "title":  "Comandos de triage",
+        "type":  "nota",
+        "file":  "content/notas/comandos-de-triage.md"
+    },
+    {
+        "id":  "guia-de-redaccion",
+        "title":  "Guía de redacción",
+        "type":  "nota",
+        "file":  "content/notas/guia-de-redaccion.md"
+    },
+    {
+        "id":  "plantilla-informe-de-incidente",
+        "title":  "Plantilla informe de incidente",
+        "type":  "nota",
+        "file":  "content/notas/plantilla-informe-de-incidente.md"
+    },
+    {
+        "id":  "01-triage-de-alerta",
+        "title":  "Triage de alerta",
+        "type":  "plantilla",
+        "file":  "content/plantillas/01-triage-de-alerta.md"
+    },
+    {
+        "id":  "02-informe-de-incidente",
+        "title":  "Informe de incidente",
+        "type":  "plantilla",
+        "file":  "content/plantillas/02-informe-de-incidente.md"
+    },
+    {
+        "id":  "03-escalado-a-n2",
+        "title":  "Escalado a N2",
+        "type":  "plantilla",
+        "file":  "content/plantillas/03-escalado-a-n2.md"
+    },
+    {
+        "id":  "04-traspaso-de-turno",
+        "title":  "Traspaso de turno",
+        "type":  "plantilla",
+        "file":  "content/plantillas/04-traspaso-de-turno.md"
+    },
+    {
+        "id":  "05-analisis-de-phishing",
+        "title":  "Análisis de phishing",
+        "type":  "plantilla",
+        "file":  "content/plantillas/05-analisis-de-phishing.md"
+    },
+    {
+        "id":  "06-registro-de-iocs",
+        "title":  "Registro de IOCs",
+        "type":  "plantilla",
+        "file":  "content/plantillas/06-registro-de-iocs.md"
+    },
+    {
+        "id":  "07-diario-de-trabajo-soc",
+        "title":  "Diario de trabajo SOC",
+        "type":  "plantilla",
+        "file":  "content/plantillas/07-diario-de-trabajo-soc.md"
+    },
+    {
+        "id":  "08-revision-semanal",
+        "title":  "Revisión semanal",
+        "type":  "plantilla",
+        "file":  "content/plantillas/08-revision-semanal.md"
+    },
+    {
+        "id":  "09-documentar-deteccion",
+        "title":  "Documentar detección",
+        "type":  "plantilla",
+        "file":  "content/plantillas/09-documentar-deteccion.md"
+    },
+    {
+        "id":  "10-playbook-o-runbook",
+        "title":  "Playbook o runbook",
+        "type":  "plantilla",
+        "file":  "content/plantillas/10-playbook-o-runbook.md"
+    },
+    {
+        "id":  "11-leccion-aprendida",
+        "title":  "Lección aprendida",
+        "type":  "plantilla",
+        "file":  "content/plantillas/11-leccion-aprendida.md"
+    },
+    {
+        "id":  "12-nota-de-estudio",
+        "title":  "Nota de estudio",
+        "type":  "plantilla",
+        "file":  "content/plantillas/12-nota-de-estudio.md"
+    },
+    {
+        "id":  "13-laboratorio-write-up",
+        "title":  "Laboratorio write-up",
+        "type":  "plantilla",
+        "file":  "content/plantillas/13-laboratorio-write-up.md"
+    },
+    {
+        "id":  "14-reunion-con-mentor",
+        "title":  "Reunión con mentor",
+        "type":  "plantilla",
+        "file":  "content/plantillas/14-reunion-con-mentor.md"
+    },
+    {
+        "id":  "15-candidatura-a-oferta",
+        "title":  "Candidatura a oferta",
+        "type":  "plantilla",
+        "file":  "content/plantillas/15-candidatura-a-oferta.md"
+    },
+    {
+        "id":  "16-examen-y-simulacros",
+        "title":  "Examen y simulacros",
+        "type":  "plantilla",
+        "file":  "content/plantillas/16-examen-y-simulacros.md"
+    }
+]

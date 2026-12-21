@@ -1,0 +1,31 @@
+name: Actualización semanal de novedades
+
+on:
+  schedule:
+    - cron: '0 6 * * 1'   # cada lunes a las 06:00 UTC
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Comprobar enlaces de recursos
+        run: node tools/check-links.mjs
+        continue-on-error: true
+      - name: Buscar novedades del sector (necesita el secreto ANTHROPIC_API_KEY)
+        run: node tools/update-feed.mjs
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      - name: Guardar cambios
+        run: |
+          git config user.name "ciberruta-bot"
+          git config user.email "ciberruta-bot@users.noreply.github.com"
+          git add data/feed.json data/link-report.json || true
+          git diff --cached --quiet || (git commit -m "Actualización semanal de novedades" && git push)

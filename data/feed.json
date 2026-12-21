@@ -1,0 +1,31 @@
+{
+  "updated": "2026-12-21",
+  "generatedBy": "manual",
+  "note": "Novedades del sector con fuente y fecha. Lo actualiza cada semana una tarea automática (ver .github/workflows). Si algo no tiene fuente, no es un dato.",
+  "items": [
+    {
+      "date": "2026-12-21",
+      "topic": "empleo",
+      "title": "Ofertas con sueldo publicado en InfoJobs (España)",
+      "summary": "SOC N2 remoto 33–40k; Cloud Security Engineer híbrido Madrid 60–64k; técnico de ciberseguridad Málaga 25–36k; Pentester Leganés 28–50k. LinkedIn España casi nunca publica sueldo.",
+      "source": "InfoJobs, consulta propia el 21-12-2026",
+      "url": "https://www.infojobs.net/ofertas-trabajo/analista-soc"
+    },
+    {
+      "date": "2026-12-21",
+      "topic": "formacion",
+      "title": "Splunk: cursos gratuitos vigentes",
+      "summary": "Fundamentals 1 está retirado; los gratuitos son «What is Splunk?», «Intro to Splunk» y «Using Fields».",
+      "source": "Splunk, comprobado el 21-12-2026",
+      "url": "https://www.splunk.com/en_us/training/free-courses.html"
+    },
+    {
+      "date": "2026-12-21",
+      "topic": "formacion",
+      "title": "TryHackMe: algunas salas son Premium",
+      "summary": "La sala Cyber Kill Chain es Premium. Usa la fuente original de Lockheed Martin como alternativa gratuita.",
+      "source": "TryHackMe, comprobado el 21-12-2026",
+      "url": "https://tryhackme.com/resources/blog/free-cyber-security-learning-plan"
+    }
+  ]
+}
