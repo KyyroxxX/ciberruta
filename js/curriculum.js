@@ -3,6 +3,7 @@ import * as ai from './ai.js';
 import { STEPS, MODULES, stepById, stepsOf, modById } from '../data/course.js';
 import { TOPICS, topicById, topicsOf } from '../data/syllabus.js';
 import { SPECIALTIES } from '../data/specialties.js';
+import { isKnown } from './profile.js';
 import { buildPrompt, GEN_SYSTEM, validate, parseJSON, fallbackStep } from './genprompt.js';
 
 let PACKS = null; const packCache = {};
@@ -16,10 +17,10 @@ export function routeModules() {
   return out.length ? out : MODULES.map(m => m.id);
 }
 export function queue() {
-  return routeModules().flatMap(m => [
-    ...stepsOf(m).map(s => ({ id: s.id, mod: m, t: s.t, min: s.min, kind: 'paso', why: s.why })),
-    ...topicsOf(m).map(t => ({ id: t.id, mod: m, t: t.t, min: topicMin(t), kind: 'tema', lv: t.lv, why: 'Tema del temario ampliado.' }))
-  ]);
+  return routeModules().flatMap(m => {
+    const tops = topicsOf(m).map(t => ({ id: t.id, mod: m, t: t.t, min: topicMin(t), kind: 'tema', lv: t.lv, why: 'Tema del temario ampliado.', known: isKnown(m, t.lv) }));
+    return [...stepsOf(m).map(s => ({ id: s.id, mod: m, t: s.t, min: s.min, kind: 'paso', why: s.why })), ...tops.filter(x => !x.known), ...tops.filter(x => x.known)];
+  });
 }
 
 /* Sesión completa por id: guiada, generada (guardada en tu navegador), precargada (packs) o de respaldo */

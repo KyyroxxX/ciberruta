@@ -10,7 +10,7 @@ export { routeModules };
 export const routeSteps = () => queue();
 export const isDone = id => !!store.get().progress[id]?.done;
 export const isStarted = id => !!store.get().progress[id];
-export const nextStep = () => queue().find(s => !isDone(s.id)) || null;
+export const nextStep = () => queue().find(s => !isDone(s.id) && !s.known) || queue().find(s => !isDone(s.id)) || null;
 export function percent() { const r = queue(); return r.length ? Math.round(100 * r.filter(s => isDone(s.id)).length / r.length) : 0; }
 export function currentStage() {
   const st = spec().stages;
@@ -39,7 +39,7 @@ export function weakModule() {
    1) repaso siempre primero  2) refuerzo de lo que más fallas  3) siguiente contenido de tu ruta, tantos bloques como tiempo tengas
    4) deja algo escrito. Nunca se queda sin contenido: la cola es siempre más larga que tu tiempo. */
 export function todayPlan(extra = 0) {
-  const p = store.get().profile, due = dueCards(), q = queue().filter(x => !isDone(x.id));
+  const p = store.get().profile, due = dueCards(), q0 = queue().filter(x => !isDone(x.id)), q = q0.some(x => !x.known) ? q0.filter(x => !x.known) : q0;
   const budget = Math.round((p.hours || 1) * 60) + extra * 60;
   const items = []; let used = 0;
   if (due.length) { const m = Math.min(25, Math.ceil(due.length * 0.7) + 3); items.push({ kind: 'warm', t: `Repaso: ${due.length} tarjetas pendientes`, mins: m, href: '#/repaso', why: 'Empiezas siempre repasando: lo que se recuerda con esfuerzo, se queda.' }); used += m; }

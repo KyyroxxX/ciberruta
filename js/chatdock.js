@@ -5,6 +5,7 @@ import { icon } from './icons.js';
 import { md } from './md.js';
 import { aiStatus } from './ui.js';
 import { progressSummary } from './core.js';
+import { MEMORY_RULE, extractMemory } from './profile.js';
 import { cachedStep } from './curriculum.js';
 
 let open = false, busy = false, hist = [];
@@ -13,7 +14,7 @@ const ctxLine = () => {
   if (h[0] === 'paso' && h[1]) { const st = cachedStep(h[1]); if (st) where = `la sesión «${st.t}» (fase ${(store.get().progress[h[1]]?.phase ?? 0) + 1} de 6; objetivo: ${st.why || ''}; tarea: ${(st.do || []).slice(0, 3).join(' | ')})`; }
   return `El usuario está en ${where}. ${progressSummary()}`;
 };
-const sys = () => ai.mentorSystem(`Respondes dentro de un chat flotante de la app: sé breve (máx. ~180 palabras salvo que pidan más), usa listas cortas y da pistas antes que soluciones completas. Contexto: ${ctxLine()}`);
+const sys = () => ai.mentorSystem(`Respondes dentro de un chat flotante de la app: sé breve (máx. ~180 palabras salvo que pidan más), usa listas cortas y da pistas antes que soluciones completas. Contexto: ${ctxLine()}\n${MEMORY_RULE}`);
 
 export function mount() {
   if ($('#chatFab')) return;
@@ -68,7 +69,9 @@ async function send(text) {
   try {
     const msgs = hist.slice(-12).map(({ role, content }) => ({ role, content }));
     const r = await ai.ask({ system: sys(), messages: msgs, tier: 'fast', maxTokens: 700, demo: 'Respuesta de ejemplo (modo demo). Con una IA conectada te contestaría aquí con pistas sobre tu paso actual.' });
-    hist.push({ role: 'assistant', content: r.text });
+    const { clean, saved } = extractMemory(r.text);
+    hist.push({ role: 'assistant', content: clean || r.text });
+    if (saved) toast(saved === 1 ? 'Anotado en tu memoria' : `${saved} datos anotados en tu memoria`);
   } catch (e) {
     const full = `${sys()}\n\n${hist.filter(x => x.role === 'user').slice(-1)[0].content}`;
     hist.push({ role: 'assistant', content: `**No pude usar la IA.** ${e.message}\n\nConfigúrala en [Ajustes](#/ajustes) o copia el prompt y pégalo en cualquier chat.`, copy: full });

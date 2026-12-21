@@ -26,12 +26,14 @@ export async function render(root, [id]) {
     root.innerHTML = `
     <a class="btn ghost sm" href="#/ruta" style="margin:-8px 0 14px -10px">${icon('back', 15)} Ruta</a>
     ${pageH(st.t, esc(st.why), `${mod.t} · ${st.min} min`)}
+    ${p.done ? '' : '<div class="row" style="margin:-8px 0 14px"><button class="btn ghost sm" id="skip">Ya lo domino: marcar como hecho</button></div>'}
     <nav class="phases">${PH.map((n, i) => `<a data-p="${i}" class="${i === ph ? 'on' : i < ph || p.done ? 'done' : ''}">${i < ph || p.done ? '✓ ' : ''}${n}</a>`).join('')}</nav>
     <div class="card" id="phase"></div>
     <div class="row" style="margin-top:18px">
       <button class="btn" id="prev" ${ph === 0 ? 'disabled' : ''}>${icon('back', 16)} Anterior</button><span class="sp"></span>
       ${ph < 5 ? `<button class="btn primary" id="next">Siguiente ${icon('arrow', 16)}</button>` : ''}
     </div>`;
+    $('#skip', root)?.addEventListener('click', () => { if (confirm('¿Seguro que ya lo dominas? Se marcará como hecho y sus tarjetas pasarán a tu repaso para comprobarlo.')) { store.update(s => { Object.assign(s.progress[id], { done: true, skipped: true, at: new Date().toISOString() }); }); toast('Marcado como dominado'); location.hash = '#/'; } });
     const box = $('#phase', root);
     const go = n => { store.update(s => { s.progress[id].phase = Math.max(0, Math.min(5, n)); }); draw(); window.scrollTo(0, 0); };
     $$('.phases a', root).forEach(a => a.addEventListener('click', () => go(+a.dataset.p)));

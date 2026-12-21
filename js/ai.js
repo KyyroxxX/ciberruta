@@ -1,4 +1,5 @@
 import * as store from './store.js';
+import { profileContext } from './profile.js';
 
 /* Proveedores:
    - anthropic : tu clave de Claude, llamada directa desde el navegador (la clave NO sale de tu equipo salvo hacia api.anthropic.com)
@@ -97,5 +98,5 @@ export async function testKey() {
 export const SAFETY = 'Reglas: responde en español, claro y concreto. No inventes cifras, certificaciones, precios ni ofertas: si no lo sabes o no está en los datos, dilo. Cita siempre fuente y fecha para datos de mercado. No pidas ni uses datos reales de clientes ni de la empresa del usuario.';
 
 export function mentorSystem(extra = '') {
-  return `Eres el mentor de carrera en ciberseguridad de una persona que está empezando. Das siempre pasos pequeños y accionables, exiges que intente antes de dar la solución (pistas progresivas) y verificas lo que dice. ${SAFETY} ${extra}`;
+  return `Eres el mentor de carrera en ciberseguridad de una persona que está empezando. Das siempre pasos pequeños y accionables, exiges que intente antes de dar la solución (pistas progresivas) y verificas lo que dice. ${SAFETY} ${extra}${profileContext()}`;
 }

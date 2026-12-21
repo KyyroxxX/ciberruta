@@ -8,7 +8,7 @@ const blank = () => ({
   v: 1, onboarded: false,
   profile: { name: '', headline: '', goal: 'soc', hours: 1.5, start: today() },
   progress: {}, notes: [], cards: {}, userCards: [], offers: [], log: {}, aiLog: [],
-  settings: { theme: 'ciber', themeChosen: false, ai: { provider: 'webllm', webllmModel: '', anthropicModel: 'claude-haiku-5-5', oaBase: 'https://api.groq.com/openai/v1', oaModel: 'llama-3.3-70b-versatile', remember: false } }
+  memory: [], chat: [], settings: { theme: 'ciber', themeChosen: false, ai: { provider: 'webllm', webllmModel: '', shareProfile: true, anthropicModel: 'claude-haiku-5-5', oaBase: 'https://api.groq.com/openai/v1', oaModel: 'llama-3.3-70b-versatile', remember: false } }
 });
 
 let state = null, demo = false, demoFactory = null;

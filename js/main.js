@@ -13,6 +13,8 @@ import * as coach from './views/coach.js';
 import * as portfolio from './views/portfolio.js';
 import * as settings from './views/settings.js';
 import * as guide from './views/guide.js';
+import * as wizard from './views/wizard.js';
+import { applyTheme, effective } from './themes.js';
 import { maybeTour } from './tour.js';
 import * as chatdock from './chatdock.js';
 
@@ -34,7 +36,7 @@ store.registerDemo(() => {
 const SPEC_ICON = { soc: 'shield', detection: 'target', cloud: 'chart', ir: 'flame', pentest: 'lock', grc: 'file' };
 const ROUTES = {
   '': home.render, ruta: route.render, paso: step.render, notas: notes.notes, biblioteca: notes.library, repaso: review.render,
-  mercado: market.render, guia: guide.render, entrenador: coach.render, portfolio: portfolio.render, ajustes: settings.render
+  mercado: market.render, guia: guide.render, perfil: (root) => wizard.run(root, { onDone: () => { location.hash = '#/'; } }), entrenador: coach.render, portfolio: portfolio.render, ajustes: settings.render
 };
 const NAV = [['', 'Hoy', 'home'], ['ruta', 'Mi ruta', 'route'], ['repaso', 'Repaso', 'repeat'], ['notas', 'Mis notas', 'file'], ['biblioteca', 'Biblioteca', 'book'], ['entrenador', 'Entrenador', 'chat'], ['mercado', 'Mercado', 'chart'], ['portfolio', 'Portfolio', 'user'], ['guia', 'Guía', 'spark']];
 
@@ -74,29 +76,19 @@ async function router() {
 }
 
 function onboarding() {
-  let goal = 'soc', hours = 1.5;
-  const draw = () => {
-    $('#app').innerHTML = `<div style="max-width:640px;margin:0 auto;padding:56px 22px 80px">
+  const finish = () => { store.update(s => { s.profile.start = s.profile.start || today(); }); location.hash = '#/'; router().then(maybeTour); };
+  $('#app').innerHTML = `<div style="max-width:640px;margin:0 auto;padding:64px 22px 80px">
     <div class="logo" style="padding-left:0"><i>${icon('shield', 16)}</i>CiberRuta</div>
-    <h1 style="font-size:32px;margin:22px 0 10px">Tu mentor de ciberseguridad, paso a paso</h1>
-    <p class="muted" style="font-size:16px">Elige tu especialidad y cada día sabrás exactamente qué hacer: qué aprender, qué practicar (en recursos reales y gratuitos), qué repasar y qué certificación toca. Gratis, sin cuenta, y tus datos se quedan en tu navegador.</p>
-    <label class="f" for="nm" style="margin-top:28px">¿Cómo te llamas? <span class="faint">(opcional)</span></label><input type="text" id="nm" placeholder="Tu nombre">
-    <label class="f">¿Hacia dónde quieres ir?</label>
-    <div class="stack" style="margin-top:8px">${Object.entries(SPECIALTIES).map(([id, v]) => `<button class="choice ${goal === id ? 'on' : ''}" data-g="${id}"><span class="e" style="color:var(--acc)">${icon(SPEC_ICON[id] || 'shield', 22)}</span><span><b>${esc(v.t)}</b><span>${esc(v.blurb)}</span></span></button>`).join('')}</div>
-    <label class="f" for="hr" style="margin-top:22px">¿Cuánto tiempo puedes dedicar cada día?</label>
-    <select id="hr">${[0.5, 1, 1.5, 2, 3, 4, 6, 8, 12].map(h => `<option value="${h}" ${hours === h ? 'selected' : ''}>${h < 1 ? '30 minutos' : h + (h === 1 ? ' hora' : ' horas')}</option>`).join('')}</select>
-    <div class="row" style="margin-top:30px"><button class="btn primary lg" id="go">Crear mi ruta ${icon('arrow', 18)}</button><button class="btn ghost" id="dm">Primero quiero verla con un ejemplo</button></div>
-    <p class="xs faint" style="margin-top:22px">Los sueldos y precios que verás son estimaciones o datos con fuente y fecha. Nada de lo que escribas se envía a ningún servidor.</p></div>`;
-    $$('.choice').forEach(b => b.addEventListener('click', () => { goal = b.dataset.g; hours = +$('#hr').value; const n = $('#nm').value; draw(); $('#nm').value = n; }));
-    $('#go').addEventListener('click', () => { store.update(s => { s.onboarded = true; s.profile.name = $('#nm').value.trim(); s.profile.goal = goal; s.profile.hours = +$('#hr').value; s.profile.start = today(); }); location.hash = '#/'; router().then(maybeTour); });
-    $('#dm').addEventListener('click', () => store.setDemo(true));
-  };
-  draw();
+    <h1 style="font-size:36px;margin:26px 0 12px">Tu mentor de ciberseguridad, hecho a tu medida</h1>
+    <p class="muted" style="font-size:16px">Antes de empezar te haré unas preguntas rápidas (unos 2 minutos): tu formación, tus certificaciones, tu nivel real en cada área, tu objetivo y tu tiempo. Con eso la ruta, el plan diario y las respuestas de la IA se adaptan a ti: no es lo mismo quien ya tiene FP y eJPT que quien parte de cero.</p>
+    <div class="row" style="margin-top:30px"><button class="btn primary lg" id="go">Personalizar mi ruta ${icon('arrow', 18)}</button><button class="btn ghost" id="dm">Ver primero un ejemplo</button></div>
+    <p class="xs faint" style="margin-top:24px">Gratis y sin cuenta. Lo que respondas se guarda solo en tu navegador. Los sueldos y precios son estimaciones o datos con fuente y fecha.</p></div>`;
+  $('#go').addEventListener('click', () => wizard.run($('#app'), { first: true, onDone: finish }));
+  $('#dm').addEventListener('click', () => store.setDemo(true));
 }
-
 async function boot() {
   store.load();
-  const ss = store.get().settings; document.documentElement.dataset.theme = ss.themeChosen && ['ciber', 'dark', 'light'].includes(ss.theme) ? ss.theme : 'ciber';
+  applyTheme(effective(store.get()));
   try { window.__feed = await fetch('data/feed.json?v=' + today()).then(r => r.json()); } catch { window.__feed = { items: [], updated: '' }; }
   addEventListener('hashchange', router);
   store.onChange(() => { const due = dueCards().length; const b = $('.nav-item[data-h=repaso] .badge'); if (b) b.textContent = due; const f = $('.side-foot'); if (f && !store.isDemo()) f.firstChild.textContent = `Ruta al ${percent()}%`; });

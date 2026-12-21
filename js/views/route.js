@@ -16,7 +16,7 @@ export function render(root) {
     return `<div class="mod-h"><h2>${esc(m.t)}</h2><span class="pill ${d === items.length ? 'ok' : ''}">${d}/${items.length}</span><span class="sp"></span><span class="xs faint">${esc(m.desc)}</span></div>
     <div class="list">${items.map(s => {
       const done = isDone(s.id), now = nxt && nxt.id === s.id;
-      const meta = s.kind === 'paso' ? 'Paso guiado' : `Tema ${LV[s.lv] || ''}${hasContent(s.id) ? ' · sesión lista' : ''}`;
+      const meta = s.known ? 'Ya lo dominas según tu perfil · sáltalo o hazlo de repaso' : s.kind === 'paso' ? 'Paso guiado' : `Tema${LV[s.lv] || ''}${hasContent(s.id) ? ' · sesión lista' : ''}`;
       return `<a class="item" href="#/paso/${s.id}"><span class="dot ${done ? 'done' : now ? 'now' : ''}">${done ? icon('check', 12) : ''}</span><span class="t"><b>${esc(s.t)}</b><span>${meta} · ${s.min} min${isStarted(s.id) && !done ? ' · en curso' : ''}</span></span>${icon('arrow', 15)}</a>`;
     }).join('')}</div>`;
   }).join('')}`;

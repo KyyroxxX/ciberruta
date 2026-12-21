@@ -3,14 +3,15 @@ import * as ai from '../ai.js';
 import { $, esc, toast, modal } from '../util.js';
 import { icon } from '../icons.js';
 import { pageH } from '../ui.js';
+import { addMemory } from '../profile.js';
 import { SPECIALTIES } from '../../data/specialties.js';
 
-const THEMES = [['ciber', 'Ciber', 'Predeterminado: fondo nocturno con acentos menta', 'linear-gradient(135deg,#060a13 40%,#35e8cf)'], ['dark', 'Oscuro clásico', 'Sobrio, el de antes', 'linear-gradient(135deg,#0f0f10 55%,#8b8cf7)'], ['light', 'Claro', 'Papel limpio para el día', 'linear-gradient(135deg,#fbfbfa 55%,#4338ca)']];
+import { THEMES, applyTheme, effective } from '../themes.js';
 export function render(root) {
   const s = store.get(), c = s.settings.ai, k = store.getKeys(), u = ai.usageSummary();
   root.innerHTML = pageH('Ajustes', 'Tu perfil, la IA y tus datos. Todo vive en este navegador.') + `
   <div class="card"><h2 style="margin-bottom:6px">Apariencia</h2><p class="muted sm">Elige el aspecto de la app. Se guarda en este navegador.</p>
-    <div class="themes">${THEMES.map(([id, n, d, c]) => `<button class="theme ${(s.settings.themeChosen ? s.settings.theme : 'ciber') === id ? 'on' : ''}" data-t="${id}"><i style="background:${c}"></i><b>${n}</b><span>${d}</span></button>`).join('')}</div></div>
+    <div class="themes">${THEMES.map(([id, n, d, bg, ac, mode]) => `<button class="theme ${effective(s) === id ? 'on' : ''}" data-t="${id}"><i style="background:linear-gradient(135deg,${bg} 52%,${ac})"><em style="background:${ac}"></em></i><b>${n}</b><span>${d}</span><small>${mode}</small></button>`).join('')}</div></div>
   <div class="card"><h2 style="margin-bottom:6px">Tu perfil</h2>
     <label class="f" for="nm">Nombre (opcional)</label><input type="text" id="nm" value="${esc(s.profile.name)}">
     <label class="f" for="hl">Titular para tu portfolio</label><input type="text" id="hl" value="${esc(s.profile.headline)}" placeholder="Ej.: Estudiante ASIR · eJPTv2 · camino a SOC">
@@ -29,6 +30,14 @@ export function render(root) {
     <div id="cfg" style="margin-top:6px"></div>
     <div class="callout sm" style="margin-top:16px">${icon('lock', 15)} <b>Tu clave nunca va en el código.</b> Se guarda solo en esta pestaña (se borra al cerrarla) salvo que marques «Recordar en este equipo». Se envía únicamente al servicio que elijas. Crea una clave exclusiva para esta app en su propio proyecto y ponle un límite de gasto mensual en la consola de Anthropic.</div>
     <div class="sm muted" style="margin-top:12px">Este mes: ${u.calls} peticiones · ${u.input.toLocaleString('es-ES')} tokens de entrada · ${u.output.toLocaleString('es-ES')} de salida${u.searches ? ` · ${u.searches} búsquedas web` : ''}. Es una cuenta aproximada: el gasto real está en tu consola.</div>
+  </div>
+  <div class="card"><h2 style="margin-bottom:6px">Tu perfil y la memoria del mentor</h2>
+    <p class="muted sm">El mentor usa tu cuestionario y lo que le cuentas en el chat para personalizar todo. Todo se guarda solo en este navegador.</p>
+    <div class="row" style="margin:12px 0"><a class="btn" href="#/perfil">${s.profile.q?.completado ? 'Rehacer el cuestionario' : 'Hacer el cuestionario (2 min)'}</a>
+      <label class="row sm" style="gap:8px;margin-left:8px"><input type="checkbox" id="shp" ${c.shareProfile === false ? '' : 'checked'}> Compartir mi perfil y mi memoria con la IA</label></div>
+    <div class="xs faint" style="margin-bottom:8px">Memoria (${(s.memory || []).length}): datos que el mentor ha anotado de lo que le cuentas. Bórralos si ya no valen.</div>
+    <div class="list" id="memList">${(s.memory || []).length ? s.memory.slice().reverse().map(m => `<div class="item"><span class="t"><b style="font-weight:550">${esc(m.t)}</b><span>${m.date} · ${m.src === 'chat' ? 'del chat' : 'añadido por ti'}</span></span><button class="btn ghost sm" data-del="${m.id}" aria-label="Borrar">${icon('trash', 15)}</button></div>`).join('') : '<div class="empty" style="padding:22px">Todavía no hay nada. Cuéntale cosas al mentor en el chat.</div>'}</div>
+    <div class="row" style="margin-top:12px"><input type="text" id="memNew" placeholder="Añade algo que el mentor deba recordar…" style="flex:1;min-width:220px"><button class="btn" id="memAdd">Añadir</button></div>
   </div>
   <div class="card"><h2 style="margin-bottom:6px">Tus datos</h2><p class="muted sm">No hay cuenta ni servidor: todo está en este navegador. Haz copias de seguridad de vez en cuando.</p>
     <div class="row" style="margin-top:12px"><button class="btn" id="ex">${icon('download', 16)} Exportar copia</button><button class="btn" id="im">Importar copia</button><input type="file" id="fi" accept=".json" hidden><span class="sp"></span><button class="btn ghost" id="demo">Ver con datos de ejemplo</button><button class="btn ghost" id="rs" style="color:var(--bad)">Borrar todo</button></div></div>`;
@@ -58,7 +67,11 @@ export function render(root) {
   bind('#nm', v => store.update(st => { st.profile.name = v; })); bind('#hl', v => store.update(st => { st.profile.headline = v; }));
   bind('#sp', v => { store.update(st => { st.profile.goal = v; }); toast('Ruta actualizada'); });
   bind('#hr', v => store.update(st => { st.profile.hours = +v; }));
-  root.querySelectorAll('.theme').forEach(b => b.addEventListener('click', () => { const v = b.dataset.t; store.update(st => { st.settings.theme = v; st.settings.themeChosen = true; }); document.documentElement.dataset.theme = v; root.querySelectorAll('.theme').forEach(x => x.classList.toggle('on', x === b)); }));
+  root.querySelectorAll('.theme').forEach(b => b.addEventListener('click', () => { const v = b.dataset.t; store.update(st => { st.settings.theme = v; st.settings.themeChosen = true; }); applyTheme(v); root.querySelectorAll('.theme').forEach(x => x.classList.toggle('on', x === b)); }));
+  $('#shp', root).addEventListener('change', e => { store.update(st => { st.settings.ai.shareProfile = e.target.checked; }); toast(e.target.checked ? 'El mentor usará tu perfil' : 'El mentor ya no recibirá tu perfil'); });
+  root.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => { store.update(st => { st.memory = (st.memory || []).filter(m => m.id !== b.dataset.del); }); render(root); }));
+  const addMem = () => { const v = $('#memNew', root).value.trim(); if (!v) return; addMemory(v, 'manual'); render(root); };
+  $('#memAdd', root).addEventListener('click', addMem); $('#memNew', root).addEventListener('keydown', e => { if (e.key === 'Enter') addMem(); });
   $('#ex', root).addEventListener('click', store.exportAll);
   $('#im', root).addEventListener('click', () => $('#fi', root).click());
   $('#fi', root).addEventListener('change', async e => { try { store.importAll(await e.target.files[0].text()); } catch (er) { toast('Archivo no válido'); } });
