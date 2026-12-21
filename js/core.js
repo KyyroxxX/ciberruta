@@ -2,7 +2,7 @@ import * as store from './store.js';
 import { SPECIALTIES } from '../data/specialties.js';
 import { modById } from '../data/course.js';
 import { isDue } from './srs.js';
-import { today } from './util.js';
+import { today, addDays } from './util.js';
 import { queue, routeModules, cachedStep, topicMin } from './curriculum.js';
 
 export const spec = () => SPECIALTIES[store.get().profile.goal] || SPECIALTIES.soc;
@@ -21,11 +21,12 @@ export function currentStage() {
 /* Tarjetas: de todas las sesiones empezadas (guiadas, generadas o precargadas) + las tuyas */
 export function allCards() {
   const s = store.get(); const out = [];
-  Object.keys(s.progress).forEach(id => { const st = cachedStep(id); if (st) (st.cards || []).forEach((c, i) => out.push({ id: `${id}:${i}`, q: c[0], a: c[1], from: st.t, mod: st.mod })); });
+  /* Las tarjetas de un paso entran al repaso cuando lo completas, y no antes del día siguiente */
+  Object.keys(s.progress).forEach(id => { const p = s.progress[id]; if (!p.done) return; const st = cachedStep(id); const avail = p.skipped || !p.at ? '' : addDays(String(p.at).slice(0, 10), 1); if (st) (st.cards || []).forEach((c, i) => out.push({ id: `${id}:${i}`, q: c[0], a: c[1], from: st.t, mod: st.mod, avail })); });
   (s.userCards || []).forEach(c => out.push({ id: c.id, q: c.q, a: c.a, from: 'Mis tarjetas' }));
   return out;
 }
-export const dueCards = () => allCards().filter(c => isDue(store.get().cards[c.id]));
+export const dueCards = () => allCards().filter(c => { const st = store.get().cards[c.id]; return st ? isDue(st) : !c.avail || c.avail <= today(); });
 
 /* Módulo donde más fallas: lo reforzará el mentor antes de seguir avanzando */
 export function weakModule() {

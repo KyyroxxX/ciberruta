@@ -7,6 +7,7 @@ import { pageH, resLink, runAI, copyPromptBtn, aiStatus } from '../ui.js';
 import { modById } from '../../data/course.js';
 import { ensureContent, regenerate } from '../curriculum.js';
 import { allCards, nextStep } from '../core.js';
+import { ask, addXP, confetti } from '../quiz.js';
 
 const PH = ['Calentar', 'Aprender', 'Predecir', 'Hacer', 'Explicar', 'Guardar'];
 let LIB = null;
@@ -27,7 +28,7 @@ export async function render(root, [id]) {
     <a class="btn ghost sm" href="#/ruta" style="margin:-8px 0 14px -10px">${icon('back', 15)} Ruta</a>
     ${pageH(st.t, esc(st.why), `${mod.t} · ${st.min} min`)}
     ${p.done ? '' : '<div class="row" style="margin:-8px 0 14px"><button class="btn ghost sm" id="skip">Ya lo domino: marcar como hecho</button></div>'}
-    <nav class="phases">${PH.map((n, i) => `<a data-p="${i}" class="${i === ph ? 'on' : i < ph || p.done ? 'done' : ''}">${i < ph || p.done ? '✓ ' : ''}${n}</a>`).join('')}</nav>
+    <nav class="phases">${PH.map((n, i) => `<a data-p="${i}" class="${i === ph ? 'on' : i < ph || p.done ? 'done' : ''}"><i>${i < ph || p.done ? icon('check', 14) : i + 1}</i><span>${n}</span></a>`).join('')}</nav>
     <div class="card" id="phase"></div>
     <div class="row" style="margin-top:18px">
       <button class="btn" id="prev" ${ph === 0 ? 'disabled' : ''}>${icon('back', 16)} Anterior</button><span class="sp"></span>
@@ -49,9 +50,18 @@ const save = (id, patch) => store.update(s => Object.assign(s.progress[id], patc
 const PHASES = [
   /* 0 Calentar */
   (box, st, p, id) => {
-    const prev = allCards().filter(c => !c.id.startsWith(id)).sort(() => Math.random() - .5).slice(0, 3);
-    box.innerHTML = `<h2>Antes de empezar, activa lo que ya sabes</h2><p class="muted">Intenta responder de memoria. Recordar con esfuerzo es lo que hace que se quede.</p>
-    ${prev.length ? prev.map((c, i) => `<details style="margin:12px 0;border:1px solid var(--line);border-radius:10px;padding:12px 14px"><summary style="cursor:pointer;font-weight:600">${esc(c.q)}</summary><div class="muted" style="margin-top:8px">${esc(c.a)}</div></details>`).join('') : '<div class="callout">Es tu primer paso: no hay nada que repasar todavía. Sigue.</div>'}`;
+    const pool = allCards();
+    if (!p.warm) { save(id, { warm: pool.filter(c => !c.id.startsWith(id)).sort(() => Math.random() - .5).slice(0, 3).map(c => c.id), warmI: 0, warmOk: 0 }); }
+    const cards = store.get().progress[id].warm.map(i => pool.find(c => c.id === i)).filter(Boolean);
+    const run = () => {
+      const pp = store.get().progress[id], i = pp.warmI || 0;
+      if (!cards.length) { box.innerHTML = `<div class="step-h"><span class="step-ic">${icon('flame', 22)}</span><div><h2>Calentamiento</h2><p class="muted">Es tu primer paso: todavía no hay nada que recordar. Sigue con «Aprender».</p></div></div>`; return; }
+      if (i >= cards.length) { box.innerHTML = `<div class="step-h"><span class="step-ic">${icon('check', 22)}</span><div><h2>¡Cerebro calentado!</h2><p class="muted">Has recordado ${pp.warmOk || 0} de ${cards.length}. Pasa a «Aprender».</p></div></div>`; return; }
+      box.innerHTML = `<div class="step-h"><span class="step-ic">${icon('flame', 22)}</span><div><h2>Calienta antes de empezar</h2><p class="muted">Recuerda lo que ya viste. Responder con esfuerzo es lo que lo fija.</p></div></div>
+        <div class="dots">${cards.map((_, k) => `<i class="${k < i ? 'd' : k === i ? 'n' : ''}"></i>`).join('')}</div><div id="wq"></div>`;
+      ask($('#wq', box), cards[i], { pool, cont: i + 1 >= cards.length ? 'Terminar' : 'Siguiente', onDone: ({ ok }) => { save(id, { warmI: i + 1, warmOk: (pp.warmOk || 0) + (ok ? 1 : 0) }); run(); } });
+    };
+    run();
   },
   /* 1 Aprender */
   (box, st, p, id, index) => {
@@ -101,9 +111,22 @@ const PHASES = [
   },
   /* 5 Guardar */
   (box, st, p, id, index, draw) => {
-    const done = !!p.done;
-    box.innerHTML = `<h2>${done ? 'Paso completado' : 'Guarda lo aprendido'}</h2>
-    <p class="muted">${done ? 'Muy bien. Tus tarjetas ya están en el repaso.' : 'Al terminar se añaden las tarjetas al repaso espaciado y se marca el paso.'}</p>
+    const done = !!p.done, cs = (st.cards || []).map((c, i) => ({ id: `${id}:${i}`, q: c[0], a: c[1], from: st.t, mod: st.mod }));
+    if (!done && cs.length && !p.qzDone) {
+      const pool = [...allCards().filter(c => !c.id.startsWith(id + ':')), ...cs];
+      const run = () => {
+        const pp = store.get().progress[id], i = pp.qzI || 0;
+        if (i >= cs.length) { save(id, { qzDone: true }); addXP(20); confetti(40); draw(); return; }
+        box.innerHTML = `<div class="step-h"><span class="step-ic">${icon('target', 22)}</span><div><h2>Antes de guardar: demuestra que lo sabes</h2><p class="muted">${cs.length} preguntas rápidas sobre lo que acabas de ver. No hace falta acertarlas todas: fallar ahora es la forma más barata de aprender.</p></div></div>
+          <div class="dots">${cs.map((_, k) => `<i class="${k < i ? 'd' : k === i ? 'n' : ''}"></i>`).join('')}</div><div id="gq"></div>
+          <div class="center" style="margin-top:14px"><button class="btn ghost sm" id="skipQz">Saltar el test</button></div>`;
+        $('#skipQz', box).addEventListener('click', () => { save(id, { qzDone: true }); draw(); });
+        ask($('#gq', box), cs[i], { pool, cont: i + 1 >= cs.length ? 'Terminar' : 'Siguiente', onDone: ({ ok }) => { save(id, { qzI: i + 1, qzOk: (pp.qzOk || 0) + (ok ? 1 : 0) }); run(); } });
+      };
+      run(); return;
+    }
+    box.innerHTML = `<div class="step-h"><span class="step-ic">${icon(done ? 'check' : 'file', 22)}</span><div><h2>${done ? 'Paso completado' : 'Guarda lo aprendido'}</h2>
+    <p class="muted">${done ? 'Muy bien. Tus tarjetas entran en el repaso desde mañana.' : p.qzOk != null ? `Has acertado ${p.qzOk} de ${cs.length} en el test. Al completar, las tarjetas entran en tu repaso desde mañana.` : 'Al completar, las tarjetas entran en tu repaso desde mañana.'}</p></div></div>
     ${(st.cards || []).length ? `<h3 style="margin:16px 0 4px">${st.cards.length} tarjetas para tu repaso</h3><ul style="margin:0;padding-left:1.2em" class="muted">${st.cards.map(c => `<li>${esc(c[0])}</li>`).join('')}</ul>` : ''}
     ${st.tpl ? `<div class="row" style="margin-top:18px"><button class="btn" id="mkNote">${icon('file', 16)} Crear nota con la plantilla</button><span class="xs faint">${st.portfolio ? 'Este resultado vale para tu portfolio.' : ''}</span></div>` : ''}
     <div class="row" style="margin-top:20px">${done ? `<a class="btn primary" href="#/">Volver a Hoy</a>` : `<button class="btn primary lg" id="fin">${icon('check', 18)} Marcar como completado</button>`}</div>`;
@@ -115,7 +138,7 @@ const PHASES = [
     });
     $('#fin', box)?.addEventListener('click', () => {
       save(id, { done: true, at: new Date().toISOString() }); store.markToday();
-      toast('¡Paso completado!'); const n = nextStep(); setTimeout(() => { location.hash = n ? '#/' : '#/ruta'; }, 400);
+      addXP(30); confetti(); toast('¡Paso completado! +30 XP'); const n = nextStep(); setTimeout(() => { location.hash = n ? '#/' : '#/ruta'; }, 400);
     });
   }
 ];

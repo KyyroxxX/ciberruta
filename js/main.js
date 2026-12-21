@@ -15,6 +15,7 @@ import * as settings from './views/settings.js';
 import * as guide from './views/guide.js';
 import * as wizard from './views/wizard.js';
 import { applyTheme, effective } from './themes.js';
+import { levelOf } from './quiz.js';
 import { maybeTour } from './tour.js';
 import * as chatdock from './chatdock.js';
 
@@ -50,7 +51,7 @@ function shell() {
       ${NAV.map(([h, t, ic]) => `<a class="nav-item" data-h="${h}" href="#/${h}">${icon(ic, 17)} ${t}${h === 'repaso' && due ? `<span class="badge">${due}</span>` : ''}</a>`).join('')}
       <div class="nav-label">Cuenta</div>
       <a class="nav-item" data-h="ajustes" href="#/ajustes">${icon('gear', 17)} Ajustes</a>
-      <div class="side-foot">${store.isDemo() ? 'Modo demo' : `Ruta al ${percent()}%`}<br>Tus datos están solo en tu navegador.</div>
+      <div class="side-foot">${store.isDemo() ? 'Modo demo' : `Ruta al ${percent()}% · Nivel ${levelOf(store.get().xp)}`}<br>Tus datos están solo en tu navegador.</div>
     </aside>
     <main class="content" id="view"></main>
   </div>`;
@@ -91,7 +92,7 @@ async function boot() {
   applyTheme(effective(store.get()));
   try { window.__feed = await fetch('data/feed.json?v=' + today()).then(r => r.json()); } catch { window.__feed = { items: [], updated: '' }; }
   addEventListener('hashchange', router);
-  store.onChange(() => { const due = dueCards().length; const b = $('.nav-item[data-h=repaso] .badge'); if (b) b.textContent = due; const f = $('.side-foot'); if (f && !store.isDemo()) f.firstChild.textContent = `Ruta al ${percent()}%`; });
+  store.onChange(() => { const due = dueCards().length; const b = $('.nav-item[data-h=repaso] .badge'); if (b) b.textContent = due; const f = $('.side-foot'); if (f && !store.isDemo()) f.firstChild.textContent = `Ruta al ${percent()}% · Nivel ${levelOf(store.get().xp)}`; });
   router();
 }
 boot();
