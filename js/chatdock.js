@@ -69,9 +69,15 @@ async function send(text) {
   hist.push({ role: 'user', content: text }); busy = true; paint();
   try {
     const msgs = hist.slice(-12).map(({ role, content }) => ({ role, content }));
-    const r = await ai.ask({ system: sys(), messages: msgs, tier: 'fast', maxTokens: 2000, demo: 'Respuesta de ejemplo (modo demo). Con una IA conectada te contestaría aquí con pistas sobre tu paso actual.' });
-    const { clean, saved } = extractMemory(r.text);
-    hist.push({ role: 'assistant', content: clean || r.text, cut: !!r.truncated });
+    let full = '', r;
+    for (let i = 0; i < 6; i++) { /* si se corta por longitud, sigue solo hasta 6 tandas */
+      r = await ai.ask({ system: sys(), messages: msgs, tier: 'fast', maxTokens: 4000, demo: 'Respuesta de ejemplo (modo demo). Con una IA conectada te contestaría aquí con pistas sobre tu paso actual.' });
+      full += r.text;
+      if (!r.truncated) break;
+      msgs.push({ role: 'assistant', content: r.text.trimEnd() }, { role: 'user', content: 'Continúa exactamente donde lo dejaste, sin repetir nada.' });
+    }
+    const { clean, saved } = extractMemory(full);
+    hist.push({ role: 'assistant', content: clean || full, cut: !!r.truncated });
     if (saved) toast(saved === 1 ? 'Anotado en tu memoria' : `${saved} datos anotados en tu memoria`);
   } catch (e) {
     const full = `${sys()}\n\n${hist.filter(x => x.role === 'user').slice(-1)[0].content}`;
