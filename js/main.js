@@ -12,6 +12,9 @@ import * as market from './views/market.js';
 import * as coach from './views/coach.js';
 import * as portfolio from './views/portfolio.js';
 import * as settings from './views/settings.js';
+import * as guide from './views/guide.js';
+import { maybeTour } from './tour.js';
+import * as chatdock from './chatdock.js';
 
 /* Datos de ejemplo para quien solo quiere mirar (no toca tus datos reales) */
 store.registerDemo(() => {
@@ -31,9 +34,9 @@ store.registerDemo(() => {
 const SPEC_ICON = { soc: 'shield', detection: 'target', cloud: 'chart', ir: 'flame', pentest: 'lock', grc: 'file' };
 const ROUTES = {
   '': home.render, ruta: route.render, paso: step.render, notas: notes.notes, biblioteca: notes.library, repaso: review.render,
-  mercado: market.render, entrenador: coach.render, portfolio: portfolio.render, ajustes: settings.render
+  mercado: market.render, guia: guide.render, entrenador: coach.render, portfolio: portfolio.render, ajustes: settings.render
 };
-const NAV = [['', 'Hoy', 'home'], ['ruta', 'Mi ruta', 'route'], ['repaso', 'Repaso', 'repeat'], ['notas', 'Mis notas', 'file'], ['biblioteca', 'Biblioteca', 'book'], ['entrenador', 'Entrenador', 'chat'], ['mercado', 'Mercado', 'chart'], ['portfolio', 'Portfolio', 'user']];
+const NAV = [['', 'Hoy', 'home'], ['ruta', 'Mi ruta', 'route'], ['repaso', 'Repaso', 'repeat'], ['notas', 'Mis notas', 'file'], ['biblioteca', 'Biblioteca', 'book'], ['entrenador', 'Entrenador', 'chat'], ['mercado', 'Mercado', 'chart'], ['portfolio', 'Portfolio', 'user'], ['guia', 'Guía', 'spark']];
 
 function shell() {
   const due = dueCards().length;
@@ -67,6 +70,7 @@ async function router() {
   $('#exitDemo')?.addEventListener('click', () => store.setDemo(false));
   try { await fn($('#vv'), args); } catch (e) { console.error(e); $('#vv').innerHTML = `<div class="card"><h2>Algo ha fallado</h2><p class="muted">${esc(e.message)}</p><a class="btn" href="#/">Volver al inicio</a></div>`; }
   window.scrollTo(0, 0);
+  chatdock.mount();
 }
 
 function onboarding() {
@@ -84,7 +88,7 @@ function onboarding() {
     <div class="row" style="margin-top:30px"><button class="btn primary lg" id="go">Crear mi ruta ${icon('arrow', 18)}</button><button class="btn ghost" id="dm">Primero quiero verla con un ejemplo</button></div>
     <p class="xs faint" style="margin-top:22px">Los sueldos y precios que verás son estimaciones o datos con fuente y fecha. Nada de lo que escribas se envía a ningún servidor.</p></div>`;
     $$('.choice').forEach(b => b.addEventListener('click', () => { goal = b.dataset.g; hours = +$('#hr').value; const n = $('#nm').value; draw(); $('#nm').value = n; }));
-    $('#go').addEventListener('click', () => { store.update(s => { s.onboarded = true; s.profile.name = $('#nm').value.trim(); s.profile.goal = goal; s.profile.hours = +$('#hr').value; s.profile.start = today(); }); location.hash = '#/'; router(); });
+    $('#go').addEventListener('click', () => { store.update(s => { s.onboarded = true; s.profile.name = $('#nm').value.trim(); s.profile.goal = goal; s.profile.hours = +$('#hr').value; s.profile.start = today(); }); location.hash = '#/'; router().then(maybeTour); });
     $('#dm').addEventListener('click', () => store.setDemo(true));
   };
   draw();
