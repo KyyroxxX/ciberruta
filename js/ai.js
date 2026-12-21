@@ -49,7 +49,7 @@ async function callAnthropic({ system, messages, tier, web, maxTokens }) {
   logUse(tier || 'fast', j.usage);
   const text = (j.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
   const sources = []; (j.content || []).forEach(b => (b.citations || []).forEach(c => c.url && !sources.find(s => s.url === c.url) && sources.push({ url: c.url, title: c.title })));
-  return { text, sources };
+  return { text, sources, truncated: j.stop_reason === 'max_tokens' };
 }
 
 async function callOpenAI({ system, messages, maxTokens }) {
@@ -61,7 +61,7 @@ async function callOpenAI({ system, messages, maxTokens }) {
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.error?.message || `Error ${r.status}`);
   logUse('openai', j.usage);
-  return { text: j.choices?.[0]?.message?.content || '', sources: [] };
+  return { text: j.choices?.[0]?.message?.content || '', sources: [], truncated: j.choices?.[0]?.finish_reason === 'length' };
 }
 
 export const webgpuOk = () => !!navigator.gpu;

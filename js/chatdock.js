@@ -58,9 +58,10 @@ function chips() {
 }
 function paint() {
   const m = $('#cdMsgs'); if (!m) return;
-  m.innerHTML = hist.length ? hist.map(x => `<div class="msg ${x.role === 'user' ? 'u' : 'a'}">${x.role === 'user' ? esc(x.content).replace(/\n/g, '<br>') : md(x.content) + (x.copy ? '<button class="btn sm" data-copy style="margin-top:8px">Copiar prompt</button>' : '')}</div>`).join('') : `<div class="cd-welcome"><h3>Hola, soy tu mentor</h3><p class="muted sm" style="margin:0">Sé en qué sesión estás: pregúntame «no entiendo esto», pídeme una pista o un ejemplo. No pegues datos reales de tu empresa ni de clientes.</p></div>`;
+  m.innerHTML = hist.length ? hist.map(x => `<div class="msg ${x.role === 'user' ? 'u' : 'a'}">${x.role === 'user' ? esc(x.content).replace(/\n/g, '<br>') : md(x.content) + (x.copy ? '<button class="btn sm" data-copy style="margin-top:8px">Copiar prompt</button>' : '') + (x.cut ? '<div class="xs faint" style="margin-top:8px">La respuesta se cortó por longitud. <button class="btn sm" data-cont>Continuar</button></div>' : '')}</div>`).join('') : `<div class="cd-welcome"><h3>Hola, soy tu mentor</h3><p class="muted sm" style="margin:0">Sé en qué sesión estás: pregúntame «no entiendo esto», pídeme una pista o un ejemplo. No pegues datos reales de tu empresa ni de clientes.</p></div>`;
   if (busy) m.insertAdjacentHTML('beforeend', '<div class="msg a"><span class="typing"><i></i><i></i><i></i></span></div>');
   m.querySelectorAll('[data-copy]').forEach((b, i) => { const item = hist.filter(x => x.copy)[i]; b.onclick = async () => toast((await copy(item.copy)) ? 'Prompt copiado' : 'No se pudo copiar'); });
+  m.querySelector('[data-cont]')?.addEventListener('click', () => { const l = hist[hist.length - 1]; if (l) l.cut = false; send('Continúa exactamente donde lo dejaste, sin repetir lo anterior.'); });
   m.scrollTop = 1e9;
 }
 async function send(text) {
@@ -68,9 +69,9 @@ async function send(text) {
   hist.push({ role: 'user', content: text }); busy = true; paint();
   try {
     const msgs = hist.slice(-12).map(({ role, content }) => ({ role, content }));
-    const r = await ai.ask({ system: sys(), messages: msgs, tier: 'fast', maxTokens: 700, demo: 'Respuesta de ejemplo (modo demo). Con una IA conectada te contestaría aquí con pistas sobre tu paso actual.' });
+    const r = await ai.ask({ system: sys(), messages: msgs, tier: 'fast', maxTokens: 2000, demo: 'Respuesta de ejemplo (modo demo). Con una IA conectada te contestaría aquí con pistas sobre tu paso actual.' });
     const { clean, saved } = extractMemory(r.text);
-    hist.push({ role: 'assistant', content: clean || r.text });
+    hist.push({ role: 'assistant', content: clean || r.text, cut: !!r.truncated });
     if (saved) toast(saved === 1 ? 'Anotado en tu memoria' : `${saved} datos anotados en tu memoria`);
   } catch (e) {
     const full = `${sys()}\n\n${hist.filter(x => x.role === 'user').slice(-1)[0].content}`;
