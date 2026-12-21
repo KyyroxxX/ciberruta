@@ -12,7 +12,7 @@ export function render(root) {
     <label class="f" for="nm">Nombre (opcional)</label><input type="text" id="nm" value="${esc(s.profile.name)}">
     <label class="f" for="hl">Titular para tu portfolio</label><input type="text" id="hl" value="${esc(s.profile.headline)}" placeholder="Ej.: Estudiante ASIR · eJPTv2 · camino a SOC">
     <label class="f" for="sp">Especialidad</label><select id="sp">${Object.entries(SPECIALTIES).map(([id, v]) => `<option value="${id}" ${s.profile.goal === id ? 'selected' : ''}>${esc(v.t)}</option>`).join('')}</select>
-    <label class="f" for="hr">Horas al día que puedes dedicar</label><select id="hr">${[0.5, 1, 1.5, 2, 3, 4].map(h => `<option value="${h}" ${+s.profile.hours === h ? 'selected' : ''}>${h} h</option>`).join('')}</select>
+    <label class="f" for="hr">Horas al día que puedes dedicar</label><select id="hr">${[0.5, 1, 1.5, 2, 3, 4, 6, 8, 12].map(h => `<option value="${h}" ${+s.profile.hours === h ? 'selected' : ''}>${h} h</option>`).join('')}</select>
     <label class="f" for="th">Tema</label><select id="th"><option value="light" ${s.settings.theme === 'light' ? 'selected' : ''}>Claro</option><option value="dark" ${s.settings.theme === 'dark' ? 'selected' : ''}>Oscuro</option></select>
   </div>
   <div class="card"><h2 style="margin-bottom:6px">Inteligencia artificial</h2>

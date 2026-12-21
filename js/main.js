@@ -80,7 +80,7 @@ function onboarding() {
     <label class="f">¿Hacia dónde quieres ir?</label>
     <div class="stack" style="margin-top:8px">${Object.entries(SPECIALTIES).map(([id, v]) => `<button class="choice ${goal === id ? 'on' : ''}" data-g="${id}"><span class="e" style="color:var(--acc)">${icon(SPEC_ICON[id] || 'shield', 22)}</span><span><b>${esc(v.t)}</b><span>${esc(v.blurb)}</span></span></button>`).join('')}</div>
     <label class="f" for="hr" style="margin-top:22px">¿Cuánto tiempo puedes dedicar cada día?</label>
-    <select id="hr">${[0.5, 1, 1.5, 2, 3, 4].map(h => `<option value="${h}" ${hours === h ? 'selected' : ''}>${h < 1 ? '30 minutos' : h + (h === 1 ? ' hora' : ' horas')}</option>`).join('')}</select>
+    <select id="hr">${[0.5, 1, 1.5, 2, 3, 4, 6, 8, 12].map(h => `<option value="${h}" ${hours === h ? 'selected' : ''}>${h < 1 ? '30 minutos' : h + (h === 1 ? ' hora' : ' horas')}</option>`).join('')}</select>
     <div class="row" style="margin-top:30px"><button class="btn primary lg" id="go">Crear mi ruta ${icon('arrow', 18)}</button><button class="btn ghost" id="dm">Primero quiero verla con un ejemplo</button></div>
     <p class="xs faint" style="margin-top:22px">Los sueldos y precios que verás son estimaciones o datos con fuente y fecha. Nada de lo que escribas se envía a ningún servidor.</p></div>`;
     $$('.choice').forEach(b => b.addEventListener('click', () => { goal = b.dataset.g; hours = +$('#hr').value; const n = $('#nm').value; draw(); $('#nm').value = n; }));

@@ -1,0 +1,6 @@
+{
+  "name": "ciberruta",
+  "private": true,
+  "type": "module",
+  "description": "Mentor de carrera en ciberseguridad (web estática)"
+}

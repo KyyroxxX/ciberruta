@@ -4,7 +4,8 @@ import { $, $$, esc, today, toast } from '../util.js';
 import { icon } from '../icons.js';
 import { md, fillTemplate } from '../md.js';
 import { pageH, resLink, runAI, copyPromptBtn, aiStatus } from '../ui.js';
-import { stepById, modById } from '../../data/course.js';
+import { modById } from '../../data/course.js';
+import { ensureContent, regenerate } from '../curriculum.js';
 import { allCards, nextStep } from '../core.js';
 
 const PH = ['Calentar', 'Aprender', 'Predecir', 'Hacer', 'Explicar', 'Guardar'];
@@ -14,7 +15,8 @@ async function lib() { if (!LIB) LIB = await fetch('content/index.json').then(r 
 function ensure(id) { if (!store.get().progress[id]) store.update(s => { s.progress[id] = { phase: 0, checks: [], predict: '', explain: '', feedback: '', at: null }; }); return store.get().progress[id]; }
 
 export async function render(root, [id]) {
-  const st = stepById[id];
+  root.innerHTML = '<div class="empty"><span class="spin"></span> <span id="gs" class="muted">Cargando sesión…</span></div>';
+  const st = await ensureContent(id, { onStatus: t => { const e = document.getElementById('gs'); if (e) e.textContent = t; } });
   if (!st) { root.innerHTML = pageH('Paso no encontrado') + '<a class="btn" href="#/ruta">Volver a la ruta</a>'; return; }
   ensure(id);
   const mod = modById[st.mod];
@@ -53,9 +55,12 @@ const PHASES = [
   (box, st, p, id, index) => {
     const libs = (st.lib || []).map(l => index.find(x => x.id === l)).filter(Boolean);
     box.innerHTML = `<h2>Aprende lo justo</h2><p class="muted">Lee solo esto. No hace falta más para el siguiente paso.</p>
+    ${st.lesson ? `<div style="margin:14px 0">${md(st.lesson)}</div>` : ''}
+    ${st.fallback ? `<div class="callout warn sm" style="margin:14px 0">Esta sesión es la versión básica sin IA. ${ai.hasAI() ? '<button class="btn sm primary" id="regen" style="margin-left:8px">Generar lección completa con IA</button>' : 'Conecta una IA en <a href="#/ajustes">Ajustes</a> para recibir lección, ejercicios y tarjetas a medida.'}</div>` : ''}
     ${st.res.length ? `<h3 style="margin:18px 0 4px">Recursos reales (externos)</h3>${st.res.map(r => resLinkSafe(r)).join('')}<div class="xs faint" style="margin-top:8px">Los planes gratuitos cambian: si algo pide pago, avísalo en la sección Mercado y busca alternativa.</div>` : ''}
     ${libs.length ? `<h3 style="margin:18px 0 4px">En tu biblioteca</h3>${libs.map(l => `<a class="res" href="#/biblioteca/${l.id}"><div class="t"><b>${esc(l.title)}</b><span>Nota de referencia</span></div>${icon('arrow', 16)}</a>`).join('')}` : ''}
-    ${!st.res.length && !libs.length ? '<div class="callout">Este paso es práctico: pasa a «Predecir».</div>' : ''}`;
+    ${!st.res.length && !libs.length && !st.lesson ? '<div class="callout">Este paso es práctico: pasa a «Predecir».</div>' : ''}`;
+    $('#regen', box)?.addEventListener('click', async e => { e.target.disabled = true; e.target.textContent = 'Generando…'; await regenerate(id); location.reload(); });
   },
   /* 2 Predecir */
   (box, st, p, id) => {
@@ -97,7 +102,7 @@ const PHASES = [
     const done = !!p.done;
     box.innerHTML = `<h2>${done ? 'Paso completado' : 'Guarda lo aprendido'}</h2>
     <p class="muted">${done ? 'Muy bien. Tus tarjetas ya están en el repaso.' : 'Al terminar se añaden las tarjetas al repaso espaciado y se marca el paso.'}</p>
-    ${st.cards.length ? `<h3 style="margin:16px 0 4px">${st.cards.length} tarjetas para tu repaso</h3><ul style="margin:0;padding-left:1.2em" class="muted">${st.cards.map(c => `<li>${esc(c[0])}</li>`).join('')}</ul>` : ''}
+    ${(st.cards || []).length ? `<h3 style="margin:16px 0 4px">${st.cards.length} tarjetas para tu repaso</h3><ul style="margin:0;padding-left:1.2em" class="muted">${st.cards.map(c => `<li>${esc(c[0])}</li>`).join('')}</ul>` : ''}
     ${st.tpl ? `<div class="row" style="margin-top:18px"><button class="btn" id="mkNote">${icon('file', 16)} Crear nota con la plantilla</button><span class="xs faint">${st.portfolio ? 'Este resultado vale para tu portfolio.' : ''}</span></div>` : ''}
     <div class="row" style="margin-top:20px">${done ? `<a class="btn primary" href="#/">Volver a Hoy</a>` : `<button class="btn primary lg" id="fin">${icon('check', 18)} Marcar como completado</button>`}</div>`;
     $('#mkNote', box)?.addEventListener('click', async () => {

@@ -23,9 +23,14 @@ jobs:
         run: node tools/update-feed.mjs
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      - name: Generar sesiones nuevas del temario (12 por semana)
+        run: node tools/generate-content.mjs 12
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        continue-on-error: true
       - name: Guardar cambios
         run: |
           git config user.name "ciberruta-bot"
           git config user.email "ciberruta-bot@users.noreply.github.com"
-          git add data/feed.json data/link-report.json || true
+          git add data/feed.json data/link-report.json content/packs || true
           git diff --cached --quiet || (git commit -m "Actualización semanal de novedades" && git push)

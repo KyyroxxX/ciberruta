@@ -11,15 +11,18 @@ const SCEN = [
   { t: 'Phishing que ya se abrió', d: 'Un usuario hizo clic en un enlace de un correo sospechoso hace una hora.', lvl: 'N1' },
   { t: 'PowerShell codificado', d: 'Sysmon 1 muestra powershell.exe -enc con un hijo de Word.', lvl: 'N2' },
   { t: 'Clave de AWS expuesta', d: 'GuardDuty avisa de uso de credenciales desde una IP anómala.', lvl: 'Cloud' },
+  { t: 'Caso nuevo inventado (N1)', d: 'La IA inventa una alerta con logs sintéticos distinta cada vez, a tu nivel.', lvl: 'N1', gen: 'una alerta de nivel N1 (triage: falso positivo o verdadero positivo)' },
+  { t: 'Caso nuevo inventado (N2)', d: 'Un incidente más complejo con varias fuentes de log para investigar.', lvl: 'N2', gen: 'un incidente de nivel N2 con 3 fuentes de log que hay que correlacionar' },
+  { t: 'Caso nuevo inventado (Cloud AWS)', d: 'Un hallazgo en AWS con eventos de CloudTrail sintéticos.', lvl: 'Cloud', gen: 'un incidente en AWS con eventos CloudTrail y GuardDuty sintéticos' },
   { t: 'Entrevista técnica general', d: 'Preguntas de entrevista para analista SOC, una a una.', lvl: 'Entrevista' }
 ];
-let hist = [], cur = null;
+let hist = [], cur = null, seed = 0;
 
 export function render(root) {
   if (!cur) {
     root.innerHTML = pageH('Entrenador', 'Practica pensar en voz alta como en una entrevista o en tu primer día. El mentor hace de jefe de turno y te evalúa.') + `<div class="row" style="margin-bottom:14px">${aiStatus()}</div>
     <div class="grid g2">${SCEN.map((s, i) => `<button class="choice" data-i="${i}"><span class="e">${icon('target', 22)}</span><span><b>${esc(s.t)}</b><span>${esc(s.d)}</span></span></button>`).join('')}</div>`;
-    root.querySelectorAll('.choice').forEach(b => b.addEventListener('click', () => { cur = SCEN[+b.dataset.i]; hist = []; render(root); start(root); }));
+    root.querySelectorAll('.choice').forEach(b => b.addEventListener('click', () => { cur = SCEN[+b.dataset.i]; hist = []; seed = Math.floor(Math.random() * 1e6); render(root); start(root); }));
     return;
   }
   root.innerHTML = `<a class="btn ghost sm" id="bk" style="margin:-8px 0 14px -10px">${icon('back', 15)} Escenarios</a>${pageH(cur.t, esc(cur.d))}
@@ -30,7 +33,7 @@ export function render(root) {
   $('#send', root).addEventListener('click', () => send(root, false)); $('#fin', root).addEventListener('click', () => send(root, true));
   paint(root);
 }
-const sys = () => ai.mentorSystem(`Haces de jefe de turno de un SOC y de entrevistador. Escenario: "${cur.t}": ${cur.d}. Pasos: planteas el escenario y UNA pregunta; el usuario responde; tú señalas con brevedad qué ha hecho bien y qué se le ha escapado, y haces la siguiente pregunta. No des la solución completa hasta que lo pida. Si pide evaluación final, da nota 0-10, 3 fortalezas y 3 cosas a mejorar, y una tarea para practicar. Usa solo datos sintéticos.`);
+const sys = () => ai.mentorSystem(`Haces de jefe de turno de un SOC y de entrevistador. Escenario: "${cur.t}": ${cur.d}. ${cur.gen ? 'INVENTA tú un caso NUEVO y distinto (semilla ' + seed + '): ' + cur.gen + '. Incluye la alerta y entre 6 y 12 líneas de log SINTÉTICO (IPs de documentación 203.0.113.x, hosts y usuarios inventados). El caso tiene una solución definida que NO revelas hasta la evaluación final.' : ''} Pasos: planteas el escenario y UNA pregunta; el usuario responde; tú señalas con brevedad qué ha hecho bien y qué se le ha escapado, y haces la siguiente pregunta. No des la solución completa hasta que lo pida. Si pide evaluación final, da nota 0-10, 3 fortalezas y 3 cosas a mejorar, y una tarea para practicar. Usa solo datos sintéticos.`);
 const transcript = () => `${sys()}\n\n${hist.map(h => (h.role === 'user' ? 'Yo: ' : 'Mentor: ') + h.content).join('\n')}`;
 function paint(root) { const ch = $('#ch', root); if (!ch) return; ch.innerHTML = hist.map(h => `<div class="msg ${h.role === 'user' ? 'u' : 'a'}">${h.role === 'user' ? esc(h.content) : md(h.content)}</div>`).join('') || '<div class="muted sm">Pulsa «Enviar» tras escribir tu primer paso.</div>'; ch.scrollTop = 1e9; }
 async function start(root) { hist = [{ role: 'user', content: 'Empecemos. Plantéame el escenario y hazme la primera pregunta.' }]; await call(root); hist.shift(); paint(root); }
