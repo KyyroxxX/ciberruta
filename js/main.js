@@ -19,6 +19,7 @@ import { applyTheme, effective } from './themes.js';
 import { levelOf } from './quiz.js';
 import { maybeTour } from './tour.js';
 import * as chatdock from './chatdock.js';
+import * as publish from './publish.js';
 
 /* Datos de ejemplo para quien solo quiere mirar (no toca tus datos reales) */
 store.registerDemo(() => {
@@ -93,6 +94,7 @@ async function boot() {
   applyTheme(effective(store.get()));
   try { window.__feed = await fetch('data/feed.json?v=' + today()).then(r => r.json()); } catch { window.__feed = { items: [], updated: '' }; }
   addEventListener('hashchange', router);
+  publish.init();
   store.onChange(() => { const due = dueCards().length; const b = $('.nav-item[data-h=repaso] .badge'); if (b) b.textContent = due; const f = $('.side-foot'); if (f && !store.isDemo()) f.firstChild.textContent = `Ruta al ${percent()}% · Nivel ${levelOf(store.get().xp)}`; });
   router();
 }
