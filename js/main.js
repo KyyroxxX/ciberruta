@@ -29,7 +29,7 @@ store.registerDemo(() => {
     progress, log, cards, userCards: [], offers: [], aiLog: [],
     notes: [{ id: 'demo1', title: 'Write-up: login fallido en mi laboratorio', date: addDays(d, -8), portfolio: true, body: '# Write-up: login fallido en mi laboratorio\n\n## Objetivo\nProvocar un 4625 y localizarlo en Splunk.\n\n## Qué esperaba\nUn evento 4625 con tipo de logon 2.\n\n## Qué vi\n```\nindex=win EventCode=4625 | stats count by user\n```\n\n## Qué aprendí\nEl campo del usuario cambia según la fuente de datos.\n\nTécnica relacionada: T1110 (fuerza bruta).' }],
     mentor: { date: addDays(d, -3), text: '**Valoración.** Buen ritmo y buena base de logs. **Prioridades:** 1) lanzar Splunk con tus logs, 2) repasar tarjetas a diario, 3) escribir un segundo write-up. (Texto de ejemplo del modo demo.)' },
-    market: [], settings: { theme: 'ciber', themeChosen: false, ai: { provider: 'none', remember: false, anthropicModel: 'claude-haiku-5-5', oaBase: '', oaModel: '', webllmModel: '' } }
+    market: [], settings: { theme: 'aurora', themeChosen: false, ai: { provider: 'none', remember: false, anthropicModel: 'claude-haiku-5-5', oaBase: '', oaModel: '', webllmModel: '' } }
   };
 });
 

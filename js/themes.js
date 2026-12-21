@@ -1,7 +1,7 @@
 /* [id, nombre, descripción, fondo, acento, modo] */
 export const THEMES = [
-  ['ciber', 'Ciber', 'Predeterminado: noche con menta eléctrica', '#060a13', '#35e8cf', 'Oscuro'],
-  ['aurora', 'Aurora', 'Índigo profundo con destellos violeta', '#0a0b1f', '#8b8cff', 'Oscuro'],
+  ['ciber', 'Ciber', 'Noche con menta eléctrica', '#060a13', '#35e8cf', 'Oscuro'],
+  ['aurora', 'Aurora', 'Predeterminado: índigo profundo con destellos violeta', '#0a0b1f', '#8b8cff', 'Oscuro'],
   ['synthwave', 'Synthwave', 'Neón rosa y violeta de los 80', '#120a22', '#ff4fd8', 'Oscuro'],
   ['matrix', 'Matrix', 'Verde fósforo sobre negro, tipografía de terminal', '#020804', '#22ff7a', 'Oscuro'],
   ['dracula', 'Drácula', 'El clásico de los editores', '#191a21', '#bd93f9', 'Oscuro'],
@@ -26,4 +26,4 @@ export function applyTheme(id) {
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', t[3]);
 }
 /* Tema efectivo: el elegido, o el predeterminado si nunca eligió */
-export const effective = s => (s.settings.themeChosen && THEME_IDS.includes(s.settings.theme)) ? s.settings.theme : 'ciber';
+export const effective = s => (s.settings.themeChosen && THEME_IDS.includes(s.settings.theme)) ? s.settings.theme : 'aurora';
