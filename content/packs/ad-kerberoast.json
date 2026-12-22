@@ -7,7 +7,7 @@
     "deep":  [
                  "Ambos ataques son offline: una vez tienes el ticket, el crackeo no genera tráfico ni bloquea cuentas, así que la defensa es la fortaleza de la contraseña.",
                  "Kerberoasting apunta a cuentas con SPN (de servicio); las gMSA con contraseñas largas y rotadas lo neutralizan.",
-                 "El indicador clásico de Kerberoasting es un 4769 pidiendo RC4 (tipo 0x17) cuando el dominio ya soporta AES; forzar AES reduce el ataque y mejora la detección.",
+                 "El indicador clásico de Kerberoasting es un 4769 pidiendo RC4 (tipo 0x17), más fácil de crackear offline que AES. Desde las actualizaciones de abril de 2026 (CVE-2026-20833) un DC emite AES por defecto a las cuentas de servicio sin cifrado configurado, así que un ticket RC4 ya solo aparece si la cuenta declara RC4: es más raro y más sospechoso, pero un Kerberoasting moderno puede verse también en AES. Forzar AES reduce el ataque y mejora la detección.",
                  "AS-REP roasting solo funciona contra cuentas con \"no requiere preautenticación de Kerberos\"; quitar esa opción es la mitigación directa.",
                  "Un atacante paciente pide pocos tickets y espaciados para no destacar entre los miles de 4769 legítimos del día a día.",
                  "MITRE: T1558.003 (Kerberoasting) y T1558.004 (AS-REP Roasting), dentro de Steal or Forge Kerberos Tickets.",

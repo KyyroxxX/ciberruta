@@ -10,7 +10,7 @@
   "El password spraying se detecta contando cuentas distintas con fallo por origen en una ventana corta; rara vez provoca 4740 porque el atacante se mantiene bajo el umbral de bloqueo. Esperar al bloqueo es llegar tarde.",
   "El 4740 se registra en el DC que procesa el bloqueo y en el que tiene el rol de emulador de PDC. La mayoría de los 4740 son benignos: un móvil, una unidad de red o un servicio con la contraseña antigua. El campo del equipo origen lo resuelve.",
   "Un 4768 con tipo de preautenticación 0 significa que la cuenta no exige preautenticación: es candidata a AS-REP roasting (T1558.004). Una consulta periódica de ese valor sirve a la vez de detección y de auditoría de configuración.",
-  "Una defensa activa contra Kerberoasting es una cuenta señuelo con SPN que nadie usa: cualquier 4769 hacia ella es una alerta de altísima fidelidad, sin falsos positivos.",
+  "Desde las actualizaciones de abril de 2026 (CVE-2026-20833) un DC emite AES por defecto a las cuentas de servicio sin cifrado configurado, así que un 4769 con RC4 (0x17) es ahora más raro y más sospechoso, aunque un Kerberoasting también puede verse en AES. Una defensa activa contra Kerberoasting es una cuenta señuelo con SPN que nadie usa: cualquier 4769 hacia ella es una alerta de altísima fidelidad, sin falsos positivos.",
   "Los nombres de servicio acabados en `$` son cuentas de equipo, con contraseñas largas y aleatorias: no son objetivo de Kerberoasting. Las cuentas de servicio creadas por personas, con contraseñas humanas, sí."
  ],
  "res": ["win-events", "mitre", "sigma"],
