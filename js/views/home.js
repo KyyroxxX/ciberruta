@@ -4,6 +4,7 @@ import { $, esc, today, fmtDate, daysBetween } from '../util.js';
 import { icon } from '../icons.js';
 import { md } from '../md.js';
 import { pageH, runAI, copyPromptBtn, aiStatus } from '../ui.js';
+import { nextCert } from '../guide.js';
 import { todayPlan, percent, nextStep, currentStage, spec, dueCards, weekStats, routeSteps, isDone, progressSummary, marketContext } from '../core.js';
 
 function greeting() { const h = new Date().getHours(); return h < 6 ? 'Buenas noches' : h < 13 ? 'Buenos días' : h < 21 ? 'Buenas tardes' : 'Buenas noches'; }
@@ -22,6 +23,7 @@ export function render(root) {
   root.innerHTML = `
   ${pageH(`${greeting()}${s.profile.name ? ', ' + esc(s.profile.name) : ''}`, `Tu ruta: <b>${esc(spec().t)}</b> · etapa <b>${esc(stage.t)}</b>`, fmtToday())}
   ${s.profile.q?.completado ? '' : `<div class="card flat row" style="margin-bottom:18px"><div style="flex:1"><b>Personaliza tu ruta</b><div class="muted sm">2 minutos de preguntas.</div></div><a class="btn primary" href="#/perfil">Personalizar ${icon('arrow', 16)}</a></div>`}
+  ${(() => { const c = nextCert(); return c && c.ready ? `<a class="card flat row" href="#/certs" style="margin-bottom:18px;color:inherit;text-decoration:none"><div style="flex:1"><b>Ya puedes preparar ${esc(c.name)}</b><div class="muted sm">Has avanzado lo suficiente en tu ruta. Mira cómo estudiarla.</div></div><span class="btn primary">Ver plan ${icon('arrow', 16)}</span></a>` : ''; })()}
   <div class="home-grid"><div class="main-col">
   <section class="today">
     <div class="row"><div class="eyebrow" style="margin:0">Tu plan de hoy</div><span class="sp"></span><span class="pill">${icon('clock', 13)} ~${total} min</span></div>

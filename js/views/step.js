@@ -6,6 +6,7 @@ import { md, fillTemplate } from '../md.js';
 import { pageH, resLink, runAI, copyPromptBtn, aiStatus, videoCard, mountVideos } from '../ui.js';
 import { videosFor } from '../../data/videos.js';
 import { play } from '../sound.js';
+import { resourcesOf, resourceRow } from '../guide.js';
 import { modById } from '../../data/course.js';
 import { ensureContent, regenerate } from '../curriculum.js';
 import { allCards, nextStep } from '../core.js';
@@ -74,6 +75,7 @@ const PHASES = [
     ${st.lesson ? `<div style="margin:14px 0">${md(st.lesson)}</div>` : ''}
     ${st.fallback ? `<div class="callout warn sm" style="margin:14px 0">Versión básica, sin IA. ${ai.hasAI() ? '<button class="btn sm primary" id="regen" style="margin-left:8px">Generar con IA</button>' : '<a href="#/ajustes">Conectar una IA</a>'}</div>` : ''}
     ${st.res.length ? (vids.length || st.lesson ? `<details class="more"><summary>Para ampliar (${st.res.length})</summary>${st.res.map(r => resLinkSafe(r)).join('')}</details>` : st.res.map(r => resLinkSafe(r)).join('')) : ''}
+    ${resourcesOf(st.mod).length ? `<details class="more"><summary>Dónde aprenderlo a fondo (${resourcesOf(st.mod).length})</summary>${resourcesOf(st.mod).map(resourceRow).join('')}</details>` : ''}
     ${libs.length ? `<h3 style="margin:18px 0 4px">Chuleta</h3>${libs.map(l => `<a class="res" href="#/biblioteca/${l.id}"><div class="t"><b>${esc(l.title)}</b><span>Nota de referencia</span></div>${icon('arrow', 16)}</a>`).join('')}` : ''}
     ${!st.res.length && !libs.length && !st.lesson && !vids.length ? '<div class="callout">Paso práctico: pasa a «Predecir».</div>' : ''}`;
     mountVideos(box);
