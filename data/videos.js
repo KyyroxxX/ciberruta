@@ -264,6 +264,20 @@ export const VIDEOS = {
   'g-pci': [V('7IdWSlq6V1A', 'Qué es PCI DSS', 'AlbertoLopez TECH TIPS', 493)],
   'g-audit-soft': [V('Dk6DZPJsrOo', 'Entrevistar en una auditoría', 'Auditoria Interna', 599, 'es', 3)],
   'g-ens-vs-iso': [V('GVe3fYt6Evs', 'Implantar ISO 27001, ENS y NIS2 a la vez', 'Grupo CFI', 692, 'es', 6, 380)],
-  'g-rgpd-dpia': [V('pBpBBloYXlQ', 'Evaluación de impacto: cuándo hace falta', 'Prodat Málaga', 739, 'es', 5, 715)]
+  'g-rgpd-dpia': [V('pBpBBloYXlQ', 'Evaluación de impacto: cuándo hace falta', 'Prodat Málaga', 739, 'es', 5, 715)],
+  's27': [V('1jzbpuJjvmo', 'Escribir una regla Sigma para detectar un ataque', 'CiberDefensa Explicada', 512, 'es', 0, 495)],
+  't-correlation': [V('GClAjw4jxkE', 'Un incidente real: unir equipo, logs de Windows y VPN', 'Huntress', 247, 'en', 8, 241)],
+  't-perf': [V('aSDZ_znuzvM', 'Búsquedas eficientes en Splunk', 'Splunk How-To', 458, 'en', 19, 431)],
+  't-present': [V('E6StRLc38VU', 'Presentar un proyecto en cinco pasos', 'EduCaixa', 476, 'es', 102, 411)],
+  't-aws-org': [V('gwt0ctFKsGc', 'Las SCP: qué limitan y qué no', 'Cultura DevOps', 310, 'es', 23, 292)],
+  'ad-lateral': [V('6ZmYk1XsBQM', 'Movimiento lateral: cómo ocurre y cómo se ve desde el SOC', 'IBERSEC', 494, 'en', 51, 467)],
+  'ad-acl': [V('ztd8YGTxS5E', 'Abusar de GenericAll con BloodHound, en laboratorio', 'Tyler Ramsbey', 465, 'en', 30, 345)],
+  'ad-report': [V('oBtJ7bryKII', 'Informe de pentest: resumen para dirección y detalle técnico', 'NahamSec', 1230, 'en', 64, 610)],
+  'g-metrics': [V('_T8p4VbDNbE', 'KPI y KRI: la diferencia, con un ejemplo de parches', 'Security For You', 971, 'en', 523, 690)],
+  'g-budget': [V('5EBqmA6nbC8', 'Pedir presupuesto hablando de riesgos, no de tecnología', 'Borja Roux', 441, 'es', 0, 436)],
+  'g-iso-cert': [V('OQCVpiVCR9k', 'El proceso de certificación de un SGSI (INCIBE)', 'INCIBE', 338, 'es')],
+  'g-evidence': [V('tkg5tZnrd3U', 'Qué hace válida una evidencia de auditoría', 'Seguridad Cero', 114, 'es', 9, 82)],
+  'g-career': [V('nZJvIEUhBS8', 'Trabajar en GRC: qué se hace, para quién es y cuánto se cobra', 'Rinku', 901, 'es', 526, 767)]
+
 };
 export const videosFor = id => VIDEOS[id] || [];
