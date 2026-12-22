@@ -1,5 +1,70 @@
 {
-   "hilo" : "Decir qué ha visto el defensor de cada cosa que has hecho.",
-   "mira" : "¿Qué cambia para el IDS cuando el escaneo va despacio?",
-   "puente" : "El vídeo te enseña lo que ve la red; tú vas a añadir lo que ve el equipo y a escribir la regla que lo caza."
+ "caso": {
+  "files": [
+   {
+    "name": "acciones-pentester.txt",
+    "text": "10:00  escaneo rápido de 1000 puertos en SRV-A\n10:30  escaneo lento: 1 puerto cada 5 minutos en SRV-B\n11:00  20 contraseñas contra la cuenta «temporal»\n11:20  creación del usuario «prueba-rt» en SRV-A\n11:40  parada del servicio de registro en SRV-A, 5 minutos"
+   },
+   {
+    "name": "alertas-soc.txt",
+    "text": "10:01  Escaneo de puertos      destino SRV-A\n11:01  Fallos de login         cuenta temporal\n11:44  Host sin enviar logs    SRV-A\nRegla «Escaneo de puertos»: más de 100 puertos en 1 minuto\nRegla «Host sin enviar logs»: más de 3 minutos en silencio"
+   },
+   {
+    "name": "logs-guardados.txt",
+    "text": "10:30-15:00  cortafuegos: 54 conexiones a SRV-B, 54 puertos distintos\n11:20        SRV-A Seguridad 4720: cuenta creada «prueba-rt»"
+   }
+  ],
+  "intro": "Acabas un ejercicio conjunto entre pentesters y SOC en un entorno de pruebas. Cruzas lo que hicisteis con las alertas para decidir qué detección falta.",
+  "q": [
+   {
+    "a": [
+     "3",
+     "tres"
+    ],
+    "e": "Escaneo rápido, contraseñas y parada del registro. Quedan fuera el escaneo lento y la cuenta nueva.",
+    "h": "Empareja cada alerta con su acción.",
+    "q": "¿Cuántas de las cinco acciones generaron alerta?"
+   },
+   {
+    "a": [
+     "4720"
+    ],
+    "e": "El dato ya existía; faltaba una regla que lo mirase.",
+    "h": "Está en los logs guardados.",
+    "q": "¿Qué Event ID permitiría avisar de la cuenta nueva?"
+   },
+   {
+    "a": [
+     "Porque la regla mira ventanas de un minuto y fue más lento"
+    ],
+    "e": "No fue invisible: está en el cortafuegos. Lo que falló fue la ventana de tiempo.",
+    "h": "Compara el ritmo con el umbral.",
+    "o": [
+     "Porque el cortafuegos no guardó ninguna de sus conexiones",
+     "Porque SRV-B no tiene ningún puerto abierto que vigilar",
+     "Porque la regla mira ventanas de un minuto y fue más lento",
+     "Porque la regla solo está activada para el servidor SRV-A"
+    ],
+    "q": "¿Por qué pasó desapercibido el escaneo de SRV-B?"
+   },
+   {
+    "a": [
+     "Otra regla que cuente puertos distintos por origen en horas"
+    ],
+    "e": "Se complementan: una ve lo rápido y otra lo lento. Con «más de un puerto por minuto» saltaría con tráfico normal.",
+    "h": "Debe ver lo lento sin llenar la cola de avisos.",
+    "o": [
+     "Otra regla que cuente puertos distintos por origen en horas",
+     "Bajar la regla actual a más de un puerto en un minuto",
+     "Quitar la regla actual, porque se puede esquivar fácilmente",
+     "Bloquear en el cortafuegos todos los puertos de SRV-B"
+    ],
+    "q": "¿Qué mejora propones para ese escaneo?"
+   }
+  ],
+  "t": "Lo que el SOC vio y lo que no"
+ },
+ "hilo": "Decir qué ha visto el defensor de cada cosa que has hecho.",
+ "mira": "¿Qué cambia para el IDS cuando el escaneo va despacio?",
+ "puente": "Ahora haz tú las dos partes en tu laboratorio: una acción, su rastro en los logs y la regla que habría avisado."
 }

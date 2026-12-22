@@ -1,5 +1,67 @@
 {
-   "hilo" : "Saber cuándo una plantilla está ejecutando lo que escribe el usuario.",
-   "mira" : "¿Cómo se comprueba que el motor evalúa el texto en lugar de mostrarlo?",
-   "puente" : "Identifica el motor en un laboratorio y separa plantilla y datos en la corrección."
+ "caso": {
+  "files": [
+   {
+    "name": "invitacion.py",
+    "text": " 1  # tarjeta\n 2  def tarjeta(saludo):\n 3      return render_template_string(\"<h1>\" + saludo + \"</h1>\")\n 4\n 5  # sobre\n 6  def sobre(nombre):\n 7      return render_template_string(\"<p>Para {{ n }}</p>\", n=nombre)\n 8\n 9  # pie\n10  def pie():\n11      return render_template(\"pie.html\", anio=2026)"
+   },
+   {
+    "name": "pruebas.csv",
+    "text": "pagina,texto escrito,texto mostrado\ntarjeta,Hola Marta,Hola Marta\ntarjeta,{{ 3*4 }},12\nsobre,Marta,Para Marta\nsobre,{{ 3*4 }},Para {{ 3*4 }}"
+   }
+  ],
+  "intro": "Una web de invitaciones deja escribir un saludo personalizado. En el entorno de pruebas alguien notó algo raro, y tú revisas el código para explicarlo.",
+  "q": [
+   {
+    "a": [
+     "tarjeta",
+     "tarjeta()"
+    ],
+    "e": "Mostró 12 en vez del texto: el motor ejecutó la expresión.",
+    "h": "¿En qué página salió una cuenta hecha?",
+    "q": "¿Qué función evalúa lo que escribe el usuario? Escribe su nombre."
+   },
+   {
+    "a": [
+     "3",
+     "linea 3"
+    ],
+    "e": "El saludo pasa a formar parte de la propia plantilla.",
+    "h": "Busca dónde se mezclan plantilla y dato.",
+    "q": "¿En qué número de línea está el fallo?"
+   },
+   {
+    "a": [
+     "Porque el nombre llega como dato a una plantilla fija"
+    ],
+    "e": "Separar plantilla y datos es toda la corrección: el motor sustituye n por el texto, pero no lo evalúa.",
+    "h": "Compara dónde está el texto del usuario en las líneas 3 y 7.",
+    "o": [
+     "Porque los nombres son más cortos que los saludos",
+     "Porque está dentro de una etiqueta <p> y no en un <h1>",
+     "Porque el nombre llega como dato a una plantilla fija",
+     "Porque el motor solo evalúa la primera vez que se usa"
+    ],
+    "q": "¿Por qué la función sobre no falla, si usa la misma llamada?"
+   },
+   {
+    "a": [
+     "Alta: el usuario controla código que ejecuta el servidor"
+    ],
+    "e": "Una multiplicación basta para demostrarlo sin hacer daño. Lo grave es que la expresión se evalúa en el servidor.",
+    "h": "La cuenta es la prueba, no el límite.",
+    "o": [
+     "Alta: el usuario controla código que ejecuta el servidor",
+     "Baja: solo permite hacer cuentas sencillas en la página",
+     "Baja: afecta únicamente a quien escribe su propio saludo",
+     "Ninguna: es una función normal del motor de plantillas"
+    ],
+    "q": "¿Qué gravedad le das en el informe?"
+   }
+  ],
+  "t": "La plantilla que obedecía al usuario"
+ },
+ "hilo": "Saber cuándo una plantilla está ejecutando lo que escribe el usuario.",
+ "mira": "¿Cómo se comprueba que el motor evalúa el texto en lugar de mostrarlo?",
+ "puente": "Identifica el motor en un laboratorio y separa plantilla y datos en la corrección."
 }

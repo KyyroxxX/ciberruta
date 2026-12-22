@@ -1,5 +1,69 @@
 {
-   "hilo" : "Mover un archivo entre dos máquinas con lo que haya instalado.",
-   "mira" : "¿Qué método usarías si solo dejan salir tráfico web?",
-   "puente" : "Prueba varios métodos en tu laboratorio, comprueba la huella del archivo y anota qué rastro deja cada uno."
+ "caso": {
+  "files": [
+   {
+    "name": "huellas.txt",
+    "text": "(SHA-256 recortado a los 12 primeros caracteres)\nARCHIVO         ORIGEN         DESTINO\nnotas.txt       3f9a01bc77d2   3f9a01bc77d2\ncaptura.pcap    b81e44f0a9c3   e3b0c44298fc\nconfig.bak      77c2d1e05b16   77c2d1e05b16"
+   },
+   {
+    "name": "rastro.txt",
+    "text": "09:12  servidor web (HTTP)    GET /notas.txt      200    1840 bytes\n09:14  servidor web (HTTP)    GET /captura.pcap   200       0 bytes\n09:20  sshd                   sesión de auditor   config.bak por scp\n09:31  proceso                servidor web temporal (HTTP) sigue activo en el 8080"
+   },
+   {
+    "name": "norma-del-cliente.txt",
+    "text": "Las evidencias viajan siempre cifradas."
+   }
+  ],
+  "intro": "En un pentest autorizado copiaste evidencias entre dos equipos del laboratorio del cliente. Antes de cerrar, compruebas que llegaron bien y qué rastro has dejado.",
+  "q": [
+   {
+    "a": [
+     "captura.pcap"
+    ],
+    "e": "Las huellas no coinciden. Además, la descarga registró 0 bytes: llegó vacío.",
+    "h": "Compara las dos columnas de huellas.",
+    "q": "¿Qué archivo no llegó bien?"
+   },
+   {
+    "a": [
+     "config.bak"
+    ],
+    "e": "scp va dentro de SSH. El servidor web temporal de este caso usa HTTP, sin cifrar.",
+    "h": "¿Cuál de los dos métodos cifra?",
+    "q": "¿Qué archivo cumplió la norma del cliente?"
+   },
+   {
+    "a": [
+     "El servidor web temporal, que sigue ofreciendo archivos"
+    ],
+    "e": "Sigue abierto en el 8080. Los registros no se borran nunca: son del cliente y te protegen.",
+    "h": "Lee la última línea del rastro.",
+    "o": [
+     "Nada: las descargas ya terminaron y no hay más actividad",
+     "El servidor web temporal, que sigue ofreciendo archivos",
+     "El registro de sshd, que hay que borrar para no dejar rastro",
+     "Las huellas, porque permiten recuperar el contenido original"
+    ],
+    "q": "¿Qué queda por limpiar?"
+   },
+   {
+    "a": [
+     "Por scp, y comparando de nuevo la huella en el destino"
+    ],
+    "e": "Cifrado en tránsito y huella idéntica: así la evidencia sirve ante el cliente.",
+    "h": "Debe cumplir la norma y poder demostrarse.",
+    "o": [
+     "Por el mismo servidor web, comprobando los bytes esta vez",
+     "Por el mismo servidor web, cambiando el nombre del archivo",
+     "Por correo personal, que ya viaja cifrado hasta el proveedor",
+     "Por scp, y comparando de nuevo la huella en el destino"
+    ],
+    "q": "¿Cómo repites el envío que falló?"
+   }
+  ],
+  "t": "¿Llegó el mismo archivo?"
+ },
+ "hilo": "Mover un archivo entre dos máquinas con lo que haya instalado.",
+ "mira": "¿Qué método usarías si solo dejan salir tráfico web?",
+ "puente": "Prueba varios métodos en tu laboratorio, comprueba la huella del archivo y anota qué rastro deja cada uno."
 }

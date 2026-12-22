@@ -1,5 +1,66 @@
 {
-   "hilo" : "Ver, parar y modificar lo que tu navegador envía a una web de práctica.",
-   "mira" : "¿Para qué sirve Repeater que no puedas hacer desde el navegador?",
-   "puente" : "Intercepta tu propia aplicación de laboratorio y repite una petición cambiando una sola cosa cada vez."
+ "caso": {
+  "files": [
+   {
+    "name": "peticion-original.txt",
+    "text": "POST /carrito HTTP/1.1\nHost: tienda.test\nCookie: sesion=ab12\nContent-Type: application/x-www-form-urlencoded\n\nproducto=31&cantidad=1&precio=40"
+   },
+   {
+    "name": "repeticiones.csv",
+    "text": "n,cambio,codigo,respuesta\n0,ninguno,200,total 40\n1,cantidad=2,200,total 80\n2,cantidad=51,400,maximo 50 unidades\n3,precio=1,200,total 1\n4,sin cookie,302,redirige a /login\n5,producto=9999,404,producto no existe"
+   }
+  ],
+  "intro": "Pruebas con un proxy una tienda de laboratorio que es tuya. Has repetido la misma petición cambiando una cosa cada vez y ahora toca interpretar las respuestas.",
+  "q": [
+   {
+    "a": [
+     "3",
+     "la 3"
+    ],
+    "e": "El precio lo pone el navegador y el servidor se lo cree.",
+    "h": "¿En cuál se acepta algo que debería decidir el servidor?",
+    "q": "¿Qué número de repetición demuestra un fallo de seguridad?"
+   },
+   {
+    "a": [
+     "precio"
+    ],
+    "e": "Basta con producto y cantidad. El precio se consulta en la base de datos.",
+    "h": "El servidor ya tiene ese dato en su catálogo.",
+    "q": "¿Qué parámetro sobra en la petición?"
+   },
+   {
+    "a": [
+     "Que el límite de cantidad se comprueba en el servidor"
+    ],
+    "e": "La petición salió del proxy, sin pasar por el formulario, y aun así se rechazó.",
+    "h": "¿Quién contesta con ese 400?",
+    "o": [
+     "Que el límite de cantidad se comprueba en el servidor",
+     "Que el límite de cantidad solo existe en el navegador",
+     "Que el servidor falla y devuelve un error interno",
+     "Que la sesión ha caducado y hay que volver a entrar"
+    ],
+    "q": "¿Qué demuestra la repetición 2?"
+   },
+   {
+    "a": [
+     "Porque así sabes qué cambio provocó cada respuesta"
+    ],
+    "e": "Es la diferencia entre una prueba y una casualidad, y además deja el hallazgo listo para reproducir.",
+    "h": "Imagina que cambias precio y cantidad y el total sale raro.",
+    "o": [
+     "Porque el proxy no permite editar dos campos a la vez",
+     "Porque así el servidor no guarda las peticiones en su log",
+     "Porque con dos cambios la cookie deja de ser válida",
+     "Porque así sabes qué cambio provocó cada respuesta"
+    ],
+    "q": "¿Por qué se cambia una sola cosa cada vez?"
+   }
+  ],
+  "t": "Una petición, un solo cambio"
+ },
+ "hilo": "Ver, parar y modificar lo que tu navegador envía a una web de práctica.",
+ "mira": "¿Para qué sirve Repeater que no puedas hacer desde el navegador?",
+ "puente": "Intercepta tu propia aplicación de laboratorio y repite una petición cambiando una sola cosa cada vez."
 }

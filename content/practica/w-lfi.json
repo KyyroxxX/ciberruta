@@ -1,5 +1,70 @@
 {
-   "hilo" : "Detectar cuándo una ruta la controla el usuario y encerrarla en su carpeta.",
-   "mira" : "¿Qué diferencia hay entre leer un archivo y llegar a ejecutarlo?",
-   "puente" : "Practica en un laboratorio y corrige el código para que nunca salga de su directorio."
+ "caso": {
+  "files": [
+   {
+    "name": "manuales.py",
+    "text": "1  BASE = \"/srv/manuales\"\n2\n3  def descargar(nombre):\n4      ruta = os.path.join(BASE, nombre)\n5      return open(ruta, \"rb\").read()"
+   },
+   {
+    "name": "access.log",
+    "text": "GET /manual?n=caldera.pdf               200  88120\nGET /manual?n=horno.pdf                 200  70431\nGET /manual?n=../web/config.ini         200    412\nGET /manual?n=nevera.pdf                404      0\nGET /manual?n=../../etc/hostname        200      9"
+   },
+   {
+    "name": "carpetas.txt",
+    "text": "(la web responde 404 si el archivo no existe)\n/srv/manuales/   caldera.pdf  horno.pdf\n/srv/web/        config.ini  (clave de la base de datos)"
+   }
+  ],
+  "intro": "Una web de manuales deja descargar PDF por su nombre. Revisas el código y el log del entorno de pruebas para ver si alguien puede salirse de la carpeta.",
+  "q": [
+   {
+    "a": [
+     "2",
+     "dos"
+    ],
+    "e": "config.ini y hostname. nevera.pdf dio 404 porque, sencillamente, no existe.",
+    "h": "Busca las que suben de carpeta y devuelven 200.",
+    "q": "¿Cuántas peticiones leyeron archivos fuera de la carpeta de manuales?"
+   },
+   {
+    "a": [
+     "/srv/web/config.ini"
+    ],
+    "e": "Contiene la clave de la base de datos. Corregir el código no basta: esa clave hay que darla por conocida.",
+    "h": "Lee qué guarda cada carpeta.",
+    "q": "¿Cuál de esos archivos obliga a cambiar una contraseña? Escribe su ruta completa en el servidor."
+   },
+   {
+    "a": [
+     "Unir la ruta sin comprobar dónde acaba de verdad"
+    ],
+    "e": "os.path.join solo une texto. Hay que calcular la ruta final y comprobar que sigue dentro de BASE.",
+    "h": "¿Qué hace join con los «..»?",
+    "o": [
+     "Abrir el archivo en modo binario en lugar de modo texto",
+     "Tener la carpeta base escrita en una constante fija",
+     "Unir la ruta sin comprobar dónde acaba de verdad",
+     "No comprobar antes si el archivo pedido existe o no"
+    ],
+    "q": "¿Qué hace que el código sea vulnerable?"
+   },
+   {
+    "a": [
+     "Usar un identificador por manual y buscar el nombre en una lista"
+    ],
+    "e": "Si el usuario solo elige un número de una lista, no hay ruta que manipular. Los filtros de texto suelen tener huecos.",
+    "h": "¿En cuál el usuario deja de escribir rutas?",
+    "o": [
+     "Usar un identificador por manual y buscar el nombre en una lista",
+     "Borrar «../» una vez del nombre antes de unirlo a la carpeta base",
+     "Rechazar nombres que no acaben en .pdf y dejar el resto como está",
+     "Mover los manuales a otra carpeta con un nombre difícil de adivinar"
+    ],
+    "q": "¿Qué corrección es más sólida?"
+   }
+  ],
+  "t": "Encerrar la ruta en su carpeta"
+ },
+ "hilo": "Detectar cuándo una ruta la controla el usuario y encerrarla en su carpeta.",
+ "mira": "¿Qué diferencia hay entre leer un archivo y llegar a ejecutarlo?",
+ "puente": "Practica en un laboratorio y corrige el código para que nunca salga de su directorio."
 }

@@ -1,5 +1,66 @@
 {
-   "hilo" : "Reconocer cuándo un servidor pide direcciones que elige el usuario, y limitarlo.",
-   "mira" : "¿A qué puede llegar el servidor que tú no alcanzas?",
-   "puente" : "Hazlo en un laboratorio autorizado y diseña después la lista de destinos permitidos."
+ "caso": {
+  "files": [
+   {
+    "name": "vistas-previas.csv",
+    "text": "hora,usuario,direccion pedida,codigo\n09:10,u44,https://noticias.example/a1,200\n09:12,u51,https://blog.example/receta,200\n09:30,u77,http://10.0.3.8:9000/estado,200\n09:31,u77,http://10.0.3.9:9000/estado,tiempo agotado\n09:33,u77,http://169.254.169.254/,401\n09:40,u44,https://noticias.example/a2,404"
+   },
+   {
+    "name": "filtro-actual.txt",
+    "text": "Rechazar si la dirección contiene «localhost» o «127.0.0.1»\nSeguir redirecciones: sí\nRed del servidor: 10.0.3.0/24, con salida a internet"
+   }
+  ],
+  "intro": "Una web genera vistas previas de enlaces: tú pegas una dirección y su servidor la visita. Te piden revisar el registro y proponer el límite correcto.",
+  "q": [
+   {
+    "a": [
+     "u77"
+    ],
+    "e": "Pide equipos de la red 10.0.3.0/24, a los que desde internet no se puede llegar.",
+    "h": "Busca direcciones privadas.",
+    "q": "¿Qué usuario está probando destinos internos?"
+   },
+   {
+    "a": [
+     "10.0.3.8",
+     "10.0.3.8:9000"
+    ],
+    "e": "Ese servicio está expuesto a través de la web, aunque el cortafuegos lo proteja por fuera.",
+    "h": "Fíjate en el código 200.",
+    "q": "¿Qué IP interna respondió con contenido?"
+   },
+   {
+    "a": [
+     "El servicio de metadatos, que puede dar credenciales"
+    ],
+    "e": "Aquí respondió 401, sin entregar nada. Conviene exigir la versión que pide un token, como IMDSv2 en AWS.",
+    "h": "Es una dirección especial que usan los proveedores.",
+    "o": [
+     "La puerta de enlace que usa el servidor para salir",
+     "Una dirección pública de otro cliente de la nube",
+     "El servicio de metadatos, que puede dar credenciales",
+     "El propio servidor, igual que ocurre con 127.0.0.1"
+    ],
+    "q": "¿Qué es 169.254.169.254 en un servidor en la nube?"
+   },
+   {
+    "a": [
+     "Resolver el nombre, admitir solo IP públicas y repetirlo en cada salto"
+    ],
+    "e": "Una lista de textos prohibidos siempre se queda corta. Se decide por la IP real de destino, y además se limita la salida del servidor por red.",
+    "h": "Piensa en nombres que apuntan a IP internas y en las redirecciones.",
+    "o": [
+     "Resolver el nombre, admitir solo IP públicas y repetirlo en cada salto",
+     "Añadir la IP que respondió a la lista de textos que rechaza el filtro",
+     "Admitir solo direcciones https, porque las internas usan siempre http",
+     "Bloquear la cuenta que hizo las pruebas y vigilar si aparece otra igual"
+    ],
+    "q": "¿Qué control propones?"
+   }
+  ],
+  "t": "El servidor que visita lo que le digan"
+ },
+ "hilo": "Reconocer cuándo un servidor pide direcciones que elige el usuario, y limitarlo.",
+ "mira": "¿A qué puede llegar el servidor que tú no alcanzas?",
+ "puente": "Hazlo en un laboratorio autorizado y diseña después la lista de destinos permitidos."
 }

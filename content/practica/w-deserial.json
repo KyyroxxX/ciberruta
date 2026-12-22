@@ -1,5 +1,70 @@
 {
-   "hilo" : "Explicar por qué es peligroso reconstruir objetos que llegan de fuera.",
-   "mira" : "¿En qué momento se ejecuta el código al deserializar?",
-   "puente" : "Reprodúcelo en local con tu propio código de prueba y cámbialo por un formato que solo lleve datos."
+ "caso": {
+  "files": [
+   {
+    "name": "preferencias.py",
+    "text": " 1  def leer(cookie):\n 2      datos = base64.b64decode(cookie)\n 3      return pickle.loads(datos)\n 4\n 5  def guardar(pref):\n 6      return base64.b64encode(pickle.dumps(pref))\n 7\n 8  def leer_informe():                     # archivo creado por la propia\n 9      with open(\"/srv/app/informe.json\") as f:   # aplicación\n10          return json.load(f)"
+   },
+   {
+    "name": "contenido-tipico.txt",
+    "text": "{\"tema\": \"oscuro\", \"idioma\": \"es\", \"filas\": 25}"
+   },
+   {
+    "name": "comentario-del-equipo.txt",
+    "text": "«Está en base64, así que nadie puede modificarla.»"
+   }
+  ],
+  "intro": "Revisas cómo una aplicación guarda las preferencias de cada usuario. Se guardan en una cookie, así que el usuario puede cambiarlas. Hay que decidir si es peligroso.",
+  "q": [
+   {
+    "a": [
+     "3",
+     "linea 3"
+    ],
+    "e": "pickle.loads puede ejecutar código mientras reconstruye el objeto: el daño ocurre antes de que uses el resultado.",
+    "h": "Sigue el camino de la cookie.",
+    "q": "¿En qué número de línea se reconstruye un objeto que controla el usuario?"
+   },
+   {
+    "a": [
+     "No, porque base64 solo codifica y cualquiera lo rehace"
+    ],
+    "e": "Codificar no es cifrar ni firmar. Quien tenga la cookie puede leerla y escribir otra.",
+    "h": "¿Hay alguna clave en el código?",
+    "o": [
+     "Sí, porque base64 necesita una clave que solo tiene la web",
+     "Sí, siempre que la cookie viaje con el atributo Secure",
+     "No, porque base64 solo codifica y cualquiera lo rehace",
+     "No, porque base64 solo sirve para guardar imágenes"
+    ],
+    "q": "¿Es correcto el comentario del equipo?"
+   },
+   {
+    "a": [
+     "JSON"
+    ],
+    "e": "Son textos y números. JSON solo lleva datos: al leerlo no se ejecuta nada.",
+    "h": "Mira la función del informe y el contenido típico.",
+    "q": "¿Qué formato, ya presente en el código, bastaría para estas preferencias?"
+   },
+   {
+    "a": [
+     "Validar los valores, porque el usuario aún puede cambiarlos"
+    ],
+    "e": "Se quita la ejecución de código, pero los datos siguen viniendo de fuera. Se comprueban tipo, rango y valores admitidos.",
+    "h": "¿Qué pasa si alguien pone filas = 9000000?",
+    "o": [
+     "Nada, porque con ese formato el usuario no puede tocarla",
+     "Volver a codificarla dos veces para que cueste más leerla",
+     "Guardarla en un archivo temporal que pueda leer cualquiera",
+     "Validar los valores, porque el usuario aún puede cambiarlos"
+    ],
+    "q": "Tras cambiar el formato, ¿qué falta todavía?"
+   }
+  ],
+  "t": "Objetos que llegan de fuera"
+ },
+ "hilo": "Explicar por qué es peligroso reconstruir objetos que llegan de fuera.",
+ "mira": "¿En qué momento se ejecuta el código al deserializar?",
+ "puente": "Reprodúcelo en local con tu propio código de prueba y cámbialo por un formato que solo lleve datos."
 }

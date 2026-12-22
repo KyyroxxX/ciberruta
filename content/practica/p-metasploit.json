@@ -1,5 +1,66 @@
 {
-   "hilo" : "Usar Metasploit entendiendo qué hace cada opción, no solo escribiendo comandos.",
-   "mira" : "¿Qué parte es el exploit, cuál el payload y qué opción falla casi siempre al principio?",
-   "puente" : "Repite el recorrido en tu máquina vulnerable y explica qué hizo la herramienta en cada paso."
+ "caso": {
+  "files": [
+   {
+    "name": "alcance.txt",
+    "text": "Incluido: 10.50.0.10, 10.50.0.11, 10.50.0.12\nEquipo del pentester: 10.50.0.200"
+   },
+   {
+    "name": "registro.txt",
+    "text": "10:02  auxiliary (escáner de versión)  objetivos 10.50.0.10-13\n10:05  resultado: .10, .11, .12 y .13 responden\n10:20  check sobre .10  -> «appears to be vulnerable»\n10:21  check sobre .11  -> «not exploitable»\n10:34  exploit sobre .10, sesión de vuelta a 10.8.0.5 -> sin sesión\n10:41  exploit sobre .10, sesión de vuelta a 10.50.0.200 -> sesión 1\n10:44  sesión 1: usuario del servicio, sin privilegios\n10:52  sesión 1: sube prueba.txt a /tmp como evidencia\n11:10  sesión 1 cerrada"
+   }
+  ],
+  "intro": "Un compañero usó Metasploit en un pentest autorizado y se ha ido de vacaciones. Con su registro tienes que completar el informe y cerrar lo que quedó abierto.",
+  "q": [
+   {
+    "a": [
+     "10.50.0.13",
+     ".13"
+    ],
+    "e": "El rango 10-13 incluye un equipo de más. Se comunica al cliente: ocultarlo es peor que el error.",
+    "h": "Compara el rango del escáner con el alcance.",
+    "q": "¿Qué IP escaneó sin tener permiso?"
+   },
+   {
+    "a": [
+     "La dirección de retorno no era la del pentester en esa red"
+    ],
+    "e": "Es el error más común: la sesión debe volver a una dirección a la que el objetivo pueda llegar. Con 10.50.0.200 funcionó.",
+    "h": "¿Qué cambió entre las 10:34 y las 10:41?",
+    "o": [
+     "El objetivo estaba parcheado y dejó de estarlo después",
+     "La dirección de retorno no era la del pentester en esa red",
+     "El módulo auxiliar bloqueó el puerto del exploit",
+     "Le faltaban privilegios de administrador en el objetivo"
+    ],
+    "q": "¿Por qué falló el intento de las 10:34?"
+   },
+   {
+    "a": [
+     "/tmp/prueba.txt"
+    ],
+    "e": "No consta que se borrase. Todo lo que dejas en un sistema ajeno se retira o se declara.",
+    "h": "Busca lo que se subió.",
+    "q": "¿Qué archivo hay que borrar o declarar al cliente? Escribe la ruta completa."
+   },
+   {
+    "a": [
+     "Acceso confirmado como usuario del servicio, sin ser administrador"
+    ],
+    "e": "La sesión 1 demuestra el acceso y también su límite. Decir «control total» sería exagerar la evidencia.",
+    "h": "Lee la línea de las 10:44.",
+    "o": [
+     "Control total del equipo, porque se obtuvo una sesión remota",
+     "Solo posible, porque el check decía «appears to be»",
+     "Ninguno, porque el primer intento no devolvió sesión",
+     "Acceso confirmado como usuario del servicio, sin ser administrador"
+    ],
+    "q": "¿Qué hallazgo puedes defender para 10.50.0.10?"
+   }
+  ],
+  "t": "Reconstruir lo que hizo la herramienta"
+ },
+ "hilo": "Usar Metasploit entendiendo qué hace cada opción, no solo escribiendo comandos.",
+ "mira": "¿Qué parte es el exploit, cuál el payload y qué opción falla casi siempre al principio?",
+ "puente": "Repite el recorrido en tu máquina vulnerable y explica qué hizo la herramienta en cada paso."
 }

@@ -1,5 +1,71 @@
 {
-   "hilo" : "Encontrar los puntos débiles de un inicio de sesión y de su cookie.",
-   "mira" : "¿Qué atributos de la cookie habrían evitado el robo del vídeo?",
-   "puente" : "Revisa el acceso y la sesión de una aplicación de práctica con esas dos preguntas: quién entra y cómo se mantiene dentro."
+ "caso": {
+  "files": [
+   {
+    "name": "respuestas-login.txt",
+    "text": "usuario inexistente         -> «El usuario no existe»\nusuario real, clave errónea -> «Contraseña incorrecta»\nusuario real, 200 fallos    -> sigue respondiendo igual\nusuario y clave correctos   -> 302 a /inicio"
+   },
+   {
+    "name": "cookies.txt",
+    "text": "antes de entrar:   Set-Cookie: SID=7f3a91; Path=/; Secure\ndespués de entrar: Set-Cookie: SID=7f3a91; Path=/; Secure\nal pulsar «Salir»: la cookie se borra del navegador;\n                   con SID=7f3a91 copiado, /inicio sigue abriendo"
+   }
+  ],
+  "intro": "Revisas el acceso de una web de cursos en un entorno de pruebas del cliente. Con las respuestas que da y la cookie que entrega, decides qué corregir.",
+  "q": [
+   {
+    "a": [
+     "HttpOnly"
+    ],
+    "e": "Con HttpOnly, un XSS no puede leer la cookie de sesión.",
+    "h": "Secure solo obliga a usar HTTPS.",
+    "q": "¿Qué atributo falta para que JavaScript no pueda leer la cookie?"
+   },
+   {
+    "a": [
+     "Qué usuarios existen, probando una lista de nombres"
+    ],
+    "e": "Se evita con un mensaje único: «Usuario o contraseña incorrectos».",
+    "h": "¿Qué cambia entre un nombre real y uno inventado?",
+    "o": [
+     "La contraseña, letra a letra, de cualquier usuario real",
+     "Qué usuarios existen, probando una lista de nombres",
+     "El tipo de base de datos que hay detrás de la web",
+     "Qué usuarios tienen permisos de administración"
+    ],
+    "q": "¿Qué permite averiguar la diferencia entre los dos primeros mensajes?"
+   },
+   {
+    "a": [
+     "Cambiar por uno nuevo, para que el anterior no sirva"
+    ],
+    "e": "Si no cambia, quien conociera el SID previo entra contigo. Se llama fijación de sesión.",
+    "h": "Compara el valor de antes y el de después.",
+    "o": [
+     "Guardarse también en la dirección, por si falla la cookie",
+     "Mantenerse, para que el usuario no pierda su carrito",
+     "Ser igual al nombre de usuario, para poder auditarlo",
+     "Cambiar por uno nuevo, para que el anterior no sirva"
+    ],
+    "q": "¿Qué debería pasar con el valor de SID al entrar?"
+   },
+   {
+    "a": [
+     "No invalida la sesión en el servidor, solo en el navegador"
+    ],
+    "e": "Si alguien robó la cookie, tu cierre de sesión no le afecta. La sesión se destruye en el servidor.",
+    "h": "¿Qué pasa con el valor copiado?",
+    "o": [
+     "No invalida la sesión en el servidor, solo en el navegador",
+     "No borra la cookie del navegador al terminar la sesión",
+     "No pide la contraseña otra vez antes de dejarte salir",
+     "No redirige a la página de inicio después de cerrar"
+    ],
+    "q": "¿Qué está mal en el botón «Salir»?"
+   }
+  ],
+  "t": "Un inicio de sesión que habla demasiado"
+ },
+ "hilo": "Encontrar los puntos débiles de un inicio de sesión y de su cookie.",
+ "mira": "¿Qué atributos de la cookie habrían evitado el robo del vídeo?",
+ "puente": "Revisa el acceso y la sesión de una aplicación de práctica con esas dos preguntas: quién entra y cómo se mantiene dentro."
 }

@@ -1,5 +1,71 @@
 {
-   "hilo" : "Explicar cuándo una petición puede falsificarse y qué la frena.",
-   "mira" : "¿Por qué el navegador ayuda al atacante sin saberlo?",
-   "puente" : "Comprueba en un laboratorio qué pasa con el token, sin él y con SameSite."
+ "caso": {
+  "files": [
+   {
+    "name": "peticiones.txt",
+    "text": "A) 17:02  POST /cuenta/correo\n   Origin: https://cuentas.example\n   Cookie: SID=9c2e\n   Cuerpo: correo=...&csrf=81fa   -> 200\nB) 17:40  POST /cuenta/correo\n   Origin: https://recetas-gratis.test\n   Cookie: SID=9c2e\n   Cuerpo: correo=...   (sin csrf)  -> 200\nC) 17:55  POST /cuenta/clave\n   Origin: https://recetas-gratis.test\n   Cookie: SID=9c2e\n   Cuerpo: clave=...    (sin csrf)  -> 403"
+   },
+   {
+    "name": "configuracion.txt",
+    "text": "Cookie SID: Secure; HttpOnly; SameSite=None\n/cuenta/correo  comprueba csrf: solo si el campo viene\n/cuenta/clave   comprueba csrf: siempre"
+   }
+  ],
+  "intro": "Una usuaria dice que el correo de su cuenta cambió solo mientras leía otra web. Con las peticiones y la configuración tienes que explicar qué pasó y cerrarlo.",
+  "q": [
+   {
+    "a": [
+     "B"
+    ],
+    "e": "Viene de recetas-gratis.test y se aceptó. La C tenía el mismo origen, pero fue rechazada.",
+    "h": "Mira la cabecera Origin y el código.",
+    "q": "¿Qué petición cambió el correo desde otra web? Escribe su letra."
+   },
+   {
+    "a": [
+     "Porque el navegador la envía sola con SameSite=None"
+    ],
+    "e": "El atacante no necesita ver la cookie: le basta con que el navegador la adjunte.",
+    "h": "HttpOnly impide que un script la lea.",
+    "o": [
+     "Porque la otra web la leyó con JavaScript y la copió",
+     "Porque el navegador la envía sola con SameSite=None",
+     "Porque la usuaria escribió su contraseña en esa web",
+     "Porque Secure permite compartirla entre dos webs HTTPS"
+    ],
+    "q": "¿Por qué iba la cookie de la usuaria en esa petición?"
+   },
+   {
+    "a": [
+     "Acepta la petición cuando el token no aparece"
+    ],
+    "e": "Si falta el token, debe rechazarse. Validar solo cuando está es como no pedirlo.",
+    "h": "Lee la palabra «solo».",
+    "o": [
+     "Usa un token distinto en cada visita de la usuaria",
+     "Exige el token incluso cuando la petición es legítima",
+     "Acepta la petición cuando el token no aparece",
+     "Comprueba el token antes que la cookie de sesión"
+    ],
+    "q": "¿Qué error tiene la comprobación de /cuenta/correo?"
+   },
+   {
+    "a": [
+     "Lax o Strict, para que no viaje en ese POST ajeno"
+    ],
+    "e": "Con cualquiera de los dos, la petición B habría llegado sin sesión. Es una segunda capa, no el sustituto del token.",
+    "h": "¿Cuál impide que vaya en un POST lanzado desde otra web?",
+    "o": [
+     "None, porque es el único que admite el atributo Secure",
+     "Da igual el valor, porque HttpOnly ya impide ese envío",
+     "None, pero acortando la vida de la cookie a una hora",
+     "Lax o Strict, para que no viaje en ese POST ajeno"
+    ],
+    "q": "Además de arreglar el token, ¿qué valor de SameSite pondrías si nadie necesita usar la cookie desde otras webs?"
+   }
+  ],
+  "t": "¿Quién ha cambiado mi correo?"
+ },
+ "hilo": "Explicar cuándo una petición puede falsificarse y qué la frena.",
+ "mira": "¿Por qué el navegador ayuda al atacante sin saberlo?",
+ "puente": "Comprueba en un laboratorio qué pasa con el token, sin él y con SameSite."
 }

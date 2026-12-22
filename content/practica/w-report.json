@@ -1,5 +1,80 @@
 {
-   "hilo" : "Redactar un fallo web que otra persona pueda reproducir a la primera.",
-   "mira" : "¿Qué le faltaría a un reporte que solo dijera «hay un XSS en el buscador»?",
-   "puente" : "Coge un fallo que hayas encontrado en un laboratorio y escríbelo con pasos, prueba, impacto y corrección."
+ "caso": {
+  "files": [
+   {
+    "name": "hallazgo.txt",
+    "text": "Título:     Hay un XSS en el buscador\nDónde:      la web\nPasos:      1. Entrar en la web\n            2. Poner código en el buscador\n            3. Sale una ventana\nImpacto:    Crítico, se puede hackear el servidor\nCorrección: Instalar un WAF"
+   },
+   {
+    "name": "prueba-guardada.txt",
+    "text": "Entorno:   https://pruebas.libreria.example · versión 3.8.1\nFecha:     20/05/2026 11:20, Firefox, sesión de cliente\nPetición:  GET /buscar?q=<texto con etiqueta de prueba>\nRespuesta: 200, el texto aparece sin codificar en el <h2>\nOtro parámetro probado: GET /buscar?orden=<igual> -> codificado\nLa cookie de sesión lleva HttpOnly"
+   }
+  ],
+  "intro": "Un compañero te pasa este hallazgo de una web de pruebas para que lo revises antes de enviarlo. El equipo de desarrollo tiene que poder reproducirlo hoy.",
+  "q": [
+   {
+    "a": [
+     "orden"
+    ],
+    "e": "El fallo está solo en el otro. Nombrar el parámetro exacto ahorra horas a quien lo arregla.",
+    "h": "¿Cuál sale codificado en la respuesta?",
+    "q": "Se probaron dos parámetros. ¿Cuál de ellos está bien protegido?"
+   },
+   {
+    "a": [
+     "3.8.1",
+     "versión 3.8.1"
+    ],
+    "e": "Sin versión ni entorno, desarrollo puede probar en otro sitio y contestar «no se reproduce».",
+    "h": "Está en la prueba guardada.",
+    "q": "¿Qué versión de la aplicación debe figurar en el hallazgo?"
+   },
+   {
+    "a": [
+     "XSS reflejado en el parámetro q de /buscar"
+    ],
+    "e": "Quien lo lea sabe qué es y dónde está sin abrir el documento.",
+    "h": "Tipo, parámetro y ruta.",
+    "o": [
+     "Vulnerabilidad crítica de seguridad en la librería online",
+     "XSS reflejado en el parámetro q de /buscar",
+     "Fallo de validación de datos en varias páginas de la web",
+     "Aparece una ventana emergente al usar el buscador"
+    ],
+    "q": "¿Qué título es mejor?"
+   },
+   {
+    "a": [
+     "Acciones con la sesión de quien abra un enlace preparado"
+    ],
+    "e": "Se ejecuta en el navegador de la víctima. HttpOnly evita leer la cookie, pero no que se actúe en su nombre.",
+    "h": "¿Dónde se ejecuta el código y qué impide HttpOnly?",
+    "o": [
+     "Control del servidor, porque se ejecuta código en la web",
+     "Robo de la cookie de sesión de todos los clientes",
+     "Ninguno, porque la cookie de sesión lleva HttpOnly",
+     "Acciones con la sesión de quien abra un enlace preparado"
+    ],
+    "q": "¿Qué impacto puedes sostener?"
+   },
+   {
+    "a": [
+     "Codificar q al mostrarlo en el <h2>, y revisar otras salidas"
+    ],
+    "e": "Ataca la causa, y la propia aplicación ya lo hace bien en otro parámetro. El WAF sería solo una capa de más.",
+    "h": "¿Qué se hace ya con el parámetro orden?",
+    "o": [
+     "Codificar q al mostrarlo en el <h2>, y revisar otras salidas",
+     "Instalar un WAF, como proponía el hallazgo de mi compañero",
+     "Quitar el buscador hasta que se publique la versión 4",
+     "Pedir a los clientes que no abran enlaces desconocidos"
+    ],
+    "q": "¿Qué corrección escribes?"
+   }
+  ],
+  "t": "«Hay un XSS en el buscador»"
+ },
+ "hilo": "Redactar un fallo web que otra persona pueda reproducir a la primera.",
+ "mira": "¿Qué le faltaría a un reporte que solo dijera «hay un XSS en el buscador»?",
+ "puente": "Coge un fallo que hayas encontrado en un laboratorio y escríbelo con pasos, prueba, impacto y corrección."
 }

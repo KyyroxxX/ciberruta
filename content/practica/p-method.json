@@ -1,5 +1,67 @@
 {
-   "hilo" : "Ordenar un pentest de principio a fin y saber qué entregas en cada fase.",
-   "mira" : "¿En qué fase se decide si el resto del trabajo saldrá bien, y por qué?",
-   "puente" : "Recorre las mismas fases que has visto, pero con un objetivo tuyo de laboratorio y un entregable en cada una."
+ "caso": {
+  "files": [
+   {
+    "name": "diario.txt",
+    "text": "Lun 09:00  Reunión de inicio. Alcance: 10.30.0.0/24\nLun 10:00  Reconocimiento: 14 equipos vivos\nLun 11:30  Escaneo de puertos en 6 de los 14 equipos\nLun 12:15  Prueba de explotación en SRV-ERP, sin avisar\nLun 12:17  SRV-ERP deja de responder\nMar 09:00  Se escanean los 8 equipos restantes\nMar 13:00  Validados 3 hallazgos con capturas\nMié 10:00  Se borran las cuentas de prueba: 2 de 3\nJue 12:00  Se entrega el informe"
+   },
+   {
+    "name": "indice-informe.txt",
+    "text": "1. Listado de herramientas usadas\n2. Capturas de los 3 hallazgos\n3. Salida completa del escáner (112 páginas)"
+   }
+  ],
+  "intro": "Revisas el diario de un pentest autorizado que dirigía otra persona. El cliente se queja: hubo un corte y el informe no le sirve. Tienes que explicar qué falló.",
+  "q": [
+   {
+    "a": [
+     "8",
+     "ocho"
+    ],
+    "e": "14 − 6 = 8. Se pasó a explotar sin tener la foto completa ni saber qué era crítico.",
+    "h": "Compara los equipos vivos con los que se escanearon el lunes.",
+    "q": "¿Cuántos equipos quedaban sin escanear cuando se intentó la primera explotación?"
+   },
+   {
+    "a": [
+     "1",
+     "una"
+    ],
+    "e": "Se borraron 2 de 3. Una cuenta olvidada es una puerta abierta que has creado tú.",
+    "h": "Lee la limpieza del miércoles.",
+    "q": "¿Cuántas cuentas de prueba siguen en los sistemas del cliente?"
+   },
+   {
+    "a": [
+     "Valorar el riesgo del equipo y acordar la prueba con el cliente"
+    ],
+    "e": "En un sistema crítico se acuerda la prueba, la ventana y a quién llamar. A veces la decisión correcta es no explotar y documentar.",
+    "h": "Es el servidor de gestión de la empresa: ¿a quién afecta si se cae?",
+    "o": [
+     "Repetir el reconocimiento con otra herramienta distinta",
+     "Valorar el riesgo del equipo y acordar la prueba con el cliente",
+     "Redactar primero el informe con los resultados previstos",
+     "Lanzarla de noche, sin avisar, para que nadie lo notase"
+    ],
+    "q": "¿Qué debió hacerse antes de la prueba en SRV-ERP?"
+   },
+   {
+    "a": [
+     "Resumen para dirección, riesgo de cada fallo y cómo corregirlo"
+    ],
+    "e": "Capturas y salidas son evidencias. Sin riesgo, prioridad y solución, el cliente no sabe qué hacer mañana.",
+    "h": "Piensa en quien decide el presupuesto y en quien arregla.",
+    "o": [
+     "Más páginas de la salida del escáner, ordenadas por equipo",
+     "El currículum y las certificaciones de quien hizo la prueba",
+     "Resumen para dirección, riesgo de cada fallo y cómo corregirlo",
+     "Una lista de herramientas con su versión y su licencia"
+    ],
+    "q": "¿Qué falta en el informe para que el cliente pueda actuar?"
+   }
+  ],
+  "t": "Un pentest con las fases desordenadas"
+ },
+ "hilo": "Ordenar un pentest de principio a fin y saber qué entregas en cada fase.",
+ "mira": "¿En qué fase se decide si el resto del trabajo saldrá bien, y por qué?",
+ "puente": "Recorre las mismas fases que has visto, pero con un objetivo tuyo de laboratorio y un entregable en cada una."
 }

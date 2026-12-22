@@ -1,5 +1,71 @@
 {
-   "hilo" : "Llegar a una red interna de tu laboratorio a través de un equipo que sí ves.",
-   "mira" : "¿Qué hace el equipo intermedio para que tu tráfico llegue a la segunda red?",
-   "puente" : "Construye las dos redes y repite la idea con SSH; después, si quieres, con la herramienta del vídeo."
+ "caso": {
+  "files": [
+   {
+    "name": "redes.txt",
+    "text": "Invitados  10.80.1.0/24      Servidores  10.80.5.0/24\nKIOSCO     10.80.1.20 y 10.80.5.20 (dos tarjetas de red)"
+   },
+   {
+    "name": "cortafuegos.txt",
+    "text": "1  denegar  10.80.1.0/24 -> 10.80.5.0/24\n2  permitir 10.80.1.0/24 -> internet\n3  permitir 10.80.5.0/24 -> internet"
+   },
+   {
+    "name": "flujos.csv",
+    "text": "registrado_en,hora,origen,destino,puerto,resultado\ncortafuegos,11:02,10.80.1.77,10.80.5.10,445,bloqueado\nKIOSCO,11:09,10.80.1.77,10.80.1.20,22,conectado\n10.80.5.10,11:15,10.80.5.20,10.80.5.10,445,conectado\n10.80.5.11,11:16,10.80.5.20,10.80.5.11,3389,conectado"
+   }
+  ],
+  "intro": "Tras un pentest autorizado, el cliente no entiende cómo se llegó a la red de servidores desde la wifi de invitados. Con las reglas y los flujos, tienes que explicarlo y cerrarlo.",
+  "q": [
+   {
+    "a": [
+     "KIOSCO",
+     "10.80.1.20",
+     "10.80.5.20"
+    ],
+    "e": "Tiene dos tarjetas: para él, la red de servidores es vecina.",
+    "h": "¿Quién tiene un pie en cada red?",
+    "q": "¿Qué equipo hizo de puente?"
+   },
+   {
+    "a": [
+     "10.80.5.20"
+    ],
+    "e": "Ve al kiosco, no al pentester. Por eso, al investigar, el origen aparente puede ser solo un paso intermedio.",
+    "h": "Lee la columna de origen.",
+    "q": "¿Qué IP ve el servidor 10.80.5.10 como origen a las 11:15?"
+   },
+   {
+    "a": [
+     "Porque ese tráfico nunca pasó por el cortafuegos"
+    ],
+    "e": "Salió de la tarjeta del kiosco en la propia red de servidores. El cortafuegos entre redes no interviene.",
+    "h": "¿Qué camino siguió el paquete de las 11:15?",
+    "o": [
+     "Porque la regla 2 tiene prioridad sobre las anteriores",
+     "Porque los puertos 445 y 3389 no se pueden filtrar",
+     "Porque ese tráfico nunca pasó por el cortafuegos",
+     "Porque la regla está escrita en el sentido contrario"
+    ],
+    "q": "¿Por qué no lo paró la regla 1?"
+   },
+   {
+    "a": [
+     "Quitar al kiosco la tarjeta de la red de servidores"
+    ],
+    "e": "Un equipo al alcance de invitados no debe estar dentro de servidores. Si necesita un dato, se publica por el cortafuegos y se filtra.",
+    "h": "¿Qué cambio elimina el camino, y no solo a este visitante?",
+    "o": [
+     "Quitar al kiosco la tarjeta de la red de servidores",
+     "Añadir otra regla que bloquee a 10.80.1.77 por su IP",
+     "Cambiar el puerto SSH del kiosco por uno poco habitual",
+     "Prohibir la salida a internet de la red de servidores"
+    ],
+    "q": "¿Qué recomiendas primero?"
+   }
+  ],
+  "t": "El equipo que une dos redes"
+ },
+ "hilo": "Llegar a una red interna de tu laboratorio a través de un equipo que sí ves.",
+ "mira": "¿Qué hace el equipo intermedio para que tu tráfico llegue a la segunda red?",
+ "puente": "Has visto al kiosco unir dos redes; ahora construye las tuyas en el laboratorio, crúzalas y comprueba qué cambio cierra el paso."
 }

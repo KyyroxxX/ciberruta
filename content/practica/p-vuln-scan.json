@@ -1,5 +1,66 @@
 {
-   "hilo" : "Ordenar una lista de vulnerabilidades por lo que de verdad urge arreglar.",
-   "mira" : "¿Por qué dos fallos con la misma nota CVSS pueden tener prioridad distinta?",
-   "puente" : "Escanea tu laboratorio y ordena el resultado con ese criterio, no solo por la nota."
+ "caso": {
+  "files": [
+   {
+    "name": "escaner.csv",
+    "text": "id,equipo,visto,cvss_base,fallo,explotacion_conocida\nV1,LAB-07,marzo,9.8,ejecución remota en servicio web,no\nV2,WEB-01,mayo,8.1,ejecución remota en el portal,sí\nV3,NAS-02,mayo,7.5,lectura de archivos sin autenticar,no\nV4,IMP-11,mayo,9.1,panel sin contraseña,no\nV5,VPN-01,mayo,7.2,salto de autenticación,sí"
+   },
+   {
+    "name": "inventario.csv",
+    "text": "equipo,uso,expuesto_a_internet,notas\nLAB-07,pruebas,no,apagado desde abril\nWEB-01,portal de clientes,sí,datos personales\nNAS-02,copias internas,no,solo VLAN de sistemas\nIMP-11,impresora,no,VLAN de impresoras\nVPN-01,acceso remoto,sí,entrada a toda la red"
+   }
+  ],
+  "intro": "El equipo de sistemas solo puede arreglar dos vulnerabilidades esta semana. Te pasan el resultado del escáner y el inventario para que decidas cuáles.",
+  "q": [
+   {
+    "a": [
+     "V1"
+    ],
+    "e": "V1 tiene un 9.8. La nota mide la gravedad del fallo, no tu riesgo.",
+    "h": "Ordena la columna cvss_base.",
+    "q": "¿Qué fallo tiene la nota CVSS más alta?"
+   },
+   {
+    "a": [
+     "2",
+     "dos"
+    ],
+    "e": "V2 (WEB-01) y V5 (VPN-01) cumplen las dos condiciones.",
+    "h": "Cruza los dos archivos.",
+    "q": "¿Cuántos fallos están en equipos expuestos a internet y además se están explotando?"
+   },
+   {
+    "a": [
+     "V2 y V5, por exposición, explotación e impacto"
+    ],
+    "e": "Tienen menos nota que V1, pero son los que un atacante puede usar hoy desde fuera.",
+    "h": "Nota, exposición, explotación conocida y valor del equipo.",
+    "o": [
+     "V1 y V4, porque superan el 9 en la nota base",
+     "V1 y V2, porque ambos permiten ejecución remota",
+     "V2 y V5, por exposición, explotación e impacto",
+     "V3 y V5, porque afectan a copias y acceso remoto"
+    ],
+    "q": "¿Qué dos arreglas esta semana?"
+   },
+   {
+    "a": [
+     "Lo dejo abierto: retirar LAB-07 o parchearlo antes de encenderlo"
+    ],
+    "e": "La nota base no se toca; lo que cambia es la prioridad. El fallo sigue ahí hasta que el equipo se retire o se corrija.",
+    "h": "El fallo existe. ¿Qué pasará si alguien lo enciende?",
+    "o": [
+     "Lo cierro como falso positivo, porque el equipo está apagado",
+     "Lo borro del informe para que no distraiga de los urgentes",
+     "Le bajo la nota base a 3.0 para que refleje la realidad",
+     "Lo dejo abierto: retirar LAB-07 o parchearlo antes de encenderlo"
+    ],
+    "q": "¿Qué haces con V1?"
+   }
+  ],
+  "t": "Cinco fallos y tiempo para dos"
+ },
+ "hilo": "Ordenar una lista de vulnerabilidades por lo que de verdad urge arreglar.",
+ "mira": "¿Por qué dos fallos con la misma nota CVSS pueden tener prioridad distinta?",
+ "puente": "Escanea tu laboratorio y ordena el resultado con ese criterio, no solo por la nota."
 }

@@ -1,5 +1,69 @@
 {
-   "hilo" : "Revisar una API: quién pide, qué puede ver y cómo se comprueba su token.",
-   "mira" : "¿Qué parte del JWT puede leer cualquiera y cuál demuestra que no se ha tocado?",
-   "puente" : "Empieza por firmar y comprobar tu propio token en el laboratorio, y revisa después permisos y datos de una API de práctica."
+ "caso": {
+  "files": [
+   {
+    "name": "token-decodificado.json",
+    "text": "cabecera:  {\"alg\": \"HS256\", \"typ\": \"JWT\"}\ncontenido: {\"sub\": \"u-204\", \"rol\": \"cliente\",\n            \"telefono\": \"600 000 204\", \"iat\": 1778749200}"
+   },
+   {
+    "name": "configuracion.txt",
+    "text": "algoritmo aceptado: HS256\nclave de firma: \"secreto\"\ncaducidad: no se comprueba"
+   },
+   {
+    "name": "llamadas.csv",
+    "text": "n,token,peticion,codigo,campos devueltos\n1,u-204,GET /reservas/mias,200,\"id, fecha\"\n2,u-204,GET /usuarios/u-204,200,\"nombre, correo, hash_clave\"\n3,u-204,GET /usuarios/u-310,403,-\n4,u-204 con rol cambiado a admin,GET /admin,401,-"
+   }
+  ],
+  "intro": "Revisas la API de una app de reservas en su entorno de pruebas. Tienes el contenido de un token, la configuración y algunas llamadas.",
+  "q": [
+   {
+    "a": [
+     "hash_clave"
+    ],
+    "e": "La API devuelve el registro entero. Hay que elegir los campos de salida de forma explícita.",
+    "h": "¿Para qué lo necesita la app?",
+    "q": "¿Qué campo no debería devolver nunca la llamada 2?"
+   },
+   {
+    "a": [
+     "Que la firma se comprueba y el cambio se detecta"
+    ],
+    "e": "Cambiar una letra invalida la firma. Pero solo protege mientras la clave sea difícil de adivinar.",
+    "h": "¿Qué deja de coincidir al cambiar el contenido?",
+    "o": [
+     "Que el servidor no mira el rol en ninguna petición",
+     "Que la firma se comprueba y el cambio se detecta",
+     "Que el contenido del token va cifrado y no se lee",
+     "Que la cuenta u-204 ya estaba bloqueada de antes"
+    ],
+    "q": "¿Qué demuestra la llamada 4?"
+   },
+   {
+    "a": [
+     "clave de firma: \"secreto\", porque se puede adivinar"
+    ],
+    "e": "HS256 es correcto con una clave larga y aleatoria. La caducidad es otro fallo distinto: un token robado serviría para siempre.",
+    "h": "Con ella, cualquiera podría firmar tokens válidos.",
+    "o": [
+     "algoritmo aceptado: HS256, porque ya no es seguro",
+     "ninguna, porque la llamada 4 fue rechazada sin problemas",
+     "caducidad: no se comprueba, porque cambia la firma",
+     "clave de firma: \"secreto\", porque se puede adivinar"
+    ],
+    "q": "¿Qué línea de la configuración pone en peligro esa protección?"
+   },
+   {
+    "a": [
+     "telefono"
+    ],
+    "e": "Está firmado, no cifrado. En el token solo va lo imprescindible.",
+    "h": "El contenido de un JWT firmado lo puede leer cualquiera que lo tenga.",
+    "q": "¿Qué dato personal sobra en el contenido del token? Escribe el nombre del campo."
+   }
+  ],
+  "t": "Un token que dice demasiado y una API que pregunta poco"
+ },
+ "hilo": "Revisar una API: quién pide, qué puede ver y cómo se comprueba su token.",
+ "mira": "¿Qué parte del JWT puede leer cualquiera y cuál demuestra que no se ha tocado?",
+ "puente": "Empieza por firmar y comprobar tu propio token en el laboratorio, y revisa después permisos y datos de una API de práctica."
 }

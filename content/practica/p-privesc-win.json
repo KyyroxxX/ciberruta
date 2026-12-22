@@ -1,5 +1,65 @@
 {
-   "hilo" : "Encontrar en Windows la mala configuración que permite subir a SYSTEM, y corregirla.",
-   "mira" : "¿Qué condición hace peligrosa una tarea programada?",
-   "puente" : "Esa misma condición, algo que se ejecuta con privilegios y que tú puedes cambiar, es la que vas a buscar también en los servicios."
+ "caso": {
+  "files": [
+   {
+    "name": "servicios.txt",
+    "text": "SERVICIO    CUENTA         EJECUTABLE\nCopiaDiaria LocalSystem    C:\\Copias\\agente.exe\nImpresion   LocalService   C:\\Windows\\System32\\spool.exe\nFacturas    LocalSystem    C:\\Program Files\\Facturas\\srv.exe\nVisorPDF    CONTA\\j.leon   C:\\Visor\\visor.exe"
+   },
+   {
+    "name": "permisos.txt",
+    "text": "C:\\Copias\\agente.exe               SYSTEM: Control total\n                                   Administradores: Control total\n                                   Usuarios: Modificar\nC:\\Program Files\\Facturas\\srv.exe  SYSTEM: Control total\n                                   Administradores: Control total\n                                   Usuarios: Lectura y ejecución\nC:\\Visor\\visor.exe                 CONTA\\j.leon: Control total\n                                   Usuarios: Lectura y ejecución"
+   }
+  ],
+  "intro": "Revisas los servicios de un Windows antes de entregarlo a contabilidad. Buscas algo que se ejecute con privilegios y que un usuario normal pueda cambiar.",
+  "q": [
+   {
+    "a": [
+     "CopiaDiaria"
+    ],
+    "e": "Corre como LocalSystem y cualquier usuario puede sustituir su ejecutable.",
+    "h": "Cruza la cuenta del servicio con «Usuarios».",
+    "q": "¿Qué servicio permitiría a un usuario normal llegar a SYSTEM?"
+   },
+   {
+    "a": [
+     "Modificar"
+    ],
+    "e": "Lectura y ejecución basta para usarlo. Modificar permite cambiarlo.",
+    "h": "Compáralo con el del servicio Facturas.",
+    "q": "¿Qué permiso exacto sobra a «Usuarios» en ese archivo?"
+   },
+   {
+    "a": [
+     "No hace falta: los usuarios pueden usarlo, pero no cambiarlo"
+    ],
+    "e": "Hacen falta las dos: ejecución con privilegios y que tú puedas modificarlo. En Facturas falta la segunda.",
+    "h": "¿Se cumplen las dos condiciones a la vez?",
+    "o": [
+     "De acuerdo, porque corre como LocalSystem y eso es un fallo",
+     "No hace falta: los usuarios pueden usarlo, pero no cambiarlo",
+     "De acuerdo, porque está fuera de la carpeta de Windows",
+     "No hace falta: LocalSystem es una cuenta sin privilegios"
+    ],
+    "q": "Un compañero propone «quitar los permisos en Facturas también, por si acaso». ¿Qué respondes?"
+   },
+   {
+    "a": [
+     "Corregir el permiso y usar una cuenta con menos privilegios"
+    ],
+    "e": "Se quita la causa y, además, se reduce el daño si aparece otro fallo en el futuro.",
+    "h": "Hay dos cosas que mejorar, no una.",
+    "o": [
+     "Renombrar agente.exe para que no se reconozca su función",
+     "Detener el servicio en horario de oficina y activarlo de noche",
+     "Ocultar la carpeta C:\\Copias a los usuarios de contabilidad",
+     "Corregir el permiso y usar una cuenta con menos privilegios"
+    ],
+    "q": "¿Cuál es la corrección más completa?"
+   }
+  ],
+  "t": "Servicios con demasiada confianza"
+ },
+ "hilo": "Encontrar en Windows la mala configuración que permite subir a SYSTEM, y corregirla.",
+ "mira": "¿Qué condición hace peligrosa una tarea programada?",
+ "puente": "Esa misma condición, algo que se ejecuta con privilegios y que tú puedes cambiar, es la que vas a buscar también en los servicios."
 }

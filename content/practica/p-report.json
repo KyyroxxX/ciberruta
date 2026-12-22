@@ -1,5 +1,71 @@
 {
-   "hilo" : "Escribir un hallazgo que el cliente entienda, crea y pueda arreglar.",
-   "mira" : "¿Qué partes del informe lee dirección y cuáles el equipo técnico?",
-   "puente" : "Coge un fallo de tu laboratorio y escríbelo con esa misma estructura."
+ "caso": {
+  "files": [
+   {
+    "name": "hallazgo-v1.txt",
+    "text": "H-03  Problema con las copias\nGravedad: CRÍTICA\nDescripción: El servidor de copias está fatal configurado.\nEvidencia:   captura-7.png (10.90.0.14, 19/05/2026 23:10)\nImpacto:     Un hacker podría hacer cualquier cosa.\nSolución:    Mejorar la seguridad."
+   },
+   {
+    "name": "notas-de-la-prueba.txt",
+    "text": "19/05 23:10  10.90.0.14, carpeta compartida \\\\COPIAS\\nominas\nCualquier usuario del dominio puede leerla. Probado con la\ncuenta de prueba pt-user, sin privilegios. No permite escribir.\nContiene 214 nóminas en PDF. Abierta 1 para confirmarlo.\ncaptura-7.png: se ve un nombre y un número de cuenta completos."
+   }
+  ],
+  "intro": "El cliente ha devuelto este hallazgo con un «no lo entendemos». Lo corriges antes de volver a enviarlo.",
+  "q": [
+   {
+    "a": [
+     "pt-user"
+    ],
+    "e": "Sin decir con qué permisos se probó, el cliente no puede reproducirlo ni valorar el riesgo.",
+    "h": "Está en las notas y falta en el hallazgo.",
+    "q": "¿Con qué cuenta se demostró el fallo?"
+   },
+   {
+    "a": [
+     "Cualquier empleado puede leer las 214 nóminas de la empresa"
+    ],
+    "e": "Es concreta y está probada. No se puede escribir en la carpeta, así que modificar nóminas sería falso.",
+    "h": "Di solo lo que demuestran las notas.",
+    "o": [
+     "Un atacante podría tomar el control de toda la red interna",
+     "Se podrían modificar las nóminas y desviar los pagos",
+     "Cualquier empleado puede leer las 214 nóminas de la empresa",
+     "La configuración no cumple las buenas prácticas del sector"
+    ],
+    "q": "¿Cuál es la mejor frase de impacto?"
+   },
+   {
+    "a": [
+     "Tapar el nombre y la cuenta, que no hacen falta para probarlo"
+    ],
+    "e": "El informe circula. Basta con demostrar el acceso, sin repartir los datos que intentas proteger.",
+    "h": "¿Qué se ve en captura-7.png?",
+    "o": [
+     "Tapar el nombre y la cuenta, que no hacen falta para probarlo",
+     "Añadir las otras 213 nóminas para demostrar el alcance",
+     "Quitar la IP y la fecha, porque son datos confidenciales",
+     "Sustituirla por un texto, porque las capturas no son válidas"
+    ],
+    "q": "¿Qué hay que cambiar en la evidencia antes de enviarla?"
+   },
+   {
+    "a": [
+     "Dar lectura solo al grupo de Nóminas y repasar otras carpetas"
+    ],
+    "e": "Es una acción concreta, con responsable claro y fácil de verificar después.",
+    "h": "Tiene que quitar la causa y poder comprobarse.",
+    "o": [
+     "Contratar una herramienta de prevención de fuga de datos",
+     "Apagar el servidor de copias hasta la próxima auditoría",
+     "Formar a la plantilla para que no abra esa carpeta",
+     "Dar lectura solo al grupo de Nóminas y repasar otras carpetas"
+    ],
+    "q": "¿Qué solución escribes?"
+   }
+  ],
+  "t": "Un hallazgo que el cliente devolvió"
+ },
+ "hilo": "Escribir un hallazgo que el cliente entienda, crea y pueda arreglar.",
+ "mira": "¿Qué partes del informe lee dirección y cuáles el equipo técnico?",
+ "puente": "Coge un fallo de tu laboratorio y escríbelo con esa misma estructura."
 }

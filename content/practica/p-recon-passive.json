@@ -1,5 +1,64 @@
 {
-   "hilo" : "Dibujar la superficie de una organización sin enviarle ni un paquete.",
-   "mira" : "¿Qué datos salen de fuentes públicas sin que el objetivo se entere?",
-   "puente" : "Repite la búsqueda con un dominio que puedas consultar y separa lo pasivo de lo activo."
+ "caso": {
+  "files": [
+   {
+    "name": "hallazgos.csv",
+    "text": "n,fuente,dato\n1,registro público de certificados,www.viverosalba.example\n2,registro público de certificados,vpn.viverosalba.example\n3,registro público de certificados,test-erp.viverosalba.example\n4,oferta de empleo en un portal,\"administrador con experiencia en FortiGate y Odoo\"\n5,PDF en un buscador (metadatos),autor: l.marin\n6,PDF en un buscador (metadatos),autor: r.costa\n7,escaneo de puertos propio,vpn: 443 abierto\n8,registro DNS público (MX),correo en un proveedor de nube"
+   }
+  ],
+  "intro": "Una empresa ficticia, Viveros Alba, te contrata para ver qué enseña en internet. Esta fase es solo pasiva: nada de enviar tráfico a sus sistemas.",
+  "q": [
+   {
+    "a": [
+     "7",
+     "fila 7",
+     "la 7"
+    ],
+    "e": "Escanear puertos es activo: deja rastro y necesita autorización para esa fase.",
+    "h": "¿Cuál obliga a enviar paquetes a sus equipos?",
+    "q": "Una fila rompe la regla de «solo pasivo». ¿Cuál es su número?"
+   },
+   {
+    "a": [
+     "Inicial del nombre, un punto y el apellido"
+    ],
+    "e": "l.marin y r.costa siguen el mismo patrón. Es una deducción razonable, no una certeza: hay que validarla con el cliente.",
+    "h": "Compara las filas 5 y 6.",
+    "o": [
+     "Nombre completo, un punto y la primera letra del apellido",
+     "Apellido completo, un punto y el año de nacimiento",
+     "Inicial del nombre, un punto y el apellido",
+     "Nombre y apellido completos, unidos con un guion"
+    ],
+    "q": "Según los metadatos, ¿qué formato siguen sus nombres de usuario?"
+   },
+   {
+    "a": [
+     "test-erp.viverosalba.example",
+     "test-erp"
+    ],
+    "e": "Los entornos de prueba suelen tener menos cuidado y, a veces, datos reales. Es una hipótesis que se comprobará en la fase activa.",
+    "h": "Uno de los tres no parece pensado para el público.",
+    "q": "¿Qué subdominio parece un entorno interno que no debería ser público? Escríbelo completo."
+   },
+   {
+    "a": [
+     "Limpiar los metadatos antes de publicar y revisar los ya publicados"
+    ],
+    "e": "El contenido puede ser público; el autor interno no hace falta. Se arregla en el proceso de publicación.",
+    "h": "¿Qué parte del PDF dio el dato?",
+    "o": [
+     "Limpiar los metadatos antes de publicar y revisar los ya publicados",
+     "Retirar la web hasta que todos los documentos tengan contraseña",
+     "Cambiar los apellidos de los empleados en el directorio interno",
+     "Nada, porque los metadatos solo se ven desde dentro de la empresa"
+    ],
+    "q": "¿Qué recomiendas sobre los documentos PDF?"
+   }
+  ],
+  "t": "La ficha pública de una empresa"
+ },
+ "hilo": "Dibujar la superficie de una organización sin enviarle ni un paquete.",
+ "mira": "¿Qué datos salen de fuentes públicas sin que el objetivo se entere?",
+ "puente": "Repite la búsqueda con un dominio que puedas consultar y separa lo pasivo de lo activo."
 }

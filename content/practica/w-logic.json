@@ -1,5 +1,71 @@
 {
-   "hilo" : "Encontrar fallos que ningún escáner ve porque el código hace justo lo que se programó.",
-   "mira" : "¿Qué supuesto del programador no se cumple en la tienda del vídeo?",
-   "puente" : "Haz la lista de supuestos de un proceso de compra de práctica e intenta romper cada uno."
+ "caso": {
+  "files": [
+   {
+    "name": "reglas.txt",
+    "text": "R1  El cupón BIENVENIDA resta 10 € y es de un solo uso por cuenta\nR2  El uso del cupón se apunta cuando se paga el pedido\nR3  Un pedido cancelado devuelve el importe pagado\nR4  Los puntos: 1 por cada euro pagado, se dan al pagar"
+   },
+   {
+    "name": "pedidos.csv",
+    "text": "hora,cuenta,pedido,accion,importe,cupon\n10:00,c-81,P1,creado,30,BIENVENIDA\n10:01,c-81,P2,creado,30,BIENVENIDA\n10:02,c-81,P3,creado,30,BIENVENIDA\n10:05,c-81,P1,pagado,20,BIENVENIDA\n10:06,c-81,P2,pagado,20,BIENVENIDA\n10:07,c-81,P3,pagado,20,BIENVENIDA\n10:30,c-81,P3,cancelado,20,-"
+   },
+   {
+    "name": "puntos.txt",
+    "text": "10:07  c-81  saldo: 60 puntos\n10:31  c-81  saldo: 60 puntos"
+   }
+  ],
+  "intro": "Una tienda de prácticas pierde dinero y el escáner no encuentra nada. Revisas las reglas del negocio y tres pedidos para ver qué supuesto falla.",
+  "q": [
+   {
+    "a": [
+     "30",
+     "30 €",
+     "30 euros"
+    ],
+    "e": "10 € en cada uno de los tres. Según R1, debían ser 10 € en total.",
+    "h": "Compara lo creado con lo pagado en cada pedido.",
+    "q": "¿Cuántos euros de descuento obtuvo la cuenta con el cupón al pagar los tres pedidos?"
+   },
+   {
+    "a": [
+     "R2"
+    ],
+    "e": "Entre crear y pagar, el cupón sigue libre. Quien lo programó supuso que nadie abriría varios pedidos a la vez.",
+    "h": "¿Cuándo se entera el sistema de que el cupón está gastado?",
+    "q": "¿Qué regla permite reutilizarlo? Escribe su código."
+   },
+   {
+    "a": [
+     "Cancelar P3 devolvió el dinero, pero no quitó sus puntos"
+    ],
+    "e": "Tras cancelar deberían quedar 40. Repetido muchas veces, regala puntos sin comprar nada.",
+    "h": "Compara el saldo antes y después de las 10:30.",
+    "o": [
+     "Se dan 2 puntos por euro en lugar de 1 por cada euro",
+     "Cancelar P3 devolvió el dinero, pero no quitó sus puntos",
+     "Los puntos se han dado al crear el pedido, no al pagarlo",
+     "El saldo de 60 debería ser de 90 antes de la cancelación"
+    ],
+    "q": "¿Qué segundo fallo se ve en los puntos?"
+   },
+   {
+    "a": [
+     "Reservarlo al crear el pedido y liberarlo si no se paga"
+    ],
+    "e": "Se corrige el supuesto. Limitar la velocidad solo lo hace más lento, y un WAF no entiende de cupones.",
+    "h": "Hay que cerrar el hueco entre crear y pagar.",
+    "o": [
+     "Reservarlo al crear el pedido y liberarlo si no se paga",
+     "Limitar la tienda a un pedido por minuto y por cuenta",
+     "Cambiar el código del cupón cada semana por otro nuevo",
+     "Instalar un WAF que bloquee la palabra BIENVENIDA"
+    ],
+    "q": "¿Qué corrección propones para el cupón?"
+   }
+  ],
+  "t": "El cupón que se podía gastar siempre"
+ },
+ "hilo": "Encontrar fallos que ningún escáner ve porque el código hace justo lo que se programó.",
+ "mira": "¿Qué supuesto del programador no se cumple en la tienda del vídeo?",
+ "puente": "Haz la lista de supuestos de un proceso de compra de práctica e intenta romper cada uno."
 }

@@ -1,5 +1,59 @@
 {
-   "hilo" : "Clasificar un fallo web en su categoría y explicar su riesgo.",
-   "mira" : "¿Qué categoría va la primera y por qué es tan frecuente?",
-   "puente" : "Recorre las categorías con ejemplos de una aplicación de práctica y pon cada fallo en su sitio."
+ "caso": {
+  "files": [
+   {
+    "name": "hallazgos.txt",
+    "text": "H1  Un usuario normal abre /admin/usuarios y ve la lista completa\nH2  El buscador une el texto del usuario a la consulta SQL\nH3  Las contraseñas se guardan con MD5 sin sal\nH4  La consola de depuración está activa en producción\nH5  Hubo 4000 fallos de login en una noche y nadie recibió aviso"
+   },
+   {
+    "name": "categorias.txt",
+    "text": "A  Control de acceso roto\nB  Configuración de seguridad incorrecta\nC  Fallos criptográficos\nD  Inyección\nE  Fallos de registro y alertas"
+   }
+  ],
+  "intro": "Has revisado una aplicación de prácticas y tienes cinco hallazgos. El informe pide clasificarlos con las categorías de OWASP que te da el equipo.",
+  "q": [
+   {
+    "a": [
+     "A"
+    ],
+    "e": "El usuario está identificado, pero nadie comprueba si puede ver esa página.",
+    "h": "¿Falló saber quién es, o decidir qué puede hacer?",
+    "q": "¿Qué letra corresponde a H1?"
+   },
+   {
+    "a": [
+     "C"
+    ],
+    "e": "MD5 sin sal no es adecuado para contraseñas: usar un algoritmo débil es un fallo criptográfico.",
+    "h": "Tiene que ver con cómo se protege el dato guardado.",
+    "q": "¿Qué letra corresponde a H3?"
+   },
+   {
+    "a": [
+     "H4"
+    ],
+    "e": "La consola es útil al desarrollar. El fallo es haberla dejado activa en producción.",
+    "h": "No hay que tocar el código para arreglarlo.",
+    "q": "¿Qué hallazgo encaja en «Configuración de seguridad incorrecta»? Escribe su código."
+   },
+   {
+    "a": [
+     "Siguen ahí, pero te enterarías cuando alguien los use"
+    ],
+    "e": "Detectar no sustituye a corregir. Aun así, reduce el tiempo que un atacante pasa dentro sin que nadie lo sepa.",
+    "h": "¿Una alerta impide o avisa?",
+    "o": [
+     "Los otros cuatro fallos dejan de poder aprovecharse",
+     "Nada, porque registrar no aporta seguridad a una web",
+     "Siguen ahí, pero te enterarías cuando alguien los use",
+     "Las contraseñas quedan protegidas frente a un robo"
+    ],
+    "q": "¿Qué cambia si arreglas H5 pero no los demás?"
+   }
+  ],
+  "t": "Poner cada fallo en su sitio"
+ },
+ "hilo": "Clasificar un fallo web en su categoría y explicar su riesgo.",
+ "mira": "¿Qué categoría va la primera y por qué es tan frecuente?",
+ "puente": "Recorre las categorías con ejemplos de una aplicación de práctica y pon cada fallo en su sitio."
 }

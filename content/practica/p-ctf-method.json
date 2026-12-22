@@ -1,5 +1,68 @@
 {
-   "hilo" : "Resolver una máquina con método y dejarlo escrito para poder repetirlo.",
-   "mira" : "¿En qué momento vuelve atrás y por qué?",
-   "puente" : "Resuelve una máquina de práctica anotando cada decisión, también las que no llevaron a nada."
+ "caso": {
+  "files": [
+   {
+    "name": "cuaderno.txt",
+    "text": "Máquina «Faro» (laboratorio local) · 10.99.0.30\n09:00  Puertos: 21, 22, 80\n09:05  21: FTP, acceso anónimo no permitido\n09:10  80: web con un blog. Versión del blog: sin apuntar\n09:20  22: pruebo contraseñas al azar\n10:30  22: sigo probando contraseñas al azar\n10:55  80: /notas/ devuelve 200. Luego lo miro\n11:00  22: pruebo más contraseñas. Me rindo"
+   },
+   {
+    "name": "plantilla-del-equipo.txt",
+    "text": "Por cada pista: qué veo / qué supongo / cómo lo compruebo /\nresultado. Límite por idea sin avances: 30 minutos."
+   }
+  ],
+  "intro": "Una compañera lleva dos horas atascada en una máquina de práctica legal. Te deja su cuaderno para que veas dónde se perdió, sin darle la solución.",
+  "q": [
+   {
+    "a": [
+     "/notas/",
+     "/notas",
+     "notas"
+    ],
+    "e": "Una ruta que responde 200 es una pista concreta; las contraseñas al azar no salían de ningún dato.",
+    "h": "Busca un «luego».",
+    "q": "¿Qué pista encontró y dejó sin revisar?"
+   },
+   {
+    "a": [
+     "09:50",
+     "9:50"
+    ],
+    "e": "09:20 más 30 minutos. El límite no dice que la idea sea mala, solo que toca mirar otras.",
+    "h": "Empezó a las 09:20.",
+    "q": "¿A qué hora debió abandonar la idea de las contraseñas, según el límite del equipo?"
+   },
+   {
+    "a": [
+     "La versión del programa con el que está hecho el blog"
+    ],
+    "e": "Sin versión no puedes saber si hay fallos conocidos. Es lo primero que se apunta de cada servicio.",
+    "h": "Lee la línea de las 09:10.",
+    "o": [
+     "La contraseña del administrador del blog",
+     "La versión del programa con el que está hecho el blog",
+     "El sistema operativo desde el que ella se conecta",
+     "El número de visitas que recibe el blog cada día"
+    ],
+    "q": "¿Qué dato básico falta en la revisión del puerto 80?"
+   },
+   {
+    "a": [
+     "Que vuelva a sus notas y revise lo que quedó abierto"
+    ],
+    "e": "El método consiste en eso: agotar las pistas con datos antes que las corazonadas, y dejar escrito por qué descartas cada una.",
+    "h": "La respuesta ya estaba en su cuaderno.",
+    "o": [
+     "Que busque la solución publicada y siga los pasos",
+     "Que pruebe las contraseñas con una lista mucho más larga",
+     "Que reinicie la máquina, porque puede estar estropeada",
+     "Que vuelva a sus notas y revise lo que quedó abierto"
+    ],
+    "q": "¿Qué consejo la ayuda más sin destriparle la máquina?"
+   }
+  ],
+  "t": "El cuaderno que lleva a la solución"
+ },
+ "hilo": "Resolver una máquina con método y dejarlo escrito para poder repetirlo.",
+ "mira": "¿En qué momento vuelve atrás y por qué?",
+ "puente": "Resuelve una máquina de práctica anotando cada decisión, también las que no llevaron a nada."
 }

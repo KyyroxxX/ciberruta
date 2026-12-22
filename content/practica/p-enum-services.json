@@ -1,5 +1,65 @@
 {
-   "hilo" : "Sacar de cada servicio abierto la información que decide el siguiente paso.",
-   "mira" : "¿Qué puede enseñar un SMB o un FTP sin pedirte contraseña?",
-   "puente" : "Aplica a SSH, SNMP y NFS de tu laboratorio las mismas preguntas que el vídeo hace a SMB y FTP."
+ "caso": {
+  "files": [
+   {
+    "name": "resumen-10.40.0.12.txt",
+    "text": "21/tcp   FTP   acceso anónimo: SÍ · carpeta /publico (solo lectura)\n               contenido: catalogo.pdf, tarifas-2025.pdf\n22/tcp   SSH   métodos: publickey · contraseña desactivada\n161/udp  SNMP  comunidad «public»: responde · versión v2c\n               devuelve: nombre del equipo, 41 procesos, rutas de red\n445/tcp  SMB   firma: obligatoria · sesión anónima: denegada\n2049/tcp NFS   exporta /copias a: * (todos) · permiso: rw\n               contenido: bbdd-2026-05-10.sql, bbdd-2026-05-11.sql"
+   },
+   {
+    "name": "nota-del-cliente.txt",
+    "text": "El FTP es público a propósito: los clientes descargan catálogos.\nLas copias de la base de datos solo debe leerlas 10.40.0.30."
+   }
+  ],
+  "intro": "En un pentest interno autorizado ya tienes el resumen de cada servicio de un servidor de archivos. Toca decidir qué es un hallazgo y qué es normal.",
+  "q": [
+   {
+    "a": [
+     "NFS"
+    ],
+    "e": "Exportar a * con rw permite leer y también alterar las copias desde cualquier equipo que llegue al puerto.",
+    "h": "Busca un asterisco.",
+    "q": "¿Qué servicio expone las copias de la base de datos a cualquier equipo?"
+   },
+   {
+    "a": [
+     "SSH"
+    ],
+    "e": "Solo admite clave pública, así que no hay contraseña que probar.",
+    "h": "Mira qué métodos acepta cada uno.",
+    "q": "¿Qué servicio está mejor configurado frente a contraseñas adivinadas?"
+   },
+   {
+    "a": [
+     "Usar SNMPv3 con autenticación y cifrado, o apagarlo"
+    ],
+    "e": "«public» es el valor por defecto y v2c no cifra. SNMPv3 añade usuario, autenticación y cifrado.",
+    "h": "En v2c la comunidad viaja en claro.",
+    "o": [
+     "Cambiar el puerto 161 por otro que sea menos conocido",
+     "Dejar «public», porque solo permite leer información",
+     "Pasar de la versión v2c a la v1, que envía menos datos",
+     "Usar SNMPv3 con autenticación y cifrado, o apagarlo"
+    ],
+    "q": "¿Qué corrección pondrías al SNMP?"
+   },
+   {
+    "a": [
+     "Como uso previsto, avisando de revisar qué se publica ahí"
+    ],
+    "e": "Es de solo lectura y a propósito. Queda documentado con una recomendación: por ejemplo, comprobar que las tarifas de 2025 deban ser públicas.",
+    "h": "Lee la nota del cliente y el permiso de la carpeta.",
+    "o": [
+     "Como crítico, porque todo acceso anónimo lo es siempre",
+     "Como uso previsto, avisando de revisar qué se publica ahí",
+     "Lo omito, porque el cliente ya sabe que está abierto",
+     "Como crítico, porque permite modificar los catálogos"
+    ],
+    "q": "¿Cómo tratas el FTP anónimo en el informe?"
+   }
+  ],
+  "t": "Lo que cada servicio cuenta sin preguntar"
+ },
+ "hilo": "Sacar de cada servicio abierto la información que decide el siguiente paso.",
+ "mira": "¿Qué puede enseñar un SMB o un FTP sin pedirte contraseña?",
+ "puente": "Has decidido qué es hallazgo y qué es normal en cinco servicios; ahora hazte las mismas preguntas con los de tu laboratorio."
 }

@@ -1,5 +1,67 @@
 {
-   "hilo" : "Comprobar si una aplicación deja ver o tocar lo que no es tuyo.",
-   "mira" : "¿Qué comprobación le falta al servidor en un IDOR?",
-   "puente" : "Pruébalo con dos usuarios tuyos en un laboratorio y escribe la comprobación que faltaba."
+ "caso": {
+  "files": [
+   {
+    "name": "pruebas.csv",
+    "text": "n,sesion,peticion,codigo,respuesta\n1,ana,GET /facturas/501,200,cliente 12\n2,ana,GET /facturas/502,200,cliente 15\n3,bruno,GET /facturas/501,200,cliente 12\n4,sin sesion,GET /facturas/501,401,-\n5,ana,DELETE /facturas/502,403,-\n6,ana,GET /admin/clientes,403,-"
+   },
+   {
+    "name": "facturas.py",
+    "text": "1  @app.get(\"/facturas/<int:n>\")\n2  @requiere_sesion\n3  def ver(n):\n4      f = Factura.buscar(n)\n5      if f is None:\n6          abort(404)\n7      return f.json()"
+   }
+  ],
+  "intro": "Pruebas una aplicación de facturas en un laboratorio con dos cuentas tuyas: Ana (id 12) y Bruno (id 15). Quieres saber si el servidor comprueba de quién es cada cosa.",
+  "q": [
+   {
+    "a": [
+     "2",
+     "dos"
+    ],
+    "e": "La 2 y la 3. En la 1, Ana ve su propia factura.",
+    "h": "Ana es 12 y Bruno es 15.",
+    "q": "¿Cuántas de las seis pruebas muestran a un usuario datos de otro?"
+   },
+   {
+    "a": [
+     "6",
+     "linea 6"
+    ],
+    "e": "Tras confirmar que existe y antes de devolverla se compara su cliente con el usuario de la sesión.",
+    "h": "Necesitas la factura ya cargada para saber de quién es.",
+    "q": "¿Justo después de qué línea pondrías la comprobación del dueño? Escribe su número."
+   },
+   {
+    "a": [
+     "Comprueba que has entrado, no que la factura sea tuya"
+    ],
+    "e": "Autenticar es saber quién eres; autorizar es decidir qué puedes ver. Falta lo segundo.",
+    "h": "Mira la prueba 4 frente a la 2.",
+    "o": [
+     "Nada, porque está escrito debajo de la ruta y no encima",
+     "Comprueba el dueño, pero solo con las peticiones DELETE",
+     "Comprueba que has entrado, no que la factura sea tuya",
+     "Comprueba que eres administrador antes de ver facturas"
+    ],
+    "q": "¿Qué hace @requiere_sesion en este fallo?"
+   },
+   {
+    "a": [
+     "Que ayuda, pero hay que comprobar igualmente el dueño"
+    ],
+    "e": "Un identificador difícil no es un permiso: puede filtrarse en un correo, un log o el historial.",
+    "h": "¿Qué pasa si alguien comparte el enlace?",
+    "o": [
+     "Que es suficiente, porque nadie podrá adivinar ninguno",
+     "Que empeora el fallo, porque se pueden copiar y pegar",
+     "Que solo sirve si además se quita el inicio de sesión",
+     "Que ayuda, pero hay que comprobar igualmente el dueño"
+    ],
+    "q": "Proponen cambiar los números por identificadores largos y aleatorios. ¿Qué respondes?"
+   }
+  ],
+  "t": "La factura del vecino"
+ },
+ "hilo": "Comprobar si una aplicación deja ver o tocar lo que no es tuyo.",
+ "mira": "¿Qué comprobación le falta al servidor en un IDOR?",
+ "puente": "Pruébalo con dos usuarios tuyos en un laboratorio y escribe la comprobación que faltaba."
 }

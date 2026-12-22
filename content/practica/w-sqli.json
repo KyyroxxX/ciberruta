@@ -1,5 +1,67 @@
 {
-   "hilo" : "Reconocer una inyección SQL, demostrarla en un laboratorio y corregirla en el código.",
-   "mira" : "¿Qué diferencia la inyección clásica de la ciega?",
-   "puente" : "Practica cada tipo en un laboratorio autorizado y termina por lo importante: la consulta parametrizada."
+ "caso": {
+  "files": [
+   {
+    "name": "consultas.py",
+    "text": " 1  def cliente(id_cliente):\n 2      cur.execute(\"SELECT nombre FROM clientes WHERE id = %s\", (id_cliente,))\n 3\n 4  def buscar(texto):\n 5      cur.execute(\"SELECT * FROM productos WHERE nombre LIKE '%\" + texto + \"%'\")\n 6\n 7  def total():\n 8      cur.execute(\"SELECT COUNT(*) FROM pedidos\")\n 9\n10  def ordenar(columna):\n11      permitidas = {\"nombre\", \"precio\"}\n12      if columna not in permitidas:\n13          columna = \"nombre\"\n14      cur.execute(\"SELECT * FROM productos ORDER BY \" + columna)"
+   },
+   {
+    "name": "log-de-pruebas.txt",
+    "text": "buscar(\"lampara\")    -> 3 filas\nbuscar(\"l'hospitalet\") -> error de sintaxis SQL\ncliente(\"7\")         -> 1 fila"
+   }
+  ],
+  "intro": "Revisas el código de una aplicación interna antes de publicarla. Hay cuatro consultas y tienes que decir cuál es peligrosa y cómo se arregla.",
+  "q": [
+   {
+    "a": [
+     "5",
+     "linea 5"
+    ],
+    "e": "El texto entra dentro de la consulta. La línea 14 también concatena, pero solo valores de una lista fija.",
+    "h": "Busca dónde se pega texto del usuario sin control.",
+    "q": "¿En qué número de línea está la inyección SQL?"
+   },
+   {
+    "a": [
+     "La comilla, que cierra el texto antes de tiempo"
+    ],
+    "e": "Un nombre normal ya provoca el error. Es la señal de que el dato se interpreta como parte de la orden.",
+    "h": "¿Qué delimita el texto en la consulta de la línea 5?",
+    "o": [
+     "La letra l del principio, que se confunde con un número",
+     "La comilla, que cierra el texto antes de tiempo",
+     "La falta de espacios, que une dos palabras de SQL",
+     "Las minúsculas, porque SQL distingue los nombres"
+    ],
+    "q": "¿Qué carácter de la segunda prueba rompe la consulta?"
+   },
+   {
+    "a": [
+     "cliente",
+     "cliente()"
+    ],
+    "e": "Con un parámetro, la base de datos recibe la orden y el dato por separado.",
+    "h": "¿Cuál envía el valor aparte?",
+    "q": "¿Qué función envía el valor del usuario como parámetro y sirve de modelo? Escribe su nombre."
+   },
+   {
+    "a": [
+     "Porque es frágil y estropea búsquedas válidas como esa"
+    ],
+    "e": "Filtrar caracteres deja huecos y rompe datos reales. El parámetro resuelve la causa.",
+    "h": "Piensa en la segunda prueba y en otros casos no previstos.",
+    "o": [
+     "Porque sin él la consulta tarda mucho más tiempo",
+     "Porque lo añade el navegador, no el propio usuario",
+     "Sí basta, siempre que se borre antes de llamar a la función",
+     "Porque es frágil y estropea búsquedas válidas como esa"
+    ],
+    "q": "¿Por qué no basta con borrar ese carácter del texto?"
+   }
+  ],
+  "t": "La consulta que se dejó convencer"
+ },
+ "hilo": "Reconocer una inyección SQL, demostrarla en un laboratorio y corregirla en el código.",
+ "mira": "¿Qué diferencia la inyección clásica de la ciega?",
+ "puente": "Practica cada tipo en un laboratorio autorizado y termina por lo importante: la consulta parametrizada."
 }

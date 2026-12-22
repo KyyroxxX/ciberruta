@@ -1,5 +1,71 @@
 {
-   "hilo" : "Distinguir los tres tipos de XSS y elegir la defensa que toca en cada uno.",
-   "mira" : "¿Dónde acaba ejecutándose el código en un XSS y de quién es esa sesión?",
-   "puente" : "Localiza los tres tipos en un laboratorio y corrige cada uno según el lugar donde sale el dato."
+ "caso": {
+  "files": [
+   {
+    "name": "buscador.php",
+    "text": "1  <p>Resultados para: <?= $_GET['q'] ?></p>"
+   },
+   {
+    "name": "comentarios.php",
+    "text": "1  foreach ($comentarios as $c) {      // leídos de la base de datos\n2    echo \"<b>\" . htmlspecialchars($c['autor']) . \"</b>\";\n3    echo \"<div>\" . $c['texto'] . \"</div>\";\n4  }"
+   },
+   {
+    "name": "perfil.js",
+    "text": "1  const alias = decodeURIComponent(location.hash.slice(1));\n2  document.querySelector('#saludo').innerHTML = 'Hola, ' + alias;\n3  document.querySelector('#titulo').textContent = alias;"
+   }
+  ],
+  "intro": "Revisas el código de un foro antes de publicarlo. Tres archivos muestran texto escrito por usuarios, y hay que decir qué falla en cada uno.",
+  "q": [
+   {
+    "a": [
+     "comentarios.php",
+     "comentarios"
+    ],
+    "e": "El texto se guarda en la base de datos y afecta a todos los que abran la página.",
+    "h": "¿De dónde sale el texto en cada archivo?",
+    "q": "¿En qué archivo hay un XSS almacenado?"
+   },
+   {
+    "a": [
+     "2",
+     "linea 2"
+    ],
+    "e": "innerHTML interpreta lo que recibe; textContent lo muestra tal cual. Es un XSS de tipo DOM.",
+    "h": "Una interpreta HTML y otra escribe texto.",
+    "q": "¿Qué número de línea de perfil.js es la peligrosa?"
+   },
+   {
+    "a": [
+     "Porque lo que va detrás de # no se envía al servidor"
+    ],
+    "e": "El fragmento se queda en el navegador. En el XSS de tipo DOM no puedes contar con el log del servidor.",
+    "h": "¿Qué parte de la dirección usa location.hash?",
+    "o": [
+     "Porque los navegadores cifran siempre el JavaScript",
+     "Porque el archivo es estático y no genera registros",
+     "Porque lo que va detrás de # no se envía al servidor",
+     "Porque decodeURIComponent borra el dato al leerlo"
+    ],
+    "q": "¿Por qué el servidor no puede ver el ataque de perfil.js en su log?"
+   },
+   {
+    "a": [
+     "Usar htmlspecialchars también con el texto de la línea 3"
+    ],
+    "e": "Codificar al mostrar convierte las etiquetas en texto. Limitar la longitud o exigir sesión no quita el fallo.",
+    "h": "La línea 2 ya lo hace bien.",
+    "o": [
+     "Usar htmlspecialchars también con el texto de la línea 3",
+     "Prohibir comentarios de más de 200 caracteres de largo",
+     "Cambiar el foreach por un while para controlar mejor la salida",
+     "Mostrar los comentarios solo a usuarios que hayan entrado"
+    ],
+    "q": "¿Qué cambio arregla comentarios.php en la salida?"
+   }
+  ],
+  "t": "Tres sitios donde el texto cobra vida"
+ },
+ "hilo": "Distinguir los tres tipos de XSS y elegir la defensa que toca en cada uno.",
+ "mira": "¿Dónde acaba ejecutándose el código en un XSS y de quién es esa sesión?",
+ "puente": "Localiza los tres tipos en un laboratorio y corrige cada uno según el lugar donde sale el dato."
 }

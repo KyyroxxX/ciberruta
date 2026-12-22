@@ -1,5 +1,66 @@
 {
-   "hilo" : "Seguir una lista de comprobaciones hasta encontrar la mala configuración que da root.",
-   "mira" : "¿Qué cuatro cosas conviene mirar primero al entrar en un Linux?",
-   "puente" : "Usa esa lista en tu máquina, demuestra el fallo y arréglalo: el laboratorio comprueba las dos partes."
+ "caso": {
+  "files": [
+   {
+    "name": "privilegios.txt",
+    "text": "$ sudo -l -U soporte\n  (root) NOPASSWD: /opt/bin/reiniciar-web.sh\n  (root) /usr/bin/systemctl reload nginx\n\n$ cat /etc/crontab | tail -3\n  0 3 * * *   root    /opt/bin/copia.sh\n  */5 * * * * backup  /home/backup/sync.sh\n  30 6 * * 1  root    /usr/sbin/logrotate /etc/logrotate.conf\n\n$ ls -l /opt/bin /home/backup/sync.sh\n  -rwxr-xr-x root    root     reiniciar-web.sh\n  -rwxrwxr-x root    soporte  copia.sh\n  -rwxr-xr-x backup  backup   /home/backup/sync.sh\nUsuario soporte: grupos soporte"
+   }
+  ],
+  "intro": "Un servidor pasa a producción el lunes. Haces la revisión de privilegios: encontrar qué permitiría a un usuario normal acabar siendo root, y cómo se arregla.",
+  "q": [
+   {
+    "a": [
+     "copia.sh",
+     "/opt/bin/copia.sh"
+    ],
+    "e": "El grupo soporte tiene escritura y root lo ejecuta cada noche: quien lo edite decide qué hace root.",
+    "h": "Cruza el crontab con los permisos de grupo.",
+    "q": "¿Qué script ejecuta root y puede modificar el usuario soporte?"
+   },
+   {
+    "a": [
+     "03:00",
+     "3:00",
+     "3",
+     "las 3",
+     "3 am"
+    ],
+    "e": "0 3 * * * significa todos los días a las 03:00.",
+    "h": "El segundo campo del cron es la hora.",
+    "q": "¿A qué hora se ejecuta cada día?"
+   },
+   {
+    "a": [
+     "No, porque lo ejecuta su propio dueño, que no es root"
+    ],
+    "e": "Backup solo puede hacer que backup ejecute algo: no gana privilegios.",
+    "h": "¿Con qué usuario se ejecuta?",
+    "o": [
+     "Sí, porque también lo lanza cron y cada pocos minutos",
+     "Sí, porque está dentro de una carpeta personal",
+     "No, porque lo ejecuta su propio dueño, que no es root",
+     "No, porque nadie tiene permiso para modificarlo"
+    ],
+    "q": "¿Es sync.sh el mismo problema?"
+   },
+   {
+    "a": [
+     "Dejar copia.sh escribible solo por root (permisos 755)"
+    ],
+    "e": "Sin escritura para el grupo, root ejecuta solo lo que root ha escrito. Comprueba también que la carpeta no sea escribible.",
+    "h": "¿Qué permiso sobra exactamente?",
+    "o": [
+     "Dejar copia.sh escribible solo por root (permisos 755)",
+     "Borrar la línea del crontab hasta que haya otra solución",
+     "Quitar el NOPASSWD para que soporte escriba su contraseña",
+     "Cambiar la hora de la copia para que nadie la conozca"
+    ],
+    "q": "¿Qué arreglo quita el fallo sin perder la copia?"
+   }
+  ],
+  "t": "Tres revisiones antes de entregar el servidor"
+ },
+ "hilo": "Seguir una lista de comprobaciones hasta encontrar la mala configuración que da root.",
+ "mira": "¿Qué cuatro cosas conviene mirar primero al entrar en un Linux?",
+ "puente": "Usa esa lista en tu máquina, demuestra el fallo y arréglalo: el laboratorio comprueba las dos partes."
 }

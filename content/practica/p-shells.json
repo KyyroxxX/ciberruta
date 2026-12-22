@@ -1,5 +1,67 @@
 {
-   "hilo" : "Conseguir una consola estable en tu laboratorio y entender quién se conecta a quién.",
-   "mira" : "¿Quién inicia la conexión en una shell inversa y por qué eso esquiva muchos cortafuegos?",
-   "puente" : "Prueba los dos tipos en tu laboratorio y dibuja el sentido de cada conexión."
+ "caso": {
+  "files": [
+   {
+    "name": "conexiones-WEB-02.txt",
+    "text": "WEB-02 = 10.60.0.8 · equipo del pentester = 10.60.9.50\nHORA   ORIGEN            DESTINO           PROCESO EN WEB-02\n14:01  10.60.3.14:51022  10.60.0.8:443     nginx (www-data)\n14:03  10.60.0.8:48810   10.60.1.5:5432    php-fpm (www-data)\n14:07  10.60.0.8:39544   10.60.9.50:443    sh, hijo de php-fpm (www-data)\n14:09  10.60.0.2:50110   10.60.0.8:22      sshd (root)"
+   },
+   {
+    "name": "cortafuegos-WEB-02.txt",
+    "text": "ENTRADA  permitir 443 desde cualquiera\nENTRADA  permitir 22 desde 10.60.0.2 (administración)\nENTRADA  denegar el resto\nSALIDA   permitir todo"
+   }
+  ],
+  "intro": "Durante un pentest autorizado, el SOC te pide ayuda: ven conexiones raras en el servidor web y quieren saber cuál es la vuestra y cómo la habrían frenado.",
+  "q": [
+   {
+    "a": [
+     "14:07",
+     "14.07",
+     "1407"
+    ],
+    "e": "Es la única con 10.60.9.50, y el proceso lo confirma.",
+    "h": "Busca su IP.",
+    "q": "¿A qué hora empieza la conexión del pentester?"
+   },
+   {
+    "a": [
+     "Inversa: es WEB-02 quien inicia la conexión hacia fuera"
+    ],
+    "e": "WEB-02 es el origen. La entrada estaba bien filtrada, pero la salida no.",
+    "h": "Mira qué lado figura como origen.",
+    "o": [
+     "Directa: el pentester se conecta a un puerto de WEB-02",
+     "Inversa: es WEB-02 quien inicia la conexión hacia fuera",
+     "Directa: usa el 443, que está permitido como entrada",
+     "Ninguna: es la web consultando su base de datos"
+    ],
+    "q": "¿Es directa o inversa?"
+   },
+   {
+    "a": [
+     "sh"
+    ],
+    "e": "Una aplicación web que lanza una consola es una señal de alerta muy fiable, sea cual sea el puerto.",
+    "h": "Lee la última columna.",
+    "q": "¿Qué proceso no debería colgar nunca de php-fpm? Escribe su nombre."
+   },
+   {
+    "a": [
+     "Limitar la salida a lo necesario, como la base de datos"
+    ],
+    "e": "WEB-02 solo necesita iniciar conexiones a 10.60.1.5:5432. Dejar libre el 443 no serviría: es el que usó la shell.",
+    "h": "¿Qué salidas legítimas aparecen en la tabla?",
+    "o": [
+     "Bloquear la entrada al 443, que es el puerto que utilizó",
+     "Cerrar el 22, porque es por donde se abren las consolas",
+     "Limitar la salida a lo necesario, como la base de datos",
+     "Permitir salir solo por el 443, ya que el resto es peligroso"
+    ],
+    "q": "¿Qué cambio la habría frenado sin romper la web?"
+   }
+  ],
+  "t": "¿Quién llamó a quién?"
+ },
+ "hilo": "Conseguir una consola estable en tu laboratorio y entender quién se conecta a quién.",
+ "mira": "¿Quién inicia la conexión en una shell inversa y por qué eso esquiva muchos cortafuegos?",
+ "puente": "Prueba los dos tipos en tu laboratorio y dibuja el sentido de cada conexión."
 }

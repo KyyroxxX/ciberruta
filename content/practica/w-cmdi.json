@@ -1,5 +1,67 @@
 {
-   "hilo" : "Reconocer código que pasa datos del usuario al sistema y reescribirlo sin peligro.",
-   "mira" : "¿Qué hace que un dato pase a ser una orden?",
-   "puente" : "Resuélvelo en un laboratorio y sustituye la llamada por una que no use la consola."
+ "caso": {
+  "files": [
+   {
+    "name": "comprobar.py",
+    "text": " 1  # versión A\n 2  def comprobar_a(equipo):\n 3      return os.system(\"ping -c 1 \" + equipo)\n 4\n 5  # versión B\n 6  def comprobar_b(equipo):\n 7      return subprocess.run([\"ping\", \"-c\", \"1\", equipo])\n 8\n 9  # versión C\n10  def comprobar_c(equipo):\n11      ip = ipaddress.ip_address(equipo)   # error si no es una IP\n12      return subprocess.run([\"ping\", \"-c\", \"1\", str(ip)])"
+   },
+   {
+    "name": "requisitos.txt",
+    "text": "La herramienta solo recibe direcciones IP.\nLa usa el equipo de soporte desde una web interna.\nEl proceso corre como root."
+   }
+  ],
+  "intro": "Revisas una herramienta interna que comprueba si un equipo responde. Hay tres versiones de la misma función y debes elegir cuál se publica.",
+  "q": [
+   {
+    "a": [
+     "A",
+     "versión A"
+    ],
+    "e": "os.system entrega el texto a la consola, que da significado especial a ciertos caracteres.",
+    "h": "¿Cuál pasa una sola cadena a la consola?",
+    "q": "¿Qué versión permite que el texto del usuario se interprete como orden? Escribe su letra."
+   },
+   {
+    "a": [
+     "Pasa los argumentos por separado, sin usar la consola"
+    ],
+    "e": "Cada elemento de la lista es un argumento. Lo que escriba el usuario será siempre un dato para ping.",
+    "h": "Fíjate en los corchetes.",
+    "o": [
+     "Ejecuta ping con menos permisos que la versión anterior",
+     "Pasa los argumentos por separado, sin usar la consola",
+     "Cifra el nombre del equipo antes de llamar al programa",
+     "Comprueba que el equipo exista antes de hacer el ping"
+    ],
+    "q": "¿Qué cambia en la versión B?"
+   },
+   {
+    "a": [
+     "C",
+     "versión C"
+    ],
+    "e": "No usa la consola y además solo acepta lo que la herramienta necesita: una IP válida.",
+    "h": "Lee el primer requisito.",
+    "q": "¿Qué versión publicas? Escribe su letra."
+   },
+   {
+    "a": [
+     "Que el proceso no corra como root, sino con otro usuario"
+    ],
+    "e": "Es la segunda capa: con pocos permisos, el siguiente error hace mucho menos daño.",
+    "h": "Si aparece otro fallo, ¿hasta dónde llegaría?",
+    "o": [
+     "Nada, porque la web es interna y solo la usa soporte",
+     "Pasarla a internet para que tenga más supervisión",
+     "Aumentar a cuatro el número de pings por seguridad",
+     "Que el proceso no corra como root, sino con otro usuario"
+    ],
+    "q": "¿Qué más cambiarías según los requisitos?"
+   }
+  ],
+  "t": "Cuando un dato se convierte en orden"
+ },
+ "hilo": "Reconocer código que pasa datos del usuario al sistema y reescribirlo sin peligro.",
+ "mira": "¿Qué hace que un dato pase a ser una orden?",
+ "puente": "Resuélvelo en un laboratorio y sustituye la llamada por una que no use la consola."
 }

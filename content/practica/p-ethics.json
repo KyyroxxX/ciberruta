@@ -1,5 +1,67 @@
 {
-   "hilo" : "Decidir, ante cualquier encargo, qué puedes tocar, qué no y qué papel necesitas firmado antes de empezar.",
-   "mira" : "¿Qué diferencia legalmente un pentest de un delito, aunque la técnica sea la misma?",
-   "puente" : "Coge esa diferencia y conviértela en papel: tu propio documento de alcance y reglas para un encargo inventado."
+ "caso": {
+  "files": [
+   {
+    "name": "autorizacion.txt",
+    "text": "AUTORIZACIÓN DE PRUEBAS · Hotel Brisa S.L. · firmada 12/05/2026\nFirma: Marta Rovira, directora general\nIncluido:   reservas.hotelbrisa.example (203.0.113.20)\n            red de oficina 10.20.0.0/24\nExcluido:   10.20.0.15 (control de puertas)\n            denegación de servicio, ingeniería social\nHorario:    18 a 22/05/2026, de 22:00 a 06:00\nAvisar a:   Iván Soler, sistemas, 24 h\nDatos:      si aparecen datos personales, parar y avisar"
+   },
+   {
+    "name": "dudas-del-equipo.txt",
+    "text": "1. pagos.hotelbrisa.example está en 198.51.100.8, alojado\n   por PagoFácil. ¿Lo probamos? Enlaza desde reservas.\n2. Iván dice por teléfono: «probad también la 10.21.0.0/24».\n3. ¿Podemos adelantar el escaneo a las 20:30 del día 18?\n4. 10.20.0.40 es una impresora. ¿Entra?"
+   }
+  ],
+  "intro": "Trabajas en una consultora y mañana empiezas un pentest para Hotel Brisa. Tu jefa te pide que repases la autorización firmada y las dudas del equipo antes de tocar nada.",
+  "q": [
+   {
+    "a": [
+     "10.20.0.15"
+    ],
+    "e": "Está dentro del rango incluido, pero excluida de forma expresa: la exclusión manda. Un fallo ahí podría dejar puertas bloqueadas.",
+    "h": "Mira el apartado de exclusiones.",
+    "q": "¿Qué IP de la red de oficina no puedes tocar?"
+   },
+   {
+    "a": [
+     "4",
+     "duda 4",
+     "la 4"
+    ],
+    "e": "10.20.0.40 está en 10.20.0.0/24 y no figura entre las exclusiones. Aun así, con impresoras conviene ir con cuidado.",
+    "h": "Comprueba dirección y horario de cada una.",
+    "q": "¿Cuál de las cuatro dudas puedes responder «sí» con el papel tal como está? Escribe su número."
+   },
+   {
+    "a": [
+     "No tocarlo: falta en el alcance y el servidor es de un tercero"
+    ],
+    "e": "Hotel Brisa no puede autorizar por su cuenta pruebas contra sistemas de PagoFácil. Hace falta ampliar el alcance y el permiso del proveedor.",
+    "h": "¿Quién es el dueño de la máquina que recibiría las pruebas?",
+    "o": [
+     "Probarlo, porque el dominio pertenece al cliente que ha firmado",
+     "No tocarlo: falta en el alcance y el servidor es de un tercero",
+     "Probarlo solo de forma suave, porque reservas enlaza con él",
+     "Probarlo y contarlo después en el informe como un extra"
+    ],
+    "q": "¿Qué haces con pagos.hotelbrisa.example?"
+   },
+   {
+    "a": [
+     "Que hace falta una ampliación escrita y firmada por quien autoriza"
+    ],
+    "e": "Iván es el contacto para avisos, no quien autoriza. Una ampliación por escrito os protege a todos.",
+    "h": "¿Quién firmó el documento y qué papel tiene Iván en él?",
+    "o": [
+     "Que sí, porque es el contacto técnico y está disponible 24 h",
+     "Que sí, si repite la petición delante de otro compañero",
+     "Que no se puede ampliar un pentest cuando ya está firmado",
+     "Que hace falta una ampliación escrita y firmada por quien autoriza"
+    ],
+    "q": "Iván pide por teléfono añadir la 10.21.0.0/24. ¿Qué respondes?"
+   }
+  ],
+  "t": "El encargo que se queda corto"
+ },
+ "hilo": "Decidir, ante cualquier encargo, qué puedes tocar, qué no y qué papel necesitas firmado antes de empezar.",
+ "mira": "¿Qué diferencia legalmente un pentest de un delito, aunque la técnica sea la misma?",
+ "puente": "Ya has visto lo que pasa cuando el papel se queda corto; escribe ahora el tuyo para un encargo inventado, sin esos huecos."
 }

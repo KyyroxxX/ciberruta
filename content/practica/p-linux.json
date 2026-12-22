@@ -1,5 +1,59 @@
 {
-   "hilo" : "Leer permisos, procesos y puertos de un Linux y señalar qué está mal puesto.",
-   "mira" : "¿Qué cambia cuando un archivo tiene el bit SUID y su dueño es root?",
-   "puente" : "Busca en tu máquina lo que has visto en el vídeo y añade lo que falta para la foto completa: procesos y puertos."
+ "caso": {
+  "files": [
+   {
+    "name": "permisos.txt",
+    "text": "-rwsr-xr-x 1 root   root    59976 /usr/bin/passwd\n-rwsr-xr-x 1 root   root    16712 /opt/tools/copia-web\n-rw-r----- 1 root   shadow   1422 /etc/shadow\n-rw-r--r-- 1 root   root     2210 /etc/passwd\n-rwxrwxrwx 1 root   root      318 /opt/tools/rotar.sh"
+   },
+   {
+    "name": "procesos-y-puertos.txt",
+    "text": "USER      PID  COMMAND\nroot      802  /usr/sbin/sshd -D\nwww-data  911  nginx: worker process\nroot      934  /usr/bin/python3 /opt/panel/app.py\npostgres  960  /usr/lib/postgresql/16/bin/postgres\n\nLISTEN  0.0.0.0:22      pid=802\nLISTEN  0.0.0.0:443     nginx\nLISTEN  0.0.0.0:8000    pid=934\nLISTEN  127.0.0.1:5432  pid=960"
+   }
+  ],
+  "intro": "En una auditoría autorizada te dan acceso de solo lectura a un servidor. Reúnes permisos, procesos y puertos para señalar qué está mal puesto.",
+  "q": [
+   {
+    "a": [
+     "/opt/tools/rotar.sh"
+    ],
+    "e": "rwx para «otros» deja que cualquiera lo cambie. Si lo ejecuta root, el riesgo es máximo.",
+    "h": "Mira el último grupo de tres permisos.",
+    "q": "¿Qué archivo puede modificar cualquier usuario del sistema? Escribe su ruta completa."
+   },
+   {
+    "a": [
+     "/opt/tools/copia-web"
+    ],
+    "e": "passwd lleva SUID de fábrica. Un programa casero en /opt con SUID de root hay que justificarlo o quitarle el bit.",
+    "h": "Uno de los dos lo necesita para cambiar contraseñas.",
+    "q": "Dos programas tienen SUID de root. ¿Cuál no es propio del sistema y merece revisión? Escribe su ruta completa."
+   },
+   {
+    "a": [
+     "8000"
+    ],
+    "e": "El 8000 es del PID 934, el panel en Python, que se ejecuta como root: un fallo en él entrega la máquina.",
+    "h": "Cruza el PID del puerto con el usuario del proceso.",
+    "q": "Según la lista de procesos, ¿qué puerto ofrece a toda la red una aplicación que corre como root sin ser SSH?"
+   },
+   {
+    "a": [
+     "PostgreSQL, con usuario propio y escuchando solo en local"
+    ],
+    "e": "127.0.0.1 solo admite conexiones de la propia máquina, y corre con un usuario sin privilegios.",
+    "h": "Fíjate en la dirección en la que escucha cada uno.",
+    "o": [
+     "El panel de Python, porque usa un puerto por encima de 1024",
+     "PostgreSQL, con usuario propio y escuchando solo en local",
+     "El script rotar.sh, porque su dueño es root y no otro usuario",
+     "copia-web, porque los demás solo pueden leerlo y ejecutarlo"
+    ],
+    "q": "¿Qué servicio está ya bien limitado y puedes dejar para el final?"
+   }
+  ],
+  "t": "La foto de un Linux descuidado"
+ },
+ "hilo": "Leer permisos, procesos y puertos de un Linux y señalar qué está mal puesto.",
+ "mira": "¿Qué cambia cuando un archivo tiene el bit SUID y su dueño es root?",
+ "puente": "Haz la misma foto en tu máquina: permisos, procesos y puertos, y señala qué cambiarías."
 }

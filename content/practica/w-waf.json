@@ -1,5 +1,71 @@
 {
-   "hilo" : "Poner cabeceras de seguridad y un WAF sabiendo qué para cada uno y qué no.",
-   "mira" : "¿Qué ataque pararía una CSP y cuál un WAF?",
-   "puente" : "Configura las cabeceras en tu servidor: el laboratorio comprueba que están bien."
+ "caso": {
+  "files": [
+   {
+    "name": "respuesta.txt",
+    "text": "HTTP/1.1 200 OK\nServer: nginx/1.24.0\nStrict-Transport-Security: max-age=31536000\nContent-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'\nX-Content-Type-Options: nosniff\nSet-Cookie: sid=4a9; Secure; HttpOnly; SameSite=Lax"
+   },
+   {
+    "name": "waf.csv",
+    "text": "hora,regla,ruta,accion\n08:12,inyeccion SQL,/buscar,bloqueado\n08:15,inyeccion SQL,/buscar,bloqueado\n09:40,inyeccion SQL,/blog/curso-select-from-sql,bloqueado\n10:05,-,/facturas/888 (de otro cliente),permitido"
+   },
+   {
+    "name": "aviso-soporte.txt",
+    "text": "09:52  Un lector no puede abrir el artículo «Curso: SELECT y FROM»"
+   }
+  ],
+  "intro": "El cliente dice que su web «ya tiene cabeceras y WAF». Compruebas la respuesta y el registro del WAF para decir qué cubren de verdad.",
+  "q": [
+   {
+    "a": [
+     "unsafe-inline",
+     "script-src unsafe-inline",
+     "script-src self unsafe-inline"
+    ],
+    "e": "Permite los scripts escritos dentro de la página, que es justo lo que inyecta un XSS.",
+    "h": "Está en script-src.",
+    "q": "¿Qué valor de la CSP le quita casi toda su utilidad frente a XSS?"
+   },
+   {
+    "a": [
+     "Server"
+    ],
+    "e": "No es un fallo por sí misma, pero facilita buscar fallos conocidos. Se puede reducir.",
+    "h": "No protege nada: informa.",
+    "q": "¿Qué cabecera revela la versión del servidor?"
+   },
+   {
+    "a": [
+     "Un falso positivo: el WAF cortó un artículo legítimo"
+    ],
+    "e": "El WAF compara patrones y el título los contiene. Se ajusta con una excepción para esa ruta, no apagando la regla.",
+    "h": "Cruza la hora y la ruta con el aviso de soporte.",
+    "o": [
+     "Un ataque bloqueado contra el buscador de la web",
+     "Un ataque que consiguió pasar y dejó caído el blog",
+     "Un falso positivo: el WAF cortó un artículo legítimo",
+     "Un fallo de la CSP, que no dejó cargar el artículo"
+    ],
+    "q": "¿Qué ocurrió a las 09:40?"
+   },
+   {
+    "a": [
+     "Comprobar en la aplicación de quién es cada factura"
+    ],
+    "e": "Es control de acceso roto. Ni cabeceras ni WAF saben a quién pertenece un dato: eso lo decide el código.",
+    "h": "Para el WAF era una petición totalmente normal.",
+    "o": [
+     "Subir la sensibilidad del WAF al nivel más estricto",
+     "Añadir la cabecera X-Frame-Options con el valor DENY",
+     "Aumentar el max-age de Strict-Transport-Security",
+     "Comprobar en la aplicación de quién es cada factura"
+    ],
+    "q": "¿Qué arreglaría la petición de las 10:05?"
+   }
+  ],
+  "t": "Cabeceras puestas a medias"
+ },
+ "hilo": "Poner cabeceras de seguridad y un WAF sabiendo qué para cada uno y qué no.",
+ "mira": "¿Qué ataque pararía una CSP y cuál un WAF?",
+ "puente": "Configura las cabeceras en tu servidor: el laboratorio comprueba que están bien."
 }

@@ -1,5 +1,66 @@
 {
-   "hilo" : "Revisar una subida de archivos y cerrar sus agujeros.",
-   "mira" : "¿Por qué no basta con mirar la extensión?",
-   "puente" : "Prueba las mismas comprobaciones en un laboratorio y escribe las reglas que pondrías tú."
+ "caso": {
+  "files": [
+   {
+    "name": "subir.php",
+    "text": "1  $f = $_FILES['foto'];\n2  if ($f['type'] !== 'image/png' && $f['type'] !== 'image/jpeg') {\n3    exit('Solo imágenes');\n4  }\n5  move_uploaded_file($f['tmp_name'], 'public/fotos/' . $f['name']);"
+   },
+   {
+    "name": "carpeta-fotos.txt",
+    "text": "NOMBRE         TIPO DECLARADO   CONTENIDO REAL\nana.png        image/png        imagen PNG\nplaya.jpg      image/jpeg       imagen JPEG\nperfil.php     image/png        texto con código PHP\nlogo.png       image/png        imagen PNG\nNota del servidor: ejecuta los .php de cualquier carpeta de public/"
+   }
+  ],
+  "intro": "Revisas la subida de fotos de una aplicación. Tienes el código y los archivos que ha aceptado en el entorno de pruebas.",
+  "q": [
+   {
+    "a": [
+     "perfil.php"
+    ],
+    "e": "Dice ser PNG, pero es código, y está en una carpeta donde el servidor lo ejecutaría.",
+    "h": "Compara el tipo declarado con el contenido real.",
+    "q": "¿Qué archivo no debería haberse aceptado?"
+   },
+   {
+    "a": [
+     "Porque ese tipo lo declara quien envía el archivo"
+    ],
+    "e": "Es un dato del cliente, así que se puede cambiar. Hay que examinar el contenido en el servidor.",
+    "h": "¿Quién rellena $f['type']?",
+    "o": [
+     "Porque compara con dos tipos y solo debería mirar uno",
+     "Porque ese tipo lo declara quien envía el archivo",
+     "Porque image/png también incluye los archivos de texto",
+     "Porque la comprobación se hace después de guardarlo"
+    ],
+    "q": "¿Por qué lo dejó pasar la línea 2?"
+   },
+   {
+    "a": [
+     "5",
+     "linea 5"
+    ],
+    "e": "El nombre y la extensión los decide el usuario. Lo correcto es generar uno propio con la extensión que tú asignes.",
+    "h": "Busca $f['name'].",
+    "q": "¿En qué línea se usa además el nombre elegido por el usuario?"
+   },
+   {
+    "a": [
+     "Guardar las fotos en una carpeta donde no se ejecute nada"
+    ],
+    "e": "Aunque se cuele un archivo, no se ejecuta. Después se añaden la validación del contenido y el nombre propio.",
+    "h": "¿Qué convierte un archivo mal subido en un desastre?",
+    "o": [
+     "Limitar el tamaño de las fotos a dos megas por usuario",
+     "Pedir en el formulario que solo se elijan imágenes",
+     "Avisar a los usuarios de que no suban otros archivos",
+     "Guardar las fotos en una carpeta donde no se ejecute nada"
+    ],
+    "q": "Solo puedes hacer hoy un cambio. ¿Cuál quita más riesgo?"
+   }
+  ],
+  "t": "Fotos de perfil que no son fotos"
+ },
+ "hilo": "Revisar una subida de archivos y cerrar sus agujeros.",
+ "mira": "¿Por qué no basta con mirar la extensión?",
+ "puente": "Prueba las mismas comprobaciones en un laboratorio y escribe las reglas que pondrías tú."
 }

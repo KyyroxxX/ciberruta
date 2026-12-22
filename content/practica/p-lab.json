@@ -1,5 +1,68 @@
 {
-   "hilo" : "Tener un laboratorio aislado donde atacar sin riesgo para nadie.",
-   "mira" : "¿Qué modo de red usa el vídeo y qué pasaría si eligiera otro?",
-   "puente" : "Monta el mismo entorno y demuestra que está aislado: es donde harás todas las prácticas que vienen."
+ "caso": {
+  "files": [
+   {
+    "name": "maquinas.txt",
+    "text": "MÁQUINA      ADAPTADOR 1              ADAPTADOR 2\nkali         Red interna «lab»        NAT\nvictima-1    Red interna «lab»        (desactivado)\nvictima-2    Red interna «lab»        Adaptador puente\nwin-prueba   Red interna «Lab2»       (desactivado)"
+   },
+   {
+    "name": "pruebas.txt",
+    "text": "Router de casa: 192.168.1.1   Red «lab»: 10.99.0.0/24\ndesde victima-1:  ping 10.99.0.10 (kali)    -> responde\ndesde victima-1:  ping 192.168.1.1          -> inaccesible\ndesde victima-2:  ping 192.168.1.1          -> responde\ndesde win-prueba: ping 10.99.0.10 (kali)    -> inaccesible\nInstantáneas: kali «limpia», victima-1 «limpia»"
+   }
+  ],
+  "intro": "Un compañero te enseña su laboratorio y dice que está aislado. Antes de encender una máquina vulnerable, revisas su configuración y sus pruebas.",
+  "q": [
+   {
+    "a": [
+     "victima-2",
+     "victima 2"
+    ],
+    "e": "Su segundo adaptador está en puente, así que es un equipo más de la red doméstica. El ping al router lo confirma.",
+    "h": "Busca quién llega al router.",
+    "q": "¿Qué máquina vulnerable está expuesta a la red de casa?"
+   },
+   {
+    "a": [
+     "2",
+     "adaptador 2",
+     "el 2"
+    ],
+    "e": "Quitando el puente se queda solo con la red interna «lab».",
+    "h": "La red interna sí la necesita.",
+    "q": "¿Qué adaptador hay que desactivar para aislarla? Escribe solo el número."
+   },
+   {
+    "a": [
+     "Está en otra red interna, porque el nombre no coincide"
+    ],
+    "e": "«lab» y «Lab2» son dos redes internas distintas, como dos switches sin cable entre ellos.",
+    "h": "Compara letra a letra el nombre de la red.",
+    "o": [
+     "Está en otra red interna, porque el nombre no coincide",
+     "Le falta un adaptador NAT para poder hablar con kali",
+     "Kali bloquea a Windows mientras no se instale un agente",
+     "Necesita estar en puente, como la otra máquina víctima"
+    ],
+    "q": "¿Por qué win-prueba no llega a kali?"
+   },
+   {
+    "a": [
+     "Usarlo solo para actualizar y desconectarlo al practicar"
+    ],
+    "e": "NAT deja salir. Un objetivo mal escrito en Kali podría acabar fuera del laboratorio; sin salida, ese error no hace daño.",
+    "h": "¿NAT permite que la máquina salga a internet?",
+    "o": [
+     "Cambiar el NAT por un puente, para que tenga una IP propia",
+     "Añadir NAT también a las víctimas, para que todas sean iguales",
+     "Dejarlo siempre conectado, porque NAT impide cualquier salida",
+     "Usarlo solo para actualizar y desconectarlo al practicar"
+    ],
+    "q": "Kali tiene NAT además de la red interna. ¿Qué es lo más prudente al hacer las prácticas?"
+   }
+  ],
+  "t": "¿Está aislado de verdad?"
+ },
+ "hilo": "Tener un laboratorio aislado donde atacar sin riesgo para nadie.",
+ "mira": "¿Qué modo de red usa el vídeo y qué pasaría si eligiera otro?",
+ "puente": "Monta el mismo entorno y demuestra que está aislado: es donde harás todas las prácticas que vienen."
 }
