@@ -5,7 +5,6 @@ import { icon } from '../icons.js';
 import { md } from '../md.js';
 import { pageH, runAI, copyPromptBtn, aiStatus } from '../ui.js';
 import { todayPlan, percent, nextStep, currentStage, spec, dueCards, weekStats, routeSteps, isDone, progressSummary, marketContext } from '../core.js';
-import { DAILY_RULES } from '../../data/specialties.js';
 
 function greeting() { const h = new Date().getHours(); return h < 6 ? 'Buenas noches' : h < 13 ? 'Buenos días' : h < 21 ? 'Buenas tardes' : 'Buenas noches'; }
 
@@ -22,21 +21,20 @@ export function render(root) {
   const first = plan.find(p => !p.done && p.kind !== 'out') || main;
   root.innerHTML = `
   ${pageH(`${greeting()}${s.profile.name ? ', ' + esc(s.profile.name) : ''}`, `Tu ruta: <b>${esc(spec().t)}</b> · etapa <b>${esc(stage.t)}</b>`, fmtToday())}
-  ${s.profile.q?.completado ? '' : `<div class="card flat row" style="margin-bottom:18px"><div style="flex:1"><b>Personaliza tu mentor</b><div class="muted sm">Responde unas preguntas (2 min) y el plan, el salto de lo que ya sabes y la IA se adaptan a ti.</div></div><a class="btn primary" href="#/perfil">Personalizar ${icon('arrow', 16)}</a></div>`}
+  ${s.profile.q?.completado ? '' : `<div class="card flat row" style="margin-bottom:18px"><div style="flex:1"><b>Personaliza tu ruta</b><div class="muted sm">2 minutos de preguntas.</div></div><a class="btn primary" href="#/perfil">Personalizar ${icon('arrow', 16)}</a></div>`}
   <div class="home-grid"><div class="main-col">
   <section class="today">
     <div class="row"><div class="eyebrow" style="margin:0">Tu plan de hoy</div><span class="sp"></span><span class="pill">${icon('clock', 13)} ~${total} min</span></div>
     <h1 style="margin-top:8px">${main && main.kind === 'focus' ? esc(main.t) : 'Ruta completada'}</h1>
-    <p class="muted" style="margin-top:6px">${main && main.kind === 'focus' ? esc(main.why) : 'Has terminado todos los pasos de tu ruta. Revisa Mercado y elige tu siguiente objetivo.'}</p>
+    <p class="muted" style="margin-top:6px">${main && main.kind === 'focus' ? esc(main.why) : 'Elige tu siguiente objetivo en Mercado.'}</p>
     <div style="margin:18px 0 6px">${plan.map((p, i) => `
       <a class="task" href="${p.href}" style="color:inherit;text-decoration:none">
         <span class="n">${i + 1}</span>
-        <span class="t"><b>${esc(p.t)}</b><span>${p.mins ? p.mins + ' min · ' : ''}${esc(p.why || '')}${p.note ? ' ' + esc(p.note) : ''}</span></span>
+        <span class="t"><b>${esc(p.t)}</b><span>${p.mins ? p.mins + ' min' : ''}${p.note ? ' · ' + esc(p.note) : ''}</span></span>
         ${icon('arrow', 16)}
       </a>`).join('')}</div>
     <div class="row" style="margin-top:14px">
-      ${first ? `<a class="btn primary lg" href="${first.href}">${first.kind === 'warm' ? 'Empezar con el repaso' : (s.progress[first.id] ? 'Continuar' : 'Empezar')} ${icon('arrow', 18)}</a>` : ''}<button class="btn" id="more">Quiero estudiar más hoy (+1 h)</button>
-      <span class="xs faint">${esc(DAILY_RULES.output)}</span>
+      ${first ? `<a class="btn primary lg" href="${first.href}">${first.kind === 'warm' ? 'Empezar con el repaso' : (s.progress[first.id] ? 'Continuar' : 'Empezar')} ${icon('arrow', 18)}</a>` : ''}<button class="btn" id="more">+1 h</button>
     </div>
   </section></div>
 
@@ -60,7 +58,7 @@ export function render(root) {
 
   <div class="card" style="margin-top:28px">
     <div class="card-h"><h2>Revisión del mentor</h2>${aiStatus()}</div>
-    <p class="muted sm">Una vez por semana: valora tu avance, ajusta tus prioridades y tiene en cuenta las novedades del sector guardadas en la app.${ai.canWebSearch() ? ' Con tu clave de Claude puede además buscar en la web.' : ''}</p>
+    <p class="muted sm">Una vez por semana: avance, prioridades y novedades.</p>
     <div id="mentorOut">${s.mentor ? `<div class="xs faint" style="margin-bottom:8px">Última revisión: ${fmtDate(s.mentor.date)}</div>` : ''}</div>
     <div class="row" style="margin-top:12px">
       <button class="btn primary" id="mentorGo">${s.mentor ? 'Nueva revisión' : 'Hacer mi revisión'}</button>

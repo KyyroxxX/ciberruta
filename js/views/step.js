@@ -3,7 +3,8 @@ import * as ai from '../ai.js';
 import { $, $$, esc, today, toast } from '../util.js';
 import { icon } from '../icons.js';
 import { md, fillTemplate } from '../md.js';
-import { pageH, resLink, runAI, copyPromptBtn, aiStatus } from '../ui.js';
+import { pageH, resLink, runAI, copyPromptBtn, aiStatus, videoCard, mountVideos } from '../ui.js';
+import { videosFor } from '../../data/videos.js';
 import { modById } from '../../data/course.js';
 import { ensureContent, regenerate } from '../curriculum.js';
 import { allCards, nextStep } from '../core.js';
@@ -27,7 +28,7 @@ export async function render(root, [id]) {
     root.innerHTML = `
     <a class="btn ghost sm" href="#/ruta" style="margin:-8px 0 14px -10px">${icon('back', 15)} Ruta</a>
     ${pageH(st.t, esc(st.why), `${mod.t} · ${st.min} min`)}
-    ${p.done ? '' : '<div class="row" style="margin:-8px 0 14px"><button class="btn ghost sm" id="skip">Ya lo domino: marcar como hecho</button></div>'}
+    ${p.done ? '' : '<div class="row" style="margin:-8px 0 14px"><button class="btn ghost sm" id="skip">Ya lo domino</button></div>'}
     <nav class="phases">${PH.map((n, i) => `<a data-p="${i}" class="${i === ph ? 'on' : i < ph || p.done ? 'done' : ''}"><i>${i < ph || p.done ? icon('check', 14) : i + 1}</i><span>${n}</span></a>`).join('')}</nav>
     <div class="card" id="phase"></div>
     <div class="row" style="margin-top:18px">
@@ -55,9 +56,9 @@ const PHASES = [
     const cards = store.get().progress[id].warm.map(i => pool.find(c => c.id === i)).filter(Boolean);
     const run = () => {
       const pp = store.get().progress[id], i = pp.warmI || 0;
-      if (!cards.length) { box.innerHTML = `<div class="step-h"><span class="step-ic">${icon('flame', 22)}</span><div><h2>Calentamiento</h2><p class="muted">Es tu primer paso: todavía no hay nada que recordar. Sigue con «Aprender».</p></div></div>`; return; }
-      if (i >= cards.length) { box.innerHTML = `<div class="step-h"><span class="step-ic">${icon('check', 22)}</span><div><h2>¡Cerebro calentado!</h2><p class="muted">Has recordado ${pp.warmOk || 0} de ${cards.length}. Pasa a «Aprender».</p></div></div>`; return; }
-      box.innerHTML = `<div class="step-h"><span class="step-ic">${icon('flame', 22)}</span><div><h2>Calienta antes de empezar</h2><p class="muted">Recuerda lo que ya viste. Responder con esfuerzo es lo que lo fija.</p></div></div>
+      if (!cards.length) { box.innerHTML = `<div class="step-h"><span class="step-ic">${icon('flame', 22)}</span><div><h2>Nada que repasar aún</h2><p class="muted">Pasa a «Aprender».</p></div></div>`; return; }
+      if (i >= cards.length) { box.innerHTML = `<div class="step-h"><span class="step-ic">${icon('check', 22)}</span><div><h2>¡Cerebro calentado!</h2><p class="muted">${pp.warmOk || 0} de ${cards.length}. Pasa a «Aprender».</p></div></div>`; return; }
+      box.innerHTML = `<div class="step-h"><span class="step-ic">${icon('flame', 22)}</span><div><h2>Calienta</h2></div></div>
         <div class="dots">${cards.map((_, k) => `<i class="${k < i ? 'd' : k === i ? 'n' : ''}"></i>`).join('')}</div><div id="wq"></div>`;
       ask($('#wq', box), cards[i], { pool, cont: i + 1 >= cards.length ? 'Terminar' : 'Siguiente', onDone: ({ ok }) => { save(id, { warmI: i + 1, warmOk: (pp.warmOk || 0) + (ok ? 1 : 0) }); run(); } });
     };
@@ -66,28 +67,31 @@ const PHASES = [
   /* 1 Aprender */
   (box, st, p, id, index) => {
     const libs = (st.lib || []).map(l => index.find(x => x.id === l)).filter(Boolean);
-    box.innerHTML = `<h2>Aprende lo justo</h2><p class="muted">Lee solo esto. No hace falta más para el siguiente paso.</p>
+    const vids = videosFor(id);
+    box.innerHTML = `<h2>${vids.length ? 'Míralo' : 'Lo justo'}</h2>
+    ${vids.length ? `<div class="vids">${vids.map(videoCard).join('')}</div>` : ''}
     ${st.lesson ? `<div style="margin:14px 0">${md(st.lesson)}</div>` : ''}
-    ${st.fallback ? `<div class="callout warn sm" style="margin:14px 0">Esta sesión es la versión básica sin IA. ${ai.hasAI() ? '<button class="btn sm primary" id="regen" style="margin-left:8px">Generar lección completa con IA</button>' : 'Conecta una IA en <a href="#/ajustes">Ajustes</a> para recibir lección, ejercicios y tarjetas a medida.'}</div>` : ''}
-    ${st.res.length ? `<h3 style="margin:18px 0 4px">Recursos reales (externos)</h3>${st.res.map(r => resLinkSafe(r)).join('')}<div class="xs faint" style="margin-top:8px">Los planes gratuitos cambian: si algo pide pago, avísalo en la sección Mercado y busca alternativa.</div>` : ''}
-    ${libs.length ? `<h3 style="margin:18px 0 4px">En tu biblioteca</h3>${libs.map(l => `<a class="res" href="#/biblioteca/${l.id}"><div class="t"><b>${esc(l.title)}</b><span>Nota de referencia</span></div>${icon('arrow', 16)}</a>`).join('')}` : ''}
-    ${!st.res.length && !libs.length && !st.lesson ? '<div class="callout">Este paso es práctico: pasa a «Predecir».</div>' : ''}`;
+    ${st.fallback ? `<div class="callout warn sm" style="margin:14px 0">Versión básica, sin IA. ${ai.hasAI() ? '<button class="btn sm primary" id="regen" style="margin-left:8px">Generar con IA</button>' : '<a href="#/ajustes">Conectar una IA</a>'}</div>` : ''}
+    ${st.res.length ? (vids.length || st.lesson ? `<details class="more"><summary>Para ampliar (${st.res.length})</summary>${st.res.map(r => resLinkSafe(r)).join('')}</details>` : st.res.map(r => resLinkSafe(r)).join('')) : ''}
+    ${libs.length ? `<h3 style="margin:18px 0 4px">Chuleta</h3>${libs.map(l => `<a class="res" href="#/biblioteca/${l.id}"><div class="t"><b>${esc(l.title)}</b><span>Nota de referencia</span></div>${icon('arrow', 16)}</a>`).join('')}` : ''}
+    ${!st.res.length && !libs.length && !st.lesson && !vids.length ? '<div class="callout">Paso práctico: pasa a «Predecir».</div>' : ''}`;
+    mountVideos(box);
     $('#regen', box)?.addEventListener('click', async e => { e.target.disabled = true; e.target.textContent = 'Generando…'; await regenerate(id); location.reload(); });
   },
   /* 2 Predecir */
   (box, st, p, id) => {
-    box.innerHTML = `<h2>Predice antes de hacer</h2><div class="callout">${esc(st.predict)}</div>
-    <label class="f" for="pr">Tu predicción (no pasa nada por fallar: el error es lo que enseña)</label><textarea id="pr" placeholder="Escribe aquí…">${esc(p.predict)}</textarea>`;
+    box.innerHTML = `<h2>Predice</h2><div class="callout">${esc(st.predict)}</div>
+    <label class="f" for="pr">Tu predicción (fallar aquí enseña)</label><textarea id="pr" placeholder="Escribe aquí…">${esc(p.predict)}</textarea>`;
     $('#pr', box).addEventListener('input', e => save(id, { predict: e.target.value }));
   },
   /* 3 Hacer */
   (box, st, p, id) => {
-    box.innerHTML = `<h2>Ahora hazlo tú</h2><p class="muted">Hazlo en el recurso real; aquí llevas la cuenta.</p>
+    box.innerHTML = `<h2>Hazlo tú</h2>
     <ol style="padding-left:1.2em;margin:12px 0">${st.do.map(d => `<li style="margin:6px 0">${md(d).replace(/^<div class="md">|<\/div>$/g, '').replace(/^<p>|<\/p>$/g, '')}</li>`).join('')}</ol>
     ${st.res.map(resLinkSafe).join('')}
     <h3 style="margin:22px 0 4px">Compruébalo</h3>
     ${st.check.map((c, i) => `<label class="check"><input type="checkbox" data-i="${i}" ${p.checks[i] ? 'checked' : ''}><span>${esc(c)}</span></label>`).join('')}
-    <div style="margin-top:18px"><button class="btn" id="hint">${icon('spark', 16)} Pídele una pista al mentor</button> ${aiStatus()}</div><div id="hintOut" style="margin-top:12px"></div>`;
+    <div style="margin-top:18px"><button class="btn" id="hint">${icon('spark', 16)} Pista</button> ${aiStatus()}</div><div id="hintOut" style="margin-top:12px"></div>`;
     $$('input[type=checkbox]', box).forEach(c => c.addEventListener('change', () => { const a = [...store.get().progress[id].checks]; a[+c.dataset.i] = c.checked; save(id, { checks: a }); }));
     $('#hint', box).addEventListener('click', () => {
       const n = (store.get().progress[id].hints || 0) + 1; save(id, { hints: n });
@@ -97,9 +101,9 @@ const PHASES = [
   },
   /* 4 Explicar */
   (box, st, p, id) => {
-    box.innerHTML = `<h2>Explícalo con tus palabras</h2><div class="callout">${esc(st.explain)}</div>
+    box.innerHTML = `<h2>Explícalo</h2><div class="callout">${esc(st.explain)}</div>
     <label class="f" for="ex">Tu explicación</label><textarea id="ex" style="min-height:160px" placeholder="Como si se lo contaras a un compañero…">${esc(p.explain)}</textarea>
-    <div class="row" style="margin-top:12px"><button class="btn primary" id="rev">${icon('spark', 16)} Que el mentor la revise</button>${!ai.hasAI() ? copyPromptBtn(() => reviewPrompt(st, store.get().progress[id])) : ''}${aiStatus()}</div>
+    <div class="row" style="margin-top:12px"><button class="btn primary" id="rev">${icon('spark', 16)} Revisar</button>${!ai.hasAI() ? copyPromptBtn(() => reviewPrompt(st, store.get().progress[id])) : ''}${aiStatus()}</div>
     <div id="revOut" style="margin-top:14px">${p.feedback ? `<div class="md">${md(p.feedback)}</div>` : ''}</div>`;
     $('#ex', box).addEventListener('input', e => save(id, { explain: e.target.value }));
     $('#rev', box).addEventListener('click', async () => {
@@ -117,7 +121,7 @@ const PHASES = [
       const run = () => {
         const pp = store.get().progress[id], i = pp.qzI || 0;
         if (i >= cs.length) { save(id, { qzDone: true }); addXP(20); confetti(40); draw(); return; }
-        box.innerHTML = `<div class="step-h"><span class="step-ic">${icon('target', 22)}</span><div><h2>Antes de guardar: demuestra que lo sabes</h2><p class="muted">${cs.length} preguntas rápidas sobre lo que acabas de ver. No hace falta acertarlas todas: fallar ahora es la forma más barata de aprender.</p></div></div>
+        box.innerHTML = `<div class="step-h"><span class="step-ic">${icon('target', 22)}</span><div><h2>Demuéstralo</h2><p class="muted">${cs.length} preguntas rápidas.</p></div></div>
           <div class="dots">${cs.map((_, k) => `<i class="${k < i ? 'd' : k === i ? 'n' : ''}"></i>`).join('')}</div><div id="gq"></div>
           <div class="center" style="margin-top:14px"><button class="btn ghost sm" id="skipQz">Saltar el test</button></div>`;
         $('#skipQz', box).addEventListener('click', () => { save(id, { qzDone: true }); draw(); });
@@ -126,10 +130,10 @@ const PHASES = [
       run(); return;
     }
     box.innerHTML = `<div class="step-h"><span class="step-ic">${icon(done ? 'check' : 'file', 22)}</span><div><h2>${done ? 'Paso completado' : 'Guarda lo aprendido'}</h2>
-    <p class="muted">${done ? 'Muy bien. Tus tarjetas entran en el repaso desde mañana.' : p.qzOk != null ? `Has acertado ${p.qzOk} de ${cs.length} en el test. Al completar, las tarjetas entran en tu repaso desde mañana.` : 'Al completar, las tarjetas entran en tu repaso desde mañana.'}</p></div></div>
-    ${(st.cards || []).length ? `<h3 style="margin:16px 0 4px">${st.cards.length} tarjetas para tu repaso</h3><ul style="margin:0;padding-left:1.2em" class="muted">${st.cards.map(c => `<li>${esc(c[0])}</li>`).join('')}</ul>` : ''}
-    ${st.tpl ? `<div class="row" style="margin-top:18px"><button class="btn" id="mkNote">${icon('file', 16)} Crear nota con la plantilla</button><span class="xs faint">${st.portfolio ? 'Este resultado vale para tu portfolio.' : ''}</span></div>` : ''}
-    <div class="row" style="margin-top:20px">${done ? `<a class="btn primary" href="#/">Volver a Hoy</a>` : `<button class="btn primary lg" id="fin">${icon('check', 18)} Marcar como completado</button>`}</div>`;
+    <p class="muted">${!done && p.qzOk != null ? `${p.qzOk} de ${cs.length} en el test. ` : ''}Las tarjetas entran en tu repaso mañana.</p></div></div>
+    ${(st.cards || []).length ? `<details class="more"><summary>${st.cards.length} tarjetas nuevas</summary><ul style="margin:0;padding-left:1.2em" class="muted">${st.cards.map(c => `<li>${esc(c[0])}</li>`).join('')}</ul></details>` : ''}
+    ${st.tpl ? `<div class="row" style="margin-top:18px"><button class="btn" id="mkNote">${icon('file', 16)} Crear nota</button><span class="xs faint">${st.portfolio ? 'Vale para tu portfolio' : ''}</span></div>` : ''}
+    <div class="row" style="margin-top:20px">${done ? `<a class="btn primary" href="#/">Volver a Hoy</a>` : `<button class="btn primary lg" id="fin">${icon('check', 18)} Completar</button>`}</div>`;
     $('#mkNote', box)?.addEventListener('click', async () => {
       const t = await fetch(`content/plantillas/${st.tpl}.md`).then(r => r.text()).catch(() => '');
       const nid = Math.random().toString(36).slice(2, 9);

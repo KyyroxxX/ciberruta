@@ -1,7 +1,7 @@
 /* [id, nombre, descripción, fondo, acento, modo] */
 export const THEMES = [
   ['ciber', 'Ciber', 'Noche con menta eléctrica', '#060a13', '#35e8cf', 'Oscuro'],
-  ['aurora', 'Aurora', 'Predeterminado: índigo profundo con destellos violeta', '#0a0b1f', '#8b8cff', 'Oscuro'],
+  ['aurora', 'Aurora', 'Predeterminado: malva sobre casi negro, plano y con aire de terminal', '#0e0d14', '#cba6f7', 'Oscuro'],
   ['synthwave', 'Synthwave', 'Neón rosa y violeta de los 80', '#120a22', '#ff4fd8', 'Oscuro'],
   ['matrix', 'Matrix', 'Verde fósforo sobre negro, tipografía de terminal', '#020804', '#22ff7a', 'Oscuro'],
   ['dracula', 'Drácula', 'El clásico de los editores', '#191a21', '#bd93f9', 'Oscuro'],

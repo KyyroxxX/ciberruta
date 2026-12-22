@@ -20,7 +20,7 @@ Devuelve un JSON con EXACTAMENTE estas claves:
  "why": "1-2 frases: por qué importa para trabajar en esto",
  "min": ${topic.min || 60},
  "kind": "aprender|practicar|proyecto",
- "lesson": "lección en Markdown, 250-450 palabras, clara y concreta: conceptos clave, un ejemplo con datos sintéticos, errores típicos del principiante y cómo lo preguntarían en una entrevista",
+ "lesson": "lección en Markdown MUY visual y con el mínimo texto: máximo 150 palabras y ningún párrafo de más de 2 líneas. Estructura: 1) un esquema en un bloque \`\`\`flow (una o varias líneas del tipo 'Paso A -> Paso B -> Paso C', nodos de 1-4 palabras); 2) una tabla pequeña o 3-5 viñetas de una línea con lo esencial; 3) un ejemplo con datos sintéticos en un bloque de código; 4) una línea '> [!warning] Error típico' con el fallo del principiante. Nada de introducciones ni relleno",
  "res": ["ids permitidos"],
  "predict": "pregunta de predicción para responder ANTES de practicar",
  "do": ["5-7 tareas prácticas concretas, ejecutables y progresivas, con un criterio de éxito cada una. Al menos una debe hacerse en un laboratorio propio o en un recurso gratuito"],
@@ -52,8 +52,8 @@ export function parseJSON(text) { const m = String(text).match(/\{[\s\S]*\}/); i
 export function fallbackStep(topic) {
   return {
     id: topic.id, mod: topic.mod, generated: false, fallback: true, t: topic.t, min: topic.min || 30 + topic.lv * 15, kind: 'practicar',
-    why: 'Tema del temario ampliado. Esta es la versión básica sin IA; con IA recibirás una lección completa, ejercicios nuevos y tarjetas a medida.',
-    lesson: `### ${topic.t}\n\nEsta es la versión **sin IA** de la sesión. Haz el siguiente trabajo de investigación:\n\n1. Busca en los recursos de abajo (o en la documentación oficial) una definición clara de **${topic.t}** y apunta 5 hechos concretos.\n2. Escribe un ejemplo propio con datos inventados.\n3. Apunta 3 preguntas que te harían en una entrevista sobre este tema y respóndelas.\n\nPara una lección completa, ejercicios y tarjetas creadas por el mentor, conecta una IA en **Ajustes**.`,
+    why: 'Tema del temario ampliado.',
+    lesson: '```flow\nBusca 5 hechos -> Escribe un ejemplo propio -> 3 preguntas de entrevista\n```',
     res: topic.res || [], predict: `Antes de investigar: escribe lo que ya sabes de "${topic.t}" y qué crees que no sabes.`,
     do: [topic.doIt, 'Busca en los recursos y apunta 5 hechos clave con su fuente.', 'Crea 3 tarjetas de repaso propias en Repaso.', 'Escribe en tu nota un ejemplo con datos sintéticos.'].filter(Boolean),
     check: ['Puedo explicarlo sin mirar mis apuntes', 'He aplicado el tema en un laboratorio o ejemplo propio', 'Tengo al menos 3 tarjetas de este tema'],

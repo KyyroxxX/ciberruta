@@ -20,9 +20,12 @@ export function md(src) {
   while (i < lines.length) {
     const l = lines[i];
     if (/^```/.test(l)) {
-      const buf = []; i++;
+      const lang = l.slice(3).trim().toLowerCase(), buf = []; i++;
       while (i < lines.length && !/^```/.test(lines[i])) buf.push(lines[i++]);
-      i++; out.push(`<pre><code>${esc(buf.join('\n'))}</code></pre>`); continue;
+      i++;
+      /* ```flow: cada línea "A -> B -> C" se dibuja como un esquema de cajas y flechas */
+      if (lang === 'flow') { out.push(`<div class="flow">${buf.filter(x => x.trim()).map(r => `<div>${r.split(/\s*(?:->|→)\s*/).map(n => `<span>${inline(n.trim())}</span>`).join('<i>→</i>')}</div>`).join('')}</div>`); continue; }
+      out.push(`<pre><code>${esc(buf.join('\n'))}</code></pre>`); continue;
     }
     const h = l.match(/^(#{1,4})\s+(.*)$/);
     if (h) { out.push(`<h${h[1].length}>${inline(h[2])}</h${h[1].length}>`); i++; continue; }
