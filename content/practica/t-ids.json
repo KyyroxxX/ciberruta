@@ -1,0 +1,47 @@
+{
+ "hilo": "Leerás una regla de Suricata, sabrás qué tráfico la hace saltar y decidirás si la alerta es un ataque con éxito.",
+ "mira": "En la regla que escribe en el vídeo, ¿qué parte dice de dónde a dónde va el tráfico y qué parte dice qué texto se busca?",
+ "caso": {
+  "t": "La regla saltó, ¿y qué?",
+  "intro": "Acabas de activar dos reglas en el Suricata de laboratorio de Alba, una empresa inventada. Tienes las reglas y cinco peticiones reales de la mañana. Comprueba cuáles avisan y qué significa cada aviso.",
+  "files": [
+   {
+    "name": "local.rules",
+    "text": "# HOME_NET = 10.30.0.0/16     EXTERNAL_NET = !$HOME_NET (todo lo que no es HOME_NET)\n\nalert http $EXTERNAL_NET any -> $HOME_NET any (msg:\"LAB piden una copia de seguridad\"; flow:established,to_server; http.uri; content:\"/backup\"; sid:1000010; rev:1;)\n\nalert http $HOME_NET any -> $EXTERNAL_NET any (msg:\"LAB curl hacia Internet\"; flow:established,to_server; http.user_agent; content:\"curl/\"; startswith; sid:1000011; rev:2;)"
+   },
+   {
+    "name": "peticiones.txt",
+    "text": "n   origen         destino         petición               user-agent                 respuesta\nP1  203.0.113.60   10.30.1.20      GET /backup/bd.zip     Mozilla/5.0                404\nP2  10.30.4.12     203.0.113.80    GET /paquete.tar       curl/8.5.0                 200\nP3  10.30.4.12     10.30.1.20      GET /backup/manual     curl/8.5.0                 200\nP4  10.30.4.15     203.0.113.80    GET /inicio            Mozilla/5.0 (curl/8.5.0)   200\nP5  198.51.100.23  10.30.1.20      GET /noticias          Mozilla/5.0                200\n\nTodas viajan por HTTP sin cifrar, con la conexión TCP establecida."
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué sid tendrá la alerta de la petición P1?",
+    "a": ["1000010"],
+    "h": "P1 viene de fuera. Busca la regla cuya flecha entra en HOME_NET.",
+    "e": "Va de EXTERNAL_NET a HOME_NET y su ruta contiene /backup. El sid es el número que identifica la regla."
+   },
+   {
+    "q": "¿Cuántas de las cinco peticiones generan una alerta?",
+    "a": ["2", "dos"],
+    "h": "Comprueba en cada una las dos cosas: el sentido de la flecha y el texto buscado.",
+    "e": "Solo P1 y P2. P4 lleva curl/, pero no al principio, y la regla exige startswith."
+   },
+   {
+    "q": "P3 pide /backup con curl y no salta nada. ¿Por qué?",
+    "o": ["Porque el servidor respondió con un 200 y no con un error", "Porque las dos reglas buscan un texto que no está en P3", "Porque ninguna regla mira el tráfico entre equipos internos", "Porque Suricata deja de avisar tras la segunda alerta"],
+    "a": ["Porque ninguna regla mira el tráfico entre equipos internos"],
+    "h": "Coloca origen y destino de P3 en HOME_NET o EXTERNAL_NET.",
+    "e": "El texto coincide, pero el sentido no. Una regla solo ve el tráfico que describe su cabecera."
+   },
+   {
+    "q": "¿Qué escribes al cerrar la alerta de P1?",
+    "o": ["Intento fallido: pidieron la copia y el servidor respondió que no existe", "Robo de datos: la regla confirma que se descargaron la copia de seguridad", "Falso positivo: la regla se equivocó, porque la ruta no contiene /backup", "Sin conclusión: una alerta de Suricata nunca permite saber qué ocurrió"],
+    "a": ["Intento fallido: pidieron la copia y el servidor respondió que no existe"],
+    "h": "La alerta dice qué se pidió. ¿Qué columna dice qué se obtuvo?",
+    "e": "La regla acertó, porque alguien pidió esa ruta. El 404 prueba que esa petición no se llevó nada."
+   }
+  ]
+ },
+ "puente": "Ahora carga tus dos reglas en Suricata, provócalas con tráfico tuyo y después rómpelas cambiando el User-Agent."
+}

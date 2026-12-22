@@ -1,0 +1,5 @@
+{
+ "hilo": "Sabrás convertir un evento de tu laboratorio en un write-up con su técnica de ATT&CK bien justificada.",
+ "mira": "¿Qué diferencia hay entre una táctica y una técnica de ATT&CK, y cuál de las dos explica cómo se hizo algo?",
+ "puente": "Has reconstruido un PowerShell oculto con sus eventos. Ahora elige un evento de tu laboratorio, dale su técnica de ATT&CK y cuéntalo con la prueba delante."
+}

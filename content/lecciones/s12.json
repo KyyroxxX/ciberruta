@@ -1,0 +1,11 @@
+{
+ "lesson": "```flow\nLeer el log -> Extraer la IP -> Ordenar -> Contar -> Ordenar por número\n```\n\n| Paso | Bash | PowerShell |\n|---|---|---|\n| Quedarte con lo que importa | `grep \"Failed\"` | `Select-String` |\n| Extraer la IP | `grep -oE` | `Matches.Value` |\n| Agrupar y contar | `sort` y `uniq -c` | `Group-Object` |\n| De más a menos | `sort -nr` | `Sort-Object Count -Descending` |\n\n- `uniq` solo junta líneas **seguidas** iguales: por eso va antes un `sort`.\n- Contar fallos no basta: busca después si esa IP tiene algún `Accepted`.\n\n```bash\n$ cat prueba.log\nMay 12 03:10:01 lab sshd[811]: Failed password for root from 203.0.113.9 port 41000 ssh2\nMay 12 03:10:04 lab sshd[811]: Failed password for ana from 203.0.113.9 port 41002 ssh2\nMay 12 03:12:40 lab sshd[830]: Failed password for ana from 192.0.2.77 port 52110 ssh2\n\n$ grep \"Failed password\" prueba.log \\\n  | grep -oE '([0-9]{1,3}\\.){3}[0-9]{1,3}' | sort | uniq -c | sort -nr\n      2 203.0.113.9\n      1 192.0.2.77\n```\n\n> [!warning] Error típico: contar todas las IP del log sin filtrar antes. Mezclas accesos correctos con fallos y la primera de la lista puede ser un equipo tuyo.",
+ "deep": [
+  "Prueba el script con un log de tres líneas cuyo resultado sepas de memoria. Si no acierta ahí, tampoco puedes fiarte de lo que diga con cien mil.",
+  "La expresión de IP acepta valores imposibles como 999.1.1.1 y números de versión con cuatro partes. En un log conocido basta; en texto libre, valida cada octeto.",
+  "El recuento pierde el tiempo: 200 fallos en un minuto y 200 en un mes dan el mismo número. El siguiente paso natural es agrupar por IP y hora.",
+  "«Failed password for invalid user» indica que la cuenta no existe. Muchos usuarios inexistentes apuntan a un diccionario automático.",
+  "Los logs rotan: además de auth.log puede haber auth.log.1 y .gz antiguos. zgrep busca dentro de los comprimidos sin extraerlos."
+ ],
+ "nota": ""
+}

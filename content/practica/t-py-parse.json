@@ -1,0 +1,20 @@
+{
+ "hilo": "Resumir en una tabla un archivo de alertas en CSV o JSON sin que los tipos de dato ni los campos vacíos te engañen.",
+ "mira": "Cuando Python lee una fila de un CSV, ¿cómo accedes a una columna concreta y de qué tipo es el valor que te llega?",
+ "caso": {
+  "t": "La alerta de 100 que no sale en la lista",
+  "intro": "Preparas el resumen para el turno siguiente con un script heredado. Los números no te cuadran, así que lo sigues a mano con las seis alertas de hoy.",
+  "files": [
+   {"name": "alertas.csv", "text": "id,rule,severity,host,count\nA1,Fuerza bruta SSH,high,srv01,9\nA2,PowerShell codificado,critical,ws14,100\nA3,Fuerza bruta SSH,low,srv02,10\nA4,Cuenta nueva,high,,60\nA5,PowerShell codificado,high,ws14,7\nA6,Fuerza bruta SSH,high,srv01,51"},
+   {"name": "resumen.py", "text": " 1  import csv\n 2  from collections import Counter\n 3\n 4  with open(\"alertas.csv\", encoding=\"utf-8\", newline=\"\") as f:\n 5      filas = list(csv.DictReader(f))\n 6\n 7  graves = [a for a in filas if a[\"severity\"] in (\"high\", \"critical\")]\n 8  print(len(graves))\n 9\n10  por_host = Counter(a[\"host\"] or \"-\" for a in graves)\n11  print(por_host[\"-\"])\n12\n13  ruidosas = [a[\"id\"] for a in filas if a[\"count\"] > \"50\"]\n14  print(ruidosas)"}
+  ],
+  "q": [
+   {"q": "¿Qué número imprime la línea 8?", "a": ["5", "cinco"], "h": "Cuenta las filas con severidad high o critical.", "e": "Son todas menos A3, que es low."},
+   {"q": "¿Qué alerta tiene más de 50 eventos y no aparece en ruidosas? Escribe su id.", "a": ["A2"], "h": "\"100\" > \"50\" compara textos, carácter a carácter. ¿Cuál va antes, el 1 o el 5?", "e": "Como texto, «100» es menor que «50» porque empieza por 1. Y se cuelan A1 (9) y A5 (7), que empiezan por un carácter mayor que 5."},
+   {"q": "¿Qué condición corrige la línea 13?", "o": ["if int(a[\"count\"]) > 50", "if a[\"count\"] > 50", "if int(a[\"count\"]) > \"50\"", "if str(a[\"count\"]) > \"50\""], "a": ["if int(a[\"count\"]) > 50"], "h": "Los dos lados de la comparación tienen que ser números.", "e": "Las que mezclan texto y número dan TypeError, y str() deja el mismo fallo que había."},
+   {"q": "Con la línea 13 corregida, ¿cuántas alertas salen en ruidosas?", "a": ["3", "tres"], "h": "Mira la columna count como números.", "e": "A2 (100), A4 (60) y A6 (51)."},
+   {"q": "A4 no trae equipo. ¿Qué pones en el resumen del turno?", "o": ["Se elimina, porque sin equipo no se puede investigar", "Se suma a srv01, que es el equipo con más actividad", "Se deja fuera y se avisa solo si alguien pregunta", "Se cuenta como «-» y se avisa de que falta el equipo"], "a": ["Se cuenta como «-» y se avisa de que falta el equipo"], "h": "Es una alerta alta con 60 eventos. ¿Qué necesita saber quien entra?", "e": "El total tiene que cuadrar y el hueco debe verse. Inventar el equipo o callarlo despista al siguiente turno."}
+  ]
+ },
+ "puente": "Ahora genera tus 60 alertas con campos que falten y comprueba que los totales cuadran en JSON, en JSON Lines y en CSV."
+}

@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás corregir un informe de pentest para que Dirección pueda decidir y el equipo técnico pueda arreglar.",
+ "mira": "¿Qué debe entender alguien de Dirección al leer solo el resumen ejecutivo, y qué se deja para la parte técnica?",
+ "caso": {
+  "t": "El borrador que se entrega mañana",
+  "intro": "Un compañero ha hecho la prueba de intrusión interna y autorizada de Almadía Reformas y te pasa el borrador del informe. Se entrega mañana a la directora general y al equipo de sistemas. Te toca revisarlo.",
+  "files": [
+   {"name": "resumen-ejecutivo.txt", "text": "R1  Con la cuenta de un empleado cualquiera se podía llegar a controlar\n    todos los sistemas de la empresa.\nR2  Se hizo Kerberoasting a svc_sql, relay NTLM y DCSync contra DC01.\nR3  Un atacante podría haber parado los pedidos y leído las nóminas.\nR4  Pedimos aprobar dos cambios este mes. Coste estimado: 6 jornadas."},
+   {"name": "hallazgos.txt", "text": "H1  Contraseña débil en la cuenta de servicio svc_sql\n    Severidad: alta. La usa la base de datos de pedidos.\n    Evidencia: evento 4769 y contraseña obtenida: Pedidos2024\n    Recomendación: pasar a gMSA o contraseña larga y aleatoria.\n\nH2  Misma contraseña de administrador local en todos los equipos\n    Severidad: crítica. Un equipo comprometido abre los demás.\n    Evidencia: (pendiente de añadir)\n    Recomendación: activar LAPS en todas las unidades.\n\nH3  Permisos de réplica en la cuenta svc_informes\n    Severidad: crítica. Permite obtener los hashes de todo el dominio.\n    Evidencia: evento 4662 del 07/05, captura 12.\n    Recomendación: mejorar la gestión de permisos."}
+  ],
+  "q": [
+   {"q": "¿Qué frase del resumen ejecutivo hay que reescribir o mover a la parte técnica? Escribe su código.", "a": ["R2"], "h": "Léelo como si fueras la directora general.", "e": "R2 son tres nombres de técnicas: no dicen qué se arriesga ni qué hay que decidir."},
+   {"q": "¿Qué hallazgo incluye un dato que no puede ir en el informe? Escribe su código.", "a": ["H1"], "h": "Un informe pasa por muchas manos. ¿Qué dato serviría para entrar?", "e": "La contraseña está en claro: basta con decir que se descifró y en cuánto tiempo, y avisar para que la cambien."},
+   {"q": "¿Qué hallazgo no se sostiene todavía? Escribe su código.", "a": ["H2"], "h": "Falta una pieza que los otros dos sí tienen.", "e": "Es crítico, pero no aporta evidencia: sin ella nadie puede comprobarlo ni confirmar luego que se ha corregido."},
+   {"q": "¿Cuál es la mejor recomendación para H3?", "o": ["Revisar periódicamente la seguridad del directorio activo", "Quitar a svc_informes los permisos de réplica y revisar quién más los tiene", "Formar al equipo de sistemas en ataques contra Active Directory", "Comprar una herramienta que vigile los permisos del dominio"], "a": ["Quitar a svc_informes los permisos de réplica y revisar quién más los tiene"], "h": "Debe poder hacerse esta semana y comprobarse después.", "e": "Dice qué, a quién y cómo saber si está hecho; «mejorar la gestión» no se puede ni asignar ni verificar."},
+   {"q": "Es tarde y solo hay tiempo para una hora de trabajo. ¿Qué haces?", "o": ["Entregarlo así, y corregir los fallos en la siguiente versión", "Quitar el resumen ejecutivo y entregar solo los hallazgos", "Bajar H2 a severidad media, porque así ya no hace falta aportar evidencia", "Quitar la contraseña, añadir la prueba de H2 y rehacer R2 y H3"], "a": ["Quitar la contraseña, añadir la prueba de H2 y rehacer R2 y H3"], "h": "Repasa las respuestas anteriores: ¿cuánto se tarda en cada arreglo?", "e": "Son cuatro correcciones cortas; la severidad depende del impacto y la explotabilidad, no de si te falta la captura."}
+  ]
+ },
+ "puente": "Ahora escribe el informe de tu propia cadena de laboratorio: media página para Dirección y tres hallazgos con prueba y arreglo."
+}

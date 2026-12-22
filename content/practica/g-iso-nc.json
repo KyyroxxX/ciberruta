@@ -1,0 +1,54 @@
+{
+ "hilo": "Redactar una no conformidad y separar el arreglo del momento de la acción que evita que se repita.",
+ "mira": "En el ejemplo del vídeo, ¿qué diferencia hay entre arreglar el fallo y eliminar su causa? Es de calidad, pero el método es el mismo.",
+ "caso": {
+  "t": "«Se le olvidó» no es una causa",
+  "intro": "Eres responsable del SGSI en Viajes Alborán. Sistemas te devuelve rellena una no conformidad sobre pruebas de copias y pide que la cierres hoy. Antes, lees las notas de la entrevista.",
+  "files": [
+   {
+    "name": "NC-2026-011.txt",
+    "text": "Requisito:           PR-08, ap. 2.3: se prueba una restauración cada trimestre.\nEvidencia:           Registro de pruebas revisado el 2026-04-20.\n                     T3 2025: prueba del 2025-09-11, correcta.\n                     T4 2025: sin registro.   T1 2026: sin registro.\nDesviación:          No se ha cumplido la frecuencia de las pruebas.\nCorrección:          Restauración probada el 2026-04-22, correcta.\nCausa raíz:          Error humano. Al técnico se le olvidó.\nAcción correctiva:   Correo al técnico recordando el procedimiento. 2026-04-23.\nEficacia:            \nEstado propuesto:    CERRADA"
+   },
+   {
+    "name": "notas-entrevista-2026-04-21.txt",
+    "text": "Técnico de sistemas:\n- «La prueba la apuntaba en mi calendario personal, no en la herramienta de tiques.»\n- «Estuve de baja médica desde octubre hasta finales de marzo.»\n- «Nadie me sustituyó en eso. Creo que nadie sabía que tocaba.»\nJefe de sistemas:\n- «No me llega ningún aviso si una prueba no se hace.»\n- «Con los parches pasa igual: los lleva él de memoria.»"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Cuántos trimestres quedaron sin prueba de restauración?",
+    "a": ["2", "dos"],
+    "h": "Cuenta los trimestres sin registro en la evidencia.",
+    "e": "El cuarto de 2025 y el primero de 2026. La evidencia bien escrita permite contarlo sin preguntar."
+   },
+   {
+    "q": "¿Qué campo de la ficha arregla el caso concreto, pero no evita que se repita?",
+    "a": ["Corrección", "la corrección", "campo corrección"],
+    "h": "Busca la acción que se hizo dos días después de detectarlo.",
+    "e": "Hacer la prueba pendiente resuelve lo de ayer. El trimestre que viene puede volver a pasar."
+   },
+   {
+    "q": "¿Cuál es la causa raíz que se deduce de la entrevista?",
+    "o": ["El técnico no conoce bien el procedimiento PR-08", "El técnico estuvo de baja médica durante casi seis meses", "La tarea dependía de una sola persona, sin aviso ni suplente", "La herramienta de copias falla y no permite restaurar"],
+    "a": ["La tarea dependía de una sola persona, sin aviso ni suplente"],
+    "h": "Pregunta otra vez por qué: ¿por qué una baja dejó la prueba sin hacer?",
+    "e": "La baja fue la circunstancia. El fallo es del proceso: la tarea solo existía en un calendario personal."
+   },
+   {
+    "q": "¿Qué acción correctiva elimina esa causa?",
+    "o": ["Dar al técnico un curso sobre copias de seguridad", "Repetir la prueba de restauración cada semana durante un mes", "Enviar el recordatorio también al jefe de sistemas por correo", "Crear un tique trimestral automático, con suplente y aviso si vence"],
+    "a": ["Crear un tique trimestral automático, con suplente y aviso si vence"],
+    "h": "La solución tiene que funcionar aunque falte esa persona.",
+    "e": "La tarea deja de depender de la memoria de alguien. Y conviene mirar los parches, que se llevan igual."
+   },
+   {
+    "q": "Sistemas quiere cerrar la ficha hoy. ¿Qué decides?",
+    "o": ["Cerrarla: la prueba pendiente ya está hecha y salió bien", "Dejarla abierta hasta ver que los próximos trimestres se hacen a tiempo", "Cerrarla y abrir otra nueva si vuelve a ocurrir dentro de un año", "Convertirla en una observación, porque no hubo pérdida de datos"],
+    "a": ["Dejarla abierta hasta ver que los próximos trimestres se hacen a tiempo"],
+    "h": "Hay un campo de la ficha que sigue vacío.",
+    "e": "Falta la eficacia: qué se va a mirar, cuándo y qué resultado se espera. Sin eso solo sabes que se hizo algo, no que funcione."
+   }
+  ]
+ },
+ "puente": "Has corregido una ficha ajena. Ahora redacta tres no conformidades y llega con los cinco porqués a una causa que no sea una persona."
+}

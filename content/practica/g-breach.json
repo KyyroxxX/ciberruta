@@ -1,0 +1,53 @@
+{
+ "hilo": "Calcular el plazo de una brecha, decidir a quién se avisa y qué debe llevar la notificación.",
+ "mira": "¿En qué casos hay que avisar de una brecha y a quién? Apunta desde qué momento empieza a contar el plazo.",
+ "caso": {
+  "t": "El reloj también corre el fin de semana",
+  "intro": "Es lunes 11 de mayo de 2026, las 10:15. Trabajas en Óptica Lumiar y el viernes se confirmó un robo de datos de clientes. Hay quien quiere esperar al informe final. Revisa la cronología y el borrador.",
+  "files": [
+   {
+    "name": "cronologia.txt",
+    "text": "2026-05-07 02:14  Descarga desde 203.0.113.77 (se supo después, al revisar registros)\n2026-05-08 09:30  Alerta automática: volumen de salida inusual. Sin confirmar\n2026-05-08 11:00  El equipo técnico empieza a investigar\n2026-05-08 16:45  Confirmado: se ha descargado el fichero de clientes, sin cifrar\n2026-05-08 17:10  Se informa a la delegada de protección de datos (DPD)\n2026-05-08 18:00  Acceso cerrado y contraseñas cambiadas\n2026-05-09 11:00  Contenido: nombre, DNI, teléfono, IBAN y graduación de 1.840 clientes\n2026-05-11 10:00  Dirección propone esperar al informe forense, previsto para el 20 de mayo"
+   },
+   {
+    "name": "borrador-notificacion.txt",
+    "text": "Naturaleza:               Acceso no autorizado y copia de un fichero de clientes\nCategorías de datos:      Identificativos, bancarios y de salud visual\nN.º de afectados:         1.840 (aproximado)\nN.º de registros:         1.840 (aproximado)\nConsecuencias posibles:   \nMedidas adoptadas:        Acceso cerrado, contraseñas cambiadas\nContacto de la DPD:       dpd@opticalumiar.example\nPendiente de ampliar:     Vía de entrada (informe forense, 20 de mayo)"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿A qué hora del viernes 8 tuvo la empresa constancia de la brecha?",
+    "a": ["16:45", "16.45", "16:45 h", "a las 16:45", "2026-05-08 16:45", "las 16:45"],
+    "h": "Busca cuándo pasa de sospecha a certeza razonable.",
+    "e": "La alerta de las 09:30 estaba sin confirmar. Tras unas horas de comprobación, a las 16:45 ya se sabe."
+   },
+   {
+    "q": "¿Cuándo se cumplen las 72 horas? (AAAA-MM-DD HH:MM)",
+    "a": ["2026-05-11 16:45", "11/05/2026 16:45", "11-05-2026 16:45", "11 de mayo a las 16:45", "11 de mayo 16:45", "lunes 11 a las 16:45", "lunes 11 de mayo a las 16:45", "2026-05-11, 16:45", "2026-05-11 a las 16:45"],
+    "h": "Son horas seguidas: sábado y domingo también cuentan.",
+    "e": "Tres días exactos desde el viernes a las 16:45. Quedan seis horas y media."
+   },
+   {
+    "q": "¿Qué campo obligatorio del borrador está vacío?",
+    "a": ["Consecuencias posibles", "las consecuencias posibles", "posibles consecuencias", "consecuencias"],
+    "h": "Compara el borrador con el contenido mínimo de la lección.",
+    "e": "Hay que decir qué les puede pasar a los afectados: suplantación, cargos bancarios o engaños muy creíbles."
+   },
+   {
+    "q": "¿Qué respondes a la propuesta de dirección?",
+    "o": ["Esperar: es mejor notificar una sola vez y con todo cerrado", "Notificar hoy con lo que se sabe y ampliar cuando llegue el informe", "Notificar hoy solo si el informe forense confirma quién es el atacante", "No notificar: el acceso se cerró el mismo viernes"],
+    "a": ["Notificar hoy con lo que se sabe y ampliar cuando llegue el informe"],
+    "h": "¿Permite el reglamento completar la información por fases?",
+    "e": "El plazo corre desde la constancia, no desde el final de la investigación. Lo pendiente se marca y se envía después."
+   },
+   {
+    "q": "¿Hay que avisar también a los 1.840 clientes?",
+    "o": ["No, porque basta con notificar a la autoridad de control", "No, porque se puede hacer una nota de prensa en su lugar", "Sí, pero solo a quienes reclamen o pregunten", "Sí: DNI, IBAN y salud sin cifrar suponen un riesgo alto para ellos"],
+    "a": ["Sí: DNI, IBAN y salud sin cifrar suponen un riesgo alto para ellos"],
+    "h": "Piensa qué podría hacer alguien con esos datos juntos.",
+    "e": "Con riesgo alto se comunica sin dilación, para que puedan protegerse. Un cifrado sólido, con la clave a salvo, lo habría cambiado."
+   }
+  ]
+ },
+ "puente": "Has medido el plazo de una brecha ajena. Ahora inventa la tuya con ocho eventos, marca la hora de constancia y redacta las dos comunicaciones."
+}

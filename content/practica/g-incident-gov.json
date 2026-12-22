@@ -1,0 +1,53 @@
+{
+ "hilo": "Decidir quién manda, a quién se avisa y en cuánto tiempo durante un incidente grave.",
+ "mira": "¿En qué orden van las fases de la respuesta a un incidente? Piensa en cuáles hace falta que decida dirección y no el equipo técnico.",
+ "caso": {
+  "t": "La noche en que nadie sabía quién decidía",
+  "intro": "Distribuidora Valmar sufrió anoche un cifrado de servidores. El servicio ya se recupera. Te piden comparar la bitácora con la matriz de escalado para la reunión de lecciones aprendidas.",
+  "files": [
+   {
+    "name": "matriz-escalado.txt",
+    "text": "Nivel  Criterio                                      Avisar en   A quién                       Decide\nP1     Parada de un proceso crítico o brecha de datos 30 min     Comité de crisis, DPO, legal  Dirección general\nP2     Servidor comprometido sin parada               2 h        CISO, Dir. Sistemas           CISO\nP3     Equipo de usuario con malware contenido        1 día      Resp. de seguridad            Líder técnico\n\nProcesos críticos: expedición, facturación\nLíder técnico: contención de equipos concretos y análisis\nReservado a Dirección general: aislar redes enteras, notificar una brecha, mensaje público\nComunicación: redacta y publica lo que apruebe Dirección general\nCanal de crisis: grupo de mensajería externo y lista telefónica impresa. No usar el correo corporativo"
+   },
+   {
+    "name": "bitacora-2026-05-12.txt",
+    "text": "02:50  Guardia     Detecta cifrado en 3 servidores de almacén. La expedición sigue\n02:55  L. técnico  Desconecta esos 3 servidores de la red\n03:20  Guardia     La expedición se para: el almacén no puede sacar pedidos\n03:30  Guardia     Envía un correo corporativo al CISO. Sin respuesta\n04:25  CISO        Se entera por teléfono y reúne al comité de crisis, DPO y legal\n04:40  L. técnico  Publica en redes: «Hemos sufrido un ataque, los datos están a salvo»\n05:10  Dir. gral.  Autoriza aislar toda la red de almacén\n05:15  L. técnico  Aísla la red\n06:30  L. técnico  Informa: hay indicios de que se copió la carpeta de clientes"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué nivel tiene el incidente a partir de las 03:20?",
+    "a": ["P1", "nivel P1", "P-1", "P 1"],
+    "h": "Mira qué proceso se ha parado y si está en la lista de críticos.",
+    "e": "La expedición es un proceso crítico. Al pararse, el incidente pasa de P2 a P1."
+   },
+   {
+    "q": "¿Cuántos minutos pasaron desde ese momento hasta que se reunió el comité de crisis?",
+    "a": ["65", "65 minutos", "65 min", "1 h 5 min", "1:05"],
+    "h": "Resta las 03:20 a la hora en la que aparece el comité en la bitácora.",
+    "e": "De 03:20 a 04:25 van 65 minutos. El máximo para un P1 son 30."
+   },
+   {
+    "q": "¿A qué hora tomó alguien una decisión que no le correspondía?",
+    "a": ["04:40", "4:40", "a las 04:40", "04.40", "las 4:40"],
+    "h": "Lee qué puede hacer el líder técnico y qué está reservado a dirección.",
+    "e": "El mensaje público lo aprueba dirección. Además, dos horas después aparecieron indicios de lo contrario de lo que decía."
+   },
+   {
+    "q": "¿Cuál fue el fallo del aviso de las 03:30?",
+    "o": ["Avisar al CISO, que no tiene ningún papel en un incidente de este nivel", "Usar el correo corporativo, que el atacante puede leer y nadie mira de madrugada", "Avisar demasiado pronto, antes de terminar el análisis", "No poner en copia a toda la plantilla para que estuviera enterada"],
+    "a": ["Usar el correo corporativo, que el atacante puede leer y nadie mira de madrugada"],
+    "h": "Busca en la matriz la línea del canal de crisis.",
+    "e": "El plan ya tenía un canal externo y una lista de teléfonos. No usarlos costó casi una hora."
+   },
+   {
+    "q": "Con lo que se sabe a las 06:30, ¿quién decide si se notifica una brecha de datos?",
+    "o": ["El líder técnico, porque es quien ha encontrado los indicios", "El DPO por su cuenta, porque conoce el reglamento", "Dirección general, con los hechos del equipo técnico y el consejo de DPO y legal", "Comunicación, porque la notificación es un mensaje hacia fuera"],
+    "a": ["Dirección general, con los hechos del equipo técnico y el consejo de DPO y legal"],
+    "h": "Separa quién aporta hechos, quién aconseja y quién responde.",
+    "e": "La obligación es de la empresa, así que decide quien la dirige. El técnico aporta hechos y el DPO y legal recomiendan."
+   }
+  ]
+ },
+ "puente": "Has visto qué falla cuando los papeles no están claros. Ahora escribe tu matriz de escalado y pruébala con un simulacro de cinco novedades."
+}

@@ -1,0 +1,12 @@
+{
+ "lesson": "```flow\nEquipos -> Fuentes de logs -> Splunk -> Detecciones\nCapa 1: construir -> Capa 2: detectar -> Capa 3: evadir\n```\n\n| Quiero ver… | Fuente |\n|---|---|\n| Quién inicia sesión | Windows Security (4624, 4625) |\n| Qué proceso se crea | Sysmon 1, o 4688 con auditoría |\n| Qué proceso abre una conexión | Sysmon 3 |\n| Cambios de cuentas y grupos | Windows Security (4720, 4732) |\n\n- **Aislamiento**: todas las máquinas en la misma red interna y ningún adaptador puente.\n- **Fallos a propósito**: apúntalos, para no «arreglarlos» ni confundirlos con descuidos.\n- **Huecos**: anota qué no puedes ver; es parte del diseño.\n\n```text\n[PC-1  Win11 + Sysmon] ---+\n[SRV-1 Windows Server] ---+--> [SPLUNK 10.50.0.9:9997]\n        red interna «lab-espejo», 10.50.0.0/24\n\nEquipo  Security  Sysmon  Qué no veo\nPC-1    sí        sí      contenido del tráfico cifrado\nSRV-1   sí        no      qué proceso abre cada conexión\nFallo a propósito: el grupo Ventas puede escribir en \\\\SRV-1\\Contratos\n```\n\n> [!warning] Error típico: dar por hecho que los logs llegan. Antes de atacar nada, busca en Splunk el último evento de cada equipo y cada fuente.",
+ "deep": [
+  "Comprueba el aislamiento probando, no leyendo la configuración: desde cada VM intenta llegar a tu router y a internet. Debe fallar.",
+  "Sincroniza la hora de todas las máquinas. Sin internet no tendrán NTP externo: usa el controlador de dominio como referencia o corregirás horas a mano.",
+  "En el servidor, Sysmon también cuenta. Muchos laboratorios lo ponen solo en los puestos y se quedan ciegos donde acaba el ataque.",
+  "Un controlador de dominio necesita auditoría avanzada para ver Kerberos (4768, 4769) y cambios en el directorio. Actívala con una directiva de grupo y documéntala.",
+  "Mide cuántos megas al día genera cada fuente. La licencia gratuita de Splunk admite 500 MB nuevos diarios y Sysmon sin filtrar los gasta rápido.",
+  "Guarda el diseño como un documento vivo con versión. En una entrevista, explicar qué cambiaste y por qué vale más que la lista de herramientas."
+ ],
+ "nota": "El vídeo explica las tres capas del proyecto; el aislamiento, las fuentes de logs y el diagrama están en la lección."
+}

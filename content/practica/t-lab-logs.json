@@ -1,0 +1,19 @@
+{
+ "hilo": "Mezclar actividad normal y ataques en tu laboratorio para medir cuánto acierta y cuánto molesta una regla.",
+ "mira": "¿Qué rastro deja el ataque del vídeo y qué haría un usuario despistado que se le pareciera mucho?",
+ "caso": {
+  "t": "La hoja de verdad contra la regla",
+  "intro": "Llevas día y medio generando actividad normal en tu laboratorio y has colado dos ataques tuyos. Cruzas lo que ocurrió de verdad con lo que avisó tu regla de fuerza bruta.",
+  "files": [
+   {"name": "verdad.csv", "text": "hora_inicio,hora_fin,equipo,usuario,accion,etiqueta\n2026-05-12T08:58,2026-05-12T08:59,WS01,ana.ruiz,4 fallos + acceso a FS01,benigno\n2026-05-12T10:30,2026-05-12T10:33,WS02,adm.leo,PowerShell remoto a WS01,benigno\n2026-05-12T11:15,2026-05-12T11:16,WS01,ana.ruiz,fuerza bruta de 40 intentos a FS01,malicioso\n2026-05-12T13:05,2026-05-12T13:06,WS03,luis.mora,5 fallos + acceso a FS01,benigno\n2026-05-12T16:40,2026-05-12T17:10,WS02,luis.mora,1 intento cada 3 min contra 10 cuentas,malicioso\n2026-05-13T02:00,2026-05-13T02:04,WS01,SYSTEM,copia nocturna a FS01,benigno"},
+   {"name": "alertas.txt", "text": "REGLA: 3 o más fallos de inicio de sesión desde un mismo equipo en 5 minutos\n\nALERTA  HORA              EQUIPO  FALLOS\nA1      2026-05-12 08:59  WS01     4\nA2      2026-05-12 11:16  WS01    40\nA3      2026-05-12 13:06  WS03     5"}
+  ],
+  "q": [
+   {"q": "¿Cuántas de las tres alertas son falsos positivos?", "a": ["2", "dos"], "h": "Busca cada alerta en la hoja de verdad por hora y equipo, y lee la etiqueta.", "e": "A1 y A3 son personas que teclearon mal su clave. Solo A2 corresponde a un ataque."},
+   {"q": "¿A qué hora empezó la acción maliciosa que la regla no vio? (HH:MM)", "a": ["16:40", "16.40", "16:40h", "2026-05-12T16:40", "2026-05-12 16:40"], "h": "Hay dos filas con la etiqueta «malicioso» y una no tiene alerta.", "e": "Un intento cada 3 minutos nunca suma tres fallos en 5 minutos. Sin hoja de verdad no sabrías que se te ha escapado."},
+   {"q": "¿Qué umbral quita los falsos positivos y conserva el acierto?", "o": ["4 fallos en 5 minutos", "5 fallos en 5 minutos", "50 fallos en 5 minutos", "10 fallos en 5 minutos"], "a": ["10 fallos en 5 minutos"], "h": "Mira la columna FALLOS: el umbral debe quedar entre los despistes y el ataque.", "e": "Con 4 o con 5 todavía avisa A3, y con 50 se pierde el ataque de 40 intentos."},
+   {"q": "Un compañero propone excluir WS01 porque «Ana siempre se equivoca». ¿Qué respondes?", "o": ["Que sí, porque de WS01 sale un falso positivo", "Que no, porque de WS01 salió también un ataque real", "Que sí, si se excluye además el equipo WS03", "Que no, porque a los equipos no se les puede excluir"], "a": ["Que no, porque de WS01 salió también un ataque real"], "h": "¿Cuántas alertas vienen de WS01 y qué es cada una?", "e": "Excluir por un solo campo abre un agujero: perderías A2. Si hay que excluir, que sea la combinación más estrecha posible."}
+  ]
+ },
+ "puente": "Ahora crea tus escenarios normales, cuela dos ataques, apunta la hoja de verdad y haz el mismo recuento con tus reglas."
+}

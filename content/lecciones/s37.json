@@ -1,0 +1,12 @@
+{
+ "lesson": "```flow\nCloud Practitioner -> Solutions Architect Associate -> Security Specialty\nEstudiar -> Simulacro -> Dos sobre 80 % -> Pagar y examinarte\n```\n\n| Certificación | Para qué te sirve |\n|---|---|\n| Cloud Practitioner | Vocabulario y servicios básicos, desde cero |\n| Solutions Architect Associate | Cómo se construye en AWS y por qué |\n| Security Specialty | Proteger, detectar y responder; la más exigente |\n\n- **Una a la vez**, sin solaparlas.\n- Pon una **fecha objetivo** en el calendario: ordena el estudio y no cuesta nada. La reserva y el pago llegan al cumplir la regla.\n- Precio, duración y requisitos: solo de la web oficial, el día que planificas.\n\n```text\nPLAN DE NOA                  Fecha objetivo: 30/09, sin pagar\nSemanas 1-5   curso y laboratorio, 5 h por semana\nSemana 6      simulacro 1: 74 %  -> repasar redes y facturación\nSemana 7      simulacro 2: 82 %  -> aún no: falta otro seguido\nSemana 8      simulacro 3: 85 %  -> regla cumplida: reservar y pagar\nSi la semana 9 llega sin cumplirla: mover la fecha, no el listón\n```\n\n> [!warning] Error típico: repetir el mismo simulacro hasta sacar buena nota. Mides memoria, no nivel: usa preguntas nuevas y repasa por qué falla cada respuesta incorrecta.",
+ "deep": [
+  "AWS no exige certificaciones previas: el orden es una recomendación de estudio. Si ya trabajas con la nube, puedes empezar por la Associate.",
+  "Para Security Specialty, AWS recomienda unos cinco años en seguridad y dos protegiendo cargas en AWS. No es un requisito, pero indica el nivel de las preguntas.",
+  "Con el examen reservado puedes cambiar la fecha hasta 24 horas antes, dos veces como máximo. Después pierdes el importe.",
+  "La certificación caduca a los tres años. Cuenta con renovarla antes de acumular varias que vencen a la vez.",
+  "Los volcados de preguntas reales incumplen el acuerdo del examen y pueden costarte la certificación. Usa los simulacros oficiales y los de autores conocidos.",
+  "Para un puesto de SOC, un laboratorio documentado de CloudTrail e IAM junto al certificado pesa más que dos certificados sin práctica."
+ ],
+ "nota": ""
+}

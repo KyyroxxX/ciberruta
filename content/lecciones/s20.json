@@ -1,0 +1,12 @@
+{
+ "lesson": "```flow\nRemitente -> Cabeceras -> Enlace real -> Adjunto -> Veredicto\n```\n\n| Pieza | Qué comprueba |\n|---|---|\n| SPF | Si esa IP puede enviar por el dominio del `Return-Path` |\n| DKIM | Si la firma es válida y el mensaje no cambió |\n| DMARC | Si SPF o DKIM pasan **y** coinciden con el `From` |\n| `Received` | El camino; se lee de abajo arriba |\n| `Reply-To` | A quién irá la respuesta |\n\n- Solo es fiable el `Received` que añadió **tu** servidor; los de debajo los pudo escribir quien envía.\n- **Enlace**: compara el texto visible con el `href`. Manda el final del dominio, lo que va justo antes de la primera `/` de la ruta.\n- Busca ese dominio en urlscan.io o VirusTotal sin abrir el enlace.\n\n```text\nReceived: from envios.promo.example ([198.51.100.61]) by mx.miempresa.example\nAuthentication-Results: mx.miempresa.example;\n  spf=pass smtp.mailfrom=promo.example; dkim=none;\n  dmarc=fail header.from=banco.example\nFrom: \"Banco\" <avisos@banco.example>\nReply-To: gestor@buzon.example\n\n<a href=\"https://banco.example.acceso.test/k\">https://banco.example</a>\nDominio real: acceso.test\n```\n\n> [!warning] Error típico: ver `spf=pass` y darlo por bueno. Solo dice que ese servidor puede enviar por promo.example, que no es quien aparece en el From.",
+ "deep": [
+  "Un phishing puede pasar SPF, DKIM y DMARC: basta con registrar un dominio parecido y configurarlo bien, o enviar desde una cuenta legítima robada.",
+  "Al reenviar un correo, SPF suele fallar porque cambia la IP que entrega. DKIM sobrevive si nadie toca el mensaje. Un fail aislado no es una condena.",
+  "p=none en DMARC solo pide informes; quarantine y reject son las políticas que piden actuar. Mira cuál publica el dominio suplantado.",
+  "Pide el correo original como archivo .eml o .msg. Si te lo reenvían de forma normal, las cabeceras que verás son las del reenvío.",
+  "Una URL puede llevar el correo de la víctima codificado. Consultarla en un servicio público expone ese dato y puede avisar al atacante: busca primero solo el dominio.",
+  "Los códigos QR y los adjuntos HTML esconden el enlace a los filtros. Trátalos como un enlace más: extrae el destino sin abrirlo."
+ ],
+ "nota": ""
+}

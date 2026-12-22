@@ -1,0 +1,5 @@
+{
+ "hilo": "Responder quién atacó, cuántas veces y si entró, encadenando grep, awk, sort y uniq en una sola línea.",
+ "mira": "¿Cómo te quedas con las líneas de un log que contienen un texto y cómo sacas después solo la columna que te interesa?",
+ "puente": "Lo que has contado en ese auth.log (IP, fallos, usuario y hora de entrada) sácalo ahora con una sola línea de comandos por pregunta."
+}

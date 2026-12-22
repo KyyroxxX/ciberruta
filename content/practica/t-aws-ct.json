@@ -1,0 +1,5 @@
+{
+ "hilo": "Sabrás interrogar CloudTrail, primero a ojo y luego con SQL en Athena, para reconstruir lo que hizo una clave robada.",
+ "mira": "¿Qué guarda CloudTrail de cada llamada? Apunta los campos que usarías para separar al atacante del uso normal desde la oficina.",
+ "puente": "Lo que has filtrado y contado a mano, escríbelo ahora como tres consultas de Athena sobre tus propios eventos."
+}

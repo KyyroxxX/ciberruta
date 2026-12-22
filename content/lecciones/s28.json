@@ -1,0 +1,12 @@
+{
+ "lesson": "```flow\nPredecir -> Lanzar la prueba -> Buscar el dato -> Mirar la alerta -> Anotar -> Limpiar\n```\n\n| ¿Hay dato? | ¿Hay alerta? | Qué significa | Qué toca |\n|---|---|---|---|\n| Sí | Sí | Detectada | Anotar qué variante |\n| Sí | No | Falta la regla | Escribirla |\n| No | No | Falta la fuente | Activar el registro |\n| — | Sí, sin prueba | Ruido ajeno | Investigarla aparte |\n\n- Empareja alerta y prueba por **equipo, hora y técnica**; si algo no cuadra, no es un acierto.\n- Solo en tu laboratorio aislado y con máquinas tuyas.\n- Si no salta nada, busca el evento a mano antes de culpar a la regla.\n\n```powershell\n# Atomic Red Team, en la VM del laboratorio\nInvoke-AtomicTest T1082 -ShowDetailsBrief\nInvoke-AtomicTest T1082 -TestNumbers 1 -CheckPrereqs\nInvoke-AtomicTest T1082 -TestNumbers 1\nInvoke-AtomicTest T1082 -TestNumbers 1 -Cleanup\n\n# Fila de la tabla\n# 18:22 | PC-1 | T1082 | dato: Sysmon 1, systeminfo.exe | alerta: no\n# Siguiente: regla para systeminfo lanzado desde una consola\n```\n\n> [!warning] Error típico: escribir «técnica cubierta» tras una prueba. Has comprobado una variante, en un equipo y a un ritmo; di exactamente eso.",
+ "deep": [
+  "Lee el comando de cada prueba atómica antes de lanzarla. Algunas desactivan defensas, borran registros o descargan archivos, y su limpieza no siempre lo deja todo igual.",
+  "Haz una instantánea antes de la tanda y vuelve a ella al terminar. Es más fiable que confiar en -Cleanup.",
+  "Si Defender bloquea la prueba, también es un resultado: anótalo como prevenida, distinta de detectada. Desactivarlo sin decirlo falsea tu tabla.",
+  "Lanza las pruebas separadas unos minutos y apunta la hora con segundos. Si se solapan, no sabrás qué evento pertenece a cada una.",
+  "Mide también el tiempo entre la prueba y la alerta. Una detección que llega una hora tarde cuenta de otra forma ante un ransomware.",
+  "Una prueba atómica comprueba una técnica suelta. Encadenar varias, como haría un atacante, revela si tus alertas cuentan una historia o son piezas sin relación."
+ ],
+ "nota": "El vídeo ataca por SSH con Hydra; lanzar otras técnicas y rellenar la tabla de dato y alerta está en la lección."
+}

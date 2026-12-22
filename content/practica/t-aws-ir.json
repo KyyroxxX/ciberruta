@@ -1,0 +1,5 @@
+{
+ "hilo": "Sabrás responder a una clave de AWS filtrada: contenerla, medir qué hizo el atacante y quitar lo que dejó para volver.",
+ "mira": "¿Qué detecta y qué hace sola la automatización del vídeo? El caso empieza donde acaba ella: alguien tiene que mirar CloudTrail.",
+ "puente": "Ya sabes qué hizo la clave robada y qué dejó creado. Ahora simúlalo en tu cuenta, contenlo y conviértelo en un runbook."
+}

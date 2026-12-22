@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás detectar un acceso sospechoso a LSASS y decir qué credenciales quedaron expuestas y qué defensa faltaba.",
+ "mira": "¿Qué guarda LSASS en memoria y qué protección impide que otro proceso lo lea?",
+ "caso": {
+  "t": "Alguien ha mirado dentro de LSASS",
+  "intro": "Sysmon avisa de un acceso a lsass.exe en CLI01, el portátil de Nora, de Ventas. Tienes los eventos 10, las sesiones que había abiertas y la última auditoría de cuentas locales. Te piden medir el alcance.",
+  "files": [
+   {"name": "sysmon-evento10-CLI01.txt", "text": "UtcTime              SourceImage                                          TargetImage                      GrantedAccess\n2026-05-12 08:01:10  C:\\Windows\\System32\\svchost.exe                      C:\\Windows\\System32\\lsass.exe    0x1000\n2026-05-12 08:40:02  C:\\Program Files\\Antivirus Lab\\motor.exe             C:\\Windows\\System32\\lsass.exe    0x1000\n2026-05-12 09:12:47  C:\\Users\\Public\\informe.exe                          C:\\Windows\\System32\\lsass.exe    0x1410\n2026-05-12 09:30:15  C:\\Windows\\explorer.exe                              C:\\Windows\\System32\\notepad.exe  0x1410\n\n0x1000 permite consultar datos básicos del proceso.\n0x1410 incluye leer su memoria."},
+   {"name": "contexto.txt", "text": "Sesiones activas en CLI01 a las 09:12\n  nora.vidal    Usuarios del dominio    desde las 08:03\n  adm.vega      Admins. del dominio     desde las 08:55 (instaló una impresora)\n\nAuditoría de la cuenta local «administrador»\n  Equipo   Huella de la contraseña   LAPS\n  CLI01    A7-31-F0                  no\n  CLI02    A7-31-F0                  no\n  CLI03    5C-9E-12                  sí\n  (misma huella = misma contraseña)"}
+  ],
+  "q": [
+   {"q": "¿Qué ejecutable ha podido leer la memoria de LSASS?", "a": ["informe.exe", "C:\\Users\\Public\\informe.exe"], "h": "Tienen que coincidir dos cosas: el proceso de destino y la máscara de acceso.", "e": "informe.exe accede a lsass.exe con 0x1410 desde una carpeta pública; explorer.exe usa esa máscara, pero contra el bloc de notas."},
+   {"q": "¿Qué cuenta privilegiada debes dar por comprometida?", "a": ["adm.vega", "adm vega"], "h": "LSASS guarda material de las sesiones activas. ¿Quién estaba dentro a las 09:12?", "e": "adm.vega tenía una sesión abierta, así que sus hashes y tickets estaban en la memoria que se leyó."},
+   {"q": "Si además robaran el hash del administrador local de CLI01, ¿en qué otro equipo serviría?", "a": ["CLI02"], "h": "Compara las huellas de la auditoría.", "e": "CLI01 y CLI02 comparten contraseña local: un solo hash abre los dos."},
+   {"q": "¿Qué solución de Microsoft evita esa contraseña repetida?", "a": ["LAPS", "Windows LAPS", "Microsoft LAPS"], "h": "CLI03 ya la tiene.", "e": "LAPS pone en cada equipo una contraseña de administrador local distinta y la va cambiando."},
+   {"q": "¿Qué medida habría evitado lo más grave de este caso?", "o": ["Que Nora tuviera una contraseña de dominio más larga y la cambiara todos los meses", "Que las cuentas de administración del dominio no entren en equipos de usuario", "Que Sysmon registrara también los accesos con máscara 0x1000", "Que el bloc de notas y el explorador estuvieran bloqueados"], "a": ["Que las cuentas de administración del dominio no entren en equipos de usuario"], "h": "Lo más grave no es el portátil, sino quién había dejado allí su sesión.", "e": "Es la idea del tiering: si adm.vega no entra en CLI01, en su LSASS no hay nada suyo que leer."}
+  ]
+ },
+ "puente": "Ahora busca en tu laboratorio el evento 10 contra LSASS y completa tu tabla de fuente, contenido y defensa."
+}

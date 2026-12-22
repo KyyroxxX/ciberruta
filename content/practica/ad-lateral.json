@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás decir por qué vía se movió un intruso entre equipos leyendo solo el rastro que dejó en cada destino.",
+ "mira": "¿Qué rastro deja en el equipo de destino cada forma de moverse, y cuál se parece más al trabajo normal de un administrador?",
+ "caso": {
+  "t": "Cuatro servidores en veinte minutos",
+  "intro": "El SOC sospecha que alguien usa la cuenta adm.temp para saltar entre servidores. Has reunido en una sola línea de tiempo los eventos de los destinos. Te toca decir por dónde entró en cada uno.",
+  "files": [
+   {"name": "linea-de-tiempo.txt", "text": "09:30:11  SRV-WEB    4624  tipo 10  adm.web    10.0.9.5\n09:45:20  SRV-FACT   7045  servicio nuevo «Agente de copias»  C:\\Program Files\\Copias\\agente.exe\n10:02:03  SRV-FACT   4624  tipo 3   adm.temp   10.0.5.34\n10:02:05  SRV-FACT   7045  servicio nuevo «XQZTSVC»  %SystemRoot%\\xqzt.exe\n10:09:40  SRV-RRHH   4624  tipo 3   adm.temp   10.0.5.34\n10:09:41  SRV-RRHH   proceso cmd.exe, proceso padre WmiPrvSE.exe\n10:15:12  SRV-WEB    4624  tipo 10  adm.temp   10.0.5.34\n10:15:58  SRV-WEB    proceso cmd.exe, proceso padre explorer.exe\n10:21:30  SRV-COPIA  4624  tipo 3   adm.temp   10.0.5.34\n10:21:31  SRV-COPIA  registro operativo de WinRM: sesión remota de adm.temp\n10:40:00  SRV-COPIA  4624  tipo 3   svc_copias 10.0.9.20"},
+   {"name": "cambios-aprobados.txt", "text": "CAMB-118  12/05  09:40-10:00  Instalar el agente de copias en SRV-FACT\nCAMB-121  12/05  09:00-10:00  adm.web revisa SRV-WEB por escritorio remoto\n\nRed de administración: 10.0.9.0/24. La IP 10.0.5.34 es de la red de usuarios.\nadm.temp se creó en marzo para una migración ya terminada."}
+  ],
+  "q": [
+   {"q": "¿Qué servicio creó el intruso en SRV-FACT?", "a": ["XQZTSVC"], "h": "Hay dos servicios nuevos. Uno tiene un cambio aprobado.", "e": "Aparece dos segundos después del inicio de sesión de adm.temp: es el rastro típico del movimiento por SMB al estilo PsExec."},
+   {"q": "¿En qué servidor entró por WMI?", "a": ["SRV-RRHH", "SRV RRHH"], "h": "Busca el proceso padre que delata esa vía.", "e": "WmiPrvSE.exe es el proceso de WMI; un cmd.exe colgando de él justo tras un inicio de sesión remoto lo delata."},
+   {"q": "¿En qué servidor entró por escritorio remoto?", "a": ["SRV-WEB", "SRV WEB"], "h": "Es la única vía con un tipo de inicio de sesión distinto de 3.", "e": "El tipo 10 es un inicio interactivo remoto; el de adm.web en ese servidor sí estaba aprobado."},
+   {"q": "¿Qué regla habría detectado los cuatro saltos?", "o": ["Avisar cuando se ejecute un archivo llamado psexec.exe", "Avisar cuando se cree cualquier servicio nuevo en un servidor, aunque tenga un cambio aprobado", "Avisar cuando un origen que no es de administración entra en varios servidores", "Avisar cuando haya un inicio de sesión de tipo 10 fuera de horario"], "a": ["Avisar cuando un origen que no es de administración entra en varios servidores"], "h": "Busca lo único que tienen en común los cuatro accesos.", "e": "Las vías cambian, pero el origen es siempre 10.0.5.34; las otras reglas ven uno de los saltos o ninguno."},
+   {"q": "¿Qué haces primero?", "o": ["Desactivar adm.temp y aislar 10.0.5.34, y después revisar los cuatro servidores", "Borrar el servicio XQZTSVC y seguir vigilando la cuenta unos días", "Cerrar el puerto 3389 en todos los servidores de la empresa", "Reinstalar SRV-FACT, que es donde empezó todo el movimiento"], "a": ["Desactivar adm.temp y aislar 10.0.5.34, y después revisar los cuatro servidores"], "h": "Corta la credencial y el origen antes de limpiar.", "e": "La cuenta ya no hace falta y el origen sigue activo: limpiar un servidor antes de cortar el acceso le deja volver por otra vía."}
+  ]
+ },
+ "puente": "Ahora genera tú ese rastro en tu laboratorio, vía por vía, y completa la tabla de puerto, tipo de inicio de sesión y artefacto."
+}

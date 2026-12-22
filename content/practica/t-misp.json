@@ -1,0 +1,20 @@
+{
+ "hilo": "Preparar un evento de MISP con contexto, sin datos de la víctima y con una difusión que respete el TLP.",
+ "mira": "¿Para qué sirve MISP y qué gana una organización al recibir indicadores que han visto otras?",
+ "caso": {
+  "t": "Este evento no se publica así",
+  "intro": "Trabajas en el SOC de la clínica Aldebarán. Un compañero ha preparado un evento de MISP sobre el phishing de la semana pasada y te pide el visto bueno antes de publicarlo.",
+  "files": [
+   {"name": "evento.json", "text": "{\"Event\": {\n  \"info\": \"Phishing de facturas contra la clínica Aldebarán\",\n  \"analysis\": \"1\",\n  \"distribution\": \"3\",\n  \"Tag\": [{\"name\": \"tlp:amber\"}],\n  \"Attribute\": [\n    {\"id\": \"1\", \"type\": \"domain\", \"value\": \"pagos-factura.example\",\n     \"to_ids\": true, \"comment\": \"C2 visto en el proxy el 2026-05-06, 2 equipos\"},\n    {\"id\": \"2\", \"type\": \"ip-dst\", \"value\": \"203.0.113.50\",\n     \"to_ids\": true, \"comment\": \"Alojamiento compartido con unas 400 webs, 2026-05-06\"},\n    {\"id\": \"3\", \"type\": \"filename\", \"value\": \"factura_mayo.zip\",\n     \"to_ids\": false, \"comment\": \"Adjunto del correo del 2026-05-06\"},\n    {\"id\": \"4\", \"type\": \"email-dst\", \"value\": \"lucia.mena@aldebaran.example\",\n     \"to_ids\": false, \"comment\": \"Empleada que abrió el adjunto el 2026-05-06\"},\n    {\"id\": \"5\", \"type\": \"domain\", \"value\": \"fotos-cdn.example\",\n     \"to_ids\": false, \"comment\": \"\"}\n  ]\n}}"},
+   {"name": "chuleta.txt", "text": "distribution: 0 solo mi organización · 1 mi comunidad · 2 comunidades conectadas · 3 todas\nTLP AMBER   : solo la organización que lo recibe y sus clientes"}
+  ],
+  "q": [
+   {"q": "¿Qué id tiene el atributo que bloquearía webs legítimas si se exporta al cortafuegos?", "a": ["2", "id 2", "el 2"], "h": "Lee los comentarios de los que llevan to_ids en true.", "e": "Con to_ids en true, esa IP acabaría en listas de bloqueo ajenas y caerían unas 400 webs. Debe ir en false."},
+   {"q": "¿Qué id tiene el atributo que identifica a una persona y hay que quitar?", "a": ["4", "id 4", "el 4"], "h": "Uno de los valores lleva nombre y apellido.", "e": "Es un dato personal y no ayuda a nadie a detectar el ataque. Se queda dentro de la clínica."},
+   {"q": "¿Qué id tiene el atributo que nadie sabrá interpretar?", "a": ["5", "id 5", "el 5"], "h": "Le falta decir dónde y cuándo se vio.", "e": "Sin contexto no se sabe si es malicioso, casual o antiguo. O se completa, o no se comparte."},
+   {"q": "¿Qué contradicción hay entre la etiqueta y la difusión del evento?", "o": ["AMBER obliga a publicar y el nivel 3 lo impide", "AMBER solo permite compartir dominios, no direcciones IP", "El nivel 3 lo envía a todos y AMBER lo limita", "El nivel 3 exige terminar antes el análisis"], "a": ["El nivel 3 lo envía a todos y AMBER lo limita"], "h": "Compara el valor de distribution con la segunda línea de la chuleta.", "e": "La etiqueta pide contención y la configuración lo manda a todas las comunidades. Romper el TLP rompe la confianza."},
+   {"q": "¿Con qué versión darías el visto bueno?", "o": ["Título sin la víctima, sin 4 ni 5, la IP sin to_ids y difusión según el TLP", "El mismo evento, cambiando solo la etiqueta a tlp:clear para poder difundirlo", "Solo el dominio principal, sin comentarios ni etiquetas", "El mismo evento con todos los atributos en to_ids true"], "a": ["Título sin la víctima, sin 4 ni 5, la IP sin to_ids y difusión según el TLP"], "h": "Repasa lo que has encontrado y añade una cosa: ¿quién aparece en el título?", "e": "Queda lo que sirve para detectar, con contexto y sin señalar a nadie. Quitar los comentarios deja indicadores inútiles."}
+  ]
+ },
+ "puente": "Ahora construye tu propio evento y revísalo igual: contexto, to_ids justificado, datos de la víctima, TLP y difusión."
+}

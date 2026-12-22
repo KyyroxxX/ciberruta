@@ -1,0 +1,19 @@
+{
+ "hilo": "Sabrás escribir un post-mortem que explique qué permitió el fallo y termine en acciones que se puedan comprobar.",
+ "mira": "¿Por qué buscar a un culpable hace que la gente cuente menos y que el fallo se repita?",
+ "caso": {
+  "t": "El borrador que señala a alguien",
+  "intro": "Tu SOC lleva la seguridad de una editorial. Mañana es la reunión de post-mortem y te piden revisar el borrador para que nadie llegue a la defensiva y salga algo útil.",
+  "files": [
+   {"name": "borrador-postmortem.txt", "text": "POST-MORTEM · INC-0529 · 06/05/2026 · horas en UTC\n\nLÍNEA DE TIEMPO\n09:10  Se abre el adjunto y se ejecuta la macro en PC-ALMACEN-3\n09:52  El EDR genera la alerta\n10:05  Equipo aislado\n\nCAUSAS Y FACTORES\nC1  El filtro de correo permitía adjuntos con macros de remitentes externos\nC2  La persona del almacén fue descuidada y abrió el adjunto\nC3  No había ninguna regla para Office lanzando una consola\n\nDÓNDE TUVIMOS SUERTE\nS1  Las alertas graves del EDR solo se ven en la consola. A las 09:52 había alguien mirándola\n    por otro motivo. De noche no habría nadie.\n\nACCIONES\nA1  Bloquear por directiva las macros de internet · Sistemas · 22/05 · CHG-0291\nA2  Concienciar más a la plantilla · Todos · cuando se pueda\nA3  Regla: proceso de Office que lanza una consola · SOC · 20/05 · DET-0044"}
+  ],
+  "q": [
+   {"q": "¿Cuántos minutos se tardó en detectar el incidente?", "a": ["42", "42 minutos", "42 min"], "h": "Desde que se ejecuta la macro hasta que salta la alerta.", "e": "De 09:10 a 09:52. Ese hueco es el que intentan reducir las acciones de detección, como A3."},
+   {"q": "¿Qué factor culpa a una persona? Escribe su código.", "a": ["C2"], "h": "Uno de los tres habla de cómo es alguien, no de un control.", "e": "C2 juzga a una persona y no lleva a ninguna mejora. Quien lo lea no volverá a contar un error suyo."},
+   {"q": "¿Cómo lo reescribes?", "o": ["La persona del almacén no había hecho el curso de seguridad", "Alguien del almacén, sin mala intención, abrió el adjunto", "El incidente se debió a un error humano en el almacén", "El adjunto llegó al buzón y las macros podían ejecutarse"], "a": ["El adjunto llegó al buzón y las macros podían ejecutarse"], "h": "Describe qué hizo posible el fallo, de forma que dé igual quién estuviera delante.", "e": "Señala dos controles que se pueden cambiar. Las demás siguen apuntando a la persona, aunque lo hagan con buenas palabras."},
+   {"q": "¿Qué acción de la lista no es una acción de verdad? Escribe su código.", "a": ["A2"], "h": "Comprueba si cada una tiene tarea concreta, responsable y fecha.", "e": "Sin tarea que se pueda comprobar, con «todos» de responsable y sin fecha, dentro de un mes nadie sabrá si se hizo."},
+   {"q": "¿Qué acción nueva sale de S1?", "o": ["Agradecer a la persona que estaba mirando la consola a esa hora", "Enviar las alertas graves del EDR al móvil de guardia · SOC · 25/05", "Pedir a todo el SOC que mire la consola con mucha más frecuencia", "Estudiar en el futuro si conviene cambiar el EDR por otro mejor"], "a": ["Enviar las alertas graves del EDR al móvil de guardia · SOC · 25/05"], "h": "Un golpe de suerte es un control que falta. ¿Cuál falta aquí de noche?", "e": "Sustituye la casualidad por un control, con responsable y fecha. Se comprueba enviando una alerta de prueba."}
+  ]
+ },
+ "puente": "Ahora escribe tu propio post-mortem con estas secciones: nada de nombres en las causas y cinco acciones con responsable y fecha."
+}

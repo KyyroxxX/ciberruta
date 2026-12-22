@@ -1,5 +1,5 @@
 {
  "hilo": "Sabrás sacar del log de un cortafuegos quién escanea, adónde se van los datos y qué conexión se repite como un reloj.",
- "mira": "",
+ "mira": "¿Qué campos te dicen quién llama a quién y cuál te dice si le dejaron pasar?",
  "puente": "Has leído el log de otro; ahora generas uno con tu propio cortafuegos, escondes un escaneo, una fuga y una baliza, y los encuentras con comandos."
 }

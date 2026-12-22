@@ -1,0 +1,11 @@
+{
+ "lesson": "```flow\nLeer la oferta -> Adaptar el CV -> Practicar en voz alta -> Pensar antes de actuar\n```\n\n| Ante un escenario | Qué dices |\n|---|---|\n| 1 Aclara | Qué cuenta, qué alerta, qué hora |\n| 2 Compara | Países, IP y dispositivos habituales; MFA |\n| 3 Mira qué hizo | Correos, reglas, archivos, permisos |\n| 4 Verifica | Con el usuario, por un canal que no esté en duda |\n| 5 Decide | Contener, escalar o cerrar, y por qué |\n\n- **CV**: el título exacto del puesto y las palabras de la oferta que puedas demostrar.\n- Prueba cada herramienta: ¿podrías hablar de ella dos minutos y enseñar algo?\n- Si no sabes algo, di cómo lo averiguarías.\n\n```text\nOferta:  «Gestión de alertas en Sentinel y elaboración de informes»\nAntes:   «Conocimientos de ciberseguridad y herramientas SIEM»\nDespués: «Sentinel: 12 alertas de laboratorio investigadas, con informe\n          de cada una (enlace)»\nFuera:   «CrowdStrike», porque solo leí un artículo\n\nRespuesta: «Antes de actuar quiero saber si es normal para esta cuenta.\nMiraría sus accesos del último mes y qué hizo la sesión.»\n```\n\n> [!warning] Error típico: empezar por la acción para parecer resolutivo. El entrevistador evalúa el orden: contexto, datos, decisión y comunicación.",
+ "deep": [
+  "Contener antes de entender puede ser correcto si hay daño en curso. Dilo así: «si la sesión está descargando archivos, la corto ya e investigo después».",
+  "Cambiar la contraseña no siempre echa al intruso: las sesiones abiertas y los tokens pueden seguir vivos. Menciona revocar sesiones y revisar métodos de MFA y reglas del buzón.",
+  "Los filtros automáticos leen texto. Evita columnas, iconos e imágenes con datos importantes y escribe tanto la sigla como el nombre completo.",
+  "Prepara tres historias de tu laboratorio con problema, qué hiciste, resultado y qué cambiarías. Sirven para casi cualquier pregunta.",
+  "Un acceso «imposible» desde otro país puede ser una VPN, la red móvil o una geolocalización errónea. Nombrarlo demuestra que has visto falsos positivos."
+ ],
+ "nota": "Los vídeos cubren la prueba técnica y preguntas de entrevista; adaptar el currículum a la oferta está en la lección."
+}

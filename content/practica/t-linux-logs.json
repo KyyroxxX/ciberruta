@@ -1,0 +1,5 @@
+{
+ "hilo": "Sabrás encontrar en los logs de un Linux quién intentó entrar por SSH, cuántas veces falló y si lo consiguió.",
+ "mira": "¿Con qué opciones de journalctl ves solo los mensajes de un servicio y solo los de un rango de tiempo?",
+ "puente": "Has contado los «Failed» y has encontrado el «Accepted» del atacante. Ahora provoca los tuyos por SSH y búscalos con grep y con journalctl."
+}

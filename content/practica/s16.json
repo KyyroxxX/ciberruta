@@ -1,0 +1,5 @@
+{
+ "hilo": "Buscarás en Splunk el rastro de un ataque de tu laboratorio y guardarás la consulta que lo encuentra.",
+ "mira": "¿Qué rastro deja el ataque en el log de Apache y cuál en Sysmon, y con qué campo filtra en cada uno?",
+ "puente": "Has seguido a un atacante por un log web. Ahora el atacante eres tú: ataca tu propia web de laboratorio y encuentra tu rastro con la misma búsqueda."
+}

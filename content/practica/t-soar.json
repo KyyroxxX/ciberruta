@@ -1,0 +1,20 @@
+{
+ "hilo": "Diseñar un playbook que enriquezca una IP y abra el ticket sin perder alertas ni bloquear a quien no debe.",
+ "mira": "¿Qué trabajo repetitivo le quita un SOAR al analista y qué piezas forman un flujo en Shuffle?",
+ "caso": {
+  "t": "El playbook que pierde alertas",
+  "intro": "Tu SOC activó ayer su primer playbook. Esta mañana falta una alerta y un cliente se queja de que su proveedor de pagos no conecta. Te toca repasar el diseño y la ejecución de hoy.",
+  "files": [
+   {"name": "playbook.txt", "text": "PLAYBOOK enriquecer-ip · versión 1.2\n1. Si src_ip falta o no es válida -> ticket P4 «revisar a mano». FIN\n2. Si src_ip es interna (10.x)    -> ticket P4 «origen interno». FIN\n3. Si esa IP ya tiene un ticket de las últimas 24 h -> comentario en ese ticket. FIN\n4. Consultar reputación (espera máxima, 10 s). Si falla -> FIN\n5. score >= 75 -> ticket P2 y bloqueo automático en el cortafuegos\n   score 25-74 -> ticket P3\n   score < 25  -> ticket P4"},
+   {"name": "ejecucion-hoy.txt", "text": "HORA   ALERTA  SRC_IP         REPUTACION   NOTA\n09:00  A-201   203.0.113.50   92           sin tickets anteriores\n09:04  A-202   10.0.4.18      -            equipo de la oficina\n09:10  A-203   203.0.113.50   -            misma IP que A-201\n09:12  A-204   198.51.100.7   error 500    sin tickets anteriores\n09:20  A-205   192.0.2.30     40           sin tickets anteriores\n09:25  A-206   198.51.100.90  81           pasarela de pagos de un cliente"}
+  ],
+  "q": [
+   {"q": "¿Qué prioridad recibe el ticket de A-205?", "a": ["P3"], "h": "Sigue los pasos en orden hasta el que usa la puntuación.", "e": "La IP es válida, externa y nueva, así que llega al paso 5 con 40 puntos: tramo 25-74."},
+   {"q": "¿Qué alerta no acaba en ningún ticket?", "a": ["A-204", "A204", "204"], "h": "Un paso termina el flujo sin dejar nada escrito.", "e": "La API falla y el paso 4 dice «FIN». Nadie sabrá que esa alerta existió."},
+   {"q": "¿Cuántos tickets nuevos abre el playbook con estas seis alertas?", "a": ["4", "cuatro"], "h": "Ojo con la alerta perdida y con la que solo añade un comentario.", "e": "A-201, A-202, A-205 y A-206. A-203 comenta en el ticket de A-201 y A-204 se pierde."},
+   {"q": "¿Cómo corriges el paso 4?", "o": ["Si falla, tratar la IP como puntuación 0 y seguir", "Si falla, reintentar sin ningún límite hasta que responda", "Si falla, bloquear la IP por precaución y terminar", "Si falla, abrir ticket marcado como «sin enriquecer»"], "a": ["Si falla, abrir ticket marcado como «sin enriquecer»"], "h": "La alerta tiene que llegar al analista y no puede fingir un dato que no tiene.", "e": "La alerta nunca se pierde. Ponerle un 0 la haría parecer inofensiva, y reintentar siempre la deja atascada."},
+   {"q": "¿Qué cambio en el paso 5 habría evitado la queja del cliente?", "o": ["Exigir 80 puntos en vez de 75 para bloquear", "Pedir la aprobación de un analista antes de bloquear", "Quitar la consulta de reputación del playbook", "Bloquear también las puntuaciones que estén entre 25 y 74"], "a": ["Pedir la aprobación de un analista antes de bloquear"], "h": "La pasarela tenía 81 puntos. ¿Quién habría visto la nota de la última columna?", "e": "Una persona habría leído que es la pasarela de un cliente. Con el umbral en 80 se habría bloqueado igual."}
+  ]
+ },
+ "puente": "Ahora diseña tu playbook en papel y pásale alertas de prueba a mano, como estas, antes de tocar ningún nodo."
+}

@@ -1,0 +1,69 @@
+{
+ "hilo": "Sabrás distinguir una subida grande normal de un robo de datos comparando volumen, destino, hora y proceso.",
+ "mira": "En la captura del vídeo, ¿cómo se ve que salen archivos por FTP y qué datos de la transferencia quedan a la vista?",
+ "caso": {
+  "t": "No siempre es el que más sube",
+  "intro": "Cada mañana revisas las subidas de datos del día anterior. Hoy, 20 de mayo, te preguntan si hay algo que investigar del día 19. Tienes el resumen por equipo y los procesos de los equipos que han llamado la atención.",
+  "files": [
+   {
+    "name": "subidas-2026-05-19.csv",
+    "text": "equipo,subida_MB,bajada_MB,media_subida_30d_MB,destino_principal,equipos_que_lo_usan,hora\nSRV-COPIAS,18400,210,17900,copias.ejemplo.test,6,01:00\nPC-MKT-03,950,1200,870,videos-campana.example,14,11:20\nPC-CON-05,640,32,20,ftp.deposito-rapido.example,1,22:47\nPC-LEG-02,48,610,51,correo.ejemplo.test,212,10:05\nPC-SIS-01,310,2900,280,repositorio.ejemplo.test,9,16:30\nPC-VEN-14,22,540,25,correo.ejemplo.test,212,12:40"
+   },
+   {
+    "name": "procesos-destacados.txt",
+    "text": "PC-MKT-03  11:18:02  chrome.exe  (sesión de l.rueda)\nPC-CON-05  22:31:40  7z.exe a -p**** C:\\Temp\\c.7z \\\\SRV-FICH\\Contabilidad\\Clientes\nPC-CON-05  22:47:12  curl.exe -T C:\\Temp\\c.7z ftp://ftp.deposito-rapido.example/\nPC-CON-05  22:58:30  cmd.exe /c del C:\\Temp\\c.7z\n\nHorario del puesto PC-CON-05: de 08:00 a 16:00."
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué equipo investigas primero?",
+    "a": ["PC-CON-05"],
+    "h": "No mires solo la columna de subida. Compárala con la media y con el destino.",
+    "e": "Sube muchísimo más de lo habitual, de noche y a un destino que nadie más usa."
+   },
+   {
+    "q": "¿Por cuánto ha multiplicado ese equipo su media de subida?",
+    "a": ["32", "32 veces", "por 32", "x32"],
+    "h": "Divide la subida del día entre la media de 30 días.",
+    "e": "640 entre 20 son 32. SRV-COPIAS sube 18.400 MB, pero su media es 17.900: para él es un día normal."
+   },
+   {
+    "q": "Alguien propone alertar solo por encima de 1.000 MB al día. ¿Qué habría pasado ayer?",
+    "o": [
+     "Habría saltado con PC-CON-05 y con SRV-COPIAS",
+     "Habría saltado con SRV-COPIAS y no con PC-CON-05",
+     "Habría saltado con PC-MKT-03 y no con SRV-COPIAS",
+     "No habría saltado con ninguno de los seis equipos"
+    ],
+    "a": ["Habría saltado con SRV-COPIAS y no con PC-CON-05"],
+    "h": "Busca qué filas pasan de 1.000 en la columna subida_MB.",
+    "e": "Falla en los dos sentidos: avisa de las copias de cada noche y calla con el robo, que fueron 640 MB."
+   },
+   {
+    "q": "¿Qué aviso habrías podido tener antes de que saliera un solo byte?",
+    "o": [
+     "La conexión de curl.exe con el servidor FTP",
+     "El borrado del archivo c.7z a las 22:58",
+     "La sesión de Chrome en el equipo de marketing",
+     "La compresión con contraseña de una carpeta del servidor"
+    ],
+    "a": ["La compresión con contraseña de una carpeta del servidor"],
+    "h": "Ordena por hora lo que hizo PC-CON-05. ¿Qué pasa 16 minutos antes de la subida?",
+    "e": "Es la fase de preparación. Un 7z con contraseña sobre datos de clientes avisa a las 22:31, y la subida empieza a las 22:47."
+   },
+   {
+    "q": "¿Qué frase puedes defender hoy en el informe?",
+    "o": [
+     "«Salieron 640 MB tras comprimir la carpeta Clientes; falta confirmar qué archivos.»",
+     "«Se han robado los datos de todos los clientes; hay que notificarlo como confirmado.»",
+     "«No hay fuga: el archivo se borró del equipo antes de terminar la jornada.»",
+     "«La persona que usa PC-CON-05 ha robado 640 MB de datos de clientes.»"
+    ],
+    "a": ["«Salieron 640 MB tras comprimir la carpeta Clientes; falta confirmar qué archivos.»"],
+    "h": "Separa lo que demuestran los datos de lo que supones.",
+    "e": "Tienes volumen, destino, hora y carpeta. El contenido exacto sale de los accesos al servidor, y quién estaba al teclado está por demostrar."
+   }
+  ]
+ },
+ "puente": "Has comparado cada equipo consigo mismo. Ahora crea tu log de 30 días, calcula la media de cada equipo y haz que tu detección encuentre el robo."
+}

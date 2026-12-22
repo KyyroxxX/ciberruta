@@ -1,0 +1,20 @@
+{
+ "hilo": "Leer una regla Sigma, predecir qué eventos la hacen saltar y pasarla a mano a una búsqueda de Splunk.",
+ "mira": "En una regla Sigma, ¿qué papel tiene el bloque detection y qué decide la línea condition?",
+ "caso": {
+  "t": "¿Saltará esta regla?",
+  "intro": "Tu equipo quiere activar una regla Sigma para PowerShell con comando codificado. Antes de convertirla, la pasas a mano por seis eventos de prueba del laboratorio.",
+  "files": [
+   {"name": "regla.yml", "text": "title: PowerShell con comando codificado\nstatus: experimental\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|endswith: '\\powershell.exe'\n    CommandLine|contains:\n      - ' -enc '\n      - ' -EncodedCommand '\n  filtro:\n    ParentImage|endswith: '\\inventario.exe'\n  condition: selection and not filtro\nlevel: medium"},
+   {"name": "eventos.txt", "text": "(rutas recortadas: Image es ...\\v1.0\\powershell.exe salvo en E4, que es ...\\System32\\cmd.exe)\nID  PARENTIMAGE                COMMANDLINE\nE1  ...\\System32\\svchost.exe   powershell.exe -File C:\\Scripts\\copia.ps1\nE2  ...\\Office16\\WINWORD.EXE   powershell.exe -EncodedCommand ZABpAHIA\nE3  ...\\Agente\\inventario.exe  powershell.exe -enc ZABpAHIA\nE4  ...\\Windows\\explorer.exe   cmd.exe /c dir C:\\Temp\nE5  ...\\Windows\\explorer.exe   powershell.exe -e ZABpAHIA\nE6  ...\\System32\\cmd.exe       powershell.exe -NoProfile -enc ZABpAHIA"}
+  ],
+  "q": [
+   {"q": "¿Cuántos de los seis eventos hacen saltar la regla?", "a": ["2", "dos"], "h": "Aplica primero la selección completa y después descarta lo que cumpla el filtro.", "e": "Saltan E2 y E6. Cumplen la imagen y una de las dos opciones de la línea de comandos, y su padre no es inventario.exe."},
+   {"q": "¿Qué evento cumple la selección, pero lo descarta el filtro?", "a": ["E3"], "h": "Mira la columna PARENTIMAGE.", "e": "Lo lanza la herramienta de inventario. «and not filtro» lo quita aunque el comando vaya codificado."},
+   {"q": "¿Qué evento lleva un comando codificado y se le escapa a la regla sin que intervenga el filtro?", "a": ["E5"], "h": "PowerShell acepta abreviaturas del parámetro. La regla solo conoce dos formas de escribirlo.", "e": "«-e» es una abreviatura válida de EncodedCommand y no está en la lista. Una regla solo ve lo que has escrito en ella."},
+   {"q": "¿Qué búsqueda de Splunk hace lo mismo que la regla?", "o": ["Image=\"*\\\\powershell.exe\" (CommandLine=\"* -enc *\" OR CommandLine=\"* -EncodedCommand *\")", "Image=\"*\\\\powershell.exe\" CommandLine=\"* -enc *\" CommandLine=\"* -EncodedCommand *\" NOT ParentImage=\"*\\\\inventario.exe\"", "Image=\"*\\\\powershell.exe\" (CommandLine=\"* -enc *\" OR CommandLine=\"* -EncodedCommand *\") NOT ParentImage=\"*\\\\inventario.exe\"", "(Image=\"*\\\\powershell.exe\" OR CommandLine=\"* -enc *\" OR CommandLine=\"* -EncodedCommand *\") NOT ParentImage=\"*\\\\inventario.exe\""], "a": ["Image=\"*\\\\powershell.exe\" (CommandLine=\"* -enc *\" OR CommandLine=\"* -EncodedCommand *\") NOT ParentImage=\"*\\\\inventario.exe\""], "h": "Campos distintos de una selección van con AND; los valores de una lista, con OR. Y no olvides el filtro.", "e": "En Splunk el espacio entre condiciones equivale a AND. Una opción pierde el filtro, otra exige las dos formas a la vez y otra salta con cualquier PowerShell."},
+   {"q": "¿Cómo tapas el hueco que has encontrado?", "o": ["Quitar el filtro para que salten más eventos", "Añadir las abreviaturas a la lista y medir el ruido", "Subir el nivel de la regla de medium a critical", "Avisar de cualquier ejecución de powershell.exe en la red"], "a": ["Añadir las abreviaturas a la lista y medir el ruido"], "h": "El hueco está en la lista de valores, no en la gravedad ni en el filtro.", "e": "Corrige justo lo que falla. Después hay que pasarla por actividad normal para ver qué falsos positivos nuevos trae."}
+  ]
+ },
+ "puente": "Ahora lee tres reglas de SigmaHQ con este mismo método, escribe una tuya y tradúcela a SPL sin herramientas."
+}

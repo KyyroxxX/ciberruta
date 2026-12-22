@@ -1,0 +1,12 @@
+{
+ "lesson": "```flow\nLlamada a la API -> CloudTrail la registra -> GuardDuty analiza -> Hallazgo -> Investigas\n```\n\n| Campo del evento | Pregunta |\n|---|---|\n| `userIdentity` | ¿Quién? Usuario, rol y clave usada |\n| `eventName` | ¿Qué hizo? |\n| `eventTime` | ¿Cuándo? En UTC |\n| `sourceIPAddress` | ¿Desde dónde? |\n| `requestParameters` | ¿Sobre qué recurso? |\n| `errorCode` | ¿Falló? Por ejemplo, `AccessDenied` |\n\n- El **historial de eventos** ya viene activo: 90 días, por región y solo eventos de gestión. Leer objetos de S3 es un evento de datos y requiere un trail configurado.\n- Para investigar: IP habitual, IP nueva, y todo lo que hizo esa IP: usuarios creados, permisos dados y objetos leídos.\n- Un hallazgo de GuardDuty, como `Recon:EC2/PortProbeUnprotectedPort`, dice propósito, recurso afectado y qué se vio.\n\n```json\n{ \"eventTime\": \"2026-05-12T09:31:07Z\",\n  \"eventSource\": \"ec2.amazonaws.com\",\n  \"eventName\": \"StopInstances\",\n  \"awsRegion\": \"eu-west-1\",\n  \"sourceIPAddress\": \"192.0.2.31\",\n  \"userIdentity\": { \"type\": \"IAMUser\", \"userName\": \"pilar.demo\" },\n  \"requestParameters\": { \"instancesSet\":\n    { \"items\": [ { \"instanceId\": \"i-0abc12345example\" } ] } } }\n```\n\n> [!warning] Error típico: filtrar solo por usuario. Con una clave robada, dueño y atacante salen con el mismo nombre: sepáralos por IP y hora.",
+ "deep": [
+  "Los eventos de servicios globales como IAM se registran en us-east-1. Si creas un usuario y no lo ves en el historial de tu región, cambia de región.",
+  "Los eventos tardan unos minutos en aparecer. No concluyas que algo no se registró por buscarlo en el mismo instante.",
+  "Con roles, userIdentity muestra AssumedRole y el nombre de sesión. Para llegar a la persona, busca el AssumeRole anterior y enlaza por la clave temporal.",
+  "GuardDuty tiene 30 días de prueba por región y después se cobra según uso. Los hallazgos de ejemplo llevan el prefijo [SAMPLE] y sirven para practicar sin un ataque.",
+  "GuardDuty detecta, no bloquea, y no necesita que crees un trail: lee por su cuenta eventos de CloudTrail, registros de flujo de VPC y consultas DNS.",
+  "StopLogging, DeleteTrail o un usuario nuevo con AdministratorAccess merecen alerta propia. Guarda los logs en otra cuenta para que el atacante no pueda borrarlos."
+ ],
+ "nota": ""
+}

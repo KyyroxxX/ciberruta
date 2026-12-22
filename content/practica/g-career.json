@@ -1,0 +1,53 @@
+{
+ "hilo": "Elegir tu siguiente paso en GRC con ofertas y requisitos delante, no por lo que suena mejor.",
+ "mira": "¿Qué hace en su día a día una persona de GRC y para qué perfil encaja? Piensa si te ves ahí antes de elegir certificación.",
+ "caso": {
+  "t": "¿En qué se gasta Irene los 900 euros?",
+  "intro": "Irene trabaja en soporte y quiere pasarse a GRC en un año. Te pide ayuda para decidir. Ha copiado siete ofertas, un anuncio de un curso y su perfil. Los datos son inventados.",
+  "files": [
+   {
+    "name": "perfil-y-anuncio.txt",
+    "text": "Experiencia:   2 años en soporte. Ninguna en auditoría ni en gestión de seguridad\nHa hecho:      módulo de GRC completo. No tiene ningún documento que enseñar\nPresupuesto:   900 € para 12 meses\nObjetivo:      primer puesto de analista de GRC\n\n----- anuncio-curso.txt -----\n¡Sé AUDITOR JEFE en 5 días! Curso ISO 27001 Lead Auditor, 890 €.\nAl terminar podrás certificar empresas desde el primer día. Sin experiencia."
+   },
+   {
+    "name": "ofertas.csv",
+    "text": "id;puesto;experiencia_años;pide\nO-1;Analista de GRC;2;ISO 27001, ENS, RGPD\nO-2;Consultor junior de SGSI;0-1;ISO 27001, ENS, buena redacción\nO-3;Responsable de seguridad;8;CISM, ISO 27001, gestión de equipos\nO-4;Auditor de sistemas;4;CISA, ISO 27001, inglés\nO-5;Técnico de cumplimiento;1;RGPD, ENS, ISO 27001\nO-6;Analista de riesgos TI;3;CRISC, ISO 27001, inglés\nO-7;Consultor de sector público;2;ENS, RGPD"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué norma o ley piden más ofertas?",
+    "a": ["ISO 27001", "ISO/IEC 27001", "ISO27001", "27001", "la ISO 27001"],
+    "h": "Cuenta cuántas veces sale cada una en la columna «pide».",
+    "e": "Aparece en seis de las siete. Contar evita decidir por lo que se comenta en redes."
+   },
+   {
+    "q": "¿En cuántas ofertas aparece el ENS?",
+    "a": ["4", "cuatro"],
+    "h": "Revisa las siete, también las que no lo ponen en primer lugar.",
+    "e": "O-1, O-2, O-5 y O-7. En España pesa mucho por la contratación pública."
+   },
+   {
+    "q": "¿Qué oferta admite a alguien sin experiencia previa en GRC? (id)",
+    "a": ["O-2", "O2", "O 2", "0-2"],
+    "h": "Mira la columna de años de experiencia.",
+    "e": "Pide de 0 a 1 años. Y valora la buena redacción, que se puede demostrar con documentos propios."
+   },
+   {
+    "q": "¿Qué falla en el anuncio del curso?",
+    "o": ["El precio, porque un curso así tendría que ser gratuito", "Que el curso no existe: nadie forma en ISO 27001 Lead Auditor", "Que un curso no basta: la entidad pide auditorías hechas y más formación", "Que hace falta ser abogado para auditar un SGSI"],
+    "a": ["Que un curso no basta: la entidad pide auditorías hechas y más formación"],
+    "h": "¿Quién decide si alguien puede dirigir una auditoría de certificación?",
+    "e": "El título abre la puerta. Para auditar en nombre de una entidad hacen falta auditorías en prácticas y su propia evaluación."
+   },
+   {
+    "q": "¿Qué plan le aconsejas para los próximos tres meses?",
+    "o": ["Preparar el CISM, porque lo pide la oferta con mejor puesto", "Hacer dos documentos de portafolio, comparar cursos y optar a O-2", "Pagar el curso del anuncio hoy y enviar el currículum a las siete ofertas", "Esperar a tener cuatro años de experiencia antes de moverse"],
+    "a": ["Hacer dos documentos de portafolio, comparar cursos y optar a O-2"],
+    "h": "¿Qué le falta a Irene que pueda conseguir pronto y sin gastar todo el presupuesto?",
+    "e": "No tiene nada que enseñar y una SoA o un plan de auditoría se hacen con lo aprendido. CISM exige una experiencia que aún no tiene."
+   }
+  ]
+ },
+ "puente": "Has aconsejado a Irene. Ahora hazlo contigo: analiza diez ofertas reales, compara requisitos en las webs oficiales y escribe tu plan a 12 meses."
+}

@@ -1,0 +1,46 @@
+{
+ "hilo": "Corregir una norma de contraseñas para que se pueda cumplir, comprobar y exceptuar con control.",
+ "mira": "¿Qué partes no pueden faltar en una política de seguridad? Haz la lista mientras lo ves: la usarás para revisar una norma con fallos.",
+ "caso": {
+  "t": "La norma que nadie puede cumplir",
+  "intro": "En Clínicas Valdemora nadie sigue la norma de contraseñas. Te encargan revisarla antes de que la firme el comité. En la bandeja hay además una petición de excepción sin resolver.",
+  "files": [
+   {
+    "name": "NOR-05-contrasenas-v1.4.txt",
+    "text": "NOR-05 Contraseñas y autenticación · v1.4 · Propietario: CISO · Revisión: anual\nAlcance: cuentas de empleados y proveedores en todos los sistemas.\n\n2.1 Las contraseñas DEBEN tener 14 caracteres o más.\n2.2 El sistema DEBE rechazar contraseñas incluidas en listas de filtradas.\n2.3 Las contraseñas DEBEN cambiarse cada 60 días.\n2.4 El acceso remoto y las cuentas de administración DEBEN usar MFA.\n2.5 El personal DEBE ser cuidadoso con sus contraseñas.\n2.6 Para dar de alta una cuenta: abre la consola, pulsa «Nuevo usuario», rellena la ficha y elige el grupo.\n2.7 Cada persona DEBERÍA usar el gestor de contraseñas corporativo.\n\nVerificación: exportación trimestral de la configuración (2.1 a 2.4). Responsable: Sistemas.\nExcepciones: formulario EXC-01, aprobadas por el CISO, máximo 6 meses."
+   },
+   {
+    "name": "EXC-01-solicitud-014.txt",
+    "text": "Solicita:      Jefatura de Radiología          Fecha: 2026-05-06\nRequisito:     2.4 (MFA en cuentas de administración)\nMotivo:        La consola del equipo de rayos no admite MFA\nCompensación:  Consola en red aislada y sala con llave\nAprobado por:  Jefatura de Radiología\nCaduca:        Hasta nuevo aviso"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué requisito va contra lo que recomienda hoy el NIST sobre cambiar contraseñas? (número)",
+    "a": ["2.3", "2,3", "el 2.3", "punto 2.3"],
+    "h": "Piensa qué hace la gente cuando tiene que inventar una contraseña nueva cada poco tiempo.",
+    "e": "La caducidad por calendario lleva a variaciones previsibles. Se cambian cuando hay sospecha de que se han filtrado."
+   },
+   {
+    "q": "¿Qué requisito obliga a algo que no se puede comprobar? (número)",
+    "a": ["2.5", "2,5", "el 2.5", "punto 2.5"],
+    "h": "Pregúntate de dónde saldría la prueba de cada DEBE.",
+    "e": "«Ser cuidadoso» no deja ninguna prueba. O se convierte en algo medible, o se pasa a una guía."
+   },
+   {
+    "q": "¿Qué punto es en realidad un procedimiento y no debería estar en la norma? (número)",
+    "a": ["2.6", "2,6", "el 2.6", "punto 2.6"],
+    "h": "La norma dice cuánto; el procedimiento dice cómo, paso a paso.",
+    "e": "Los clics cambian con cada versión de la consola. Si van en la norma, habría que aprobarla de nuevo cada vez."
+   },
+   {
+    "q": "¿Qué haces con la solicitud de excepción 014?",
+    "o": ["Aprobarla, porque la consola no admite MFA y ya hay compensación", "Denegarla, porque las cuentas de administración no admiten excepciones", "Devolverla: falta la aprobación del CISO y una caducidad de 6 meses o menos", "Archivarla sin responder, porque la red aislada ya elimina el riesgo por completo"],
+    "a": ["Devolverla: falta la aprobación del CISO y una caducidad de 6 meses o menos"],
+    "h": "Compara el formulario con la última línea de la norma.",
+    "e": "El motivo y la compensación son razonables. Pero se la ha aprobado quien la pide y no caduca nunca, y la norma no lo permite."
+   }
+  ]
+ },
+ "puente": "Has corregido una norma ajena. Ahora escribe la tuya en una página, con una prueba detrás de cada «debe» y un formulario de excepción que caduque."
+}

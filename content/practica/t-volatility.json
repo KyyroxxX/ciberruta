@@ -1,0 +1,19 @@
+{
+ "hilo": "Reconstruir desde una imagen de memoria qué proceso lanzó a cuál, con quién hablaba y qué puedes demostrar.",
+ "mira": "¿Qué plugin de Volatility usarías para ver los procesos y cuál para saber con qué IP hablaba cada uno?",
+ "caso": {
+  "t": "La hoja de cálculo que abrió una conexión",
+  "intro": "Eres analista en un caso autorizado. El equipo de guardia capturó la RAM de un puesto antes de apagarlo y ya ha lanzado cinco comandos. Te toca interpretar la salida.",
+  "files": [
+   {"name": "salida-volatility.txt", "text": "$ sha256sum -c memoria.raw.sha256\nmemoria.raw: OK\n\n$ vol -f memoria.raw windows.pslist          (recortado)\nPID   PPID  NOMBRE          CREADO\n712   580   services.exe    2026-05-11 08:00:12\n940   712   svchost.exe     2026-05-11 08:00:15\n3104  3060  explorer.exe    2026-05-11 08:12:40\n4416  3104  EXCEL.EXE       2026-05-11 09:31:05\n4732  4416  powershell.exe  2026-05-11 09:31:22\n5208  4732  rundll32.exe    2026-05-11 09:31:40\n5300  3104  msedge.exe      2026-05-11 09:33:10\n\n$ vol -f memoria.raw windows.psscan          (solo lo que NO sale en pslist)\nPID   PPID  NOMBRE          CREADO               TERMINADO\n4688  4416  splwow64.exe    2026-05-11 09:31:10  2026-05-11 09:31:19\n5512  5208  cmd.exe         2026-05-11 09:34:02  N/A\n\n$ vol -f memoria.raw windows.netscan         (recortado)\nTCPv4  10.0.0.15  49822  203.0.113.50   443  ESTABLISHED  5208  rundll32.exe\nTCPv4  10.0.0.15  49840  198.51.100.80  443  ESTABLISHED  5300  msedge.exe\n\n$ vol -f memoria.raw windows.malware.malfind (recortado)\n5208  rundll32.exe  PAGE_EXECUTE_READWRITE  primeros bytes: 4d 5a 90 00  (MZ)\n5300  msedge.exe    PAGE_EXECUTE_READWRITE  primeros bytes: 00 00 00 00"}
+  ],
+  "q": [
+   {"q": "¿Qué PID tiene el proceso conectado a 203.0.113.50?", "a": ["5208"], "h": "En netscan, el PID va justo antes del nombre del proceso.", "e": "Es rundll32.exe, que sirve para cargar librerías. Una conexión suya a Internet pide explicación."},
+   {"q": "Sigue los padres hacia atrás desde ese proceso. ¿Qué programa de ofimática inició la cadena?", "a": ["EXCEL.EXE", "excel"], "h": "Busca su PPID en la lista, y luego el PPID de ese otro.", "e": "5208 viene de 4732 (PowerShell), y este de 4416 (Excel). Una hoja de cálculo no necesita lanzar PowerShell."},
+   {"q": "¿Qué PID aparece solo en psscan y no consta que haya terminado?", "a": ["5512"], "h": "Mira la columna TERMINADO.", "e": "splwow64.exe tiene hora de salida, y eso explica que falte en pslist. El cmd.exe no la tiene y cuelga de rundll32: puede estar oculto a propósito."},
+   {"q": "¿Cómo clasificas el resultado de malfind sobre msedge.exe?", "o": ["Inyección segura, porque la región se puede ejecutar", "Probable falso positivo: un navegador genera código al vuelo", "Error de Volatility, porque los primeros bytes son ceros", "Prueba de que el navegador descargó el documento que inició todo"], "a": ["Probable falso positivo: un navegador genera código al vuelo"], "h": "Compara sus primeros bytes con los de la otra fila y piensa qué hace un navegador.", "e": "No hay cabecera MZ y ese comportamiento es normal en un navegador. En rundll32 sí aparece un ejecutable en memoria."},
+   {"q": "¿Qué frase puedes escribir en el informe como hecho demostrado?", "o": ["El atacante robó documentos por el puerto 443", "El usuario abrió la hoja sabiendo que era maliciosa", "Excel tenía una vulnerabilidad sin parchear", "Al capturar, rundll32.exe tenía conexión con 203.0.113.50"], "a": ["Al capturar, rundll32.exe tenía conexión con 203.0.113.50"], "h": "Descarta lo que tendrías que suponer.", "e": "Lo demuestra netscan. Lo demás son hipótesis que necesitan otras fuentes: tráfico, correo o disco."}
+  ]
+ },
+ "puente": "Ahora analiza tu imagen de práctica en este orden: hash, procesos, padres, ocultos, conexiones y malfind."
+}

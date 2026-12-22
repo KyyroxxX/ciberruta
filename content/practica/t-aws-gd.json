@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás leer un hallazgo de GuardDuty, decidir cuál atiendes primero y elegir la primera acción sin perder pruebas.",
+ "mira": "¿De qué registros saca GuardDuty sus hallazgos? Te servirá para saber qué ha visto y qué no ha podido ver.",
+ "caso": {
+  "t": "Seis hallazgos y un solo analista",
+  "intro": "Entras de turno en el SOC a las 09:45 UTC del 12 de mayo. GuardDuty tiene seis hallazgos sin tocar y estás solo. Junto a ellos tienes las notas del turno anterior.",
+  "files": [
+   {"name": "hallazgos.txt", "text": "ID  Tipo                                          Sev  Recurso       resourceRole  count  eventFirstSeen  eventLastSeen\nH1  Recon:EC2/PortProbeUnprotectedPort            2.0  i-web-01      TARGET        212    02:14           09:31\nH2  UnauthorizedAccess:EC2/SSHBruteForce          8.0  i-lote-03     ACTOR         37     07:05           09:38\nH3  UnauthorizedAccess:EC2/SSHBruteForce          2.0  i-bastion     TARGET        90     00:40           09:22\nH4  Stealth:IAMUser/CloudTrailLoggingDisabled     2.0  ops-temporal  -             1      05:58           05:58\nH5  Policy:IAMUser/RootCredentialUsage            2.0  Root          -             3      08:10           08:16\nH6  CryptoCurrency:EC2/BitcoinTool.B!DNS          8.0  i-lote-03     -             154    06:10           09:40\n\nTodas las horas son del 2026-05-12, en UTC."},
+   {"name": "notas-turno-noche.txt", "text": "- Uso de la raíz a las 08:10: confirmado por la dueña de la cuenta, cambio CAMB-204.\n- i-bastion solo admite SSH con clave, no con contraseña.\n- No hay ningún cambio planificado sobre CloudTrail esta semana.\n- i-lote-03 procesa facturas de noche. Está en un grupo de autoescalado.\n- i-web-01 es la web pública. Se dejó abierto un puerto de pruebas; hoy se cierra, CAMB-206."}
+  ],
+  "q": [
+   {"q": "Dos hallazgos hablan de fuerza bruta por SSH. ¿Qué instancia está atacando a otras?", "a": ["i-lote-03", "i lote 03"], "h": "El tipo es el mismo. Mira el papel de la instancia: objetivo o autora.", "e": "resourceRole ACTOR significa que el ataque sale de tu instancia; por eso la severidad es alta y no baja."},
+   {"q": "Según el hallazgo de minería, ¿cuántos minutos pasan entre la primera y la última observación?", "a": ["210", "210 minutos", "210 min"], "h": "Resta eventFirstSeen de eventLastSeen en H6.", "e": "De 06:10 a 09:40 van 3 horas y media: 210 minutos de actividad que no se ha parado."},
+   {"q": "¿Qué hallazgo de severidad 2.0 no puedes dejar para el final? Escribe su ID.", "a": ["H4"], "h": "Descarta lo que las notas ya explican. ¿Qué queda sin justificar y te deja ciego?", "e": "Alguien ha desactivado un trail sin cambio planificado: puede estar tapando su rastro, aunque GuardDuty lo puntúe bajo."},
+   {"q": "¿Con qué fuente de datos ha detectado GuardDuty el hallazgo H6?", "o": ["Con los eventos de CloudTrail", "Con las consultas DNS de la instancia", "Con los procesos del sistema operativo", "Con el contenido de los paquetes de red"], "a": ["Con las consultas DNS de la instancia"], "h": "El nombre del hallazgo lo lleva escrito al final.", "e": "El sufijo !DNS indica que la instancia resolvió un dominio de minería usando el resolver de Amazon."},
+   {"q": "¿Cuál es tu primera acción sobre i-lote-03?", "o": ["Terminarla: el autoescalado levantará otra limpia en su lugar", "Crear una regla de supresión hasta que acabe el proceso de facturas", "Sacarla del autoescalado y aislarla en la red, sin apagarla", "Reiniciarla y comprobar si los hallazgos vuelven a aparecer"], "a": ["Sacarla del autoescalado y aislarla en la red, sin apagarla"], "h": "Hay que parar el daño y, a la vez, poder investigar después.", "e": "Aislar corta la minería y el ataque a otros y conserva las pruebas; terminarla las destruye y la nueva nacería igual de vulnerable."}
+  ]
+ },
+ "puente": "Ahora genera tus ocho hallazgos de muestra y ponles, además de la severidad de GuardDuty, la tuya y una primera acción."
+}

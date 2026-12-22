@@ -1,0 +1,49 @@
+{
+ "hilo": "Colocarás cada aviso de seguridad en su capa y sabrás qué log mirar para confirmarlo.",
+ "mira": "¿Qué dato identifica a un equipo en la capa de enlace, cuál en la de red y cuál en la de transporte?",
+ "caso": {
+  "t": "Cinco avisos, cinco capas",
+  "intro": "Empiezas turno en el SOC de Alba, una empresa inventada. Te esperan cinco avisos de aparatos distintos. Antes de investigar, tienes que decir en qué capa ocurre cada uno y dónde se confirma.",
+  "files": [
+   {
+    "name": "avisos.txt",
+    "text": "A1  08:41  cortafuegos perimetral\n    203.0.113.60 envía SYN a los puertos 21, 22, 23, 25, 80, 110, 443, 445 y 3389\n    de 10.30.1.20 en 2 segundos. Ninguna conexión llega a completarse.\n\nA2  08:52  switch de la planta 2\n    La IP 10.30.4.1 (puerta de enlace) cambia de MAC en la VLAN 40:\n    antes 08:00:27:aa:10:01, ahora 08:00:27:5e:77:19 (boca Gi0/14).\n\nA3  09:03  WAF de la web\n    198.51.100.23 pide GET /buscar?q=%27%20OR%201=1 y recibe un 403.\n\nA4  09:10  cortafuegos perimetral\n    Llega de Internet un paquete con IP de origen 10.30.1.5. Descartado.\n\nA5  09:22  cortafuegos perimetral\n    10.30.4.77 abre TCP 443 hacia 203.0.113.90 cada 60 segundos. Permitido.\n    Regla aplicada: «usuarios a Internet, puerto 443»."
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué aviso ocurre en la capa 2?",
+    "a": ["A2", "aviso A2", "el A2"],
+    "h": "En la capa 2 los equipos se identifican por la MAC.",
+    "e": "Que la IP de la puerta de enlace cambie de MAC es la señal típica de un ARP spoofing."
+   },
+   {
+    "q": "El aviso A1 se basa en puertos. ¿En qué número de capa OSI está?",
+    "a": ["4", "capa 4", "cuatro", "la 4"],
+    "h": "Es la capa de TCP y UDP.",
+    "e": "Los puertos y el SYN son de la capa de transporte. El cortafuegos lo ve aunque la aplicación no se entere."
+   },
+   {
+    "q": "¿Qué MAC tiene el equipo que ahora se hace pasar por la puerta de enlace?",
+    "a": ["08:00:27:5e:77:19", "08-00-27-5e-77-19", "0800275e7719"],
+    "h": "Es la MAC nueva, no la de antes.",
+    "e": "Con esa MAC y la boca Gi0/14 puedes localizar el equipo físicamente."
+   },
+   {
+    "q": "¿Dónde confirmas el aviso A2?",
+    "o": ["En los registros del cortafuegos perimetral", "En los registros del proxy de navegación", "En el switch y en las tablas ARP de la VLAN 40", "En los registros del WAF que protege la web"],
+    "a": ["En el switch y en las tablas ARP de la VLAN 40"],
+    "h": "El ARP no cruza routers.",
+    "e": "Un ataque de capa 2 solo se ve dentro de su red local. El perímetro, el proxy y el WAF no reciben ese tráfico."
+   },
+   {
+    "q": "El cortafuegos permitió A5. ¿Puedes darlo por bueno?",
+    "o": ["Sí: si el puerto es el 443, el tráfico es navegación web normal", "No: solo miró IP y puerto, no el contenido ni el ritmo", "Sí: el cortafuegos ya revisó el contenido antes de dejarlo pasar", "No: el puerto 443 no debería estar permitido para los usuarios"],
+    "a": ["No: solo miró IP y puerto, no el contenido ni el ritmo"],
+    "h": "¿En qué capas decide un cortafuegos clásico?",
+    "e": "Un cortafuegos clásico decide en capas 3 y 4. Una llamada cada 60 segundos merece una mirada en capa 7 o al comportamiento."
+   }
+  ]
+ },
+ "puente": "Ahora coloca tú diez protocolos y diez ataques en su capa y búscalos después en una captura tuya."
+}

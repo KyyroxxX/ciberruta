@@ -1,0 +1,47 @@
+{
+ "hilo": "Preguntar sin dar la respuesta, contrastar lo que te cuentan y redactar un hallazgo que nadie pueda rebatir.",
+ "mira": "¿Cómo se prepara y se lleva una entrevista de auditoría? Fíjate en qué preguntas hacen hablar y cuáles solo consiguen un «sí».",
+ "caso": {
+  "t": "«Aquí siempre se aprueba antes»",
+  "intro": "Auditas la gestión de cambios en Hilaturas Besaya. Tienes la transcripción de la entrevista y los cambios de abril sacados de la herramienta. Falta escribir el hallazgo.",
+  "files": [
+   {
+    "name": "entrevista-2026-05-12.txt",
+    "text": "P1  Auditora: Cuéntame cómo se hace un cambio en producción, de principio a fin.\nR1  Se abre un tique, lo aprueba la jefa de sistemas y se despliega.\nP2  Auditora: Y siempre lo aprobáis antes de desplegar, ¿verdad?\nR2  Sí, siempre. Aquí siempre se aprueba antes.\nP3  Auditora: ¿Dónde queda registrada la aprobación?\nR3  En el tique, con fecha y hora.\nP4  Auditora: ¿Qué ocurre cuando la jefa está de vacaciones?\nR4  Pues... se despliega y lo aprueba cuando vuelve."
+   },
+   {
+    "name": "cambios-abril-2026.csv",
+    "text": "tique,aprobado,desplegado\nCH-301,2026-04-01 10:05,2026-04-01 19:00\nCH-302,2026-04-02 09:40,2026-04-02 20:10\nCH-303,2026-04-13 08:55,2026-04-07 18:30\nCH-304,2026-04-13 08:57,2026-04-09 19:15\nCH-305,2026-04-14 12:20,2026-04-14 19:00\nCH-306,2026-04-16 11:00,2026-04-16 21:00\nCH-307,2026-04-20 13:15,2026-04-21 19:30\nCH-308,,2026-04-23 22:40\nCH-309,2026-04-24 10:10,2026-04-24 19:05\nCH-310,2026-04-27 09:00,2026-04-27 19:00\nCH-311,2026-04-28 16:45,2026-04-28 20:20\nCH-312,2026-04-30 09:30,2026-04-30 18:45\n\nCriterio: PR-14, ap. 4.1: todo cambio se aprueba en el tique antes de desplegarlo."
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué pregunta de la auditora es dirigida y empuja a contestar «sí»? (P1 a P4)",
+    "a": ["P2", "la P2", "2", "P 2", "P-2"],
+    "h": "Busca la que ya lleva la respuesta dentro.",
+    "e": "Ese «¿verdad?» final obtiene un sí automático. La P4, abierta, es la que descubre el problema."
+   },
+   {
+    "q": "¿Qué cambio no tiene aprobación, ni antes ni después de desplegarse? (tique)",
+    "a": ["CH-308", "CH308", "CH 308", "308"],
+    "h": "Recorre la columna aprobado y busca un hueco.",
+    "e": "CH-308 no tiene ninguna aprobación. CH-303 y CH-304 sí, pero llegó días después de desplegarlos, así que tampoco cumplen."
+   },
+   {
+    "q": "La respuesta R2 y el registro no coinciden. ¿Qué haces?",
+    "o": ["Dar por buena la respuesta, porque quien trabaja allí lo sabe mejor", "Escribir en el informe que el técnico ha mentido", "Descartar el registro, porque puede tener errores de fecha", "Apoyarte en el registro y entender el porqué antes de escribir"],
+    "a": ["Apoyarte en el registro y entender el porqué antes de escribir"],
+    "h": "Lo que cuenta alguien es una pista. ¿Qué la confirma o la desmiente?",
+    "e": "R4 ya da una explicación: no hay quien sustituya a la jefa. Se audita el proceso, no a la persona."
+   },
+   {
+    "q": "¿Qué redacción del hallazgo es la correcta?",
+    "o": ["La gestión de cambios es deficiente y se incumple el PR-14 con demasiada frecuencia", "Abril de 2026: 3 de 12 cambios sin aprobación previa (CH-303, CH-304 y CH-308). PR-14, ap. 4.1", "El técnico despliega cambios sin permiso cuando su jefa no está en la oficina", "Parece que varios cambios de abril se aprobaron tarde. Conviene nombrar a un suplente"],
+    "a": ["Abril de 2026: 3 de 12 cambios sin aprobación previa (CH-303, CH-304 y CH-308). PR-14, ap. 4.1"],
+    "h": "¿Cuál podría comprobar otra persona sin preguntarte nada?",
+    "e": "Tiene criterio, cifras con su total, periodo y casos concretos. Las otras opinan, señalan a alguien o proponen la solución."
+   }
+  ]
+ },
+ "puente": "Has convertido una entrevista en un hallazgo. Ahora reescribe cinco observaciones vagas con criterio, cifras y evidencia, y prepara tu guion."
+}

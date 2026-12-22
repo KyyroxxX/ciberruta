@@ -1,0 +1,53 @@
+{
+ "hilo": "Evaluar a un proveedor con pruebas, no con promesas, y decidir si se aprueba y con qué condiciones.",
+ "mira": "¿Qué hay que saber de un proveedor antes de darle datos o acceso, y qué debe quedar por escrito en el acuerdo?",
+ "caso": {
+  "t": "Un proveedor que contesta «sí» a todo",
+  "intro": "Compras quiere firmar el viernes con SaludLabor, que gestionará los reconocimientos médicos de la plantilla de Metalúrgica Orbaiz. Te piden la evaluación de seguridad. Tienes el cuestionario, el borrador del contrato y su último correo.",
+  "files": [
+   {
+    "name": "evaluacion-P-017.txt",
+    "text": "Proveedor: SaludLabor · Servicio: reconocimientos médicos en la nube\nDatos: salud de 160 empleados (Restringido)      Nivel asignado por Compras: Importante\n\nCriterio de niveles\n Crítico      trata datos restringidos o su caída para el negocio\n Importante   accede a la red o a datos confidenciales\n Básico       sin acceso a datos ni a sistemas\n\nN.º  Pregunta                               Respuesta   Evidencia aportada\n1    ¿MFA para todos los usuarios?          Sí          Exportación de la política, 2026-04-20\n2    ¿Cifrado en reposo y en tránsito?      Sí          Informe SOC 2 tipo II, periodo 2025\n3    ¿Restauración probada hace < 12 meses? Sí          -\n4    ¿Subproveedores con acceso al dato?    Sí, uno     Contrato con el alojamiento, región UE\n5    ¿Certificado ISO/IEC 27001?            Sí          Alcance: «oficina comercial de Burgos»\n\nRegla interna: se aprueba con condiciones si las carencias se cierran antes de cargar datos\ny el proveedor se compromete por escrito. Si se niega, se rechaza."
+   },
+   {
+    "name": "contrato-y-correo.txt",
+    "text": "Cláusula 4  Subcontratación: solo con autorización previa por escrito.\nCláusula 5  Auditoría: una vez al año, con 15 días de aviso.\nCláusula 6  Incidentes: se comunicarán a la mayor brevedad posible.\nCláusula 7  Fin de contrato: devolución y borrado en 30 días, con certificado.\n\n----- correo-saludlabor.txt -----\n2026-05-11. Aceptamos fijar en el contrato un aviso de incidentes en 24 horas.\nEl informe de la prueba de restauración lo enviaremos el 25 de mayo.\nLa carga de datos de empleados está prevista para el 8 de junio."
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué nivel le corresponde de verdad a este proveedor?",
+    "a": ["Crítico", "nivel crítico", "critica"],
+    "h": "Mira qué tipo de datos va a tratar y busca ese caso en el criterio.",
+    "e": "Trata datos de salud, que aquí son Restringido. Con eso basta para ser Crítico, diga lo que diga Compras."
+   },
+   {
+    "q": "¿Qué respuesta del cuestionario es un «sí» sin ninguna prueba? (número)",
+    "a": ["3", "la 3", "pregunta 3", "tres"],
+    "h": "Recorre la columna de evidencia.",
+    "e": "Un «sí» sin prueba mide lo que el proveedor dice, no lo que hace."
+   },
+   {
+    "q": "¿Qué cláusula hay que reescribir porque no se puede medir? (número)",
+    "a": ["6", "cláusula 6", "la 6", "seis"],
+    "h": "Busca un plazo que cada parte pueda entender a su manera.",
+    "e": "«A la mayor brevedad» no se puede exigir. Un plazo en horas, sí."
+   },
+   {
+    "q": "¿Qué vale el certificado ISO/IEC 27001 para esta contratación?",
+    "o": ["Mucho: demuestra que toda la empresa está certificada", "Nada: los certificados no sirven para evaluar proveedores", "Lo mismo que el informe SOC 2, porque cubren lo mismo", "Poco: su alcance no incluye el servicio que contratamos"],
+    "a": ["Poco: su alcance no incluye el servicio que contratamos"],
+    "h": "Lee qué parte de la empresa cubre.",
+    "e": "Un certificado vale lo que su alcance. Este cubre una oficina comercial, no la plataforma de reconocimientos."
+   },
+   {
+    "q": "¿Qué decisión llevas a la reunión?",
+    "o": ["Aprobar ya, porque ha contestado que sí a las cinco preguntas", "Aprobar con condiciones: plazo de 24 h en contrato y prueba recibida antes de cargar datos", "Rechazar, porque a un proveedor crítico no se le puede admitir ninguna carencia", "Aprobar sin condiciones y revisar las carencias en la evaluación anual, dentro de un año"],
+    "a": ["Aprobar con condiciones: plazo de 24 h en contrato y prueba recibida antes de cargar datos"],
+    "h": "Compara el correo del proveedor con la regla interna.",
+    "e": "Las dos carencias se cierran antes del 8 de junio y hay compromiso escrito. Es justo el caso que prevé la regla."
+   }
+  ]
+ },
+ "puente": "Has evaluado a un proveedor con un cuestionario corto. Ahora prepara el tuyo con quince preguntas que pidan una prueba y no un «sí»."
+}

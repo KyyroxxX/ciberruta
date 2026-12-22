@@ -1,0 +1,53 @@
+{
+ "hilo": "Revisar qué datos personales trata una empresa, con qué base jurídica y qué hay que proteger primero.",
+ "mira": "¿Qué necesita una empresa para poder tratar datos personales? Apunta en qué casos no hace falta pedir consentimiento.",
+ "caso": {
+  "t": "La academia que pedía permiso para todo",
+  "intro": "Academia de idiomas Faro te contrata para poner orden en sus datos. Te entregan la lista de tratamientos y dos incidencias menores de esta semana. Busca los fallos y ordena las prioridades.",
+  "files": [
+   {
+    "name": "tratamientos.txt",
+    "text": "T-1  Matrícula y cobro de cursos\n     Datos: nombre, DNI, cuenta bancaria      Base: consentimiento      Categoría especial: no\nT-2  Nóminas del profesorado\n     Datos: nombre, DNI, salario              Base: contrato y ley      Categoría especial: no\n     Encargado: Gestoría Lar, contrato firmado el 2025-09-02\nT-3  Campamento de verano para menores\n     Datos: nombre, edad, alergias, medicación  Base: contrato           Categoría especial: no\nT-4  Boletín de novedades\n     Datos: nombre, correo, DNI               Base: consentimiento      Categoría especial: no\nT-5  Plataforma de clases en línea\n     Datos: nombre, correo, notas             Base: contrato            Categoría especial: no\n     Encargado: AulaNube, contrato pendiente. En uso desde enero"
+   },
+   {
+    "name": "incidencias-semana.txt",
+    "text": "2026-05-12  La hoja del campamento (22 menores) está en una carpeta que ve toda la plantilla\n2026-05-13  Un boletín se envió dos veces a los 4.100 suscriptores, con copia oculta"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué tratamiento incluye datos de categoría especial aunque la ficha diga que no? (id)",
+    "a": ["T-3", "T3", "T 3", "T-03"],
+    "h": "Busca datos que hablen de la salud de alguien.",
+    "e": "Las alergias y la medicación son datos de salud. El artículo 9 les da una protección reforzada."
+   },
+   {
+    "q": "¿Qué tratamiento usa un encargado sin tener el contrato firmado? (id)",
+    "a": ["T-5", "T5", "T 5", "T-05"],
+    "h": "Compara las dos líneas de encargado.",
+    "e": "AulaNube trata datos del alumnado desde enero sin contrato. Es obligatorio, sea grande o pequeño el proveedor."
+   },
+   {
+    "q": "¿Qué dato sobra en el boletín?",
+    "a": ["DNI", "el DNI"],
+    "h": "¿Qué hace falta para enviar un correo?",
+    "e": "Con el nombre y el correo basta. Lo que no se guarda no se puede filtrar: eso es minimizar."
+   },
+   {
+    "q": "¿Qué base jurídica encaja mejor en T-1?",
+    "o": ["El consentimiento, porque hay datos bancarios", "La ejecución del contrato con el alumno", "El interés vital del alumno", "Ninguna: cobrar un curso no es un tratamiento"],
+    "a": ["La ejecución del contrato con el alumno"],
+    "h": "¿Podría la academia dar y cobrar el curso si el alumno retira el permiso?",
+    "e": "Sin esos datos no se puede prestar ni cobrar el curso. Pedir consentimiento ahí confunde y se puede retirar en cualquier momento."
+   },
+   {
+    "q": "Solo puedes ocuparte hoy de una incidencia. ¿Cuál y por qué?",
+    "o": ["La del boletín, porque afecta a muchas más personas", "La del boletín, porque puede dañar la imagen de la academia", "Ninguna, porque no ha entrado nadie de fuera", "La del campamento, porque expone la salud de menores"],
+    "a": ["La del campamento, porque expone la salud de menores"],
+    "h": "Mide el daño que puede sufrir la persona, no el que sufre la empresa.",
+    "e": "En el RGPD el riesgo se mira desde los afectados. Un correo repetido molesta; un historial de medicación a la vista puede hacer daño."
+   }
+  ]
+ },
+ "puente": "Has revisado tratamientos ajenos. Ahora elige un proceso, sigue el recorrido de sus datos y rellena la ficha con base, plazo y medidas."
+}

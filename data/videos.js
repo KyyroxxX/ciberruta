@@ -7,14 +7,16 @@ const V = (id, t, by, len, lang = 'es', s = 0, e = 0) => ({ id, t, by, len, lang
 export const VIDEOS = {
   'z01': [V('0zkX6nlpiSk', 'Procesador, memoria y disco: quién hace qué', 'Nate Gentile', 2076, 'es', 60, 450),
     V('jXYwtkFTWC4', 'Ver y parar procesos en Linux', 'Rinku', 16121, 'es', 8210, 8565)],
-  'z02': [V('jXYwtkFTWC4', 'La estructura de carpetas de Linux', 'Rinku', 16121, 'es', 4795, 5345),
-    V('bI-EXJnOzmA', 'Rutas absolutas y relativas', 'Bienvenido Sáez Muelas', 294, 'es', 13, 265)],
-  'z03': [V('jXYwtkFTWC4', 'Moverse por la terminal de Linux y manejar archivos', 'Rinku', 16121, 'es', 5400, 6290)],
+  'z02': [V('bI-EXJnOzmA', 'Rutas absolutas y relativas', 'Bienvenido Sáez Muelas', 294, 'es', 13, 265),
+    V('jXYwtkFTWC4', 'Permisos de Linux: chmod y chown', 'Rinku', 16121, 'es', 7347, 8190)],
+  'z03': [V('jXYwtkFTWC4', 'Moverse por la terminal de Linux y manejar archivos', 'Rinku', 16121, 'es', 5400, 6290),
+    V('Hsno6279tik', 'Encadenar comandos con tuberías', 'El Rincón del Hacker', 295, 'es', 14, 285)],
   'z04': [V('0kWzLGX-mb0', 'La consola de Windows desde cero', 'Securiters', 884, 'es', 112, 800),
     V('YwGIXXqLDkM', 'PowerShell: pedir ayuda y entender un comando', 'Bienvenido Sáez Muelas', 1353, 'es', 792, 1230)],
   'z05': [V('yzFZPjWI-dg', 'IP pública, privada, máscara y router', 'Contando Bits', 917, 'es', 23, 834),
     V('jXYwtkFTWC4', 'Puertos y protocolos', 'Rinku', 16121, 'es', 3185, 3636)],
   'z06': [V('qXNgIzyyLjM', 'De la URL a la web: direcciones y DNS', 'El Pingüino de Mario', 838, 'es', 17, 370),
+    V('PsyieyKimvA', 'HTTP en 3 minutos', 'Cookie conectada', 225, 'es', 10, 205),
     V('qXNgIzyyLjM', 'HTTP frente a HTTPS', 'El Pingüino de Mario', 838, 'es', 625, 789)],
   'z07': [V('xzA01wRNG8U', 'Por qué un hash protege tu contraseña', 'Contando Bits', 588, 'es', 15, 550),
     V('SIIqLgqRMCo', 'Cifrado con clave pública y privada', 'Contando Bits', 372, 'es', 15, 350)],
@@ -52,7 +54,8 @@ export const VIDEOS = {
   's22': [V('n30XpgiiSpI', 'Qué es un falso positivo y cómo gestionarlo', 'Or4kM4c Ciberseguridad', 814, 'es', 31, 785)],
   's23': [V('72lPgXmVE9w', 'Escribir el informe de una alerta real y cerrarla', 'Rinku', 3573, 'es', 3325, 3500),
     V('Swzd-6pmnBk', 'Respuesta a incidentes: las fases', 'Aprende Sobre Ciberseguridad', 442, 'es', 46, 227)],
-  's24': [V('o5gtQD94SMc', 'La técnica SBAR (ejemplo sanitario)', 'Aprende Anestesia', 272, 'es', 6, 249)],
+  's24': [V('_bkzYSqfLxc', 'El mismo caso: qué entrega el N1 y qué investiga el N2', 'Date Un Hack', 840, 'es', 505, 695),
+    V('o5gtQD94SMc', 'La técnica SBAR (ejemplo sanitario)', 'Aprende Anestesia', 272, 'es', 6, 249)],
   's26': [V('PXFR9BzJFek', 'El escenario espejo: un proyecto en tres capas', 'Rinku', 468, 'es', 161, 440)],
   's28': [V('Iv22FFnAJDk', 'Atacar tu laboratorio por SSH con Hydra', 'Date Un Hack', 1029, 'es', 275, 555)],
   's29': [V('PXFR9BzJFek', 'La tercera capa: saltarte tus propias detecciones', 'Rinku', 468, 'es', 215, 283)],
@@ -72,7 +75,8 @@ export const VIDEOS = {
   't-cia': [V('jXYwtkFTWC4', 'La tríada CIA', 'Rinku', 16121, 'es', 297, 470)],
   't-insider': [V('ozkOYP9cxCI', 'Insiders y el factor humano', 'Or4kM4c Ciberseguridad', 405, 'es', 28, 380)],
   't-cti': [V('DO9NkSr8B0o', 'Inteligencia de amenazas', 'Marcelo Felman', 564, 'es', 0, 546)],
-  't-frameworks': [V('tPTMk9Oblic', 'ISO 27001 frente a NIST CSF', 'Ergo, Hackers.', 608, 'es', 40, 592)],
+  't-frameworks': [V('k7f04OjT6gM', 'ENS, NIS2 e ISO 27001: a quién aplican', 'Sirocox', 462, 'es', 17, 450),
+    V('tPTMk9Oblic', 'ISO 27001 frente a NIST CSF', 'Ergo, Hackers.', 608, 'es', 40, 592)],
   't-diamond': [V('zht0IKkcwAg', 'El Modelo Diamante', 'Ciberseguridad en Español', 448, 'es', 5, 431)],
   't-zerotrust': [V('hWJKhOEt1IU', 'Qué es la arquitectura Zero Trust', 'Cibertips', 469, 'es', 2, 449)],
   't-win-proc': [V('CQIt9CYI0oQ', 'Los procesos de Windows, uno a uno', 'Tecno Fácil', 723, 'es', 51, 683)],
@@ -278,6 +282,10 @@ export const VIDEOS = {
   'g-iso-cert': [V('OQCVpiVCR9k', 'El proceso de certificación de un SGSI (INCIBE)', 'INCIBE', 338, 'es')],
   'g-evidence': [V('tkg5tZnrd3U', 'Qué hace válida una evidencia de auditoría', 'Seguridad Cero', 114, 'es', 9, 82)],
   'g-career': [V('nZJvIEUhBS8', 'Trabajar en GRC: qué se hace, para quién es y cuánto se cobra', 'Rinku', 901, 'es', 526, 767)]
-
+,
+  't-firewall': [V('XiJ30f8V_T4', 'Leer dos entradas de un cortafuegos, campo a campo', 'Mike Chapple', 461, 'en', 162, 433)],
+  't-weblog': [V('oiMVCexlo_c', 'Seguir un ataque web en los logs de Apache', 'CiberDefensa Explicada', 335, 'es', 11, 322)],
+  't-rule-test': [V('n30XpgiiSpI', 'Falsos positivos: por qué aparecen y cómo se reducen', 'Or4kM4c Ciberseguridad', 814, 'es', 31, 785)],
+  'g-access-review': [V('2dJCyb3mWnQ', 'Auditar las bajas de usuarios, paso a paso', 'Auditoría Informática y Ciberseguridad', 343, 'es', 0, 338)]
 };
 export const videosFor = id => VIDEOS[id] || [];

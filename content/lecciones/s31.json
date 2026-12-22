@@ -1,0 +1,12 @@
+{
+ "lesson": "```flow\nlogsource: dónde -> selection: qué -> filter: qué no -> condition: cómo se combinan\n```\n\n| En Sigma | En SPL |\n|---|---|\n| Campos distintos en una selección | Se juntan con AND (un espacio) |\n| Valores de una lista | OR, entre paréntesis |\n| `endswith: '\\x.exe'` | `Image=\"*\\\\x.exe\"` |\n| `contains: 'abc'` | `CommandLine=\"*abc*\"` |\n| `selection and not filtro` | `... NOT (...)` |\n\n- Para predecir si salta, revisa la selección completa y después el filtro.\n- La regla solo ve lo que has escrito: PowerShell, por ejemplo, admite parámetros abreviados.\n- Antes de activarla, pásala por eventos maliciosos y también por actividad normal: mide cuántos aciertos y cuánto ruido da.\n\n```yaml\ntitle: Certutil descarga un archivo\nlogsource: { category: process_creation, product: windows }\ndetection:\n  selection:\n    Image|endswith: '\\certutil.exe'\n    CommandLine|contains: ['urlcache', 'verifyctl']\n  filtro:\n    User|contains: 'svc_pki'\n  condition: selection and not filtro\nlevel: high\n# SPL: Image=\"*\\\\certutil.exe\" (CommandLine=\"*urlcache*\"\n#      OR CommandLine=\"*verifyctl*\") NOT User=\"*svc_pki*\"\n```\n\n> [!warning] Error típico: olvidar los paréntesis del OR al pasar a SPL. Sin ellos, quien lee la regla se equivoca y un cambio pequeño altera qué salta.",
+ "deep": [
+  "Los valores de Sigma no distinguen mayúsculas por defecto. Al traducir a otro lenguaje, comprueba si su comparación sí lo hace o perderás coincidencias.",
+  "El modificador |all convierte la lista en AND: contains|all exige todos los trozos. Confundirlo con la lista normal cambia la regla por completo.",
+  "Los nombres de campo dependen de tu SIEM. sigma-cli usa pipelines para traducirlos; una conversión sin el pipeline adecuado produce una búsqueda válida que nunca encuentra nada.",
+  "El logsource process_creation puede salir de Sysmon 1 o de Security 4688, con campos distintos. Verifica qué recoges tú y si incluye la línea de comandos.",
+  "Las reglas de SigmaHQ llevan estado (experimental, test, stable) y falsos positivos conocidos. Léelos antes de activarlas: que venga de SigmaHQ no significa que esté probada en tu entorno.",
+  "En el Navigator, puntúa por calidad y no con un sí o un no: tienes el dato, tienes la regla, la has probado."
+ ],
+ "nota": ""
+}

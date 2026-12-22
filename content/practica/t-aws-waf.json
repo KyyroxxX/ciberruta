@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás leer lo que un WAF habría bloqueado y pasar sus reglas de Count a Block sin dejar fuera a los clientes.",
+ "mira": "¿Qué partes tiene una ACL web y qué ocurre con una petición que no coincide con ninguna regla?",
+ "caso": {
+  "t": "Antes de pulsar Block",
+  "intro": "Una gestoría lleva una semana con AWS WAF delante de su aplicación, con todas las reglas en Count. Mañana quieren pasarlo todo a Block. Tienes una muestra del registro y la configuración de la entrada.",
+  "files": [
+   {"name": "waf-muestra.txt", "text": "ID  Hora   clientIp        Método  URI                   Coincidencia en Count           Cuerpo\nP1  09:02  203.0.113.20    POST    /facturas/subir       SizeRestrictions_BODY           2,1 MB\nP2  09:03  203.0.113.54    GET     /inicio               -                               -\nP3  09:07  198.51.100.66   GET     /productos            SQLi_QUERYARGUMENTS             -\nP4  09:07  198.51.100.66   GET     /login                SQLi_QUERYARGUMENTS             -\nP5  09:11  203.0.113.41    POST    /facturas/subir       SizeRestrictions_BODY           3,4 MB\nP6  09:12  198.51.100.66   GET     /buscar               CrossSiteScripting_QUERYARGUMENTS  -\nP7  09:15  203.0.113.9     GET     /login                -                               -\nP8  09:20  203.0.113.77    POST    /facturas/subir       SizeRestrictions_BODY           1,2 MB\nP9  09:26  203.0.113.20    GET     /facturas/listado     -                               -\n\nSoporte confirma: P1, P5 y P8 son clientes que subieron su factura en PDF."},
+   {"name": "entrada.txt", "text": "Cliente -> CloudFront (ACL web asociada) -> ALB -> aplicación\n\nDNS público   gestoria.example       -> CloudFront\nsg-alb        entrada tcp 443        0.0.0.0/0\nsg-app        entrada tcp 8080       sg-alb"}
+  ],
+  "q": [
+   {"q": "¿Qué IP está probando ataques contra la aplicación?", "a": ["198.51.100.66"], "h": "Agrupa por clientIp y mira qué familias de reglas activa cada una.", "e": "La misma IP activa inyección SQL dos veces y XSS una en cinco minutos, contra tres rutas distintas."},
+   {"q": "¿Qué regla bloquearía a clientes legítimos?", "a": ["SizeRestrictions_BODY", "SizeRestrictions BODY"], "h": "Cruza la columna de coincidencias con lo que confirma Soporte.", "e": "Limita el cuerpo a 8 KB y una factura en PDF pesa mucho más: es el falso positivo más habitual del conjunto común."},
+   {"q": "¿Cuántas peticiones de la muestra bloquearía con razón el paso a Block?", "a": ["3", "tres"], "h": "Cuenta las coincidencias y descuenta las de los clientes.", "e": "Hay seis coincidencias: tres son facturas legítimas y tres (P3, P4 y P6) son ataques."},
+   {"q": "Mirando la entrada, ¿cómo podría alguien saltarse el WAF por completo?", "o": ["Cambiando de IP en cada petición para no repetir origen", "Conectando directamente al ALB, que acepta a todo Internet", "Usando HTTPS, porque el WAF no puede leer el tráfico que va cifrado", "Entrando por el puerto 8080 de la aplicación desde fuera"], "a": ["Conectando directamente al ALB, que acepta a todo Internet"], "h": "La ACL está en CloudFront. ¿Quién más puede hablar con lo que hay detrás?", "e": "sg-alb admite 0.0.0.0/0, así que quien averigüe la dirección del ALB no pasa por CloudFront; debe aceptar solo a la CDN."},
+   {"q": "¿Qué plan propones para mañana?", "o": ["Pasar todo a Block y atender a los clientes que llamen", "Dejar todo en Count otro mes para reunir más datos", "Quitar el conjunto de reglas común, que da problemas, y dejar solo el de SQL", "Pasar a Block y dejar en Count la de tamaño, solo en /facturas/subir"], "a": ["Pasar a Block y dejar en Count la de tamaño, solo en /facturas/subir"], "h": "La excepción debe ser tan pequeña como el problema.", "e": "Los ataques se bloquean ya y las facturas siguen entrando; quitar el grupo entero dejaría la web sin protección frente a XSS."}
+  ]
+ },
+ "puente": "Ahora hazlo en tu laboratorio: primero solo detección, luego bloqueo y, al final, una exclusión para un único falso positivo."
+}

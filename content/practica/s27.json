@@ -1,0 +1,19 @@
+{
+ "hilo": "Escribir y documentar cinco detecciones con su técnica, su fuente de datos y los falsos positivos que esperas.",
+ "mira": "En la regla del vídeo, ¿qué parte dice en qué logs buscar, cuál dice qué buscar y cuál la une a una técnica de ATT&CK?",
+ "caso": {
+  "t": "Cinco fichas de detección a revisión",
+  "intro": "Has escrito las cinco detecciones de tu laboratorio «Talleres Brisa». Antes de darlas por buenas las cruzas con los datos que tienes en Splunk y con lo que saltó la semana pasada.",
+  "files": [
+   {"name": "fichas.txt", "text": "ID    QUE DETECTA                                FUENTE         TECNICA    FALSOS POSITIVOS ESPERADOS\nD-01  10 fallos de inicio de sesión en 5 min     Security 4625  T1110      Usuario que ha olvidado su clave\nD-02  PowerShell con comando codificado          Sysmon 1       T1059.001  Script de inventario\nD-03  Creación de una tarea programada           Security 4698  T1003.001  Programa de copias\nD-04  Acceso a la memoria de lsass.exe           Sysmon 10      T1003.001  Antivirus\nD-05  Alta en el grupo local de administradores  Security 4732  T1098      (sin rellenar)"},
+   {"name": "semana-19.txt", "text": "EVENTOS RECIBIDOS EN SPLUNK, 4 al 10 de mayo de 2026\nSecurity 4625    213\nSecurity 4698      6\nSecurity 4732      1\nSysmon 1       18450\nSysmon 10          0   (la configuración de Sysmon no lo recoge)\n\nDISPAROS POR FICHA\nD-01   1\nD-02  48   47 de ellos: equipo PC-ADM, cuenta svc_inventario, script C:\\Inventario\\lista.ps1\nD-03   6\nD-04   0\nD-05   1"}
+  ],
+  "q": [
+   {"q": "¿Qué ficha no puede saltar nunca con los datos que llegan ahora? Escribe su ID.", "a": ["D-04", "D04", "D 04", "D4", "D-4"], "h": "Compara la columna FUENTE con los eventos recibidos: uno está a cero.", "e": "Depende de Sysmon 10 y no llega ni uno. Cero disparos aquí no significa cero ataques."},
+   {"q": "¿Qué ficha lleva una técnica que no corresponde con lo que detecta? Escribe su ID.", "a": ["D-03", "D03", "D 03", "D3", "D-3"], "h": "Dos fichas comparten identificador, y solo una habla de la memoria donde Windows guarda credenciales.", "e": "T1003.001 es el volcado de LSASS. Una tarea programada es T1053.005."},
+   {"q": "¿Qué falso positivo escribirías en la casilla vacía de D-05?", "o": ["Un usuario que teclea mal su clave varias veces", "El antivirus al revisar la memoria de un proceso", "Un técnico que da permisos de administrador a un compañero", "El programa de copias al crear su tarea nocturna de cada día"], "a": ["Un técnico que da permisos de administrador a un compañero"], "h": "Busca la actividad legítima que produce justo ese mismo evento.", "e": "Un buen falso positivo previsto genera el mismo evento por un motivo legítimo. Los otros tres pertenecen a otras fichas."},
+   {"q": "D-02 saltó 48 veces y 47 son del inventario. ¿Qué cambio haces?", "o": ["Excluir juntos ese equipo, esa cuenta y ese script", "Excluir toda la actividad de PowerShell en PC-ADM", "Avisar solo a partir de 50 disparos por semana", "Desactivar la ficha hasta que termine el inventario"], "a": ["Excluir juntos ese equipo, esa cuenta y ese script"], "h": "Queda un disparo que no es del inventario. ¿Con qué opción seguirías viéndolo, venga de donde venga?", "e": "La exclusión estrecha quita el ruido y conserva el disparo restante. Las demás dejan un sitio cómodo donde esconderse."}
+  ]
+ },
+ "puente": "Ahora escribe tus cinco fichas y pásales la misma revisión: dato disponible, técnica correcta, falso positivo previsto y exclusión estrecha."
+}

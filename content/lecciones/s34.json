@@ -1,0 +1,12 @@
+{
+ "lesson": "```flow\nCrear cuenta -> MFA en la raíz -> Alerta de presupuesto -> Usuario propio con MFA -> Trabajar\n```\n\n| Tema | Lo esencial |\n|---|---|\n| Usuario raíz | Lo puede todo: MFA, sin claves de acceso, solo para emergencias |\n| Usuario de diario | Uno por persona, con MFA |\n| Clave de acceso | Es para programas; no pide MFA por sí sola |\n| Presupuesto | Avisa del gasto; no lo detiene |\n| AWS protege | Edificios, discos, red física, hipervisor |\n| Tú proteges | Datos, accesos, configuración, sistema de tus EC2 |\n\n- El **informe de credenciales** de IAM enseña en una tabla quién tiene contraseña, MFA y claves.\n\n```text\nuser      password_enabled  mfa_active  access_key_1_active\nsara.ot   TRUE              TRUE        FALSE   persona, bien\napp-web   FALSE             FALSE       TRUE    programa: solo usa clave\nraul.fi   FALSE             FALSE       FALSE   sin acceso: ¿sobra?\n\nPresupuesto: 5 USD al mes\nAvisos:      al 50 % y al 80 % del gasto real, y si se prevé superar el 100 %\n```\n\n> [!warning] Error típico: crear recursos «para probar» antes del presupuesto. Lo que queda encendido se cobra aunque no lo uses: apaga, borra y revisa la facturación.",
+ "deep": [
+  "AWS ya exige MFA a los usuarios raíz: hay 14 días desde el primer intento de acceso a la consola para registrarla. Hazlo el primer día y registra un segundo dispositivo.",
+  "AWS recomienda passkeys o llaves de seguridad porque resisten el phishing. Un código de app se puede robar con una web intermedia.",
+  "Las cuentas nuevas eligen entre plan gratuito y de pago. El gratuito acaba a los seis meses o al gastar los créditos, y entonces la cuenta se cierra si no pasas al de pago.",
+  "El reparto de responsabilidad cambia según el servicio: en EC2 parcheas tú el sistema; en Lambda o S3 lo hace AWS, pero permisos y datos siguen siendo tuyos.",
+  "Para personas, AWS recomienda acceso con credenciales temporales mediante IAM Identity Center en lugar de usuarios de IAM con contraseña fija.",
+  "Los datos de facturación llegan con horas de retraso. Un aviso de presupuesto puede sonar cuando el gasto ya se ha superado."
+ ],
+ "nota": "El vídeo cubre MFA y contraseñas; la raíz, el presupuesto y la responsabilidad compartida están en la lección."
+}

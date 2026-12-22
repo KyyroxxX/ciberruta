@@ -1,0 +1,53 @@
+{
+ "hilo": "Unirás dos fuentes en Splunk sin perder filas por el camino y sabrás cuándo cambiar join por stats.",
+ "mira": "Cuando join une dos búsquedas por un campo, ¿qué pasa con las filas que no tienen pareja en la otra?",
+ "caso": {
+  "t": "Falta la cuenta con más fallos",
+  "intro": "En Olivo, una empresa inventada, un compañero ha cruzado los fallos de inicio de sesión con el departamento de cada usuario. Su jefa nota que en el informe no aparece la cuenta con más fallos. Tienes los datos y la búsqueda.",
+  "files": [
+   {
+    "name": "datos.txt",
+    "text": "FALLOS (resultado de: index=auth action=failure | stats count AS fallos BY user)\nuser          fallos\namoreno       14\nbsoler        6\ndreyes        22\nsvc_copias    310\n\nTABLA rrhh.csv\nuser,departamento\namoreno,finanzas\nbsoler,ventas\ndreyes,sistemas\ndreyes,direccion\nmlopez,compras"
+   },
+   {
+    "name": "busqueda.spl",
+    "text": "index=auth action=failure\n| stats count AS fallos BY user\n| join user [ | inputlookup rrhh.csv | fields user departamento ]\n| sort - fallos"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Cuántas filas devuelve la búsqueda tal como está?",
+    "a": ["3", "tres", "3 filas"],
+    "h": "Sin opciones, join es de tipo inner y con max=1.",
+    "e": "Salen amoreno, bsoler y dreyes, una vez cada uno. Con max=1, dreyes se queda solo con su primer departamento."
+   },
+   {
+    "q": "¿Qué cuenta con fallos ha desaparecido?",
+    "a": ["svc_copias", "svc copias"],
+    "h": "Busca quién tiene fallos pero no está en rrhh.csv.",
+    "e": "El tipo inner descarta las filas sin pareja, y Splunk no avisa. Era justo la que más fallos tenía."
+   },
+   {
+    "q": "Si cambias la línea a «join type=left max=0 user [...]», ¿cuántas filas salen?",
+    "a": ["5", "cinco", "5 filas"],
+    "h": "Ahora se quedan todas las de la izquierda, y quien tenga dos parejas sale dos veces.",
+    "e": "amoreno, bsoler y svc_copias salen una vez y dreyes dos. mlopez no sale: no tiene fallos y no está a la izquierda."
+   },
+   {
+    "q": "El año que viene rrhh.csv tendrá 60 000 filas. ¿Qué riesgo tiene seguir con join?",
+    "o": ["Que Splunk pare la búsqueda y enseñe un error en rojo", "Que join empiece a duplicar los fallos de cada usuario", "Que la subsearch se corte y falten usuarios sin error", "Que los departamentos salgan con las mayúsculas cambiadas"],
+    "a": ["Que la subsearch se corte y falten usuarios sin error"],
+    "h": "La subsearch de join tiene un máximo de filas por defecto.",
+    "e": "El límite por defecto son 50 000 filas. Lo que sobra se pierde y la búsqueda termina como si nada."
+   },
+   {
+    "q": "Los departamentos ya están también en index=rrhh. ¿Qué versión pones en producción?",
+    "o": ["join con type=left y max=0, porque así ya no se pierde ninguna fila", "appendcols con las dos búsquedas, que pega una columna junto a la otra", "La búsqueda original, avisando en el informe de que faltan cuentas", "Leer las dos fuentes con OR y agrupar todo con stats BY user"],
+    "a": ["Leer las dos fuentes con OR y agrupar todo con stats BY user"],
+    "h": "Busca la que no depende de una subsearch ni del orden de las filas.",
+    "e": "stats agrupa por la clave, sin límite de subsearch y repartiendo el trabajo. appendcols pega por posición y mezclaría usuarios."
+   }
+  ]
+ },
+ "puente": "Ahora crea esas dos tablas en tu Splunk, cruza los datos con join y con stats y compara las filas."
+}

@@ -1,0 +1,54 @@
+{
+ "hilo": "Unirás señales de Windows, VPN y EDR sobre la misma persona para ver un incidente que ninguna enseña sola.",
+ "mira": "En el incidente del vídeo, ¿qué aporta cada fuente y qué dato permite unirlas en una sola historia?",
+ "caso": {
+  "t": "La regla que no saltó",
+  "intro": "En Brisa, una empresa inventada, una regla avisa si la misma persona aparece en Windows, VPN y EDR dentro de la misma hora. Hoy hubo un incidente y la regla no dijo nada. Tienes los eventos y la búsqueda.",
+  "files": [
+   {
+    "name": "eventos.txt",
+    "text": "_time     index         usuario en el log original      detalle\n09:10:05  wineventlog   ruben.soler                     4625 en PC-118\n09:10:20  vpn           ruben.soler@brisa.example       connect desde 198.51.100.61\n09:28:44  edr           BRISA\\Marta.Gil                 severity=high, macro bloqueada en PC-131\n09:41:12  wineventlog   BRISA\\Paula.Vidal               4625 en SRV-APP02\n09:41:15  wineventlog   BRISA\\Paula.Vidal               4625 en SRV-APP02\n09:41:19  wineventlog   BRISA\\Paula.Vidal               4625 en SRV-APP02\n09:52:03  vpn           paula.vidal@brisa.example       connect desde 203.0.113.45\n10:07:36  edr           BRISA\\paula.vidal               severity=high, PowerShell codificado en SRV-APP02"
+   },
+   {
+    "name": "regla.spl",
+    "text": "(index=wineventlog EventCode=4625) OR (index=vpn action=connect) OR (index=edr severity=high)\n| eval usuario=lower(coalesce(TargetUserName, user, account_name))\n| eval usuario=replace(usuario, \"^.*\\\\\\\\|@.*$\", \"\")\n| bin _time span=1h\n| stats dc(index) AS fuentes values(index) AS origen BY usuario _time\n| where fuentes>=3"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Con qué valor queda el campo usuario para «BRISA\\Paula.Vidal»?",
+    "a": ["paula.vidal"],
+    "h": "La búsqueda pasa a minúsculas y quita lo que va antes de la barra o después de la arroba.",
+    "e": "Las tres formas de escribirla acaban igual. Sin ese paso, Splunk vería tres personas distintas."
+   },
+   {
+    "q": "En el grupo de las 09:00, ¿qué valor de fuentes tiene paula.vidal?",
+    "a": ["2", "dos"],
+    "h": "dc cuenta índices distintos, no eventos. Mira solo lo que ocurre entre las 09:00 y las 09:59.",
+    "e": "Tiene wineventlog y vpn. Los tres fallos son del mismo índice y cuentan como una fuente."
+   },
+   {
+    "q": "¿Por qué no saltó la regla?",
+    "o": ["Porque el EDR escribe el usuario con otras mayúsculas", "Porque solo hubo tres fallos de inicio de sesión", "Porque la VPN guarda el usuario con formato de correo", "Porque el evento del EDR cayó en la hora siguiente"],
+    "a": ["Porque el evento del EDR cayó en la hora siguiente"],
+    "h": "Fíjate en qué hace bin _time span=1h con las 09:52 y las 10:07.",
+    "e": "Las tres señales pasan en 27 minutos, pero la ventana fija las corta a las 10:00 y ningún grupo llega a tres."
+   },
+   {
+    "q": "¿Qué cambio lo resuelve sin bajar la exigencia?",
+    "o": ["Usar una ventana deslizante en lugar de horas fijas", "Cambiar fuentes>=3 por fuentes>=1 para que nada se quede fuera", "Agrupar por la IP de origen en lugar de agrupar por el usuario", "Reducir el tramo a 10 minutos para que la regla sea más precisa"],
+    "a": ["Usar una ventana deslizante en lugar de horas fijas"],
+    "h": "El problema es dónde se corta el tiempo.",
+    "e": "Una ventana deslizante mira la hora anterior a cada evento. Con 10 minutos separarías todavía más las señales."
+   },
+   {
+    "q": "¿Qué haces con las tres personas que aparecen?",
+    "o": ["Escalar las tres, porque todas salen en al menos una fuente", "Escalar a paula.vidal: fallos, VPN y luego PowerShell", "Escalar a marta.gil, porque es la primera que tiene una alerta del EDR", "No escalar a nadie, porque la regla no ha llegado a saltar"],
+    "a": ["Escalar a paula.vidal: fallos, VPN y luego PowerShell"],
+    "h": "Busca una secuencia que cuente una historia, no una señal suelta.",
+    "e": "Ruben falla una vez y entra, y la macro de Marta se bloqueó. Lo de Paula encaja con una cuenta robada en uso."
+   }
+  ]
+ },
+ "puente": "Ahora crea tus tres fuentes, únelas por usuario y rompe la regla a propósito pasando un evento a la hora siguiente."
+}

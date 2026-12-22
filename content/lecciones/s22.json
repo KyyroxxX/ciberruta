@@ -1,0 +1,11 @@
+{
+ "lesson": "```flow\nMedir el ruido -> Encontrar la causa -> Proponer ajuste -> Escribir el riesgo -> Revisar\n```\n\n| Ajuste | Quita ruido cuando… | Qué puedes dejar de ver |\n|---|---|---|\n| Excepción estrecha | Una fuente conocida repite lo mismo | Un ataque desde ese mismo sitio |\n| Umbral más alto | Hay muchos casos pequeños y legítimos | Los ataques lentos o cortos |\n| Más contexto | Falta un dato para distinguir | Lo que no cumpla esa condición |\n| Arreglar la causa | Algo está mal configurado | Nada |\n\n- Antes de tocar nada, pasa el ajuste por alertas ya investigadas: ¿desaparece algún verdadero positivo?\n- Toda excepción lleva **motivo, responsable y fecha de revisión**.\n\n```text\nRegla:      Descarga de más de 500 MB fuera de horario\nÚltima semana: 20 alertas, 16 de srv-espejo (actualizaciones, 03:00)\nPropuesta:  excluir srv-espejo solo hacia updates.example, de 03:00 a 04:00\nEfecto:     quedan 4 alertas; el único caso real sigue saltando\nRiesgo:     no veremos una fuga desde srv-espejo a ese destino y hora\nRevisión:   en 90 días, equipo de sistemas\n```\n\n> [!warning] Error típico: hacer la excepción más ancha de lo necesario, por ejemplo un tipo entero de cuentas. Combina varios campos y excluye solo el caso que has comprobado.",
+ "deep": [
+  "Los atacantes aprovechan las exclusiones. Una carpeta o una cuenta excluida de todo es el sitio más cómodo para trabajar: trata esa lista como información sensible.",
+  "Mide precisión, no solo volumen: verdaderos positivos entre alertas totales. Bajar de 100 a 10 alertas no es un logro si perdiste las dos que importaban.",
+  "En lugar de excluir puedes bajar la severidad o agrupar. El dato se conserva para investigar y deja de interrumpir al turno.",
+  "Una regla con cero alertas no está necesariamente bien ajustada: puede que haya dejado de llegar su fuente. Pruébala de vez en cuando con actividad simulada.",
+  "Guarda las reglas en control de versiones. Cuando un ataque se escape, querrás saber quién cambió qué, cuándo y por qué."
+ ],
+ "nota": ""
+}

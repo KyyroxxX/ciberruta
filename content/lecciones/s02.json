@@ -1,0 +1,11 @@
+{
+ "lesson": "```flow\nReconocimiento -> Armamento -> Entrega -> Explotación\nInstalación -> Mando y control -> Acciones sobre objetivo\n```\n\n| Fase | Qué ocurre | Dónde cortarla |\n|---|---|---|\n| 1-2 Reconocimiento y armamento | Investiga y prepara el archivo, fuera de tu red | Publicar menos datos |\n| 3 Entrega | Llega a la víctima: correo, web, USB | Filtro de correo |\n| 4 Explotación | Alguien lo abre o se usa un fallo; corre el código | Parches, macros bloqueadas |\n| 5 Instalación | Se queda para sobrevivir al reinicio | EDR |\n| 6 Mando y control | El equipo pide órdenes al atacante | Proxy, DNS |\n| 7 Acciones | Roba, cifra o destruye | Segmentar, copias |\n\n```text\nRansomware por acceso remoto (inventado)\n02/06  Prueba qué equipos exponen RDP          -> fase 1\n04/06  Entra con una clave filtrada            -> fases 3 y 4\n04/06  Crea un servicio que arranca solo       -> fase 5\n05/06  El servicio llama a 198.51.100.90       -> fase 6\n07/06  Cifra el servidor de archivos           -> fase 7\n```\n\n> [!warning] Error típico: confundir Entrega con Explotación. El correo en el buzón es Entrega; abrir el adjunto y que se ejecute código ya es Explotación.",
+ "deep": [
+  "La cadena describe una intrusión con malware desde fuera. Encaja mal con un empleado malicioso o con el robo de una cuenta en la nube, donde puede no haber armamento ni instalación.",
+  "Cuanto antes la cortas, más barato sale: en Entrega borras un correo; en Acciones, reconstruyes servidores. Aun así necesitas defensas en varias fases, porque alguna fallará.",
+  "El Armamento no se ve desde la víctima. Se deduce después analizando la muestra: metadatos, fecha de compilación o herramienta con la que se generó.",
+  "Si detectas una fase tardía, investiga hacia atrás. Un C2 confirmado implica que hubo entrega, explotación y, casi siempre, persistencia que tienes que encontrar.",
+  "Kill Chain y ATT&CK se complementan: la primera cuenta la historia a dirección en siete pasos; la segunda da el detalle técnico y no obliga a seguir un orden."
+ ],
+ "nota": ""
+}

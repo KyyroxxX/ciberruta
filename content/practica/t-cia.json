@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás decir qué propiedad rompe un incidente (C, I o D) y qué tipo de control falló, avisó o lo arregló.",
+ "mira": "Pon un ejemplo de cada letra de la tríada: ¿qué ocurre cuando falla la confidencialidad, la integridad o la disponibilidad?",
+ "caso": {
+  "t": "El mes de incidentes de la cooperativa",
+  "intro": "Una cooperativa agrícola te contrata para ordenar sus incidentes de mayo. Dirección quiere saber qué se rompió en cada uno, qué control funcionó y dónde invertir.",
+  "files": [
+   {"name": "incidentes-mayo.txt", "text": "I1 · 04/05 · Administración envía por error el listado de nóminas a un proveedor.\n     El proveedor avisa y dice que lo ha borrado.\nI2 · 08/05 · Alguien cambia el IBAN de tres facturas en el programa de pagos.\n     Se descubre el 29/05, en la revisión contable. No se bloqueó ni avisó nada antes.\nI3 · 14/05 · Se estropea un disco y los pedidos quedan parados cinco horas.\n     Se recuperan con la copia de la noche anterior.\nI4 · 20/05 · Se pierde un portátil. El disco estaba cifrado y la clave no iba con él.\n     Nadie ha podido leer su contenido. El usuario trabaja el mismo día con otro equipo."},
+   {"name": "controles.txt", "text": "K1  Cifrado del disco de los portátiles\nK2  Revisión contable de facturas, una vez al mes\nK3  Copia de seguridad nocturna, con restauración probada cada trimestre\nK4  Formación anual sobre protección de datos"}
+  ],
+  "q": [
+   {"q": "¿Qué incidente rompe la integridad? Escribe su id.", "a": ["I2"], "h": "Busca un dato que sigue ahí, que se puede usar, pero que ya no es correcto.", "e": "En I2 las facturas siguen disponibles, pero el IBAN es falso. Por eso cuesta tanto darse cuenta."},
+   {"q": "¿Qué propiedad rompe I3? Escribe su nombre.", "a": ["disponibilidad", "la disponibilidad"], "h": "Nadie leyó ni cambió los pedidos. ¿Qué pasó durante cinco horas?", "e": "Los pedidos no se podían usar cuando hacían falta. No hace falta un atacante para perder disponibilidad."},
+   {"q": "¿Qué control actuó como correctivo este mes? Escribe su id.", "a": ["K3"], "h": "Un control correctivo repara después de que el daño haya ocurrido.", "e": "K3 devolvió los pedidos. Además es fiable porque se prueba a restaurar, no solo a copiar."},
+   {"q": "¿Qué función cumplió K2 en el incidente I2?", "o": ["Preventiva: impidió pagar las facturas", "Correctiva: devolvió el IBAN bueno", "Disuasoria: hizo desistir al atacante", "Detectiva: avisó de que había ocurrido"], "a": ["Detectiva: avisó de que había ocurrido"], "h": "Mira qué consiguió exactamente la revisión del 29/05.", "e": "Lo descubrió, aunque 21 días tarde. Un control detectivo mensual deja una ventana muy larga."},
+   {"q": "Dirección quiere que un cambio de IBAN no autorizado no llegue a guardarse. ¿Qué control propones?", "o": ["Hacer la revisión contable cada semana en vez de cada mes", "Exigir que una segunda persona apruebe el cambio de IBAN", "Enviar un aviso a contabilidad cuando cambie un IBAN", "Restaurar las facturas de la copia si aparece un cambio"], "a": ["Exigir que una segunda persona apruebe el cambio de IBAN"], "h": "«Que no llegue a guardarse» describe una función concreta: evitar, no avisar ni reparar.", "e": "Es el único preventivo. Las revisiones y los avisos detectan cuando ya ha cambiado, y restaurar lo corrige después."}
+  ]
+ },
+ "puente": "Ahora clasifica tú 12 controles por función y naturaleza, y valora en C, I y D seis incidentes que te inventes."
+}

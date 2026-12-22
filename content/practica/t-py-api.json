@@ -1,0 +1,20 @@
+{
+ "hilo": "Consultar la reputación de una lista de IP desde Python sin exponer la clave, sin repetir y sin que un error lo pare todo.",
+ "mira": "Al hacer una petición con requests, ¿cómo sabes si ha ido bien antes de leer el contenido de la respuesta?",
+ "caso": {
+  "t": "El enriquecedor que se cae a la cuarta",
+  "intro": "Un compañero ha hecho un script que consulta la reputación de las IP de una alerta. Hoy se ha parado a medias. Revisas el código, la lista y lo que salió por pantalla.",
+  "files": [
+   {"name": "enriquece.py", "text": " 1  import os, requests\n 2\n 3  KEY = \"demo-1234-clave-del-equipo\"\n 4  URL = os.environ[\"REPUTACION_URL\"]\n 5\n 6  def consulta(ip):\n 7      r = requests.get(URL, headers={\"Key\": KEY}, params={\"ipAddress\": ip}, timeout=10)\n 8      d = r.json()[\"data\"]\n 9      return d[\"abuseConfidenceScore\"]\n10\n11  for ip in open(\"ips.txt\").read().split():\n12      if ip.startswith(\"10.\"):\n13          continue            # red interna de la empresa\n14      print(ip, consulta(ip))"},
+   {"name": "ips-y-salida.txt", "text": "$ cat ips.txt\n203.0.113.7\n10.0.0.5\n198.51.100.23\n203.0.113.7\n192.0.2.44\n10.0.0.8\n203.0.113.7\n\n$ python enriquece.py\n203.0.113.7 96\n198.51.100.23 0\n203.0.113.7 96\n  File \"enriquece.py\", line 8, in consulta\nKeyError: 'data'\n\nRegistro del servicio de reputación: 200, 200, 200, 429"}
+  ],
+  "q": [
+   {"q": "¿En qué línea del script hay un secreto que no debería estar ahí?", "a": ["3", "tres", "línea 3", "la 3"], "h": "Compara cómo se obtiene la URL y cómo se obtiene la clave.", "e": "La clave va en una variable de entorno, como la URL. Si el archivo llegó a un repositorio, además hay que revocarla."},
+   {"q": "¿Cuántas peticiones haría el script con esta lista si no repitiera IP y siguiera saltándose las internas?", "a": ["3", "tres"], "h": "Tacha las que empiezan por 10. y cuenta cada dirección una sola vez.", "e": "Quedan 203.0.113.7, 198.51.100.23 y 192.0.2.44. Ahora intenta hacer cinco y gasta cuota en respuestas que ya tiene."},
+   {"q": "¿Qué código HTTP recibió la petición que lo hizo caer?", "a": ["429", "HTTP 429", "código 429"], "h": "Es la cuarta del registro del servicio.", "e": "429 significa que has superado el límite. Esa respuesta no trae «data», y de ahí el KeyError."},
+   {"q": "¿Cómo arreglas la función consulta?", "o": ["Repetir la petición sin pausa hasta que conteste", "Comprobar el estado HTTP y reintentar con pausa; si no, «sin enriquecer»", "Quitar el timeout para dar más margen al servicio", "Devolver un 0 cuando no venga «data», para que el script siga hasta el final"], "a": ["Comprobar el estado HTTP y reintentar con pausa; si no, «sin enriquecer»"], "h": "El fallo de un tercero no puede parar tu alerta, pero tampoco inventarse un resultado.", "e": "Devolver 0 es lo más peligroso: parecería que la IP está limpia. Insistir sin pausa mantiene el bloqueo."},
+   {"q": "198.51.100.23 tiene 60 accesos fallidos en tu alerta y la API da 0. ¿Qué concluyes?", "o": ["Que es benigna y se puede cerrar la alerta", "Que la API falla y hay que cambiar de servicio", "Que nadie la ha reportado y la alerta sigue abierta", "Que es maliciosa, porque un 0 indica que alguien la oculta"], "a": ["Que nadie la ha reportado y la alerta sigue abierta"], "h": "¿Qué mide exactamente esa puntuación?", "e": "La reputación es una opinión con fecha. Mandan tus evidencias: 60 fallos siguen siendo 60 fallos."}
+  ]
+ },
+ "puente": "Ahora programa el tuyo con la clave en una variable de entorno, sin repetidas, con caché y con una salida digna cuando la API falle."
+}

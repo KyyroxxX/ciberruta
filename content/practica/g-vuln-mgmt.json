@@ -1,0 +1,53 @@
+{
+ "hilo": "Ordenar una cola de vulnerabilidades por riesgo real, vigilar los plazos y cerrar solo con pruebas.",
+ "mira": "¿Qué pasos tiene la gestión de vulnerabilidades desde que se detecta un fallo hasta que se cierra? Fíjate en cuál suele saltarse.",
+ "caso": {
+  "t": "La cola del miércoles",
+  "intro": "Coordinas la gestión de vulnerabilidades en Seguros Altamira del Sur. Hoy es 20 de mayo de 2026 y tienes reunión con Sistemas en una hora. Repasa la cola con la norma en la mano.",
+  "files": [
+   {
+    "name": "norma-plazos.txt",
+    "text": "Plazo en días naturales desde la fecha de detección\nP0  Explotación conocida (KEV) y expuesto a internet       48 horas\nP1  CVSS >= 9.0, o CVSS >= 7.0 en activo crítico           7 días\nP2  CVSS 7.0-8.9 en activo no crítico                      30 días\nP3  CVSS 4.0-6.9                                           90 días\nCierre: con un nuevo escaneo que no muestre el fallo\nExcepción: con compensación, aprobador y caducidad"
+   },
+   {
+    "name": "cola-2026-05-20.csv",
+    "text": "id;activo;critico;cvss;epss;kev;expuesto;detectada;estado\nV-101;vpn02;sí;7.5;0.91;sí;sí;2026-05-19;abierta\nV-102;srv-pruebas03;no;9.8;0.03;no;no;2026-05-16;abierta\nV-103;srv-polizas01;sí;8.1;0.04;no;no;2026-05-11;abierta\nV-104;pc-oficina (41);no;8.8;0.22;no;no;2026-05-04;abierta\nV-105;web-corporativa;no;5.3;0.01;no;sí;2026-03-02;abierta\nV-106;plotter-planos;no;-;-;-;no;2025-10-30;excepción AR-012, red aislada, caduca 2026-04-30\nV-107;srv-fich02;no;7.2;0.02;no;no;2026-05-12;cerrada: Sistemas avisa de que aplicó el parche"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué día vence el plazo de V-102? (AAAA-MM-DD)",
+    "a": ["2026-05-23", "23/05/2026", "23-05-2026", "23/5/2026", "23 de mayo", "23 de mayo de 2026", "23/05", "23 mayo"],
+    "h": "Primero busca su prioridad y luego suma el plazo a la fecha de detección.",
+    "e": "Con CVSS 9.8 es P1: siete días desde el 16 de mayo."
+   },
+   {
+    "q": "¿Qué vulnerabilidad abierta está ya fuera de plazo? (id)",
+    "a": ["V-103", "V103", "V 103"],
+    "h": "Fíjate en los activos críticos: el plazo se acorta.",
+    "e": "Es un 8.1 en un activo crítico, así que es P1. Venció el 18 de mayo y toca escalar."
+   },
+   {
+    "q": "¿Qué hallazgo lleva casi tres semanas sin cobertura porque su excepción caducó? (id)",
+    "a": ["V-106", "V106", "V 106"],
+    "h": "Busca una fecha de caducidad anterior a hoy.",
+    "e": "La excepción acabó el 30 de abril. Hay que renovarla con una nueva aprobación o retirar el equipo."
+   },
+   {
+    "q": "V-107 figura como cerrada. ¿Qué haces?",
+    "o": ["Reabrirla hasta que un nuevo escaneo confirme que ya no aparece", "Dejarla cerrada, porque Sistemas es el responsable de aplicar los parches", "Dejarla cerrada y revisarla cuando toque la próxima auditoría anual", "Convertirla en excepción, porque el servidor no es crítico"],
+    "a": ["Reabrirla hasta que un nuevo escaneo confirme que ya no aparece"],
+    "h": "Lee la línea «Cierre» de la norma.",
+    "e": "Un aviso no es una prueba: el parche pudo fallar o necesitar un reinicio. Se cierra cuando el escáner lo confirma."
+   },
+   {
+    "q": "Sistemas quiere empezar por V-102, porque tiene la nota más alta. ¿Qué propones?",
+    "o": ["Empezar por V-102, porque un 9.8 siempre va antes que un 7.5", "Empezar por V-104, porque afecta a más equipos que ninguna otra", "Empezar por V-105, porque es la que lleva más tiempo abierta", "Empezar por V-101: está expuesta, se explota ya y vence mañana"],
+    "a": ["Empezar por V-101: está expuesta, se explota ya y vence mañana"],
+    "h": "Mira las columnas kev, epss y expuesto, no solo la del CVSS.",
+    "e": "CVSS mide gravedad, no riesgo. V-101 es la única P0: 48 horas desde el día 19. V-102 está en un equipo interno de pruebas."
+   }
+  ]
+ },
+ "puente": "Has trabajado con una norma y una cola ajenas. Ahora escribe tus plazos, escanea una máquina de tu laboratorio y cierra dos fallos con un segundo escaneo."
+}

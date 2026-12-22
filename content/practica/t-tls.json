@@ -1,0 +1,54 @@
+{
+ "hilo": "Encontrarás conexiones sospechosas en tráfico cifrado con lo que queda a la vista: SNI, certificado y destino.",
+ "mira": "Cuando una web va por HTTPS, ¿qué parte queda protegida y qué puede seguir viendo quien mira la red?",
+ "caso": {
+  "t": "No puedo leerlo, pero algo canta",
+  "intro": "En Trébol, una empresa inventada, el sensor de red no descifra HTTPS. Te dan las conexiones TLS de la mañana del 14 de mayo de 2026 y los certificados que se han podido leer. Decide cuál merece una investigación.",
+  "files": [
+   {
+    "name": "conexiones-tls.txt",
+    "text": "n  origen       destino         puerto  sni                         version\n1  10.20.4.31   203.0.113.44    443     panel.trebol.example        TLS 1.2\n2  10.20.4.31   198.51.100.9    443     cdn.imagenes.example        TLS 1.3\n3  10.20.4.87   203.0.113.77    443     (vacío)                     TLS 1.2\n4  10.20.4.55   10.20.0.60      443     impresora.trebol.example    TLS 1.2\n5  10.20.4.55   198.51.100.30   443     banca.olivo.example         TLS 1.3\n6  10.20.4.31   203.0.113.44    443     panel.trebol.example        TLS 1.2"
+   },
+   {
+    "name": "certificados.txt",
+    "text": "conexión 1 y 6\n  subject=CN = panel.trebol.example\n  issuer=CN = CA Publica de Ejemplo\n  notBefore=Mar  2 08:00:00 2026 GMT   notAfter=May 31 08:00:00 2026 GMT\n\nconexión 2\n  (certificado no visible)\n\nconexión 3\n  subject=CN = localhost\n  issuer=CN = localhost\n  notBefore=May 10 22:14:00 2026 GMT   notAfter=May  7 22:14:00 2036 GMT\n\nconexión 4\n  subject=CN = impresora.trebol.example\n  issuer=CN = impresora.trebol.example\n  notBefore=Jan 15 09:00:00 2024 GMT   notAfter=Jan 12 09:00:00 2034 GMT\n\nconexión 5\n  (certificado no visible)"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿A qué IP va la conexión que no dice el nombre del servidor?",
+    "a": ["203.0.113.77"],
+    "h": "El nombre viaja en el SNI. Busca el que está vacío.",
+    "e": "Sin SNI, el equipo ha ido directo a una IP. Un navegador normal casi siempre lo envía."
+   },
+   {
+    "q": "¿Cuántos de los certificados que se ven son autofirmados?",
+    "a": ["2", "dos"],
+    "h": "Compara subject e issuer en cada uno.",
+    "e": "En las conexiones 3 y 4 quien firma es el mismo que se presenta. En la 1 y la 6 firma una autoridad distinta."
+   },
+   {
+    "q": "¿Por qué no se ve el certificado en las conexiones 2 y 5?",
+    "o": ["Porque esos servidores no tienen certificado", "Porque en TLS 1.3 el certificado viaja cifrado", "Porque el certificado ya había caducado", "Porque el sensor solo mira equipos internos"],
+    "a": ["Porque en TLS 1.3 el certificado viaja cifrado"],
+    "h": "¿Qué tienen en común esas dos filas y no las demás?",
+    "e": "En TLS 1.2 el certificado va en claro. En TLS 1.3 ya viaja cifrado y te quedan el SNI, la IP y los metadatos."
+   },
+   {
+    "q": "Un jefe quiere saber qué páginas miró 10.20.4.55 en su banco. ¿Qué puedes decirle con estos datos?",
+    "o": ["Las páginas exactas, porque el SNI incluye la dirección completa", "Las páginas exactas, si se busca el certificado de la conexión", "Nada en absoluto, porque en HTTPS no se ve ni el nombre del sitio", "Solo que conectó con ese dominio; las páginas viajan cifradas"],
+    "a": ["Solo que conectó con ese dominio; las páginas viajan cifradas"],
+    "h": "Separa el nombre del servidor de la ruta que va detrás.",
+    "e": "El SNI enseña el dominio. La ruta, las cabeceras y el contenido van dentro del cifrado."
+   },
+   {
+    "q": "¿Qué conexión investigas primero?",
+    "o": ["La 3: IP externa, sin nombre y certificado recién creado", "La 4: el certificado es autofirmado y además vale durante diez años", "La 5: es un banco y el sensor no puede enseñar su certificado", "La 1: el certificado caduca pronto y la conexión se repite dos veces"],
+    "a": ["La 3: IP externa, sin nombre y certificado recién creado"],
+    "h": "Una señal suelta suele tener explicación. Busca dónde se juntan varias.",
+    "e": "La 4 es una impresora interna, donde el autofirmado es habitual. La 3 suma destino externo, falta de SNI y certificado de hace pocos días."
+   }
+  ]
+ },
+ "puente": "Ahora captura tus propias webs, busca su SNI y crea un certificado autofirmado para verlo desde los dos lados."
+}

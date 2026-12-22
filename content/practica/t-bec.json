@@ -1,0 +1,69 @@
+{
+ "hilo": "Sabrás reconocer un fraude por correo sin virus ni enlaces y ordenar la respuesta empezando por el dinero.",
+ "mira": "¿Qué pasos sigue la estafa del CEO y qué usa el estafador para que la víctima no lo consulte con nadie?",
+ "caso": {
+  "t": "El proveedor que cambió de cuenta",
+  "intro": "Son las 12:00 del 14 de mayo. Contabilidad de Ejemplo S. L. avisa de que a las 10:30 pagó una factura a una cuenta nueva y ahora duda. El proveedor real es Suministros Arga, con dominio suministros-arga.example.",
+  "files": [
+   {
+    "name": "hilo-de-correo.txt",
+    "text": "[1] 11/05 09:14  De: Irene Pastor <irene@suministros-arga.example>\n    Asunto: Factura 2026-0518\n    «Os adjunto la factura de mayo: 18.400 €. Vencimiento, el 30.»\n\n[2] 14/05 08:05  De: Irene Pastor <irene@suministros-agra.example>\n    Asunto: RE: Factura 2026-0518\n    «Hemos cambiado de banco. Pagad hoy en la cuenta nueva, acabada en 4471, para evitar\n    recargos. Si tenéis dudas, llamad al teléfono de mi firma.»\n\n[3] 14/05 10:34  De: contabilidad@ejemplo.test\n    «Hecho. Transferencia enviada a la cuenta acabada en 4471.»"
+   },
+   {
+    "name": "auditoria-buzon-contabilidad.txt",
+    "text": "11/05 08:58  Inicio de sesión  IP 198.51.100.20  (oficina)\n12/05 03:22  Inicio de sesión  IP 203.0.113.61   (primera vez)\n12/05 03:26  New-InboxRule     IP 203.0.113.61\n             Condición: el remitente contiene «suministros-arga.example»\n             Acción: mover a la carpeta «Suscripciones RSS» y marcar como leído\n12/05 08:55  Inicio de sesión  IP 198.51.100.20  (oficina)\n13/05 09:02  Inicio de sesión  IP 198.51.100.20  (oficina)\n14/05 08:57  Inicio de sesión  IP 198.51.100.20  (oficina)"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Desde qué dominio falso se pidió el cambio de cuenta?",
+    "a": ["suministros-agra.example", "irene@suministros-agra.example"],
+    "h": "Compara letra a letra los remitentes de los mensajes 1 y 2.",
+    "e": "Pone «agra» en vez de «arga». El nombre, el asunto y el hilo son iguales; solo bailan dos letras."
+   },
+   {
+    "q": "¿Desde qué IP entró el atacante en el buzón de contabilidad?",
+    "a": ["203.0.113.61"],
+    "h": "Busca un acceso que rompa la rutina de hora y de origen.",
+    "e": "El 12 de mayo a las 03:22 entra una IP nunca vista. Cuatro minutos después crea una regla. Así conoció la factura."
+   },
+   {
+    "q": "¿Para qué creó la regla del buzón?",
+    "o": [
+     "Para reenviar las facturas a un correo suyo fuera de la empresa",
+     "Para que nadie viera los correos del proveedor real",
+     "Para borrar el mensaje falso después del pago",
+     "Para que el filtro diera por bueno su dominio falso"
+    ],
+    "a": ["Para que nadie viera los correos del proveedor real"],
+    "h": "Lee la condición con cuidado: ¿a qué dominio se refiere, al bueno o al falso?",
+    "e": "Esconde lo que llega de suministros-arga.example, el auténtico. Si Irene escribe, contabilidad no se entera."
+   },
+   {
+    "q": "¿Qué es lo primero que pides a las 12:00?",
+    "o": [
+     "Que alguien analice las cabeceras del mensaje 2",
+     "Que se cambie la contraseña del buzón afectado",
+     "Que se avise a toda la plantilla del fraude",
+     "Que finanzas llame al banco para frenar el pago"
+    ],
+    "a": ["Que finanzas llame al banco para frenar el pago"],
+    "h": "Una de estas cosas pierde valor con cada minuto que pasa.",
+    "e": "Han pasado noventa minutos y el dinero aún puede retenerse. Lo demás se hace en paralelo o después."
+   },
+   {
+    "q": "¿Qué comprobación habría evitado el pago?",
+    "o": [
+     "Llamar al proveedor al teléfono que ya teníais en su ficha",
+     "Llamar al proveedor al teléfono que venía en la firma",
+     "Responder al mensaje y pedir que confirmara la cuenta por escrito",
+     "Pasar el antivirus al mensaje y a la factura adjunta"
+    ],
+    "a": ["Llamar al proveedor al teléfono que ya teníais en su ficha"],
+    "h": "El canal para comprobar no puede estar en manos de quien escribe.",
+    "e": "La firma y la respuesta las controla el estafador. Un cambio de cuenta se confirma siempre por otro canal que ya conocieras."
+   }
+  ]
+ },
+ "puente": "Has seguido un fraude y su respuesta. Ahora escribe tus correos de ejemplo y tu guía de ocho pasos, y pruébala contra este mismo caso."
+}

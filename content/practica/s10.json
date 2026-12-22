@@ -1,0 +1,43 @@
+{
+ "hilo": "Leerás las conexiones de un equipo y dirás qué servicio usa cada una y en qué paso (DNS, TCP o web) se rompe.",
+ "mira": "¿Qué servicio vive en los puertos 53, 443, 445 y 3389, y qué te devuelve un servidor DNS cuando le preguntas por un nombre?",
+ "caso": {
+  "t": "No me abre el escritorio remoto",
+  "intro": "Estás en soporte de Naranjo, una empresa inventada. Marta (10.20.4.31) dice que hoy «no va la red»: no puede entrar en el servidor 10.20.0.20. Tienes sus conexiones de los últimos minutos y tienes que decir qué falla de verdad.",
+  "files": [
+   {
+    "name": "conexiones.txt",
+    "text": "n   hora      origen              destino             proto  detalle\n1   09:02:10  10.20.4.31:53122    10.20.0.2:53        UDP    consulta A tienda.naranjo.example\n2   09:02:10  10.20.0.2:53        10.20.4.31:53122    UDP    respuesta A 203.0.113.40\n3   09:02:10  10.20.4.31:49810    203.0.113.40:443    TCP    SYN\n4   09:02:10  203.0.113.40:443    10.20.4.31:49810    TCP    SYN, ACK\n5   09:02:10  10.20.4.31:49810    203.0.113.40:443    TCP    ACK\n6   09:02:11  10.20.4.31:49810    203.0.113.40:443    TCP    datos cifrados\n7   09:03:41  10.20.4.31:49822    10.20.0.15:445      TCP    SYN\n8   09:03:41  10.20.0.15:445      10.20.4.31:49822    TCP    SYN, ACK\n9   09:03:41  10.20.4.31:49822    10.20.0.15:445      TCP    ACK\n10  09:05:02  10.20.4.31:49830    10.20.0.20:3389     TCP    SYN\n11  09:05:03  10.20.4.31:49830    10.20.0.20:3389     TCP    SYN (repetido)\n12  09:05:05  10.20.4.31:49830    10.20.0.20:3389     TCP    SYN (repetido)\n13  09:06:20  10.20.4.31:53140    10.20.0.2:53        UDP    consulta A correo.naranjo.example\n14  09:06:20  10.20.0.2:53        10.20.4.31:53140    UDP    respuesta A 203.0.113.41\n15  09:06:20  10.20.4.31:49841    203.0.113.41:443    TCP    SYN\n16  09:06:20  203.0.113.41:443    10.20.4.31:49841    TCP    SYN, ACK\n17  09:06:20  10.20.4.31:49841    203.0.113.41:443    TCP    ACK"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué IP devolvió el DNS para tienda.naranjo.example?",
+    "a": ["203.0.113.40"],
+    "h": "Busca la respuesta que llega desde el puerto 53 justo después de la consulta.",
+    "e": "El equipo pregunta un nombre al puerto 53 y recibe la IP a la que luego se conecta."
+   },
+   {
+    "q": "¿En qué línea (número) termina el saludo de tres vías con la tienda?",
+    "a": ["5", "línea 5", "la 5"],
+    "h": "El saludo tiene tres mensajes: SYN, SYN-ACK y uno más.",
+    "e": "El ACK del cliente cierra el saludo; a partir de ahí ya pueden viajar datos."
+   },
+   {
+    "q": "¿Qué servicio está usando Marta en 10.20.0.15?",
+    "o": ["Correo electrónico (SMTP)", "Directorio de usuarios (LDAP)", "Carpetas compartidas (SMB)", "Consola remota (SSH)"],
+    "a": ["Carpetas compartidas (SMB)"],
+    "h": "Fíjate en el puerto de destino de la línea 7.",
+    "e": "El 445 es SMB. SMTP usa el 25, LDAP el 389 y SSH el 22."
+   },
+   {
+    "q": "¿Qué le contestas a Marta sobre el fallo?",
+    "o": ["El DNS está caído y por eso su equipo no encuentra ningún servidor", "Su equipo pide abrir RDP, pero 10.20.0.20 no responde", "El servidor acepta la conexión, pero rechaza su contraseña de RDP", "Toda la red está caída, así que debe reiniciar su equipo y esperar"],
+    "a": ["Su equipo pide abrir RDP, pero 10.20.0.20 no responde"],
+    "h": "Compara las líneas 10 a 12 con los otros saludos: ¿qué mensaje falta?",
+    "e": "Hay tres SYN al 3389 sin SYN-ACK. El DNS, la web y SMB funcionan, así que hay que mirar ese servidor o el cortafuegos que hay en medio."
+   }
+  ]
+ },
+ "puente": "Ahora apunta tú esos puertos y cuenta con tus palabras los pasos que acabas de seguir: DNS, saludo TCP y web."
+}

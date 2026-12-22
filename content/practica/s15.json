@@ -1,0 +1,46 @@
+{
+ "hilo": "Sacarás un campo de un log sin estructura con rex, crearás otro con eval y lo pintarás en el tiempo con timechart.",
+ "mira": "En una expresión de rex, ¿qué parte pone nombre al campo nuevo y qué parte decide qué texto se captura?",
+ "caso": {
+  "t": "A una usuaria no la ve la búsqueda",
+  "intro": "Una aplicación interna de Naranjo, empresa inventada, escribe sus accesos en texto libre. Tu compañero ha hecho una búsqueda para vigilar los rechazos, pero a una persona le sale el usuario vacío. Tienes los eventos y la búsqueda.",
+  "files": [
+   {
+    "name": "eventos.log",
+    "text": "2026-05-12 09:01:12 acceso ACEPTADO usuario=mrivas desde 10.20.4.31 sede=norte\n2026-05-12 09:03:40 acceso RECHAZADO usuario=lcano desde 10.20.4.55 sede=norte\n2026-05-12 09:08:05 acceso ACEPTADO usuario=lcano desde 10.20.4.55 sede=norte\n2026-05-12 09:11:19 acceso RECHAZADO usuario=ana.sanz desde 10.20.7.12 sede=sur\n2026-05-12 09:11:31 acceso RECHAZADO usuario=ana.sanz desde 10.20.7.12 sede=sur\n2026-05-12 09:12:02 acceso RECHAZADO usuario=bsoler desde 10.20.4.87 sede=norte\n2026-05-12 09:14:47 acceso ACEPTADO usuario=bsoler desde 10.20.4.87 sede=norte\n2026-05-12 09:18:50 acceso RECHAZADO usuario=ana.sanz desde 10.20.7.12 sede=sur\n2026-05-12 09:22:13 acceso ACEPTADO usuario=mrivas desde 10.20.4.31 sede=norte"
+   },
+   {
+    "name": "busqueda.spl",
+    "text": "index=lab sourcetype=app_accesos\n| rex field=_raw \"usuario=(?<usuario>\\w+) desde (?<ip>\\d+\\.\\d+\\.\\d+\\.\\d+)\"\n| eval resultado=if(like(_raw,\"%RECHAZADO%\"),\"fallo\",\"ok\")\n| timechart span=10m count by resultado\n\nNota: el sourcetype app_accesos tiene KV_MODE=none. Splunk no saca los pares clave=valor por su cuenta."
+   }
+  ],
+  "q": [
+   {
+    "q": "En el evento de las 09:12:02, ¿qué valor saca rex para el campo usuario?",
+    "a": ["bsoler"],
+    "h": "Es lo que hay entre «usuario=» y « desde».",
+    "e": "El nombre del campo va entre < >, y el patrón que lo sigue captura el texto."
+   },
+   {
+    "q": "En el gráfico, ¿cuántos «fallo» hay en el tramo de 09:10 a 09:20?",
+    "a": ["4", "cuatro"],
+    "h": "Cuenta los RECHAZADO entre las 09:10:00 y las 09:19:59.",
+    "e": "Son 09:11:19, 09:11:31, 09:12:02 y 09:18:50. El recuento usa resultado, que sale de eval y no depende de rex."
+   },
+   {
+    "q": "¿A qué persona no le extrae el usuario esta expresión?",
+    "a": ["ana.sanz", "ana sanz"],
+    "h": "\\w acepta letras, números y guion bajo. Busca un nombre que tenga algo más.",
+    "e": "\\w+ se para en el punto y detrás no encuentra « desde», así que rex no casa y deja vacíos usuario e ip."
+   },
+   {
+    "q": "¿Qué cambio lo arregla?",
+    "o": ["Cambiar span=10m por span=1h en timechart", "Cambiar (?<usuario>\\w+) por (?<usuario>\\d+)", "Añadir antes de rex: | eval usuario=\"ana.sanz\"", "Cambiar (?<usuario>\\w+) por (?<usuario>\\S+)"],
+    "a": ["Cambiar (?<usuario>\\w+) por (?<usuario>\\S+)"],
+    "h": "Necesitas un patrón que acepte también el punto y se pare en el espacio.",
+    "e": "\\S+ captura todo lo que no sea espacio, punto incluido. \\d+ solo acepta cifras y un eval fijo pondría el mismo nombre a todos."
+   }
+  ]
+ },
+ "puente": "Ahora haz lo mismo con un log tuyo: un campo con rex, otro con eval y un timechart que los enseñe."
+}

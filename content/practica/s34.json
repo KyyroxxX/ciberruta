@@ -1,0 +1,19 @@
+{
+ "hilo": "Sabrás revisar una cuenta de AWS recién creada y decidir qué cierras primero: raíz, MFA y presupuesto.",
+ "mira": "¿Qué identidades de una cuenta de AWS necesitan MFA y por qué la raíz va siempre la primera?",
+ "caso": {
+  "t": "La cuenta que nadie revisó",
+  "intro": "Entras en Almadía Reformas, una pyme que abrió su cuenta de AWS hace tres meses. Te pasan un extracto del informe de credenciales y la lista de tareas pendientes. Te piden dejar la cuenta segura.",
+  "files": [
+   {"name": "informe-credenciales.csv", "text": "user,password_enabled,password_last_used,mfa_active,access_key_1_active\n<root_account>,TRUE,2026-05-11T07:58:12+00:00,FALSE,FALSE\nmarta.gil,TRUE,2026-05-11T08:20:41+00:00,TRUE,FALSE\nivan.rey,TRUE,2026-05-08T16:02:09+00:00,FALSE,FALSE\nsvc-copias,FALSE,N/A,FALSE,TRUE\nlucia.pons,TRUE,2026-05-10T09:14:55+00:00,TRUE,TRUE"},
+   {"name": "pendientes.txt", "text": "Notas de la reunión del 11 de mayo de 2026\n\nT1  Sustituir los discos averiados del centro de datos de la región.\nT2  Cerrar el acceso público del bucket de presupuestos de obra.\nT3  Crear una alerta de presupuesto.\nT4  Activar MFA en los usuarios que entran en la consola.\nT5  Actualizar el sistema operativo de nuestra instancia EC2.\n\nOtros:\n- En abril quedó una instancia encendida. Nos enteramos por la factura: 412 euros.\n- Marta entra con la cuenta raíz cada mañana «porque así no falla nada»."}
+  ],
+  "q": [
+   {"q": "Sin contar la raíz, ¿qué usuario entra en la consola con contraseña y sin MFA?", "a": ["ivan.rey", "ivan rey"], "h": "Cruza dos columnas: password_enabled y mfa_active. Quien no tiene contraseña no entra en la consola.", "e": "ivan.rey tiene contraseña y mfa_active en FALSE: a quien robe esa contraseña no se le pide nada más."},
+   {"q": "¿Qué tarea de la lista le toca a AWS y no a vosotros? Escribe su código.", "a": ["T1"], "h": "Piensa en la responsabilidad compartida: ¿qué pieza no puedes ni tocar?", "e": "AWS protege la infraestructura física; los datos, los accesos y el sistema operativo de tu instancia son cosa tuya."},
+   {"q": "¿Qué tarea os habría avisado de la instancia olvidada antes de recibir la factura? Escribe su código.", "a": ["T3"], "h": "Busca la que vigila el gasto, no los accesos.", "e": "La alerta de presupuesto avisa al acercarte al límite que fijas; por eso se crea antes que cualquier recurso."},
+   {"q": "Tienes diez minutos antes de la siguiente reunión. ¿Qué haces primero?", "o": ["Activar MFA en ivan.rey, porque es una persona y puede caer en un phishing", "Borrar svc-copias, porque tiene una clave activa y no tiene MFA", "Activar MFA en la raíz y pedir a Marta que use su propio usuario", "Desactivar la clave de lucia.pons, porque ya tiene contraseña y MFA"], "a": ["Activar MFA en la raíz y pedir a Marta que use su propio usuario"], "h": "¿Cuál de estas identidades puede hacerlo todo y se usa a diario con un solo factor?", "e": "La raíz tiene permisos totales, no tiene MFA y se usa cada día: es el mayor daño posible con el menor esfuerzo."}
+  ]
+ },
+ "puente": "Ahora repite esa revisión en tu cuenta: MFA en la raíz y alerta de presupuesto antes de crear nada."
+}

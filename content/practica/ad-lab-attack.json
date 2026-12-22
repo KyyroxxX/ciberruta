@@ -1,0 +1,19 @@
+{
+ "hilo": "Sabrás revisar un laboratorio de Active Directory y decidir si está aislado y listo antes de sembrar fallos.",
+ "mira": "¿A qué servidor DNS debe apuntar un cliente para poder unirse al dominio, y por qué no sirve cualquiera?",
+ "caso": {
+  "t": "Revisión antes de romper nada",
+  "intro": "Una compañera de estudios ha montado su laboratorio y mañana quiere sembrar los fallos. Te pide que repases su inventario antes de seguir. El dominio es lab.ejemplo.test.",
+  "files": [
+   {"name": "inventario.txt", "text": "VM     Sistema               Adaptador 1      Adaptador 2  IP          DNS          Snapshot lab-limpio\nDC01   Windows Server 2022   solo anfitrión   -            10.10.0.10  10.10.0.10   02/05/2026\nCLI01  Windows 11            solo anfitrión   -            10.10.0.21  10.10.0.10   04/05/2026\nCLI02  Windows 11            solo anfitrión   -            10.10.0.22  10.10.0.1    04/05/2026\nKALI   Kali Linux            solo anfitrión   NAT          10.10.0.50  10.10.0.10   04/05/2026"},
+   {"name": "diario.txt", "text": "02/05  Instalo Windows Server en DC01. Snapshot de DC01.\n03/05  Promuevo DC01 a controlador de dominio. Get-ADDomain responde.\n04/05  Creo 5 usuarios y 2 grupos. CLI01 unido al dominio.\n04/05  CLI02 no se une: «No se pudo contactar con un controlador de dominio».\n04/05  Snapshot de CLI01, CLI02 y KALI.\n05/05  ping 8.8.8.8 desde DC01: falla\n05/05  ping 8.8.8.8 desde CLI01: falla\n05/05  ping 8.8.8.8 desde CLI02: falla\n05/05  ping 8.8.8.8 desde KALI: responde\n05/05  Pendiente: Sysmon y auditoría avanzada en DC01."}
+  ],
+  "q": [
+   {"q": "¿Qué máquina rompe el aislamiento del laboratorio?", "a": ["KALI"], "h": "Tienes dos pistas que coinciden: los adaptadores y las pruebas de ping.", "e": "KALI tiene un segundo adaptador en NAT y llega a Internet, así que une la red vulnerable con la tuya."},
+   {"q": "¿Qué dirección DNS hay que poner en CLI02 para que se una al dominio?", "a": ["10.10.0.10"], "h": "Compárala con CLI01, que sí se unió.", "e": "El cliente localiza el dominio preguntando al DNS, y quien conoce lab.ejemplo.test es DC01."},
+   {"q": "¿Qué máquina haría desaparecer el dominio entero si volvieras a su snapshot?", "a": ["DC01", "DC 01"], "h": "Cruza la fecha de cada snapshot con el diario.", "e": "El de DC01 es del día 2 y se promovió el 3: al volver a él perderías el dominio, los usuarios y los grupos."},
+   {"q": "¿Qué debe hacer primero, antes de sembrar los fallos?", "o": ["Sembrar los fallos ya, porque las VM de Windows no salen a Internet", "Instalar Sysmon en DC01, para que cada ataque deje rastro", "Quitar el adaptador NAT de KALI y repetir la prueba de ping", "Unir CLI02 al dominio, para tener los dos clientes que pide la práctica"], "a": ["Quitar el adaptador NAT de KALI y repetir la prueba de ping"], "h": "Todas las tareas hacen falta, pero solo una evita un riesgo fuera del laboratorio.", "e": "El aislamiento va antes que los fallos; después se arregla CLI02, se instala Sysmon y se repite el snapshot de DC01."}
+  ]
+ },
+ "puente": "Ahora monta el tuyo con esta misma lista: red aislada, DNS al controlador, auditoría activa y snapshots después de promover."
+}

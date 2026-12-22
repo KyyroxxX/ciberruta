@@ -1,0 +1,53 @@
+{
+ "hilo": "Leerás y escribirás consultas básicas de KQL, y sabrás por qué dos parecidas devuelven números distintos.",
+ "mira": "En una consulta KQL, ¿qué va primero, y qué hacen where y summarize con las filas que les llegan?",
+ "caso": {
+  "t": "Dos analistas, dos respuestas",
+  "intro": "En Trébol, una empresa inventada, preguntan cuántas veces falló hoy la usuaria rvega al entrar. Dos compañeros han consultado Microsoft Sentinel y no les sale lo mismo. Tienes las filas de la tabla y las consultas.",
+  "files": [
+   {
+    "name": "SecurityEvent.txt",
+    "text": "TimeGenerated (UTC)   EventID   TargetUserName   IpAddress\n2026-05-12 06:58:10   4625      rvega            10.20.4.31\n2026-05-12 06:58:31   4625      RVega            10.20.4.31\n2026-05-12 06:58:52   4625      rvega            10.20.4.31\n2026-05-12 06:59:20   4624      rvega            10.20.4.31\n2026-05-12 07:40:02   4625      mlopez           203.0.113.45\n2026-05-12 07:40:03   4625      rsoler           203.0.113.45\n2026-05-12 07:40:05   4625      admin            203.0.113.45\n2026-05-12 07:40:07   4625      jpena            203.0.113.45\n2026-05-12 08:15:44   4625      mlopez           10.20.4.50\n2026-05-12 08:16:02   4624      mlopez           10.20.4.50"
+   },
+   {
+    "name": "consultas.kql",
+    "text": "// Consulta de Irene\nSecurityEvent\n| where EventID == 4625\n| where TargetUserName == \"rvega\"\n| count\n\n// Consulta de Pablo\nSecurityEvent\n| where TargetUserName =~ \"rvega\"\n| count\n\n// Consulta C\nSecurityEvent\n| where EventID == 4625\n| summarize Fallos = count(), Usuarios = dcount(TargetUserName) by IpAddress\n| where Usuarios >= 3"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué número devuelve la consulta de Irene?",
+    "a": ["2", "dos"],
+    "h": "== distingue mayúsculas de minúsculas.",
+    "e": "Cuenta los dos «rvega» y se deja «RVega», que es la misma persona escrita de otra forma."
+   },
+   {
+    "q": "¿Qué número devuelve la consulta de Pablo?",
+    "a": ["4", "cuatro"],
+    "h": "=~ no distingue mayúsculas. Fíjate también en qué filtro le falta.",
+    "e": "Encuentra las cuatro filas de rvega, pero una es un 4624: un inicio de sesión correcto."
+   },
+   {
+    "q": "¿Qué IP devuelve la consulta C?",
+    "a": ["203.0.113.45"],
+    "h": "Agrupa los 4625 por IP y cuenta los usuarios distintos.",
+    "e": "Tiene cuatro fallos con cuatro usuarios. summarize hace en KQL lo que stats en SPL, y dcount lo que dc."
+   },
+   {
+    "q": "¿Qué filtro responde bien a la pregunta sobre rvega?",
+    "o": ["| where EventID == 4625 and TargetUserName =~ \"rvega\"", "| where EventID == 4624 and TargetUserName =~ \"rvega\"", "| where EventID == 4625 and TargetUserName == \"RVEGA\"", "| where EventID == 4625 or TargetUserName =~ \"rvega\""],
+    "a": ["| where EventID == 4625 and TargetUserName =~ \"rvega\""],
+    "h": "Junta lo que hizo bien cada uno.",
+    "e": "Filtra solo los fallos y acepta cualquier combinación de mayúsculas: salen 3. Con or entrarían los fallos de todo el mundo."
+   },
+   {
+    "q": "Ahora te piden los 3 eventos más recientes. ¿Qué usas?",
+    "o": ["| take 3", "| project TimeGenerated | take 3", "| summarize count() by TimeGenerated", "| top 3 by TimeGenerated desc"],
+    "a": ["| top 3 by TimeGenerated desc"],
+    "h": "Solo una de las opciones ordena por fecha.",
+    "e": "take devuelve tres filas cualesquiera, sin orden garantizado. top ordena primero y luego recorta."
+   }
+  ]
+ },
+ "puente": "Ahora traduce a KQL tres búsquedas tuyas de SPL y prueba el mismo filtro con ==, =~, has y contains."
+}

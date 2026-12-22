@@ -1,0 +1,57 @@
+{
+ "hilo": "Sabrás decir si un acceso usó Kerberos o NTLM, qué evento lo demuestra y cuándo ese protocolo es una mala señal.",
+ "mira": "En el ejemplo del colegio, ¿quién hace de KDC, y qué se pide primero: el TGT o el ticket para un servicio?",
+ "caso": {
+  "t": "Un administrador que entra por la puerta de atrás",
+  "intro": "Trabajas en el SOC de una empresa con el dominio EJEMPLO. Te piden revisar quién ha entrado hoy en el servidor de ficheros SRV-FICH-02. Tienes los eventos del servidor y un extracto del controlador de dominio.",
+  "files": [
+   {
+    "name": "srv-fich-02-security.log",
+    "text": "Hora      ID    TargetUserName  LogonType  AuthenticationPackageName  WorkstationName  IpAddress\n09:01:14  4624  l.prado         3          Kerberos                   -                10.30.4.21\n09:03:40  4624  r.saez          3          Kerberos                   -                10.30.4.35\n09:10:02  4624  svc_copias      5          Negotiate                  SRV-FICH-02      -\n09:22:17  4624  adm_ibanez      3          Kerberos                   -                10.30.9.5\n11:47:29  4624  adm_ibanez      3          NTLM                       PC-VENTAS-11     10.30.4.57\n11:52:05  4624  l.prado         3          Kerberos                   -                10.30.4.21\n12:05:51  4624  imp_planta2     3          NTLM                       ESCANER-P2       10.30.7.9"
+   },
+   {
+    "name": "dc01-security.log",
+    "text": "Hora      ID    Cuenta        Detalle\n09:01:12  4768  l.prado       IP 10.30.4.21\n09:01:13  4769  l.prado       Servicio SRV-FICH-02$  IP 10.30.4.21\n09:03:39  4769  r.saez        Servicio SRV-FICH-02$  IP 10.30.4.35\n09:22:15  4768  adm_ibanez    IP 10.30.9.5\n09:22:16  4769  adm_ibanez    Servicio SRV-FICH-02$  IP 10.30.9.5\n11:47:29  4776  adm_ibanez    Estación PC-VENTAS-11  Código 0x0\n12:05:51  4776  imp_planta2   Estación ESCANER-P2  Código 0x0\n\nInventario: 10.30.9.5 es PC-ADMIN-01, el puesto de adm_ibanez.\n            El escáner de la planta 2 guarda en \\\\10.30.1.12 (por IP) con imp_planta2 desde 2024."
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué cuenta de administración entró hoy con NTLM?",
+    "a": ["adm_ibanez", "EJEMPLO\\adm_ibanez"],
+    "h": "Mira el campo AuthenticationPackageName en los eventos del servidor.",
+    "e": "A las 11:47:29, adm_ibanez entra con NTLM. Por la mañana había entrado con Kerberos."
+   },
+   {
+    "q": "¿Qué Event ID del controlador de dominio recoge la validación de ese acceso?",
+    "a": ["4776", "evento 4776"],
+    "h": "Busca la misma hora y la misma cuenta en el segundo archivo.",
+    "e": "El 4776 es la validación NTLM. Los accesos con Kerberos dejan 4768 y 4769."
+   },
+   {
+    "q": "¿Por qué el acceso de las 11:47 no tiene un 4769 a su lado?",
+    "o": [
+     "Porque el 4769 solo se registra en el servidor de destino",
+     "Porque el ticket de la mañana ya había caducado",
+     "Porque con NTLM no se pide ticket de servicio al KDC",
+     "Porque las cuentas de administración no usan tickets"
+    ],
+    "a": ["Porque con NTLM no se pide ticket de servicio al KDC"],
+    "h": "Recuerda qué pieza del flujo de Kerberos no existe en NTLM.",
+    "e": "NTLM funciona con reto y respuesta. No hay tickets, así que no hay ni 4768 ni 4769 para ese acceso."
+   },
+   {
+    "q": "Hay dos accesos con NTLM. ¿Cuál escalas y por qué?",
+    "o": [
+     "El del escáner, porque un aparato no debería iniciar sesión en red",
+     "El de adm_ibanez, porque es un administrador desde un PC de ventas",
+     "Los dos por igual, porque en un dominio NTLM siempre es un ataque",
+     "Ninguno, porque el código 0x0 indica que la contraseña es correcta"
+    ],
+    "a": ["El de adm_ibanez, porque es un administrador desde un PC de ventas"],
+    "h": "Compara cada acceso con lo que es habitual para esa cuenta. Las notas del inventario ayudan.",
+    "e": "El escáner entra por IP, y eso suele acabar en NTLM: es normal. Un administrador que cambia de equipo y de protocolo encaja con un pass-the-hash."
+   }
+  ]
+ },
+ "puente": "Has distinguido los dos protocolos por sus eventos. Ahora dibuja sus flujos y provoca en tu laboratorio un acceso por IP para ver tu propio NTLM."
+}

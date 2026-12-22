@@ -1,0 +1,11 @@
+{
+ "lesson": "```flow\nHash -> IP -> Dominio -> Artefactos -> Herramientas -> TTP\n```\n\nDe izquierda a derecha, cada escalón le cuesta más de cambiar al atacante.\n\n| Escalón | Qué le cuesta cambiarlo | Tipo |\n|---|---|---|\n| Hash | Nada: modificar un byte | IOC |\n| IP | Muy poco: otro servidor o proxy | IOC |\n| Dominio | Poco: registrar otro | IOC |\n| Artefactos (rutas, user agent) | Molesta: retocar su código | IOC |\n| Herramienta | Bastante: buscar o crear otra | Suele describirse con IOC |\n| TTP | Mucho: aprender otra forma de trabajar | Comportamiento |\n\n- **IOC**: un dato concreto que puedes buscar tal cual.\n- **TTP**: cómo actúa; se describe con un verbo, no con un valor.\n- Al elegir qué detectar, pregunta qué seguirá igual en la próxima campaña.\n\n```text\nDato observado                                   ¿Qué es?\n192.0.2.55                                       IOC (IP)\ndescargas-ofi.example                            IOC (dominio)\nBorra las copias de seguridad antes de cifrar    TTP\nUsa cuentas válidas de madrugada por VPN         TTP\n```\n\n> [!warning] Error típico: cerrar el caso con «indicadores bloqueados». Frena esta campaña, pero la próxima traerá otros valores: añade al menos una detección de comportamiento.",
+ "deep": [
+  "La pirámide mide el dolor que causas al atacante, no la calidad del dato. Un hash da muy pocos falsos positivos; su problema es que caduca enseguida.",
+  "Los IOC sirven para mirar atrás: buscar una IP o un hash en los últimos meses te dice quién más estuvo afectado. Los TTP sirven sobre todo para lo que está por venir.",
+  "Pon caducidad a los bloqueos. Una IP de un proveedor en la nube puede pasar a manos legítimas en días y convertir tu bloqueo en un problema.",
+  "Detectar comportamiento cuesta más: exige buena telemetría (línea de comandos, proceso padre) y afinado, porque los administradores a veces hacen lo mismo que un atacante.",
+  "Los hashes difusos, como ssdeep o TLSH, y el imphash agrupan variantes parecidas de un archivo. Resisten cambios pequeños que rompen un SHA-256."
+ ],
+ "nota": ""
+}

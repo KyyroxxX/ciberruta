@@ -1,0 +1,47 @@
+{
+ "hilo": "Separar gobierno, riesgo, cumplimiento y operación en un plan real, y decir quién responde de cada tarea.",
+ "mira": "¿Qué pregunta responde cada pilar (gobierno, riesgo y cumplimiento) y qué documento deja cada uno? Con eso revisarás el plan del caso.",
+ "caso": {
+  "t": "El plan de GRC que mezcla papeles",
+  "intro": "Acabas de entrar como analista de GRC en Textil Albares, una empresa de 220 personas. Tu jefa sospecha que el plan del trimestre reparte mal las tareas. Te pide revisarlo antes del comité.",
+  "files": [
+   {
+    "name": "plan-grc-t2-2026.txt",
+    "text": "PLAN GRC · T2 2026 · Textil Albares\nID    Tarea                                          Responsable         Entregable                      Estado\nT-01  Aprobar la política de seguridad v2            Dirección general   Acta de comité firmada          Hecho\nT-02  Reevaluar el riesgo de parada del ERP          Analista GRC        Fila R-007 actualizada          Hecho\nT-03  Recoger evidencias de bajas y copias           Analista GRC        Evidencias con fecha y origen   En curso\nT-04  Instalar los parches de mayo en srv-erp01      Analista GRC        Servidor actualizado            En curso\nT-05  Seguimiento de 2 no conformidades              Resp. de sistemas   Acciones cerradas con prueba    En curso\nT-06  Fijar cuánto riesgo se está dispuesto a asumir Dirección general   Acuerdo en acta                 Pendiente\nT-07  Aceptar el riesgo R-011                        Analista GRC        Firma en el registro            Pendiente\nT-08  Actualizar la matriz de requisitos de clientes Analista GRC        Matriz v5                       Hecho\n\nR-011: si cae la tienda en línea, se pierden ventas durante días. Dueño: Dirección comercial."
+   },
+   {
+    "name": "evidencias-recibidas.txt",
+    "text": "ID   Control   Qué ha llegado                                      Sistema      Fecha y hora       Quién la obtuvo\nE-1  Bajas     Exportación de cuentas desactivadas (10 cuentas)    srv-dc01     2026-05-04 09:12   m.luque\nE-2  Copias    Captura de pantalla con el texto «Todo correcto»    -            -                  -\nE-3  Copias    Informe de restauración de prueba, 4 ficheros       srv-bck01    2026-05-06 17:40   i.varela"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué tarea es de operación y no debería tenerla GRC? (id)",
+    "a": ["T-04", "T04", "T 04", "T-4"],
+    "h": "GRC define, mide y pide pruebas. Busca la tarea en la que alguien toca un servidor.",
+    "e": "Parchear es operar un control. Si GRC lo opera, luego tendría que comprobar su propio trabajo."
+   },
+   {
+    "q": "¿Qué evidencia no le serviría a un auditor? (id)",
+    "a": ["E-2", "E2", "E 2", "E-02"],
+    "h": "Una evidencia dice cuándo se obtuvo, de qué sistema y quién la sacó.",
+    "e": "E-2 no tiene sistema, fecha ni autor. Nadie puede comprobar de dónde sale."
+   },
+   {
+    "q": "¿A qué pilar pertenece la tarea T-06?",
+    "o": ["Riesgo", "Cumplimiento", "Gobierno", "Auditoría"],
+    "a": ["Gobierno"],
+    "h": "Fíjate en quién decide y en dónde queda escrito.",
+    "e": "Dirección fija el límite y queda en acta: es una decisión de gobierno. El analista de riesgos lo usará después para priorizar."
+   },
+   {
+    "q": "T-07 está mal asignada. ¿Quién debe aceptar el riesgo R-011?",
+    "o": ["El responsable de sistemas, porque mantiene la tienda", "La dirección comercial, porque es la dueña del riesgo", "La analista de GRC, porque lleva el registro de riesgos", "El auditor interno, porque es independiente del resto"],
+    "a": ["La dirección comercial, porque es la dueña del riesgo"],
+    "h": "Lee la nota que hay debajo de la tabla del plan.",
+    "e": "El riesgo es de negocio y lo asume quien sufre la pérdida. GRC lo documenta y lo explica, pero no lo firma."
+   }
+  ]
+ },
+ "puente": "Has separado los pilares en un plan ajeno. Ahora haz lo mismo con tu empresa ficticia: un ejemplo por pilar, con su entregable y su responsable."
+}

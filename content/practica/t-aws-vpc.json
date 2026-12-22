@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás leer security groups, NACL y flow logs, y decir cuál de los dos controles está cortando una conexión.",
+ "mira": "¿Qué diferencia práctica hay entre un control con estado y uno sin estado cuando el servidor tiene que responder?",
+ "caso": {
+  "t": "La web que recibe pero no contesta",
+  "intro": "Anoche se cambiaron las reglas de red y esta mañana la web no carga. El servidor está encendido y la aplicación responde en local. Tienes las reglas y un trozo de los flow logs de la instancia web, 10.0.1.20.",
+  "files": [
+   {"name": "reglas.txt", "text": "NACL de la subred pública\n  Entrada  100  ALLOW  tcp 443            0.0.0.0/0\n           *    DENY   todo               0.0.0.0/0\n  Salida   100  ALLOW  tcp 443            0.0.0.0/0\n           *    DENY   todo               0.0.0.0/0\n\nSecurity groups (solo entrada; la salida permite todo)\n  sg-web     tcp 443    0.0.0.0/0\n  sg-app     tcp 8443   sg-web\n  sg-db      tcp 5432   10.0.0.0/16\n  sg-admin   tcp 22     0.0.0.0/0\n\nLa instancia web usa sg-web."},
+   {"name": "flow-logs.txt", "text": "version account-id interface-id srcaddr dstaddr srcport dstport protocol packets bytes start end action log-status\n2 111122223333 eni-0a1b2c3d4e5f67890 203.0.113.45 10.0.1.20 51544 443 6 5 300 1778572800 1778572860 ACCEPT OK\n2 111122223333 eni-0a1b2c3d4e5f67890 10.0.1.20 203.0.113.45 443 51544 6 5 300 1778572800 1778572860 REJECT OK\n2 111122223333 eni-0a1b2c3d4e5f67890 198.51.100.77 10.0.1.20 40112 22 6 3 180 1778572800 1778572860 REJECT OK\n2 111122223333 eni-0a1b2c3d4e5f67890 203.0.113.91 10.0.1.20 60218 443 6 4 240 1778572860 1778572920 ACCEPT OK\n2 111122223333 eni-0a1b2c3d4e5f67890 10.0.1.20 203.0.113.91 443 60218 6 4 240 1778572860 1778572920 REJECT OK"}
+  ],
+  "q": [
+   {"q": "La web intenta responder al cliente 203.0.113.45. ¿A qué puerto de destino va esa respuesta rechazada?", "a": ["51544"], "h": "Busca la línea en la que 10.0.1.20 es el origen y lee el campo dstport.", "e": "La respuesta sale del 443 y vuelve al puerto efímero que eligió el cliente, el 51544."},
+   {"q": "¿Qué control está cortando la respuesta?", "o": ["El security group sg-web, porque no tiene una regla de salida al 51544", "La tabla de rutas, porque la subred ha dejado de ser pública", "La NACL, porque no tiene estado y no permite salir a puertos altos", "El cliente, porque su cortafuegos rechaza los puertos altos"], "a": ["La NACL, porque no tiene estado y no permite salir a puertos altos"], "h": "Hay un ACCEPT de entrada y un REJECT de vuelta en la misma conversación.", "e": "Un security group tiene estado y deja volver la respuesta; ese par ACCEPT y REJECT delata a la NACL."},
+   {"q": "¿Qué rango de puertos falta en la salida de la NACL? Escríbelo como inicio-fin.", "a": ["1024-65535", "1024 - 65535", "1024 a 65535", "1024:65535", "1024–65535"], "h": "Es el rango de puertos efímeros que da la lección.", "e": "Los clientes reciben la respuesta en un puerto efímero, así que la NACL debe permitir la salida a 1024-65535."},
+   {"q": "Aprovechas para revisar los grupos. ¿Cuál es el único que ofrece administración a todo Internet?", "a": ["sg-admin", "sg admin"], "h": "Un 0.0.0.0/0 en el 443 de una web pública es normal. ¿Y en otro puerto?", "e": "sg-admin permite SSH desde 0.0.0.0/0: es un hallazgo directo en cualquier auditoría."},
+   {"q": "¿Qué cambio propones para arreglar la web sin abrir de más?", "o": ["Sustituir la NACL por la de por defecto, que permite todo el tráfico", "Añadir a la NACL la salida a puertos efímeros y no tocar sg-web", "Añadir a sg-web una entrada desde 0.0.0.0/0 a todos los puertos altos", "Mover la instancia web a la subred privada, detrás de un NAT gateway"], "a": ["Añadir a la NACL la salida a puertos efímeros y no tocar sg-web"], "h": "Arregla la pieza que falla y deja las demás como están.", "e": "Es el cambio mínimo que deja volver la respuesta; las otras opciones abren de más o dejan la web inaccesible."}
+  ]
+ },
+ "puente": "Ahora crea tu VPC con las dos subredes y escribe, regla a regla, qué tráfico se rompería si la quitaras."
+}

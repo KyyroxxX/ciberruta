@@ -1,0 +1,11 @@
+{
+ "lesson": "```flow\nSacar pruebas -> Comprobar reputación -> Pesar las pruebas -> Veredicto -> Acción\n```\n\n| Prueba | Pesa mucho | Pesa poco |\n|---|---|---|\n| Enlace | Lleva a otro dominio que pide claves | Es largo o feo |\n| Autenticación | DMARC falla con una marca conocida | SPF falla en un reenvío |\n| Dominio | Imita a otro y es de hace días | Es poco conocido |\n| Respuesta | `Reply-To` ajeno al remitente | `noreply` |\n| Texto | Pide credenciales o un pago | Urgencia o faltas |\n\n- Una señal floja no decide; dos fuertes e independientes, sí.\n- VirusTotal con 0 detecciones significa «nadie lo ha marcado aún», no «limpio».\n\n```text\nCorreo:     «Factura 2291» de cobros@suministros.example\nA favor:    DMARC pass; proveedor habitual desde 2023\n            enlace a suministros.example, igual que el texto\nEn contra:  tono urgente\nVeredicto:  falso positivo. Autenticado, proveedor conocido y\n            enlace a su propio dominio.\nAcción:     avisar a quien lo reportó y cerrar\n```\n\n> [!warning] Error típico: justificar con «parece sospechoso». Escribe la cabecera o el enlace exacto que lo demuestra; si quitas esa prueba y el veredicto no cambia, no era la importante.",
+ "deep": [
+  "Un proveedor de confianza con la cuenta robada pasa toda la autenticación. Si cambia el número de cuenta o pide prisa, se verifica por teléfono, con un número que ya tuvieras.",
+  "El veredicto no cierra el caso: si es malicioso, busca quién más lo recibió, quién pulsó y quién escribió su contraseña. Esa última lista decide la urgencia.",
+  "AbuseIPDB recoge avisos de usuarios. Una IP compartida de un servicio de envío masivo puede tener mala nota por culpa de otro cliente.",
+  "Escribe los indicadores desactivados en el informe, por ejemplo hxxps://acceso[.]test, para que nadie los abra por accidente.",
+  "Agradece siempre el aviso a quien reporta, también si era legítimo. Un usuario que se siente ridículo no volverá a avisar del que sí importe."
+ ],
+ "nota": ""
+}

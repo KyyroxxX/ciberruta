@@ -1,0 +1,54 @@
+{
+ "hilo": "Cruzarás los resultados de una búsqueda con una tabla de IP conocidas para saber cuál importa.",
+ "mira": "Al usar el comando lookup, ¿qué campo une los eventos con la tabla y qué campos nuevos aparecen después?",
+ "caso": {
+  "t": "La IP que no estaba en la lista",
+  "intro": "Preparas en Alba, una empresa inventada, la búsqueda de fallos de inicio de sesión con etiquetas. Tienes la tabla de IP conocidas, la búsqueda y lo que devuelve el stats antes de pasar por el lookup.",
+  "files": [
+   {
+    "name": "ips_conocidas.csv",
+    "text": "ip,etiqueta,propietario\n10.20.4.17,vpn_gateway,redes\n10.20.8.3,escaner_interno,seguridad\n10.20.9.0/24,aula_formacion,personas"
+   },
+   {
+    "name": "busqueda.spl",
+    "text": "index=auth action=failure\n| stats count AS fallos dc(user) AS usuarios BY src_ip\n| lookup ips_conocidas ip AS src_ip OUTPUT etiqueta propietario\n| fillnull value=\"desconocida\" etiqueta\n| where etiqueta!=\"escaner_interno\"\n| sort - fallos\n\n# La definición ips_conocidas está recién creada, sin opciones avanzadas.\n\n# Resultado justo después del stats:\n# src_ip          fallos   usuarios\n# 10.20.8.3       540      60\n# 203.0.113.45    212      38\n# 10.20.4.17      40       1\n# 10.20.9.14      33       3"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Cuántas filas devuelve la búsqueda completa?",
+    "a": ["3", "tres", "3 filas"],
+    "h": "Parte de las cuatro filas y mira cuál quita el where.",
+    "e": "Solo se va 10.20.8.3, el escáner interno. Las que no están en la tabla se quedan."
+   },
+   {
+    "q": "¿Qué etiqueta sale en la fila de 10.20.9.14?",
+    "a": ["desconocida"],
+    "h": "Sin opciones avanzadas, el lookup compara el texto tal cual.",
+    "e": "Para el lookup, «10.20.9.0/24» y «10.20.9.14» son textos distintos: no casan y fillnull pone «desconocida»."
+   },
+   {
+    "q": "¿Cómo consigues que toda la red 10.20.9.0/24 reciba su etiqueta?",
+    "o": ["Cambiar OUTPUT por OUTPUTNEW en la línea del lookup", "Poner el lookup antes del stats para que compare cada evento", "Configurar la coincidencia CIDR(ip) en la definición del lookup", "Cambiar lookup por inputlookup para leer la tabla completa"],
+    "a": ["Configurar la coincidencia CIDR(ip) en la definición del lookup"],
+    "h": "El problema está en cómo se compara, no en qué se devuelve.",
+    "e": "Con CIDR(ip), una fila con un rango casa con todas sus IP. Las otras opciones siguen comparando texto exacto."
+   },
+   {
+    "q": "¿Qué fila atiendes primero?",
+    "o": ["203.0.113.45: externa, sin etiqueta y con 38 usuarios distintos", "10.20.8.3: es la que más fallos y más usuarios acumula de todas", "10.20.4.17: es la VPN y todos sus fallos son de un solo usuario", "10.20.9.14: sale como desconocida y tiene tres usuarios"],
+    "a": ["203.0.113.45: externa, sin etiqueta y con 38 usuarios distintos"],
+    "h": "Usa lo que acabas de averiguar sobre cada etiqueta.",
+    "e": "El escáner es tuyo, la VPN está identificada y 10.20.9.14 es el aula de formación. La externa no tiene explicación."
+   },
+   {
+    "q": "Mañana aparece una fila nueva: «203.0.113.45,escaner_interno,», sin propietario. ¿Qué haces?",
+    "o": ["Dejarla, porque la búsqueda da menos avisos desde que está puesta", "Quitarla, averiguar quién la añadió y limitar quién edita la tabla", "Cambiar su etiqueta a vpn_gateway para que se vuelva a ver", "Borrar la tabla entera y dejar la búsqueda sin etiquetas"],
+    "a": ["Quitarla, averiguar quién la añadió y limitar quién edita la tabla"],
+    "h": "¿Qué deja de ver tu búsqueda con esa fila puesta?",
+    "e": "Una exclusión en la tabla vuelve invisible a esa IP. Quien pueda editarla puede esconderse."
+   }
+  ]
+ },
+ "puente": "Ahora crea tú la tabla en Splunk, cruza tus datos con ella y consigue que una sola fila etiquete toda una red."
+}

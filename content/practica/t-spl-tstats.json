@@ -1,0 +1,54 @@
+{
+ "hilo": "Usarás tstats sobre un modelo de datos y comprobarás que no te deja fuera ninguna fuente.",
+ "mira": "¿Qué tiene que cumplir un evento para entrar en un modelo de datos, y qué se gana al acelerarlo?",
+ "caso": {
+  "t": "Rapidísima, pero ciega",
+  "intro": "En Alba, una empresa inventada, han pasado la detección de fallos de acceso a tstats. Ahora tarda un segundo. Antes de celebrarlo, te piden comprobar que ve lo mismo que la búsqueda de antes. Tienes los recuentos y la búsqueda nueva.",
+  "files": [
+   {
+    "name": "recuentos.txt",
+    "text": "Mismo rango en los tres casos: las últimas 24 horas. Eventos de autenticación.\n\nsourcetype      1) búsqueda cruda   2) tstats            3) tstats\n                                    summariesonly=false  summariesonly=true\nwin_seguridad   48210               48210                47650\nlinux_secure    9120                9120                 9034\nvpn_sint        3300                0                    0\n\nModelo Authentication: exige el tag «authentication». Acelerado, 7 días.\nÚltimo resumen generado: hace 14 minutos."
+   },
+   {
+    "name": "busqueda.spl",
+    "text": "| tstats summariesonly=true count AS fallos dc(Authentication.user) AS usuarios\n    FROM datamodel=Authentication\n    WHERE action=\"failure\"\n    BY Authentication.src _time span=10m\n| rename Authentication.* AS *\n| where usuarios>=10\n\nResultado: 0 filas (la búsqueda cruda equivalente devuelve 2)"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué sourcetype no está entrando en el modelo?",
+    "a": ["vpn_sint"],
+    "h": "Busca una fuente con eventos en la columna 1 y ninguno en la 2.",
+    "e": "Hay 3300 eventos crudos y 0 en el modelo. tstats no da error: simplemente no los ve."
+   },
+   {
+    "q": "¿Cuántos eventos de win_seguridad deja fuera summariesonly=true?",
+    "a": ["560"],
+    "h": "Resta las columnas 2 y 3.",
+    "e": "48210 − 47650 = 560. Son los que aún no están en el resumen, sobre todo los más recientes."
+   },
+   {
+    "q": "¿Qué línea arregla el resultado de 0 filas?",
+    "o": ["FROM datamodel=Authentication.action", "WHERE Authentication.action=\"failure\"", "WHERE action=\"Authentication.failure\"", "BY src action _time span=10m"],
+    "a": ["WHERE Authentication.action=\"failure\""],
+    "h": "Compara cómo se escriben los campos en las demás líneas.",
+    "e": "En un modelo, cada campo lleva delante el nombre de su conjunto. Sin el prefijo, el filtro no casa con nada."
+   },
+   {
+    "q": "¿Qué revisas para que entre la fuente que falta?",
+    "o": ["Que sus eventos lleven el tag authentication", "Que el modelo guarde más de 7 días de resumen", "Que la búsqueda use summariesonly=false", "Que el tramo de tiempo sea mayor de 10 minutos"],
+    "a": ["Que sus eventos lleven el tag authentication"],
+    "h": "Lee qué exige el modelo para aceptar un evento.",
+    "e": "Tampoco sale con summariesonly=false, así que no es cuestión de aceleración: el modelo no la reconoce."
+   },
+   {
+    "q": "La detección se ejecutará cada 10 minutos sobre los últimos 10. ¿Qué decides?",
+    "o": ["Dejar summariesonly=true, porque así siempre tarda un segundo", "Volver a la búsqueda cruda, porque tstats pierde siempre datos", "Quitar la VPN de la detección, para que los recuentos coincidan", "Usar summariesonly=false o mirar un tramo ya resumido"],
+    "a": ["Usar summariesonly=false o mirar un tramo ya resumido"],
+    "h": "El último resumen es de hace 14 minutos. ¿Qué vería una ventana de 10?",
+    "e": "Con solo resúmenes, esos 10 minutos podrían estar vacíos. O aceptas leer lo no resumido o retrasas la ventana."
+   }
+  ]
+ },
+ "puente": "Ahora reescribe una búsqueda tuya con tstats, mide los dos tiempos y comprueba que los recuentos coinciden."
+}

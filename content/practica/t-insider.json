@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás detectar a un empleado que saca datos comparando su actividad con lo que es normal para él.",
+ "mira": "¿Todos los insiders actúan con mala intención? Piensa qué diferencia a uno malicioso de uno descuidado.",
+ "caso": {
+  "t": "¿Quién se está llevando los contratos?",
+  "intro": "Trabajas en el SOC de una inmobiliaria. La regla de amenaza interna salta cuando alguien abre en una hora más ficheros que su media más 3 desviaciones y, además, más de 200. Revisas la tabla de ayer.",
+  "files": [
+   {"name": "accesos-19-mayo.csv", "text": "usuario;puesto;media_hora;desviacion;max_ayer;hora;destino\na.lopez;comercial;40;10;62;11:00;ninguno\nj.ferrer;contabilidad;80;20;138;10:00;ninguno\nm.pino;diseño;60;30;155;16:00;ninguno\nr.cano;comercial;35;15;1840;21:00;memoria USB\nsvc_copias;cuenta de servicio;9000;400;9350;02:00;servidor de copias\nt.mora;comercial;45;12;71;12:00;ninguno"},
+   {"name": "contexto.txt", "text": "RR. HH. (canal formal): r.cano ha comunicado su baja voluntaria con fecha 29/05.\nAccesos al edificio: r.cano entra con su tarjeta a las 20:41 y sale a las 21:38.\nInicio de sesión de r.cano a las 20:46 en su equipo habitual, PC-COM-12, dentro de la oficina.\nPermisos: r.cano tiene acceso de lectura a la carpeta de contratos por su puesto."}
+  ],
+  "q": [
+   {"q": "¿Qué usuario hace saltar la regla?", "a": ["r.cano", "rcano", "r cano"], "h": "Tiene que cumplir las dos condiciones a la vez, no solo una.", "e": "1.840 ficheros superan su límite y también los 200. m.pino pasa de su límite, pero no llega a 200."},
+   {"q": "¿Cuál es el límite de r.cano según su media y su desviación? Escribe el número.", "a": ["80", "80 ficheros"], "h": "Media más tres veces la desviación, con los datos de su fila.", "e": "35 + 3 × 15 = 80 ficheros en una hora. Ayer abrió 23 veces esa cantidad."},
+   {"q": "Si la regla fuera «más de 500 ficheros» para todo el mundo, ¿qué cuenta legítima saltaría cada noche?", "a": ["svc_copias", "svc copias"], "h": "Busca una cuenta para la que miles de ficheros son lo habitual.", "e": "svc_copias abre unos 9.000 por hora porque es su trabajo. Un umbral fijo genera ruido y no conoce a nadie."},
+   {"q": "¿Qué dato hace menos probable que otra persona esté usando la cuenta de r.cano?", "o": ["Que r.cano tenga permiso de lectura sobre los contratos", "Que entró con su tarjeta y usó su equipo habitual", "Que la actividad ocurrió a las nueve de la noche", "Que abriera 1.840 ficheros en una sola hora"], "a": ["Que entró con su tarjeta y usó su equipo habitual"], "h": "Una cuenta robada suele usarse desde otro sitio o desde otro equipo.", "e": "La presencia física y el equipo de siempre apuntan a la propia persona. La hora y el volumen encajarían también con una cuenta robada."},
+   {"q": "¿Cuál es tu siguiente paso?", "o": ["Llamar a r.cano y preguntarle qué ha copiado en el USB", "Esperar al 29/05 por si vuelve a hacerlo antes de irse", "Contarlo en el chat del turno para que todos lo vigilen", "Escalar al responsable del SOC para implicar a RR. HH. y Legal"], "a": ["Escalar al responsable del SOC para implicar a RR. HH. y Legal"], "h": "Investigar a una persona de la empresa tiene límites legales y exige discreción.", "e": "El analista aporta los datos y otros deciden. Hablar con la persona la pone sobre aviso, y comentarlo en el chat vulnera su intimidad."}
+  ]
+ },
+ "puente": "Ahora generas tú los datos: dos semanas de accesos de cinco usuarios, su media, su desviación y una regla que señale solo al anómalo."
+}

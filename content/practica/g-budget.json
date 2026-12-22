@@ -1,0 +1,52 @@
+{
+ "hilo": "Defender una inversión en seguridad con su coste completo, el riesgo que reduce y las alternativas.",
+ "mira": "¿Cómo se convierte una petición técnica en una decisión de negocio? Apunta en qué orden se cuentan el riesgo, el coste y la propuesta.",
+ "caso": {
+  "t": "La propuesta que finanzas iba a tumbar",
+  "intro": "En Harinas Peñarrubia se propone comprar copias de seguridad inmutables. El borrador va el jueves a comité y la directora financiera siempre encuentra el fallo. Encuéntralo tú antes.",
+  "files": [
+   {
+    "name": "propuesta-borrador.txt",
+    "text": "PROPUESTA · Copias inmutables · Decide: comité, 2026-05-28\n\n1  Si nos cifran los servidores, la fábrica se para varios días y se pierden pedidos.\n2  Las copias actuales están en la misma red y se cifrarían también.\n3  Si no lo aprobáis, nos van a hackear seguro y será culpa vuestra.\n4  Coste total de la opción B a 3 años: 30.000 €\n5  Se pide: aprobar la opción B antes del 15 de junio."
+   },
+   {
+    "name": "cifras.txt",
+    "text": "                                  A: no hacer nada   B: copia inmutable   C: segundo centro de datos\nImplantación (una vez)            0 €                12.000 €             60.000 €\nLicencias al año                  0 €                6.000 €              30.000 €\nOperación interna al año          0 €                4.000 €              20.000 €\nPérdida anual esperada            90.000 €           20.000 €             15.000 €\nReducción a 3 años, prudente      -                  105.000 €            112.500 €\n\nPrudente = la mitad de la reducción estimada\nROSI = (reducción de riesgo - coste) / coste"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué frase del borrador mete miedo en lugar de dar datos? (número)",
+    "a": ["3", "la 3", "frase 3", "tres"],
+    "h": "Busca una afirmación que nadie puede demostrar.",
+    "e": "Dirección compara inversiones. Una amenaza no se puede comparar con nada y resta credibilidad al resto."
+   },
+   {
+    "q": "El coste de la frase 4 está incompleto. ¿Qué concepto se ha olvidado?",
+    "a": ["Operación interna", "la operación interna", "operación interna al año", "operación"],
+    "h": "Suma los conceptos de la opción B a 3 años y mira cuál falta para pasar de 30.000 €.",
+    "e": "12.000 + 3 × 6.000 = 30.000 €. Faltan las horas de quien la va a operar, el coste que más se olvida."
+   },
+   {
+    "q": "¿Cuál es el coste real de la opción B a 3 años, en euros?",
+    "a": ["42000", "42.000", "42000 €", "42.000 €", "42 000", "42.000 euros", "42000 euros"],
+    "h": "La implantación se paga una vez; lo demás, tres.",
+    "e": "12.000 + 18.000 + 12.000 = 42.000 €."
+   },
+   {
+    "q": "Con ese coste y la reducción prudente, ¿qué ROSI tiene la opción B? (en %)",
+    "a": ["150", "150 %", "150%", "150 por ciento"],
+    "h": "Resta el coste a la reducción, divide entre el coste y multiplica por 100.",
+    "e": "(105.000 − 42.000) / 42.000 = 1,5, es decir, el 150 %."
+   },
+   {
+    "q": "¿Qué recomendación aguanta mejor las preguntas de la directora financiera?",
+    "o": ["La C, porque es la que deja la pérdida esperada más baja de las tres", "La B, y si no se aprueba, que dirección firme que acepta el riesgo actual", "La B, sin mencionar la A para que el comité no dude", "La A, porque es la única que no cuesta nada"],
+    "a": ["La B, y si no se aprueba, que dirección firme que acepta el riesgo actual"],
+    "h": "Calcula cuánto cuesta la C a 3 años y compáralo con lo que reduce.",
+    "e": "La C cuesta 210.000 € para reducir 112.500. Y no hacer nada también tiene precio: 90.000 € al año de pérdida esperada que alguien debe asumir."
+   }
+  ]
+ },
+ "puente": "Has arreglado un caso de negocio ajeno. Ahora escribe el tuyo en una página: coste a tres años, riesgo reducido, tres opciones y qué pides."
+}

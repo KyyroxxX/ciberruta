@@ -1,0 +1,63 @@
+{
+ "hilo": "Sabrás recorrer una alerta de EDR paso a paso, desde el árbol de procesos hasta el veredicto y el alcance.",
+ "mira": "En el equipo infectado del vídeo, ¿qué proceso lanza a cuál y en qué punto deja de parecer actividad normal?",
+ "caso": {
+  "t": "Unas tipografías gratis",
+  "intro": "Eres analista N1. El EDR lanza una alerta de severidad media en un puesto de diseño y no ha bloqueado nada. Tienes el detalle de la alerta y una búsqueda en el resto de equipos.",
+  "files": [
+   {
+    "name": "alerta-5521.txt",
+    "text": "Regla: Ejecución desde carpeta temporal   Severidad: media   Acción: solo detectar\nEquipo: PC-DIS-06   Usuario: EJEMPLO\\p.arnau   Hora: 20/05/2026 12:14:08\n\nÁRBOL DE PROCESOS\nexplorer.exe (4012)\n  7zFM.exe (6120)  \"C:\\Users\\p.arnau\\Downloads\\tipografias_gratis.zip\"\n    instalar_fuentes.exe (6388)  C:\\Users\\p.arnau\\AppData\\Local\\Temp\\7zO4A1\\instalar_fuentes.exe\n      powershell.exe (6472)  -NoP -W Hidden -EncodedCommand dwBoAG8AYQBtAGkAIAAvAGcAcgBvAHUAcABzAA==\n\nARCHIVOS\ninstalar_fuentes.exe  sin firma             visto en 2 de 1.840 equipos\nfsvc.exe              sin firma             visto en 2 de 1.840 equipos   creado en AppData\\Roaming\\Fuentes\npowershell.exe        firma de Microsoft    visto en 1.840 de 1.840 equipos\n\nRED\ninstalar_fuentes.exe -> 203.0.113.150:443\n\nPERSISTENCIA\nTarea programada «FuentesSync» -> C:\\Users\\p.arnau\\AppData\\Roaming\\Fuentes\\fsvc.exe"
+   },
+   {
+    "name": "busqueda-en-la-red.txt",
+    "text": "Archivo                 Equipo       Hora        Usuario\nagente_inventario.exe   (1.790)      cada día    SYSTEM\nfsvc.exe                PC-DIS-02    11:02:55    EJEMPLO\\l.ferri\nfsvc.exe                PC-DIS-06    12:14:31    EJEMPLO\\p.arnau"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué programa lanzó instalar_fuentes.exe?",
+    "a": ["7zFM.exe", "7zfm", "7-Zip"],
+    "h": "En el árbol, el padre está justo encima y un nivel a la izquierda.",
+    "e": "7zFM.exe es 7-Zip. El usuario abrió el programa desde dentro del ZIP, y por eso corre en una carpeta temporal."
+   },
+   {
+    "q": "¿Qué orden ejecuta el PowerShell oculto? (descodifícala)",
+    "a": ["whoami /groups", "whoami/groups"],
+    "h": "Es Base64 de texto UTF-16LE. En PowerShell: [Text.Encoding]::Unicode.GetString([Convert]::FromBase64String('...')).",
+    "e": "whoami /groups enseña a qué grupos pertenece el usuario. Un instalador de tipografías no necesita saberlo; un atacante, sí."
+   },
+   {
+    "q": "¿Qué otro equipo está afectado?",
+    "a": ["PC-DIS-02"],
+    "h": "Busca el mismo archivo en el segundo documento.",
+    "e": "fsvc.exe apareció en PC-DIS-02 más de una hora antes. Sin este paso habrías aislado solo la mitad del problema."
+   },
+   {
+    "q": "¿Qué dato de la alerta pesa MENOS en tu veredicto?",
+    "o": [
+     "Que instalar_fuentes.exe solo está en 2 de 1.840 equipos",
+     "Que se crea una tarea que arranca algo desde AppData",
+     "Que un instalador de fuentes conecta con una IP externa",
+     "Que powershell.exe tiene una firma válida de Microsoft"
+    ],
+    "a": ["Que powershell.exe tiene una firma válida de Microsoft"],
+    "h": "Uno de los cuatro sería igual en un uso legítimo y en uno malicioso.",
+    "e": "PowerShell siempre está firmado, lo use quien lo use. Importan quién lo lanza, con qué orden y qué pasa después."
+   },
+   {
+    "q": "¿Qué veredicto y qué acción pones?",
+    "o": [
+     "Malicioso: aislar PC-DIS-06 y PC-DIS-02, y escalar",
+     "Falso positivo: es un instalador, se cierra la alerta",
+     "Malicioso: aislar PC-DIS-06 y cerrar, solo saltó ahí",
+     "Inconcluso: la severidad es media, esperar otra alerta"
+    ],
+    "a": ["Malicioso: aislar PC-DIS-06 y PC-DIS-02, y escalar"],
+    "h": "Junta las pruebas y no olvides el último paso del triage: ¿hay más?",
+    "e": "Archivo raro y sin firma, PowerShell oculto, conexión externa y persistencia. La severidad la puso la regla; el veredicto lo pones tú."
+   }
+  ]
+ },
+ "puente": "Has recorrido los siete pasos con una alerta. Ahora recítalos de memoria, reproduce una cadena inofensiva con Sysmon y dibuja su árbol."
+}

@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás escribir en cinco minutos un informe que diga qué pasó, a quién afecta, qué hiciste y qué falta.",
+ "mira": "¿Qué datos de la alerta se copian al informe para que otra persona entienda el caso sin preguntar?",
+ "caso": {
+  "t": "Corregir un informe antes de enviarlo",
+  "intro": "Tu compañero de turno ha escrito deprisa el informe de un incidente y te pide que lo revises. Tienes su borrador y las evidencias. Dentro de diez minutos se envía.",
+  "files": [
+   {"name": "evidencias.txt", "text": "13/05/2026, horas en UTC\n06:52  EDR-3301: programa desconocido ejecutado en PC-LEGAL-05, usuario i.campos\n06:58  i.campos confirma por teléfono que abrió un adjunto de un correo\n07:06  PC-LEGAL-05 aislado desde el EDR\n07:20  Búsqueda del hash del programa en los demás equipos: 0 resultados\n07:31  Proxy: 1 conexión de PC-LEGAL-05 a 203.0.113.71, 4 KB enviados"},
+   {"name": "borrador.txt", "text": "L1 Resumen: un equipo de Legal ejecutó un programa malicioso que llegó por correo. Está aislado.\nL2 Detectado: 13/05/2026, 06:52\nL3 Activo afectado: PC-LEGAL-03, usuario i.campos\nL4 Evidencias: alerta EDR-3301; búsqueda del hash en el resto de equipos, 0 resultados; proxy, 1 conexión\nL5 Análisis: el usuario abrió un adjunto. Seguro que querían robar contratos.\nL6 Clasificación: verdadero positivo, gravedad alta\nL7 Acción: equipo aislado a las 07:06 UTC\nL8 Siguientes pasos:"}
+  ],
+  "q": [
+   {"q": "El borrador se equivoca de equipo. ¿Cuál es el nombre correcto?", "a": ["PC-LEGAL-05", "PC LEGAL 05", "LEGAL-05"], "h": "Compara L3 con las evidencias.", "e": "La alerta y el aislamiento son de PC-LEGAL-05. Con el nombre mal, alguien podría analizar un equipo sano."},
+   {"q": "¿Cuántos minutos pasaron entre la detección y el aislamiento?", "a": ["14", "14 minutos", "14 min"], "h": "Resta las dos horas de las evidencias.", "e": "De 06:52 a 07:06 van 14 minutos. Es un dato que dirección suele preguntar."},
+   {"q": "¿Qué línea mezcla un hecho con una opinión sin pruebas? Escribe su número, por ejemplo L1.", "a": ["L5", "5"], "h": "Busca una frase que ninguna evidencia respalde.", "e": "Que abrió el adjunto está confirmado. Que querían robar contratos es una suposición: se quita o se marca como hipótesis."},
+   {"q": "¿Qué le falta a L2?", "o": ["El nombre de quien vio la alerta", "La zona horaria de esa hora", "El hash del programa detectado", "La gravedad que tiene el caso"], "a": ["La zona horaria de esa hora"], "h": "Compárala con L7, que sí está completa.", "e": "Sin zona horaria, quien lo lea puede entender hora local y descolocar dos horas la secuencia."},
+   {"q": "¿Qué escribirías en L8?", "o": ["Seguir atentos por si aparece alguna alerta parecida", "Caso cerrado: el equipo está aislado y no hay más afectados", "Pedir a i.campos que no vuelva a abrir adjuntos dudosos", "N2 analiza el programa y busca el correo en otros buzones hoy"], "a": ["N2 analiza el programa y busca el correo en otros buzones hoy"], "h": "Un siguiente paso dice quién hace qué y cuándo. Piensa en lo que aún no se sabe.", "e": "Falta saber qué hace el programa y quién más recibió el correo. Aislar contiene el problema, pero no lo resuelve."}
+  ]
+ },
+ "puente": "Ahora escribe tú tres informes de cinco minutos y pásales este mismo repaso: activo, hora con zona, hechos y siguiente paso."
+}

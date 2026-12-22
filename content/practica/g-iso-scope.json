@@ -1,0 +1,47 @@
+{
+ "hilo": "Redactar y poner a prueba el alcance de un SGSI: qué entra, qué queda fuera y qué cruza la frontera.",
+ "mira": "¿Qué hay que decidir y documentar al fijar el alcance de un SGSI? Fíjate en qué partes de la empresa se nombran y cuáles no.",
+ "caso": {
+  "t": "¿Está dentro o está fuera?",
+  "intro": "Rutalia Software quiere certificar su plataforma de rutas de reparto. El auditor de la fase 1 llega el mes que viene. Te piden comprobar que el alcance, el inventario y lo que espera el cliente dicen lo mismo.",
+  "files": [
+   {
+    "name": "alcance-y-correo-cliente.txt",
+    "text": "El SGSI cubre los sistemas de información que soportan el desarrollo,\nla operación y el soporte de la plataforma web «Rutalia Plan», desde la\nsede de Logroño y en teletrabajo, sobre un proveedor de nube (región UE).\n\nInterfaces y dependencias:\n - Proveedor de nube: responsabilidad compartida, contrato C-2025-040\n - Gestoría laboral: recibe altas y bajas, acuerdo G-12\n\nFuera del alcance: tienda de Haro, área comercial y Sistemas Corporativos.\n\n----- correo-cliente.txt -----\nDe: Compras, Mensajería Tormes\nPara renovar necesitamos que el certificado cubra también la aplicación\nmóvil «Rutalia Reparto», que es la que usan nuestros conductores."
+   },
+   {
+    "name": "inventario-sgsi.csv",
+    "text": "id,activo,lo_usa,lo_administra\nACT-01,Servidores web de Rutalia Plan,Operación,Operación\nACT-02,Repositorio de código,Desarrollo,Desarrollo\nACT-03,Directorio de usuarios y correo,Desarrollo y Soporte,Sistemas Corporativos\nACT-04,Portátiles de desarrollo,Desarrollo,Operación\nACT-05,Herramienta de tiques de soporte,Soporte,Soporte\nACT-06,Caja registradora,Tienda de Haro,Tienda de Haro\nACT-07,Copias de la plataforma,Operación,Operación"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué activo está en el inventario del SGSI pero no pertenece al alcance? (id)",
+    "a": ["ACT-06", "ACT06", "ACT 06", "ACT-6"],
+    "h": "Busca un activo que solo use un área excluida.",
+    "e": "La tienda de Haro está fuera. Si su caja aparece en el inventario, el auditor verá que los documentos no cuadran."
+   },
+   {
+    "q": "¿Qué área excluida da un servicio que el SGSI necesita y no figura como interfaz?",
+    "a": ["Sistemas Corporativos", "sistemas", "el área de Sistemas Corporativos"],
+    "h": "Mira quién administra lo que usan Desarrollo y Soporte.",
+    "e": "Administra el directorio y el correo de la gente que sí está dentro. Excluirla no elimina ese riesgo: lo convierte en una interfaz."
+   },
+   {
+    "q": "¿Cómo se resuelve bien esa dependencia sin ampliar el alcance?",
+    "o": ["Quitando el directorio del inventario para que no lo vea el auditor", "Tratándola como proveedor interno, con requisitos y un acuerdo por escrito", "Justificando que es personal de la casa y que hay confianza", "Pidiendo al proveedor de nube que responda también del directorio"],
+    "a": ["Tratándola como proveedor interno, con requisitos y un acuerdo por escrito"],
+    "h": "¿Qué harías si ese servicio te lo diera otra empresa?",
+    "e": "Se documenta la interfaz y se pactan requisitos, por ejemplo cómo se dan las altas y las bajas. Así queda controlada aunque esté fuera."
+   },
+   {
+    "q": "Si se certifican con este texto, ¿qué puedes decirle a Mensajería Tormes?",
+    "o": ["Que su aplicación queda cubierta, porque es de la misma empresa", "Que queda cubierta en cuanto se mencione en la SoA", "Que no queda cubierta: el alcance no la nombra y habría que ampliarlo", "Que el alcance no importa si el certificado está vigente"],
+    "a": ["Que no queda cubierta: el alcance no la nombra y habría que ampliarlo"],
+    "h": "Busca «Rutalia Reparto» en la declaración.",
+    "e": "El certificado vale para lo que dice el alcance. Solo nombra la plataforma web, y el cliente lo va a leer."
+   }
+  ]
+ },
+ "puente": "Has puesto a prueba un alcance ajeno. Ahora redacta el de tu empresa ficticia en 120 palabras y compruébalo con los seis casos dudosos."
+}

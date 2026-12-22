@@ -1,0 +1,12 @@
+{
+ "lesson": "```flow\nVisor de eventos -> Registros de Windows -> Seguridad -> Filtrar por ID\n```\n\n| ID | Qué significa | En qué fijarte |\n|---|---|---|\n| 4624 / 4625 | Acceso correcto / fallido | Cuenta, IP de origen, tipo |\n| 4672 | Acceso con privilegios especiales | ¿Debía ser administrador? |\n| 4688 | Proceso creado | Requiere auditoría activada |\n| 4720 | Cuenta creada | Quién la creó |\n| 4732 | Alta en un grupo local | Qué grupo |\n| 1102 | Registro de auditoría borrado | Casi nunca es normal |\n\n- **Tipo de inicio**: 2 en el teclado, 3 por red, 5 servicio, 7 desbloqueo, 10 escritorio remoto.\n- Para leer una historia: agrupa los 4625 por IP, busca un 4624 desde esa IP y mira qué hizo esa cuenta después.\n\n```text\nHora      ID    Cuenta    Tipo  IP           Lectura\n09:14:02  4625  l.vega    3     10.8.2.40    falla\n09:14:05  4625  o.pardo   3     10.8.2.40    misma IP, otra cuenta\n09:14:09  4624  r.sanz    3     10.8.2.40    acierta\n09:20:31  4720  temporal  -     -            r.sanz crea una cuenta\n```\n\n> [!warning] Error típico: mirar solo la cuenta. Un fallo por persona parece un despiste; agrupado por IP se ve que alguien prueba muchas cuentas.",
+ "deep": [
+  "El 4625 trae un subestado que explica el fallo: 0xC000006A es contraseña incorrecta, 0xC0000064 usuario inexistente y 0xC0000234 cuenta bloqueada.",
+  "Usa el Logon ID para unir eventos: el mismo valor aparece en el 4624, en los 4688 de esa sesión y en el cierre 4634. Es local a cada equipo y se reinicia al arrancar.",
+  "En un dominio, muchos fallos de contraseña no salen como 4625 en el controlador, sino como 4771 (Kerberos) o 4776 (NTLM). Mirar solo el 4625 deja huecos.",
+  "El 4688 no guarda la línea de comandos por defecto: hay que activar otra directiva además de la auditoría de creación de procesos.",
+  "El tipo 3 cubre carpetas compartidas y muchos accesos remotos de administración. Un 4624 de tipo 3 no implica que alguien se sentara ante el equipo.",
+  "El registro tiene tamaño máximo y sobrescribe lo antiguo. En un servidor activo puede cubrir solo horas: por eso se envía al SIEM."
+ ],
+ "nota": "El vídeo enseña a manejar el Visor de eventos; los ID, los tipos de inicio y cómo leerlos juntos están en la lección."
+}

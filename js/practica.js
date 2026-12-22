@@ -3,9 +3,13 @@
 const cache = {};
 export async function practica(id) { if (!(id in cache)) cache[id] = await fetch(`content/practica/${id}.json`).then(r => r.ok ? r.json() : null).catch(() => null); return cache[id]; }
 
+/* Lección de los pasos guiados y aviso de qué parte cubre el vídeo: content/lecciones/<id>.json */
+const lec = {};
+export async function leccion(id) { if (!(id in lec)) lec[id] = await fetch(`content/lecciones/${id}.json`).then(r => r.ok ? r.json() : null).catch(() => null); return lec[id]; }
+
 /* Compara respuestas sin fijarse en mayúsculas, tildes, comillas ni espacios de más */
 export const plain = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[«»“”"'`´]/g, '').replace(/\s+/g, ' ').replace(/\s*([,;:=()])\s*/g, '$1').trim().replace(/[.;,]+$/, '');
-export const right = (q, v) => { const n = plain(v); return !!n && q.a.some(a => plain(a) === n || (/^-?\d+([.,]\d+)?$/.test(n) && /^-?\d+([.,]\d+)?$/.test(plain(a)) && +n.replace(',', '.') === +plain(a).replace(',', '.'))); };
+export const right = (q, v) => { if (q.o) return q.a.includes(v); const n = plain(v); return !!n && q.a.some(a => plain(a) === n || (/^-?\d+([.,]\d+)?$/.test(n) && /^-?\d+([.,]\d+)?$/.test(plain(a)) && +n.replace(',', '.') === +plain(a).replace(',', '.'))); };
 
 /* Convierte el caso del archivo al formato común de los casos. Las opciones se barajan en cada visita. */
 export function ownCase(p) {

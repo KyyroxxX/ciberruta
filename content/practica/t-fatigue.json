@@ -1,0 +1,63 @@
+{
+ "hilo": "Sabrás ordenar una cola de alertas por riesgo y elegir con números qué regla ruidosa hay que ajustar primero.",
+ "mira": "Según el vídeo, ¿qué factores hacen que una alerta pase por delante de otra?",
+ "caso": {
+  "t": "Ocho alertas y poco tiempo",
+  "intro": "Son las 08:00 y heredas la cola de la noche. El equipo calcula la prioridad multiplicando tres factores de 1 a 3: severidad, activo y fiabilidad. Alguien ha dejado el total sin rellenar. También tienes las cifras del último mes.",
+  "files": [
+   {
+    "name": "cola-08-00.txt",
+    "text": "id  alerta                                  equipo o usuario   sev  act  fia\nB1  Escaneo de puertos desde Internet       fw-perimetro       1    2    1\nB2  Adware en cuarentena                    PT-LMORA           1    1    3\nB3  Fuerza bruta SSH fallida                srv-web-04         1    2    2\nB4  PowerShell codificado                   SRV-DESPLIEGUE     2    2    1\nB5  Inicio de sesión desde país nuevo       dir.financiera     2    3    1\nB6  Regla de buzón que oculta mensajes      dir.financiera     2    3    2\nB7  Volcado de credenciales                 DC-02              3    3    2\nB8  Conexión a un dominio nuevo             PT-LMORA           2    1    2\n\nEl orden de la lista es el de llegada."
+   },
+   {
+    "name": "metricas-abril.txt",
+    "text": "regla                               alertas   verdaderos positivos   minutos por alerta\nPowerShell codificado               1.800     5                      4\nFuerza bruta SSH fallida            600       3                      2\nInicio de sesión desde país nuevo   90        9                      10\nVolcado de credenciales             4         2                      45\n\nPowerShell codificado, desglose:\n  1.740 vienen de SRV-DESPLIEGUE, cuenta svc_despliegue, lanzadas por C:\\Despliegue\\lanzador.exe\n  60 vienen de otros equipos (ahí están los 5 verdaderos positivos)"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué alerta atiendes primero? (id)",
+    "a": ["B7"],
+    "h": "Multiplica los tres factores de cada fila y quédate con el total más alto.",
+    "e": "B7 suma 3 x 3 x 2 = 18. Es un volcado de credenciales en un controlador de dominio, y había llegado la séptima."
+   },
+   {
+    "q": "¿Qué total tiene la segunda de tu lista?",
+    "a": ["12"],
+    "h": "Es la siguiente después de la que acabas de elegir.",
+    "e": "B6: 2 x 3 x 2 = 12. La siguiente ya se queda en 6."
+   },
+   {
+    "q": "¿Qué haces con B5 y B6?",
+    "o": [
+     "Las trato como un solo caso, porque son la misma persona",
+     "Atiendo B6 y cierro B5, porque su total es bastante más bajo",
+     "Las atiendo por separado, porque son reglas distintas",
+     "Cierro las dos, porque un directivo viaja a menudo"
+    ],
+    "a": ["Las trato como un solo caso, porque son la misma persona"],
+    "h": "Mira la columna «equipo o usuario» y piensa si una explica la otra.",
+    "e": "Entrar desde un país nuevo y esconder mensajes en el mismo buzón encajan con una cuenta robada. Juntas dicen más que por separado."
+   },
+   {
+    "q": "¿Cuántas horas consumió en abril la regla «PowerShell codificado»?",
+    "a": ["120", "120 h", "120 horas"],
+    "h": "Multiplica alertas por minutos y pasa a horas.",
+    "e": "1.800 x 4 = 7.200 minutos, 120 horas. La de SSH consume 20, la de país nuevo 15 y la de volcado 3. Esta es la que hay que ajustar primero."
+   },
+   {
+    "q": "¿Qué ajuste propones para esa regla?",
+    "o": [
+     "Desactivarla: solo acertó 5 veces de 1.800",
+     "Excluir la cuenta svc_despliegue en todos los equipos de la red",
+     "Bajar su severidad a 1 para que quede siempre al final",
+     "Excluir esa cuenta, en ese servidor y con ese lanzador"
+    ],
+    "a": ["Excluir esa cuenta, en ese servidor y con ese lanzador"],
+    "h": "Busca el ajuste que quita las 1.740 y deja intactas las otras 60.",
+    "e": "Es estrecho: exige las tres condiciones a la vez. Los 5 aciertos están fuera de ese servidor y seguirían saltando."
+   }
+  ]
+ },
+ "puente": "Has ordenado una cola con una fórmula ajena. Ahora escribe diez alertas, define tu propia fórmula y comprueba qué habrías visto tarde sin ella."
+}

@@ -1,0 +1,75 @@
+{
+ "hilo": "Sabrás investigar una IP o un dominio con fuentes públicas, sin tocarlo, y concluir con pruebas y nivel de confianza.",
+ "mira": "¿Qué datos de un dominio consigue el vídeo con fuentes públicas y cuáles de ellos te dirían si es reciente?",
+ "caso": {
+  "t": "Uno nuevo y uno con mala fama",
+  "intro": "Dos alertas de hoy, 19 de mayo de 2026, traen un indicador desconocido cada una: un dominio y una IP. Un compañero ha reunido los datos solo con fuentes pasivas y te toca concluir.",
+  "files": [
+   {
+    "name": "ficha-dominio.txt",
+    "text": "INDICADOR A: avisos-nomina.example   (enlace en un correo a 6 empleados)\nCreation Date:   2026-05-16T07:12:44Z\nRegistrar:       Registrador Ejemplo S. L.\nName Server:     ns1.dns-gratuito.example\nIP actual:       203.0.113.72\nPTR:             vps-118.alojamiento-lowcost.example\nReputación:      0 reportes\nDNS pasivo, otros dominios vistos en 203.0.113.72 esta semana:\n  portal-nomina-acceso.example\n  firma-nomina.example\n  nomina-empleado.example\n  mi-nomina-online.example"
+   },
+   {
+    "name": "ficha-ip.txt",
+    "text": "INDICADOR B: 198.51.100.200   (conexión HTTPS desde 1 puesto)\nOrganización:    Red de Contenidos Ejemplo (CDN)\nPTR:             edge-200.cdn-ejemplo.example\nReputación:      412 reportes, el último de 2024-02-11\nDNS pasivo:      más de 3.000 dominios alojados\nContexto propio: 900 equipos de la empresa conectan con ella a diario.\n                 La usan la web de formación y la de videollamadas."
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Cuántos días tenía el dominio A cuando llegó el correo de hoy?",
+    "a": ["3", "3 días", "tres"],
+    "h": "Resta la fecha de creación a la fecha de hoy.",
+    "e": "Se creó el 16 de mayo y hoy es 19: tres días. Un servicio de nóminas de verdad no nace la misma semana en que te escribe."
+   },
+   {
+    "q": "¿Qué te aportan los otros dominios vistos en la misma IP que el A?",
+    "o": [
+     "Nada: en una misma IP siempre hay dominios que no tienen relación",
+     "Que el servidor pertenece a una empresa de nóminas",
+     "Que parecen de la misma campaña y también hay que buscarlos",
+     "Que el dominio A es legítimo, porque tiene vecinos parecidos"
+    ],
+    "a": ["Que parecen de la misma campaña y también hay que buscarlos"],
+    "h": "Lee los cuatro nombres seguidos y fíjate en el tipo de servidor.",
+    "e": "Todos juegan con la palabra «nómina» en un servidor barato. Es un pivote: de un indicador sacas cuatro más para buscar en el correo y el proxy."
+   },
+   {
+    "q": "El dominio A tiene 0 reportes. ¿Cómo lo lees?",
+    "o": [
+     "Es demasiado nuevo para que alguien lo haya reportado",
+     "Es benigno, porque nadie se ha quejado de él",
+     "La herramienta falla y hay que repetir la consulta",
+     "Es benigno hasta que tenga al menos un reporte"
+    ],
+    "a": ["Es demasiado nuevo para que alguien lo haya reportado"],
+    "h": "La falta de datos no es un dato a favor.",
+    "e": "La reputación llega tarde: primero hay víctimas y luego reportes. Con tres días de vida, cero reportes no descarta nada."
+   },
+   {
+    "q": "Alguien pide bloquear la IP B por sus 412 reportes. ¿Qué respondes?",
+    "o": [
+     "Que sí: con más de 400 reportes ya no hay ninguna duda posible",
+     "Que sí, pero solo en el puesto que lanzó la alerta",
+     "Que no: es de una CDN compartida y los reportes son viejos",
+     "Que no: una IP con nombre PTR no puede ser maliciosa"
+    ],
+    "a": ["Que no: es de una CDN compartida y los reportes son viejos"],
+    "h": "Mira la fecha del último reporte y cuántos sitios y equipos la usan.",
+    "e": "Detrás hay miles de webs y servicios que usáis a diario. Hay que averiguar a qué dominio conectó el puesto, no bloquear la IP."
+   },
+   {
+    "q": "¿Qué conclusión escribes sobre el dominio A?",
+    "o": [
+     "«Malicioso al 100 %. Se recomienda bloquear hoy mismo todas las IP de ese proveedor.»",
+     "«Probablemente malicioso (confianza alta): 3 días, VPS y cuatro vecinos con el mismo gancho.»",
+     "«Sospechoso. No me gusta el nombre y el registrador no me suena.»",
+     "«Sin riesgo conocido (confianza alta): 0 reportes y DNS que responde bien.»"
+    ],
+    "a": ["«Probablemente malicioso (confianza alta): 3 días, VPS y cuatro vecinos con el mismo gancho.»"],
+    "h": "Una buena conclusión lleva veredicto, nivel de confianza y pruebas.",
+    "e": "Dice qué crees, cuánto y por qué. Otra persona puede comprobar cada prueba, y ninguna depende de tu gusto."
+   }
+  ]
+ },
+ "puente": "Has concluido con datos que reunió otro. Ahora reúne tú la ficha de tres IP conocidas y tres reportadas, y redacta una conclusión con su confianza."
+}

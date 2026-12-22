@@ -1,0 +1,11 @@
+{
+ "lesson": "```flow\nFuentes de logs -> SIEM -> Alerta -> Triaje N1 -> Investigación N2 -> Cierre\n```\n\n| Quién | Qué decide | Qué no le toca |\n|---|---|---|\n| N1 | Si la alerta tiene explicación legítima o se escala | Dar por resuelto un incidente |\n| N2 | Alcance del incidente y cómo contenerlo | Vigilar la cola |\n| N3 | Qué amenazas buscar y qué detecciones crear | El triaje diario |\n| Ingeniería | Cómo mantener el SIEM y sus fuentes | Investigar al atacante |\n\n- **SIEM**: junta y correlaciona logs. **EDR**: vigila cada equipo y puede aislarlo.\n- **Ticket**: el registro del caso. **SLA**: el plazo pactado, que empieza a contar con la alerta.\n\n```text\nTICKET T-118 · severidad media · SLA de escalado: 60 min\n10:02  Salta la alerta: programa nuevo en PC-DIS-03\n10:09  N1: Diseño pidió ese programa; hay solicitud aprobada\n10:12  N1 cierra: falso positivo, con el número de solicitud\nSin esa solicitud -> escalar a N2 antes de las 11:02\n```\n\n> [!warning] Error típico: cerrar porque «parece normal». Para cerrar necesitas una explicación comprobada y escrita; si no la tienes, escala con lo que has visto.",
+ "deep": [
+  "El reparto N1/N2/N3 no es un estándar: hay SOC sin niveles, donde quien abre el caso lo lleva hasta el final. En una entrevista, pregunta cómo se reparten ellos.",
+  "Una fuente que deja de enviar logs es un problema de seguridad, no solo técnico: durante ese hueco no hay detección. Los SOC maduros tienen alertas de «fuente en silencio».",
+  "En un SOC que da servicio a varios clientes (MSSP), el N1 casi nunca contiene por su cuenta: avisa al cliente o aplica una acción autorizada de antemano en el playbook.",
+  "El plazo corre desde que salta la alerta, no desde que la abres. Por eso la cola se ordena por severidad y tiempo restante, no por orden de llegada.",
+  "Escalar de más también cuesta: si el N2 devuelve muchos casos, falta contexto en la nota o criterio en la regla. Pide siempre que te cuenten cómo acabó lo que escalaste."
+ ],
+ "nota": ""
+}

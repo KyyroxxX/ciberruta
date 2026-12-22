@@ -1,0 +1,53 @@
+{
+ "hilo": "Sabrás decidir si un proceso de Windows es legítimo mirando su padre, su ruta, su línea de comandos y su usuario.",
+ "mira": "¿Para qué sirven svchost.exe, lsass.exe y explorer.exe, y cuál de ellos es normal ver repetido muchas veces?",
+ "caso": {
+  "t": "Un svchost de más",
+  "intro": "Eres analista en un SOC. El puesto PC-CONTA-12 va lento y soporte te manda la lista de procesos. Te piden decir si hay alguno que no debería estar.",
+  "files": [
+   {
+    "name": "procesos-PC-CONTA-12.txt",
+    "text": "PID   PPID  Nombre             Usuario   Ruta y línea de comandos\n4     0     System             SYSTEM    -\n412   4     smss.exe           SYSTEM    C:\\Windows\\System32\\smss.exe\n596   580   csrss.exe          SYSTEM    C:\\Windows\\System32\\csrss.exe\n668   580   wininit.exe        SYSTEM    C:\\Windows\\System32\\wininit.exe\n676   660   csrss.exe          SYSTEM    C:\\Windows\\System32\\csrss.exe\n748   660   winlogon.exe       SYSTEM    C:\\Windows\\System32\\winlogon.exe\n808   668   services.exe       SYSTEM    C:\\Windows\\System32\\services.exe\n816   668   lsass.exe          SYSTEM    C:\\Windows\\System32\\lsass.exe\n1012  808   svchost.exe        SYSTEM    C:\\Windows\\System32\\svchost.exe -k DcomLaunch -p\n1188  808   svchost.exe        SYSTEM    C:\\Windows\\System32\\svchost.exe -k netsvcs -p\n2240  808   spoolsv.exe        SYSTEM    C:\\Windows\\System32\\spoolsv.exe\n4120  4096  explorer.exe       n.vega    C:\\Windows\\explorer.exe\n4388  1012  RuntimeBroker.exe  n.vega    C:\\Windows\\System32\\RuntimeBroker.exe -Embedding\n5316  4120  WINWORD.EXE        n.vega    \"C:\\Program Files\\Microsoft Office\\root\\Office16\\WINWORD.EXE\" /n albaran.docm\n5904  5316  svchost.exe        n.vega    C:\\Users\\n.vega\\AppData\\Local\\Temp\\svchost.exe\n6120  1188  taskhostw.exe      n.vega    C:\\Windows\\System32\\taskhostw.exe\n\nNota: los PID 580, 660 y 4096 ya no existen en el equipo."
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué PID tiene el proceso que no debería estar?",
+    "a": ["5904", "PID 5904"],
+    "h": "Hay tres svchost.exe. Compara su ruta y lo que llevan detrás del nombre.",
+    "e": "El 5904 se llama svchost.exe, pero corre desde Temp, sin -k y con el usuario n.vega."
+   },
+   {
+    "q": "¿Qué programa lo lanzó? (nombre del ejecutable)",
+    "a": ["WINWORD.EXE", "winword", "Word", "Microsoft Word"],
+    "h": "Coge su PPID y busca ese número en la columna PID.",
+    "e": "Su PPID es 5316, que es WINWORD.EXE. El padre legítimo de svchost.exe es services.exe."
+   },
+   {
+    "q": "Un compañero quiere añadir explorer.exe al informe porque su padre, el 4096, no existe. ¿Qué le respondes?",
+    "o": [
+     "Que tiene razón: todo proceso sin padre es sospechoso",
+     "Que no: userinit.exe lo lanza y se cierra enseguida",
+     "Que no: explorer.exe arranca antes que los demás",
+     "Que tiene razón: su padre debería ser services.exe"
+    ],
+    "a": ["Que no: userinit.exe lo lanza y se cierra enseguida"],
+    "h": "Repasa qué procesos de arranque terminan nada más hacer su trabajo.",
+    "e": "Es un huérfano normal, igual que csrss.exe, wininit.exe y winlogon.exe, que vienen de copias de smss.exe ya cerradas."
+   },
+   {
+    "q": "Vas a justificar por escrito que el 5904 es falso. ¿Cuál de estos datos NO te sirve como prueba?",
+    "o": [
+     "Que se ejecuta desde la carpeta Temp",
+     "Que lo ha lanzado un documento de Word",
+     "Que no lleva -k con un grupo de servicios",
+     "Que se llama exactamente svchost.exe"
+    ],
+    "a": ["Que se llama exactamente svchost.exe"],
+    "h": "Uno de los cuatro datos lo comparten el falso y los auténticos.",
+    "e": "El nombre lo elige quien crea el archivo. La ruta, el padre y la línea de comandos son los que lo delatan."
+   }
+  ]
+ },
+ "puente": "Has cazado un impostor en una lista ajena. Ahora saca la lista de tu máquina virtual, haz tu tabla de procesos normales y crea tu propio svchost falso."
+}

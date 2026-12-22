@@ -1,0 +1,69 @@
+{
+ "hilo": "Sabrás vigilar un archivo de Linux con auditd y decir qué persona lo tocó, aunque actuara como root.",
+ "mira": "¿Qué regla pone el vídeo para vigilar el archivo y en qué campo del resultado aparece quién lo borró?",
+ "caso": {
+  "t": "Root no es una persona",
+  "intro": "En el servidor srv-pedidos ha aparecido un permiso de sudo que nadie reconoce. El responsable dice que «lo hizo root». Tienes las reglas de auditd y la salida de ausearch, y te piden un nombre.",
+  "files": [
+   {
+    "name": "50-identidad.rules",
+    "text": "-w /etc/passwd -p wa -k cambios_identidad\n-w /etc/sudoers -p wa -k cambios_sudo\n-w /etc/sudoers.d/ -p wa -k cambios_sudo\n-a always,exit -F arch=b64 -S execve -F auid>=1000 -F auid!=unset -k ejecucion"
+   },
+   {
+    "name": "ausearch-i.txt",
+    "text": "type=PROCTITLE msg=audit(19/05/26 10:02:41.310:812) : proctitle=usermod -c Almacen t.rubio\ntype=PATH msg=audit(19/05/26 10:02:41.310:812) : item=0 name=/etc/passwd nametype=NORMAL\ntype=SYSCALL msg=audit(19/05/26 10:02:41.310:812) : syscall=openat success=yes\n  auid=a.camara uid=root comm=usermod exe=/usr/sbin/usermod key=cambios_identidad\n\ntype=PROCTITLE msg=audit(19/05/26 23:18:09.772:847) : proctitle=tee /etc/sudoers.d/90-soporte\ntype=PATH msg=audit(19/05/26 23:18:09.772:847) : item=1 name=/etc/sudoers.d/90-soporte nametype=CREATE\ntype=SYSCALL msg=audit(19/05/26 23:18:09.772:847) : syscall=openat success=yes\n  auid=web_deploy uid=root comm=tee exe=/usr/bin/tee key=cambios_sudo\n\ntype=PROCTITLE msg=audit(20/05/26 06:25:14.058:903) : proctitle=/usr/bin/python3 /usr/bin/unattended-upgrade\ntype=PATH msg=audit(20/05/26 06:25:14.058:903) : item=0 name=/etc/passwd nametype=NORMAL\ntype=SYSCALL msg=audit(20/05/26 06:25:14.058:903) : syscall=openat success=yes\n  auid=unset uid=root comm=unattended-upgr exe=/usr/bin/python3.12 key=cambios_identidad"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué archivo nuevo se creó para dar permisos de sudo? (ruta completa)",
+    "a": ["/etc/sudoers.d/90-soporte", "90-soporte"],
+    "h": "En los registros PATH, nametype dice si el archivo ya existía o se acaba de crear.",
+    "e": "El evento 847 tiene nametype=CREATE sobre /etc/sudoers.d/90-soporte."
+   },
+   {
+    "q": "¿Qué usuario había iniciado la sesión desde la que se creó?",
+    "a": ["web_deploy"],
+    "h": "Uno de los dos campos de usuario no cambia aunque se use sudo.",
+    "e": "uid es root porque usó privilegios, pero auid conserva quién entró: web_deploy. Ese es el nombre que te piden."
+   },
+   {
+    "q": "El evento 903 tiene auid=unset. ¿Cómo lo interpretas?",
+    "o": [
+     "Un atacante ha borrado su nombre del registro",
+     "Lo hizo un proceso sin sesión de usuario detrás",
+     "auditd perdió datos porque el búfer estaba lleno",
+     "Lo hizo root después de usar el comando su"
+    ],
+    "a": ["Lo hizo un proceso sin sesión de usuario detrás"],
+    "h": "Mira qué programa es y a qué hora se ejecuta.",
+    "e": "Son las actualizaciones automáticas, que corren como servicio. Nadie inició sesión, así que no hay auid que conservar."
+   },
+   {
+    "q": "Te preguntan qué permiso exacto se escribió en ese archivo. Con estos datos, ¿qué contestas?",
+    "o": [
+     "Que dio sudo total, porque el proceso era root",
+     "Que no se escribió nada, porque solo consta openat",
+     "Que auditd no lo dice y hay que leer el archivo",
+     "Que está en el evento 812, unas horas antes"
+    ],
+    "a": ["Que auditd no lo dice y hay que leer el archivo"],
+    "h": "Busca en la salida el contenido del archivo. ¿Está?",
+    "e": "Una regla de vigilancia dice quién abrió el archivo para escribir y cuándo, no qué línea puso."
+   },
+   {
+    "q": "Alguien podría ejecutar programas de 32 bits sin dejar rastro en la clave «ejecucion». ¿Qué cambio lo arregla?",
+    "o": [
+     "Repetir la regla de execve con arch=b32",
+     "Quitar el filtro auid>=1000 de la regla",
+     "Cambiar -p wa por -p rwxa en las tres primeras",
+     "Cargar las reglas con auditctl y no con augenrules"
+    ],
+    "a": ["Repetir la regla de execve con arch=b32"],
+    "h": "Lee la última regla y fíjate en qué arquitectura cubre.",
+    "e": "Los programas de 32 bits usan otra tabla de llamadas. Sin su propia regla, su execve no se registra."
+   }
+  ]
+ },
+ "puente": "Has puesto nombre a un cambio hecho como root. Ahora escribe tu regla sobre /etc/passwd, crea un usuario de prueba y busca tu propio auid."
+}

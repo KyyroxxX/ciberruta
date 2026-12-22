@@ -1,0 +1,5 @@
+{
+ "hilo": "Sabrás encontrar un Kerberoasting en los eventos de un controlador de dominio y separarlo del tráfico normal.",
+ "mira": "¿Qué evento y qué tipo de cifrado delatan el Kerberoasting del vídeo, y qué lo separa de una petición normal?",
+ "puente": "Has aislado una ráfaga de 4769 con RC4. Ahora fabrica tu CSV con tres ataques, este entre ellos, y encuéntralos contando cuentas, IP y servicios."
+}

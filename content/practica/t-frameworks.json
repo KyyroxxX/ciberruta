@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás distinguir NIST CSF, ISO 27001 y ENS y ver qué te piden en el día a día como analista.",
+ "mira": "¿A quién obliga el ENS, y cuál de los otros dos, ISO 27001 o NIST CSF, se puede certificar?",
+ "caso": {
+  "t": "El SOC privado y el ayuntamiento",
+  "intro": "Trabajas en Vigía Norte, un SOC privado que acaba de ganar un contrato con el Ayuntamiento de Valderrobles. Mañana hay una revisión previa a la auditoría y te piden repasar la carpeta.",
+  "files": [
+   {"name": "carpeta-del-contrato.txt", "text": "1. FICHA ENS · Sede electrónica del Ayuntamiento de Valderrobles\n   Confidencialidad: MEDIO   Integridad: MEDIO   Disponibilidad: ALTO\n   Autenticidad: MEDIO       Trazabilidad: BAJO\n   Categoría del sistema: (pendiente)\n\n2. DECLARACIÓN DE APLICABILIDAD ISO 27001 · Vigía Norte (extracto)\n   A.5.24  Planificación de la gestión de incidentes   Aplica     Procedimiento PR-07\n   A.8.15  Registro de eventos                         No aplica  (sin justificación)\n   A.8.16  Actividades de seguimiento                  Aplica     Reglas del SIEM\n\n3. TICKET INC-0533\n   Apertura: 11/05/2026 08:12 UTC   Severidad: alta\n   Acciones: 08:20 cuenta bloqueada · 08:41 sesiones cerradas\n   Cierre: 11/05/2026 10:05 UTC\n   Responsable:"},
+   {"name": "correo-de-ventas.txt", "text": "Sobre la auditoría: no hay que preocuparse por el ENS.\nSomos una empresa privada y ya tenemos la ISO 27001 certificada."}
+  ],
+  "q": [
+   {"q": "¿Qué categoría ENS le corresponde a la sede electrónica?", "a": ["ALTA", "categoría ALTA", "alto"], "h": "No se hace la media de las cinco dimensiones: manda una de ellas.", "e": "La marca la dimensión con mayor nivel. Basta con que la disponibilidad sea ALTO para que el sistema sea de categoría ALTA."},
+   {"q": "¿Qué campo del ticket está vacío y le quita valor como evidencia?", "a": ["responsable", "el responsable"], "h": "El ticket tiene horas, acciones y cierre. Repásalo hasta la última línea.", "e": "Sin responsable no se puede demostrar quién hizo el trabajo. Para un auditor, lo que no consta no ha ocurrido."},
+   {"q": "¿En qué función de NIST CSF 2.0 encajan las reglas del SIEM que generan alertas?", "o": ["Identificar", "Detectar", "Recuperar", "Gobernar"], "a": ["Detectar"], "h": "Las reglas no evitan el ataque ni lo arreglan. ¿Qué hacen?", "e": "Vigilar y avisar es Detectar. Lo que haces después con la alerta ya es Responder."},
+   {"q": "¿Qué respondes al correo de ventas?", "o": ["Que tienen razón: el ENS solo obliga a las administraciones", "Que tienen razón: la ISO 27001 incluye todo lo que pide el ENS", "Que se equivocan: hay que cambiar la ISO 27001 por el ENS", "Que se equivocan: el ENS alcanza a proveedores del sector público"], "a": ["Que se equivocan: el ENS alcanza a proveedores del sector público"], "h": "Recuerda a quién se aplica el ENS además de a las administraciones.", "e": "Al dar servicio a un ayuntamiento, la empresa privada entra en su alcance. Tener la ISO ayuda, pero no lo sustituye."},
+   {"q": "¿Qué harías con A.8.15 en la declaración de aplicabilidad?", "o": ["Marcarlo como aplicable y citar cómo guardáis los registros", "Dejarlo así: la ISO permite excluir cualquier control sin más", "Borrar la línea para que el auditor no pregunte por ella", "Excluir también A.8.16 para que las dos líneas sean coherentes"], "a": ["Marcarlo como aplicable y citar cómo guardáis los registros"], "h": "¿Puede un SOC tener reglas en el SIEM sin guardar registros de eventos?", "e": "Un SOC vive de los registros, así que el control sí aplica. Se puede excluir un control, pero justificándolo, y aquí no hay motivo."}
+  ]
+ },
+ "puente": "Ahora resume los tres marcos en cinco líneas cada uno y busca en un ticket tuyo qué serviría de evidencia y qué falta."
+}

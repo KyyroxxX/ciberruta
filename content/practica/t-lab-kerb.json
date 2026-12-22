@@ -1,0 +1,5 @@
+{
+ "hilo": "Reproducir un Kerberoasting en tu laboratorio y encontrarlo después en los eventos 4769 del controlador de dominio.",
+ "mira": "¿Qué parte del ataque pasa por el controlador de dominio y deja rastro, y qué parte ocurre ya fuera de la red?",
+ "puente": "Acabas de separar la ráfaga de tickets RC4 del ruido en un log ajeno. Ahora provócala en tu dominio y escribe la consulta que la encuentra."
+}

@@ -1,0 +1,20 @@
+{
+ "hilo": "Coger una alerta escalada, averiguar hasta dónde llega el incidente y decidir qué se contiene y quién lo aprueba.",
+ "mira": "Según el vídeo, ¿qué se le pide a un N2 que no se le pide a un N1?",
+ "caso": {
+  "t": "Te llega el escalado INC-318",
+  "intro": "Hoy haces de N2. Un N1 te escala un PowerShell sospechoso y tú lanzas las consultas de alcance. Con los resultados delante, decides qué hacer y qué le dices a tu compañero.",
+  "files": [
+   {"name": "escalado-N1.txt", "text": "INC-318 · 2026-05-14 10:20 · de: N1 (Dani) · para: N2\nPowerShell codificado en WS-014, usuario j.soler. Decodificado: descarga desde 203.0.113.50.\nNo es actividad habitual de ese puesto. Adjunto el evento, la línea de comandos y el hash."},
+   {"name": "consultas-N2.txt", "text": "10:32  EQUIPOS QUE HAN CONTACTADO CON 203.0.113.50 (7 días)\n       WS-022   14/05 09:58   5 conexiones   puesto de m.rios\n       WS-014   14/05 10:11   3 conexiones   puesto de j.soler\n       SRV-ERP  14/05 10:26   1 conexión     servidor de facturación\n\n10:36  CORREO «pedido_mayo.zip»: recibido en 6 buzones, abierto por j.soler y m.rios\n\n10:41  INICIOS DE SESION EN SRV-ERP HOY\n       svc_erp   desde SRV-APP   08:00   habitual\n       m.rios    desde WS-022    10:24   primera vez\n\nCONTEXTO\n- El procedimiento permite a N2 aislar puestos de usuario.\n- Parar o aislar SRV-ERP detiene la facturación: lo aprueba la dirección de operaciones.\n- En los escalados de PowerShell se pide también el proceso padre."}
+  ],
+  "q": [
+   {"q": "¿Qué equipo contactó primero con la IP?", "a": ["WS-022", "WS022", "WS 022"], "h": "La alerta saltó en uno, pero ordena los tres por hora.", "e": "WS-022 lo hizo a las 09:58, antes que el equipo de la alerta. Donde salta la alarma no siempre es donde empieza."},
+   {"q": "¿Cuántos equipos forman por ahora el alcance?", "a": ["3", "tres"], "h": "Cuenta los que han hablado con esa IP, no solo el del ticket.", "e": "Dos puestos y un servidor. El N1 vio una alerta; tu trabajo es ver el incidente completo."},
+   {"q": "¿Qué cuenta se usó para llegar al servidor de forma no habitual?", "a": ["m.rios", "m rios"], "h": "Mira qué inicio de sesión ocurre por primera vez y cuándo.", "e": "Entra desde WS-022 a las 10:24 y dos minutos después el servidor contacta con la IP. Hay que restablecer esa credencial."},
+   {"q": "¿Qué decides sobre la contención?", "o": ["Aislar ahora mismo los tres equipos y avisar a operaciones cuando acabes", "Aislar los dos puestos y llevar a operaciones opciones para SRV-ERP", "Esperar a tener el análisis completo antes de tocar nada", "Aislar solo WS-014, que es el equipo que figura en el ticket"], "a": ["Aislar los dos puestos y llevar a operaciones opciones para SRV-ERP"], "h": "Separa lo que puedes decidir tú de lo que necesita aprobación.", "e": "Actúas ya donde tienes permiso y llevas el servidor, con su impacto, a quien decide. Esperar o quedarte corto da tiempo al atacante."},
+   {"q": "¿Qué comentario le devuelves a Dani?", "o": ["Ha faltado mirar los otros dos equipos y así no se puede escalar un caso", "Gracias, ya me encargo yo; no hace falta que lo sigas", "Buen escalado, con pruebas; la próxima vez añade el proceso padre", "La próxima vez intenta cerrarlo tú antes de pasármelo"], "a": ["Buen escalado, con pruebas; la próxima vez añade el proceso padre"], "h": "Qué hizo bien y qué dato concreto de los que se piden faltaba.", "e": "Es concreto y útil. Buscar el alcance era tarea tuya, no de Dani, y reñirle haría que la próxima vez escalase tarde."}
+  ]
+ },
+ "puente": "Ahora coge una alerta que ya trabajaste y llévala a este nivel: alcance, opciones de contención, quién aprueba y qué mejoras."
+}

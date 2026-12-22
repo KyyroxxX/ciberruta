@@ -1,0 +1,46 @@
+{
+ "hilo": "Medir si un plan de concienciación cambia lo que hace la gente, no solo cuántos terminan el curso.",
+ "mira": "¿Qué materiales trae el kit de INCIBE y en qué orden se usan? Piensa con cuál de ellos medirías un cambio de conducta.",
+ "caso": {
+  "t": "¿Funciona el plan o solo lo parece?",
+  "intro": "Llevas el programa de concienciación de Grupo Serrablo, con 180 personas. Mañana presentas los resultados de tres simulaciones de phishing a dirección. Prepara los datos y la respuesta a un correo incómodo.",
+  "files": [
+   {
+    "name": "simulaciones-2026.csv",
+    "text": "mes;señuelo;dificultad;enviados;clics;reportes;minutos_hasta_primer_reporte\nfebrero;Factura pendiente;media;180;45;9;52\nmarzo;Premio con faltas de ortografía;baja;180;9;27;31\nabril;Aviso de paquetería;media;180;36;45;6"
+   },
+   {
+    "name": "plan-y-correo.txt",
+    "text": "ID    Acción                                      Público         Métrica\nP-01  Botón «Reportar» en el correo               Todos           % de reportes en la simulación\nP-02  Curso anual en vídeo, 90 minutos            Todos           % que lo ha completado\nP-03  Taller de cambios de cuenta bancaria        Finanzas (8)    Cambios verificados por teléfono\nP-04  Simulación de junio, dificultad media       Todos           % de reportes y minutos al primero\n\n----- correo-direccion.txt -----\nDe: Dirección de Operaciones\nEn abril picaron 36 personas. Propongo publicar sus nombres en la intranet.\nAsí se lo tomarán en serio en la próxima."
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué porcentaje de la plantilla reportó el correo en abril?",
+    "a": ["25", "25%", "25 %", "25 por ciento", "un 25 %"],
+    "h": "Divide los reportes entre los correos enviados.",
+    "e": "45 de 180 es el 25 %. En febrero, con la misma dificultad, fue el 5 %."
+   },
+   {
+    "q": "¿Con qué mes no debes comparar los clics de los otros dos?",
+    "a": ["marzo", "el de marzo", "mes de marzo"],
+    "h": "Fíjate en la columna dificultad.",
+    "e": "Un señuelo fácil baja los clics por sí solo. Febrero y abril sí se comparan, porque la dificultad es la misma."
+   },
+   {
+    "q": "¿Qué acción del plan mide asistencia y no conducta? (id)",
+    "a": ["P-02", "P02", "P 02", "P-2"],
+    "h": "¿Qué métrica podría salir perfecta sin que nadie haga nada distinto?",
+    "e": "Terminar un vídeo no demuestra que nadie reporte más ni que verifique un cambio de cuenta."
+   },
+   {
+    "q": "¿Qué respondes a la propuesta de publicar los nombres?",
+    "o": ["Sí, pero solo los de quienes hayan picado también en febrero", "No: con miedo se ocultan los clics, y lo que nos protege es que avisen pronto", "Sí, porque la vergüenza baja los clics y ese es nuestro indicador principal", "No, porque 36 personas son pocas y no merece la pena hacer nada con ellas"],
+    "a": ["No: con miedo se ocultan los clics, y lo que nos protege es que avisen pronto"],
+    "h": "Piensa qué hará en un ataque real alguien que teme salir en esa lista.",
+    "e": "El primer aviso ha pasado de 52 a 6 minutos. Señalar a la gente pondría en riesgo justo esa mejora."
+   }
+  ]
+ },
+ "puente": "Has leído los resultados de un plan ajeno. Ahora diseña el tuyo a tres meses, con conductas que se puedan ver y una métrica para cada acción."
+}

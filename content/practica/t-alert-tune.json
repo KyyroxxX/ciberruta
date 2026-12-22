@@ -1,0 +1,53 @@
+{
+ "hilo": "Ajustarás horario, umbral y silencio de una alerta para que avise una vez por problema sin tapar otro ataque.",
+ "mira": "Al crear una alerta, ¿dónde eliges cada cuánto busca y qué condición la dispara? En el caso ajustarás las dos cosas y el silencio.",
+ "caso": {
+  "t": "El segundo atacante",
+  "intro": "En Naranjo, una empresa inventada, silenciaron una alerta que avisaba demasiado. Ayer entró alguien desde una IP que sí superó el umbral, y nadie recibió nada. Tienes la configuración y lo que encontró cada ejecución.",
+  "files": [
+   {
+    "name": "savedsearches.conf",
+    "text": "[Acceso - Muchos fallos desde un origen]\nsearch = tag=authentication action=failure \\\n| stats count AS fallos dc(user) AS usuarios BY src \\\n| where fallos>=20\nenableSched = 1\ncron_schedule = */10 * * * *\ndispatch.earliest_time = -15m@m\ndispatch.latest_time = -5m@m\ncounttype = number of events\nrelation = greater than\nquantity = 0\nalert.digest_mode = 1\nalert.suppress = 1\nalert.suppress.period = 1h"
+   },
+   {
+    "name": "ejecuciones.txt",
+    "text": "(recuento por origen en cada ejecución, antes del where)\nhora    src              fallos   usuarios\n10:00   203.0.113.45     34       1\n10:00   10.20.4.31       2        1\n10:10   203.0.113.45     41       1\n10:20   198.51.100.9     26       24\n10:20   203.0.113.45     38       1\n10:30   203.0.113.45     22       1\n10:40   203.0.113.45     19       1\n10:50   10.20.4.55       3        1\n\nA las 10:24, la IP 198.51.100.9 consiguió un inicio de sesión correcto."
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Cuántos avisos recibió el equipo entre las 10:00 y las 10:59?",
+    "a": ["1", "uno", "1 aviso"],
+    "h": "Tras el primer aviso, ¿cuánto tiempo calla la alerta?",
+    "e": "Avisó a las 10:00 y quedó callada una hora entera, pasara lo que pasara."
+   },
+   {
+    "q": "¿Qué IP superó el umbral y no generó ningún aviso propio?",
+    "a": ["198.51.100.9"],
+    "h": "Busca otro origen con 20 fallos o más.",
+    "e": "Tuvo 26 fallos con 24 usuarios. El silencio que provocó la primera IP la tapó."
+   },
+   {
+    "q": "¿Qué cambio hace que cada IP avise por su cuenta?",
+    "o": ["alert.suppress = 0 y cron_schedule = */5 * * * *", "alert.suppress.period = 10m, sin tocar nada más", "alert.digest_mode = 0 y alert.suppress.fields = src", "quantity = 1 y alert.suppress.period = 24h"],
+    "a": ["alert.digest_mode = 0 y alert.suppress.fields = src"],
+    "h": "Hay que tratar cada resultado por separado y callar solo el mismo origen.",
+    "e": "Con digest_mode a 0 avisa por resultado, y suppress.fields limita el silencio a esa IP. Bajar el periodo solo cambia cuánto tarda en tapar a otra."
+   },
+   {
+    "q": "Con ese cambio, ¿cuántos avisos habría habido entre las 10:00 y las 10:59?",
+    "a": ["2", "dos", "2 avisos"],
+    "h": "Uno por cada IP distinta que llega a 20, y luego silencio de una hora para esa IP.",
+    "e": "Uno a las 10:00 por 203.0.113.45 y otro a las 10:20 por 198.51.100.9. Las demás filas repiten origen o no llegan."
+   },
+   {
+    "q": "¿Cómo evitas que el silencio tape un acceso conseguido, como el de las 10:24?",
+    "o": ["Con otra regla, sin silencio, para un acceso correcto tras muchos fallos", "Subiendo el umbral a 40, para que solo avise de los ataques más grandes", "Quitando el margen de 5 minutos, para que la alerta mire hasta ahora mismo", "Alargando el silencio a 24 horas, para que solo quede el primer aviso"],
+    "a": ["Con otra regla, sin silencio, para un acceso correcto tras muchos fallos"],
+    "h": "Esta alerta solo cuenta fallos. ¿Puede enterarse de un éxito?",
+    "e": "Lo grave merece su propia regla. Mirar hasta ahora mismo haría perder los eventos que llegan con retraso."
+   }
+  ]
+ },
+ "puente": "Ahora monta esta alerta en tu Splunk, lanza ráfagas desde dos IP y comprueba que cada una avisa una sola vez."
+}

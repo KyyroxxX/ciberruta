@@ -1,0 +1,11 @@
+{
+ "lesson": "```flow\nFiltrar -> Agrupar y contar -> Filtrar el resultado -> Ordenar -> Mostrar columnas\n```\n\n| Comando | Qué hace |\n|---|---|\n| `search status=404` | Deja solo esos eventos |\n| `stats count by uri` | Una fila por valor, con su recuento |\n| `where count > 20` | Filtra después de calcular |\n| `sort - count` | De mayor a menor |\n| `table _time, uri` | Elige qué columnas ves |\n| `stats sum(bytes) by uri` | Suma en vez de contar |\n\n- Cada `|` recibe lo que deja el anterior: tras `stats` solo existen los campos que nombraste.\n- Para investigar: quién destaca, qué pidió y qué le respondió el servidor.\n- Códigos: 200 entregado, 403 prohibido, 404 no existe.\n\n```text\nindex=tienda status=500\n| stats count by uri\n| where count > 5\n| sort - count\n\nuri           count\n/pago         41\n/carrito      9\n\nSiguiente pregunta, sobre la primera fila:\nindex=tienda status=500 uri=\"/pago\"\n| table _time, src_ip, user_agent, bytes\n```\n\n> [!warning] Error típico: pedir en `table` un campo que `stats` ya eliminó. Sale vacío. Si lo necesitas, añádelo al `by` o vuelve a los eventos originales.",
+ "deep": [
+  "Filtra todo lo posible antes del primer pipe: índice, source type, tiempo y valores. Es lo que más acelera una búsqueda, porque Splunk lee menos eventos.",
+  "Los nombres de campo distinguen mayúsculas; los valores en search, no. En where sí se distinguen los valores: where user=\"Ana\" no encuentra «ana».",
+  "stats count by a, b solo cuenta los eventos que tienen ambos campos. Si uno falta, el evento desaparece del resultado sin avisar.",
+  "dc(uri) cuenta valores distintos. Un cliente con muchas peticiones y pocas rutas recarga una página; con muchas rutas distintas, probablemente explora.",
+  "El user agent lo escribe el cliente y se falsifica en un segundo. Sirve para reconocer herramientas torpes, no para descartar a nadie."
+ ],
+ "nota": ""
+}

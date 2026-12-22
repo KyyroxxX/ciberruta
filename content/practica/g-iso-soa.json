@@ -1,0 +1,42 @@
+{
+ "hilo": "Revisar una declaración de aplicabilidad fila a fila: que cada sí y cada no tengan un motivo que aguante.",
+ "mira": "¿De dónde salen los controles que aparecen en la SoA y qué hay que justificar en cada uno, tanto si se aplica como si no?",
+ "caso": {
+  "t": "Cuatro filas que el auditor va a señalar",
+  "intro": "Laboratorio Fuenclara presenta su SoA la semana que viene. Tu responsable te pide hacer de auditor y encontrar las filas débiles. El laboratorio publica los resultados en un portal que le programa otra empresa.",
+  "files": [
+   {
+    "name": "SoA-v2.1-borrador.txt",
+    "text": "Control  Título                          Aplica  Justificación                          Estado        Referencia\nA.5.15   Control de acceso               Sí      Riesgo R-01, acceso a resultados       Implantado    NOR-02, revisión 2026-04-08\nA.5.23   Servicios en la nube            Sí      Riesgo R-03, resultados en la nube     Implantado    PR-09, contrato C-018\nA.6.7    Teletrabajo                     Sí      Riesgo R-05, administración en casa    Parcial       Plan acción 2, Jefa de TI, 2026-09-30\nA.7.4    Monitorización física           Sí      Buena práctica                         Implantado    Cámaras instaladas en 2025\nA.8.8    Vulnerabilidades técnicas       Sí      Riesgo R-04, fallos sin corregir       Implantado    PR-12 aprobado. Primer escaneo: pendiente\nA.8.13   Copias de seguridad             Sí      Riesgo R-02 y RGPD art. 32             Implantado    Prueba de restauración 2026-03-18\nA.8.23   Filtrado web                    No      Es caro                                -             -\nA.8.28   Codificación segura             No      El portal lo programa un proveedor     -             Contrato C-022, sin requisitos de seguridad"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué control incluido no se apoya en un riesgo, una ley ni un contrato? (código)",
+    "a": ["A.7.4", "7.4", "A7.4", "A 7.4"],
+    "h": "Lee la justificación de las filas con un «Sí».",
+    "e": "«Buena práctica» no deja rastro que seguir. El auditor preguntará qué riesgo reduce."
+   },
+   {
+    "q": "¿Qué control figura como implantado, pero solo está escrito? (código)",
+    "a": ["A.8.8", "8.8", "A8.8", "A 8.8"],
+    "h": "Compara la columna estado con la referencia.",
+    "e": "Hay procedimiento, pero ningún escaneo. Lo honesto es «Planificado» o «Parcial», con fecha y responsable."
+   },
+   {
+    "q": "¿Qué exclusión es en realidad un riesgo aceptado sin firmar? (código)",
+    "a": ["A.8.23", "8.23", "A8.23", "A 8.23"],
+    "h": "Una exclusión explica que el riesgo no existe. ¿Cuál habla de dinero?",
+    "e": "El precio no hace desaparecer el riesgo. Si no se va a implantar, alguien con autoridad tiene que aceptarlo por escrito."
+   },
+   {
+    "q": "¿Qué haces con la fila A.8.28?",
+    "o": ["Dejarla en «No», porque la empresa no tiene programadores", "Quitarla de la SoA, porque no corresponde a la actividad de un laboratorio", "Marcarla «Sí» y cumplirla con requisitos al proveedor y su supervisión", "Marcarla «Sí» e «Implantado», porque el proveedor ya se encarga"],
+    "a": ["Marcarla «Sí» y cumplirla con requisitos al proveedor y su supervisión"],
+    "h": "¿El riesgo desaparece porque programe otro?",
+    "e": "El portal es suyo y guarda resultados de pacientes. Si lo hace un tercero, el control se cumple a través del contrato, que hoy no pide nada."
+   }
+  ]
+ },
+ "puente": "Has hecho de auditor con una SoA ajena. Ahora rellena la tuya con quince controles y defiende cada exclusión ante la misma pregunta."
+}

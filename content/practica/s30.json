@@ -1,0 +1,19 @@
+{
+ "hilo": "Escribir un script de Python que cuente las IP de un log sin romperse cuando una línea viene distinta.",
+ "mira": "¿Qué datos de cada línea de un log te permiten saber quién hizo algo, cuándo y desde dónde?",
+ "caso": {
+  "t": "El script que se para a mitad del log",
+  "intro": "Un compañero del SOC te pasa un script que cuenta los accesos fallidos por IP. Con su archivo de prueba iba bien; con el log de hoy se detiene. Te pide que lo arregles.",
+  "files": [
+   {"name": "contar.py", "text": " 1  from collections import Counter\n 2\n 3  ips = Counter()\n 4  with open(\"acceso.log\", encoding=\"utf-8\") as f:\n 5      for linea in f:\n 6          partes = linea.split()\n 7          if partes[2] == \"FALLO\":\n 8              ips[partes[4]] += 1\n 9\n10  for ip, n in ips.most_common():\n11      print(ip, n)"},
+   {"name": "acceso.log", "text": "2026-05-11 08:01:12 FALLO ana 203.0.113.7\n2026-05-11 08:01:15 FALLO root 203.0.113.7\n2026-05-11 08:02:40 OK ana 10.0.0.15\n2026-05-11 08:03:02 FALLO admin 198.51.100.23\n2026-05-11 08:03:09 FALLO luis 203.0.113.7\n2026-05-11 08:04:30 OK luis 10.0.0.22\nservicio reiniciado\n2026-05-11 08:06:11 FALLO root 203.0.113.7\n2026-05-11 08:07:48 FALLO eva 10.0.0.31"}
+  ],
+  "q": [
+   {"q": "¿En qué número de línea del log se detiene el script?", "a": ["7", "siete", "línea 7", "la 7"], "h": "Busca la línea que no tiene los mismos campos que el resto.", "e": "«servicio reiniciado» solo da dos trozos al separarla, y el script pide el tercero."},
+   {"q": "¿Qué error muestra Python?", "o": ["KeyError, porque la IP no está en el contador", "FileNotFoundError, porque no encuentra el log", "IndexError, porque partes[2] no existe", "ValueError, porque «servicio» no es un número"], "a": ["IndexError, porque partes[2] no existe"], "h": "partes es una lista. ¿Qué pasa si pides una posición que no tiene?", "e": "La lista tiene las posiciones 0 y 1. Pedir la 2 da IndexError. Un Counter no da KeyError: si falta la clave, empieza en cero."},
+   {"q": "Con el fallo corregido, ¿qué número sale junto a 203.0.113.7?", "a": ["4", "cuatro"], "h": "Cuenta sus líneas con FALLO en todo el log, también después de la línea problemática.", "e": "Son las líneas 1, 2, 5 y 8. Si solo cuentas hasta donde se paró, te sale un número falso."},
+   {"q": "¿Cuál es el mejor arreglo?", "o": ["Borrar del log original las líneas que sobran", "Saltar las líneas de menos de 5 campos y contarlas", "Meter el bucle entero dentro de un try con except: pass", "Cambiar partes[2] por partes[1] en la línea 7"], "a": ["Saltar las líneas de menos de 5 campos y contarlas"], "h": "Debe terminar, contar bien y no esconder lo que no ha entendido.", "e": "Con el try alrededor del bucle, el recuento se corta en la línea 7 sin avisar. El log original no se toca. Y saber cuántas líneas descartas te dice si puedes fiarte."}
+  ]
+ },
+ "puente": "Ahora escribe tu propio contador, mete a propósito una línea rara en el log y comprueba que el script termina y la informa."
+}

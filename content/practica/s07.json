@@ -1,0 +1,5 @@
+{
+ "hilo": "Sabrás seguir un proceso malicioso con Sysmon: quién lo lanzó, con quién habló, qué archivo dejó y qué clave tocó.",
+ "mira": "¿Qué evento de Sysmon te dice qué programa lanzó a otro, cuál enseña una conexión de red y cuál un archivo nuevo?",
+ "puente": "Has usado los eventos 1, 3 y 11 para seguir un PowerShell oculto. Ahora repásalos en la página de Sysmon y mira qué filtra la configuración."
+}

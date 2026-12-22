@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás averiguar por qué una aplicación no puede descifrar un secreto y arreglarlo sin abrir los demás.",
+ "mira": "¿Quién descifra de verdad un dato protegido con KMS y qué permiso necesita quien lo pide?",
+ "caso": {
+  "t": "La tienda no arranca",
+  "intro": "La tienda en línea ha pasado sus contraseñas a Parameter Store y desde entonces no arranca. Desarrollo pide «permisos de administrador para el rol y listo». Te piden revisar la política, la clave y el código.",
+  "files": [
+   {"name": "politicas.txt", "text": "Política del rol rol-tienda\n  { \"Sid\": \"LeerParametros\", \"Effect\": \"Allow\", \"Action\": \"ssm:GetParameter\",\n    \"Resource\": \"arn:aws:ssm:eu-west-1:111122223333:parameter/tienda/prod/*\" }\n  { \"Sid\": \"LeerSecretos\", \"Effect\": \"Allow\", \"Action\": \"secretsmanager:GetSecretValue\",\n    \"Resource\": \"*\" }\n\nKey policy de alias/tienda-prod (gestionada por el cliente, estado Enabled)\n  { \"Sid\": \"DelegarEnIAM\", \"Effect\": \"Allow\",\n    \"Principal\": { \"AWS\": \"arn:aws:iam::111122223333:root\" },\n    \"Action\": \"kms:*\", \"Resource\": \"*\" }"},
+   {"name": "arranque-y-codigo.txt", "text": "--- arranque.log (rol-tienda)\n09:14:01 INFO  GetParameter /tienda/prod/url-catalogo  tipo=String        OK\n09:14:02 INFO  GetParameter /tienda/prod/idioma        tipo=String        OK\n09:14:02 ERROR GetParameter /tienda/prod/db-password   tipo=SecureString  WithDecryption=true\n         AccessDeniedException   clave: alias/tienda-prod\n09:14:02 FATAL Sin contraseña de base de datos. Saliendo.\n\n--- config.py (en el repositorio desde febrero)\nREGION = \"eu-west-1\"\nRUTA_PARAMETROS = \"/tienda/prod/\"\nPASARELA_API_KEY = \"clave-falsa-7d21c0e4\"\nTIEMPO_ESPERA = 10"}
+  ],
+  "q": [
+   {"q": "¿Qué acción le falta al rol para leer db-password?", "a": ["kms:Decrypt", "Decrypt"], "h": "Los parámetros de tipo String se leen bien. ¿Qué paso añade el que falla?", "e": "Un SecureString pedido con WithDecryption exige además kms:Decrypt sobre la clave que lo cifra."},
+   {"q": "¿Dónde y cómo añades ese permiso?", "o": ["En la política del rol, solo sobre la clave alias/tienda-prod", "En la política del rol, sobre \"*\" para no volver a tener problemas", "En la key policy, dando acceso a cualquier principal de AWS", "En ningún sitio: hay que cambiar el parámetro a tipo String"], "a": ["En la política del rol, solo sobre la clave alias/tienda-prod"], "h": "La key policy ya delega en IAM. ¿Qué queda por conceder y con qué alcance?", "e": "Como DelegarEnIAM permite que decida IAM, basta con el permiso en el rol, acotado a esa clave y no a todas."},
+   {"q": "¿Qué Sid expondría todos los secretos de Secrets Manager si alguien entrara en la tienda?", "a": ["LeerSecretos", "leer secretos"], "h": "Compara los Resource de las dos sentencias del rol.", "e": "LeerSecretos permite GetSecretValue sobre \"*\": un fallo en la tienda abriría los secretos de todas las aplicaciones."},
+   {"q": "¿Qué variable del código guarda un secreto en claro?", "a": ["PASARELA_API_KEY", "PASARELA API KEY"], "h": "Tres de las cuatro son configuración que podría ver cualquiera.", "e": "Una clave de API da acceso a un tercero; la región, la ruta y el tiempo de espera no."},
+   {"q": "Desarrollo propone borrar esa línea y hacer un commit nuevo. ¿Qué decides?", "o": ["Es suficiente: el código actual ya no contiene la clave", "Basta con cifrar config.py con KMS y dejarlo en el repositorio", "Pedir otra clave al proveedor, anular la vieja y leerla de un almacén", "Hacer privado el repositorio y dejar la clave donde está"], "a": ["Pedir otra clave al proveedor, anular la vieja y leerla de un almacén"], "h": "Lleva ahí desde febrero. ¿Qué guarda git además de la última versión?", "e": "La clave sigue en los commits antiguos, así que se da por comprometida: se rota y la nueva se guarda fuera del código."}
+  ]
+ },
+ "puente": "Ahora guarda un secreto en Parameter Store, léelo con y sin descifrar y limpia un script que lleve la clave dentro."
+}

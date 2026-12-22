@@ -1,0 +1,57 @@
+{
+ "hilo": "Sabrás sacar de un registro de Windows solo los eventos que buscas, por ID y por rango de tiempo, con Get-WinEvent.",
+ "mira": "¿Qué escribes dentro de FilterHashtable para decir en qué registro buscas, qué ID quieres y desde qué hora?",
+ "caso": {
+  "t": "La consulta que no veía los fallos",
+  "intro": "Te piden confirmar si hubo inicios de sesión fallidos en SRV-NOM-01 el 12 de mayo de 2026 entre las 02:00 y las 03:00. Tu compañero dejó cuatro consultas preparadas y la salida de una quinta, más amplia.",
+  "files": [
+   {
+    "name": "consultas.ps1",
+    "text": "$ini = Get-Date '2026-05-12 02:00'\n$fin = Get-Date '2026-05-12 03:00'\n\n# A\nGet-WinEvent -FilterHashtable @{LogName='Security'; Id=4624; StartTime=$ini; EndTime=$fin}\n# B\nGet-WinEvent -FilterHashtable @{LogName='Security'; Id=4625} -MaxEvents 5\n# C\nGet-WinEvent -FilterHashtable @{LogName='Security'; Id=4625; StartTime=$ini; EndTime=$fin}\n# D\nGet-WinEvent -FilterHashtable @{LogName='System'; Id=4625; StartTime=$ini; EndTime=$fin}"
+   },
+   {
+    "name": "salida.txt",
+    "text": "PS> Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4624,4625; StartTime=$ini; EndTime=$fin} |\n      Sort-Object TimeCreated | Format-Table TimeCreated, Id\n\nTimeCreated            Id\n-----------            --\n12/05/2026 2:04:11   4624\n12/05/2026 2:17:02   4625\n12/05/2026 2:17:05   4625\n12/05/2026 2:17:09   4625\n12/05/2026 2:17:12   4625\n12/05/2026 2:17:16   4625\n12/05/2026 2:17:19   4625\n12/05/2026 2:17:31   4624\n12/05/2026 2:40:08   4624\n12/05/2026 2:41:55   4625\n12/05/2026 2:42:03   4624"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué consulta (A, B, C o D) devuelve justo los fallos de inicio de sesión de esa hora?",
+    "a": ["C", "la C", "consulta C"],
+    "h": "Necesitas tres cosas a la vez: el registro correcto, el ID de fallo y las dos horas.",
+    "e": "Los fallos son el ID 4625, están en el registro Security, y StartTime y EndTime acotan la hora."
+   },
+   {
+    "q": "Según la salida, ¿cuántos inicios de sesión fallidos hubo en esa hora?",
+    "a": ["7", "siete"],
+    "h": "Cuenta solo las líneas con el ID de fallo. No están todas juntas.",
+    "e": "Hay seis 4625 seguidos a las 2:17 y otro a las 2:41: siete en total."
+   },
+   {
+    "q": "Tu compañero lanzó la consulta B a las 10:00, vio cinco fallos de las 09:00 y anotó «de madrugada no hubo fallos». ¿Dónde está el error?",
+    "o": [
+     "El ID 4625 solo guarda los fallos del último turno",
+     "MaxEvents 5 devuelve los cinco más recientes y corta el resto",
+     "El registro Security se vacía por sí solo cada mañana",
+     "Sin Sort-Object la consulta no llega a leer los eventos antiguos"
+    ],
+    "a": ["MaxEvents 5 devuelve los cinco más recientes y corta el resto"],
+    "h": "Fíjate en lo que tiene B y no tiene C.",
+    "e": "Get-WinEvent empieza por lo más nuevo. Con un límite de 5 y sin rango de tiempo, la madrugada nunca llega a salir."
+   },
+   {
+    "q": "¿Qué momento de la salida investigarías primero?",
+    "o": [
+     "2:04, porque es el primer acceso de toda la noche",
+     "2:40, porque es un acceso sin ningún fallo justo antes",
+     "2:17, porque hay una ráfaga de fallos y luego un acceso",
+     "2:41, porque es el último fallo y después hay un acceso"
+    ],
+    "a": ["2:17, porque hay una ráfaga de fallos y luego un acceso"],
+    "h": "Un fallo suelto lo tiene cualquiera. Busca un patrón raro para una persona que se equivoca.",
+    "e": "Seis fallos en 17 segundos y un acierto doce segundos después encajan con alguien probando contraseñas hasta acertar."
+   }
+  ]
+ },
+ "puente": "Has elegido la consulta buena y has leído su salida. Ahora escribe tú Get-WinEvent en tu PC, cambia el ID, cuenta resultados y guarda tus tres comandos."
+}

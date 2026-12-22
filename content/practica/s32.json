@@ -1,0 +1,20 @@
+{
+ "hilo": "Partir de una hipótesis, buscarla en los datos sin que haya saltado ninguna alarma y cerrar con una conclusión defendible.",
+ "mira": "¿Cómo ayuda ATT&CK a decidir qué buscar y en qué datos cuando no ha saltado ninguna alerta?",
+ "caso": {
+  "t": "Escritorio remoto donde no toca",
+  "intro": "No ha saltado ninguna alerta. En la hora semanal de hunting compruebas si alguien se mueve por la red con escritorio remoto. Ya tienes la hipótesis escrita y el resultado de la búsqueda.",
+  "files": [
+   {"name": "hipotesis.txt", "text": "TECNICA            T1021.001, escritorio remoto para moverse entre equipos\nSI OCURRIERA       vería sesiones 4624 de tipo 10 desde un puesto de usuario hacia varios equipos\nLO NORMAL          sistemas entra desde PC-SIS1 y PC-SIS2, en horario de 08:00 a 18:00\n                   e.lago usa una aplicación en SRV-CONTA por escritorio remoto (autorizado)\nPERIODO            del 1 al 14 de mayo de 2026\nALCANCE            40 equipos"},
+   {"name": "resultado.txt", "text": "4624 TIPO 10, AGRUPADO POR ORIGEN Y USUARIO\nORIGEN   USUARIO   DESTINOS  SESIONES  FRANJA HORARIA\nPC-SIS1  adm.rosa  11        64        08:10 a 17:50\nPC-SIS2  adm.ivan   9        51        08:30 a 17:55\nPC-CON4  e.lago     1         9        09:00 a 14:00\nPC-REC2  j.pardo    6         7        02:11 a 02:48\n\nCOBERTURA DE LA FUENTE 4624\nEnvían eventos : 38 de 40 equipos\nSin datos      : PC-ALM1, SRV-WEB2"}
+  ],
+  "q": [
+   {"q": "¿Qué equipo de origen investigas primero?", "a": ["PC-REC2", "PCREC2", "PC REC2"], "h": "Compara cada fila con lo que la hipótesis describe como normal.", "e": "Un puesto que no es de sistemas entra en seis equipos de madrugada. Tener pocas sesiones no lo hace menos raro, al revés."},
+   {"q": "¿Sobre cuántos equipos del alcance no puedes afirmar nada?", "a": ["2", "dos"], "h": "Mira el bloque de cobertura.", "e": "PC-ALM1 y SRV-WEB2 no envían eventos. Que no salgan en el resultado no significa que estén limpios."},
+   {"q": "¿Qué dato te ayuda más a confirmar o descartar que lo de j.pardo es malicioso?", "o": ["Qué procesos se lanzaron en los seis destinos tras cada sesión", "Cuántas sesiones abrió adm.rosa durante el mes anterior al del hunting", "Qué versión de Windows tiene instalada PC-REC2", "Cuántos eventos 4624 genera al día todo el dominio"], "a": ["Qué procesos se lanzaron en los seis destinos tras cada sesión"], "h": "Busca el dato que cuente qué se hizo dentro.", "e": "Lo que se ejecuta después de entrar distingue una tarea legítima de un intruso. Los otros datos no cambian tu veredicto."},
+   {"q": "Resulta que j.pardo hacía un trabajo nocturno autorizado. ¿Qué conclusión escribes?", "o": ["Nadie usa mal el escritorio remoto en los 40 equipos", "El hunting no ha servido, porque no había ningún intruso", "La técnica T1021.001 no se puede usar en esta red", "Sin uso anómalo en 38 equipos; quedan 2 sin comprobar"], "a": ["Sin uso anómalo en 38 equipos; quedan 2 sin comprobar"], "h": "Afirma solo hasta donde llegan tus datos.", "e": "No encontrar nada también es un resultado, si dices qué has podido mirar. El hueco de los dos equipos es parte de la conclusión."},
+   {"q": "¿Qué detección propones a partir de este hunting?", "o": ["Avisar de cualquier sesión de tipo 10 en la red", "Avisar si PC-REC2 vuelve a abrir una sesión remota con cualquier usuario", "Avisar si un puesto que no es de sistemas entra en 3 o más equipos", "Avisar de cualquier inicio de sesión posterior a las 18:00"], "a": ["Avisar si un puesto que no es de sistemas entra en 3 o más equipos"], "h": "Que hubiera avisado con PC-REC2, pero no con sistemas ni con e.lago.", "e": "Recoge el comportamiento y no el caso concreto. Avisar de toda sesión de tipo 10 daría más de cien avisos de actividad normal."}
+  ]
+ },
+ "puente": "Ahora elige tú la técnica y recorre lo mismo: hipótesis, búsqueda, cobertura del dato, conclusión y detección propuesta."
+}

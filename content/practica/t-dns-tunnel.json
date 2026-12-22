@@ -1,0 +1,53 @@
+{
+ "hilo": "Distinguirás un túnel DNS de un servicio legítimo que también hace consultas largas, y sabrás dónde cortarlo.",
+ "mira": "¿Qué tienen de raro las consultas de un túnel DNS y por qué la información puede salir aunque el equipo no navegue?",
+ "caso": {
+  "t": "No todo lo que avisa es un túnel",
+  "intro": "La regla de túneles DNS de Brisa, una empresa inventada, marca los dominios con más de 500 subdominios únicos y una longitud media superior a 50. Hoy ha avisado y tienes que decir cuál es de verdad.",
+  "files": [
+   {
+    "name": "resumen-24h.txt",
+    "text": "dominio                    consultas  unicos  long_media  tipo_principal  equipos  edad_dominio\nbrisa.example              18240      41      19          A               412      9 años\nnoticias-sur.example       2210       12      24          A               180      6 años\ncdn-rapida.example         3920       610     71          A               240      5 años\nantivirus-nube.example     5200       1900    58          A               310      8 años\nact-soporte.example        4100       4096    64          TXT             1        4 días\ncorreo-olivo.example       940        9       27          MX              3        7 años"
+   },
+   {
+    "name": "muestra.txt",
+    "text": "02:10:01 10.20.4.87 TXT mzxw6ytboi4dcmjqgezdgnbvgy3tqojqmfrggzdf.a1.act-soporte.example\n02:10:02 10.20.4.87 TXT nbswy3dpeb3w64tmmqqgc3dmebuw4idunbuxgidj.a2.act-soporte.example\n02:10:02 10.20.4.31 A   img-07f3-portada-verano-1280x720-webp-calidad-80.cdn-rapida.example\n02:10:03 10.20.4.87 TXT orugs4zanfzsa5dsmfzwk4ramvxgg33emvsca2lo.a3.act-soporte.example\n02:10:05 10.20.4.55 A   www.noticias-sur.example\n\nNota de redes: el cortafuegos bloquea desde enero el puerto 53 hacia Internet\npara todos los equipos, menos para el servidor DNS interno 10.20.0.2."
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Cuántos dominios cumplen las dos condiciones de la regla?",
+    "a": ["3", "tres"],
+    "h": "Necesitas unicos > 500 y, a la vez, long_media > 50.",
+    "e": "Cumplen cdn-rapida, antivirus-nube y act-soporte. La regla sola no separa el túnel de los servicios legítimos."
+   },
+   {
+    "q": "¿Qué dominio es el túnel?",
+    "a": ["act-soporte.example", "act-soporte"],
+    "h": "Mira las tres últimas columnas de los que han saltado.",
+    "e": "Tiene 4 días, lo usa un solo equipo, pide registros TXT y casi cada consulta lleva un subdominio nuevo."
+   },
+   {
+    "q": "¿Qué IP tiene el equipo que está sacando datos?",
+    "a": ["10.20.4.87"],
+    "h": "Búscalo en la muestra, junto al dominio que has señalado.",
+    "e": "Es el único equipo que pregunta por ese dominio, y lo hace varias veces por segundo de madrugada."
+   },
+   {
+    "q": "Si el puerto 53 está bloqueado para los equipos, ¿cómo sale la información?",
+    "o": ["El equipo se salta el cortafuegos porque las consultas TXT no usan puerto", "El equipo pregunta al DNS interno y este reenvía la consulta a Internet", "El dominio está dentro de la red y la consulta no llega a salir fuera", "El cortafuegos no puede bloquear dominios que tengan menos de una semana"],
+    "a": ["El equipo pregunta al DNS interno y este reenvía la consulta a Internet"],
+    "h": "La nota de redes dice quién sí puede salir por el 53.",
+    "e": "El servidor interno resuelve en nombre del equipo, hasta llegar al servidor del atacante. El dato viaja escrito en el propio nombre."
+   },
+   {
+    "q": "¿Qué haces ahora?",
+    "o": ["Bloquear todos los dominios que ha marcado la regla y cerrar el aviso", "Subir la longitud mínima de la regla a 70 para que avise menos veces", "Cortar ese dominio en el DNS interno y aislar 10.20.4.87", "Apagar el DNS interno para que ningún equipo pueda sacar información"],
+    "a": ["Cortar ese dominio en el DNS interno y aislar 10.20.4.87"],
+    "h": "Actúa solo sobre lo que es malo y busca su origen.",
+    "e": "Bloquear los tres rompería el antivirus y una CDN. Con el umbral en 70 dejarías de ver el túnel, que mide 64."
+   }
+  ]
+ },
+ "puente": "Ahora genera tu log DNS con un túnel escondido y haz que tu script lo ponga el primero por subdominios únicos."
+}

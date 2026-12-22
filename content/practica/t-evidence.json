@@ -1,0 +1,19 @@
+{
+ "hilo": "Sabrás preservar las evidencias de un equipo afectado y revisar si una cadena de custodia tiene huecos.",
+ "mira": "¿Para qué se calcula el hash de una evidencia y en qué momento hay que hacerlo?",
+ "caso": {
+  "t": "El portátil de dirección, en la mesa de reuniones",
+  "intro": "Una consultora puede acabar en juicio por un robo de información. Antes de entregar las evidencias a la perita, te piden revisar el registro de custodia del portátil de dirección.",
+  "files": [
+   {"name": "registro-de-custodia.txt", "text": "Caso INC-0544 · Evidencia EV-01: portátil PC-DIR-04, encontrado encendido y bloqueado\nHoras en UTC. Las huellas SHA-256 se muestran recortadas.\n\nR1  14/05 08:05  Aislado de la red desde el EDR, sin apagarlo              N. Ferrer\nR2  14/05 08:30  Captura de memoria (memoria.raw)   3a7c91…04e1            N. Ferrer\nR3  14/05 09:40  Imagen de disco (disco.E01)        9f2c4e…4d6f            N. Ferrer\nR4  14/05 10:15  Portátil precintado (n.º 0107) y entregado                N. Ferrer -> P. Salas\nR5  15/05 09:00  Portátil recogido de la mesa de reuniones, precinto 0107  O. Vila\nR6  15/05 09:30  Copia de trabajo de disco.E01      9f2c4e…4d6f            O. Vila\nR7  15/05 10:10  Copia de trabajo de memoria.raw    b81d07…92aa            O. Vila\nR8  15/05 10:30  Originales guardados en el armario 2, con llave           O. Vila"}
+  ],
+  "q": [
+   {"q": "¿Qué entrada recoge la evidencia que antes se habría perdido? Escribe su código.", "a": ["R2"], "h": "Piensa en qué desaparece al apagar el equipo.", "e": "R2, la memoria. Se capturó antes que el disco, como manda el orden de volatilidad, y porque nadie apagó el portátil."},
+   {"q": "¿Qué copia de trabajo no coincide con su original? Escribe el código de la entrada.", "a": ["R7"], "h": "Compara la huella de cada copia con la del archivo del que sale.", "e": "R7 da b81d07… y la captura original dio 3a7c91…. Esa copia no es idéntica, por error o por cambio."},
+   {"q": "¿Entre qué dos entradas hay un hueco en la custodia del portátil?", "o": ["Entre R1 y R2", "Entre R3 y R4", "Entre R4 y R5", "Entre R7 y R8"], "a": ["Entre R4 y R5"], "h": "Busca un cambio de manos que nadie apuntó.", "e": "P. Salas lo recibe el día 14 y O. Vila lo recoge de una mesa el 15. No consta quién lo tuvo ni dónde durante esas horas."},
+   {"q": "¿Qué demuestra que la huella de R6 sea igual que la de R3?", "o": ["Que nadie tocó el portátil antes de hacer la imagen", "Que la copia es idéntica a la imagen hecha el día 14", "Que el portátil estuvo bien guardado toda la noche", "Que N. Ferrer es quien hizo la imagen del disco"], "a": ["Que la copia es idéntica a la imagen hecha el día 14"], "h": "Un hash compara contenidos. No sabe de personas ni de lugares.", "e": "Prueba que no ha cambiado desde que se calculó. Lo que pasó antes, o quién lo hizo, lo tiene que contar el registro."},
+   {"q": "¿Qué haces con la copia de R7?", "o": ["Corregir la huella en el registro para que las dos coincidan", "Analizarla igual, porque la diferencia es de un solo archivo", "Borrar la captura original y quedarse con la copia nueva", "Descartarla, copiar de nuevo el original, verificar y anotarlo"], "a": ["Descartarla, copiar de nuevo el original, verificar y anotarlo"], "h": "El original sigue existiendo y tiene su huella del primer día.", "e": "Se trabaja solo con copias verificadas. El fallo también se apunta: esconderlo haría más daño que el error."}
+  ]
+ },
+ "puente": "Ahora crea tú una imagen pequeña, calcula su huella, cambia un byte para verla cambiar y rellena un registro sin huecos."
+}

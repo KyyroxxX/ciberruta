@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás auditar las plantillas de certificados de un dominio y decir cuál permite hacerse pasar por otra persona.",
+ "mira": "¿Qué condiciones tienen que juntarse en una plantilla para que sea un ESC1? Las comprobarás una a una en el caso.",
+ "caso": {
+  "t": "Auditoría de la entidad de certificación",
+  "intro": "Tu empresa tiene una entidad de certificación interna que nadie revisa desde hace años. Has sacado la configuración de tres plantillas y el registro de emisión. Te piden un informe con lo urgente.",
+  "files": [
+   {"name": "plantillas.txt", "text": "                                 UsuarioLab            ServidorWeb     PortatilVPN\nHabilitada                       sí                    sí              sí\nAutenticación de cliente         sí                    no              sí\nEl solicitante indica el sujeto  sí                    sí              no\nAprobación de un responsable     no                    no              no\nPuede inscribirse                Usuarios del dominio  Equipos web     Equipos del dominio\nPuede modificar la plantilla     Admins. del dominio   Admins. dominio GRP-Ofimatica\n\nEntidad de certificación\n  Inscripción web por HTTP: habilitada, sin protección frente a relay"},
+   {"name": "registro-de-emision.txt", "text": "Solicitud  Fecha       Solicitante   Plantilla     Sujeto indicado      Estado\n1038       2026-05-04  WEB01$        ServidorWeb   web01.almadia.test   emitido\n1039       2026-05-06  PC-NORA$      PortatilVPN   -                    emitido\n1040       2026-05-07  juan.prado    UsuarioLab    adm.vega             emitido\n1041       2026-05-08  WEB02$        ServidorWeb   web02.almadia.test   emitido\n\n09/05: se cambia la contraseña de adm.vega por precaución."}
+  ],
+  "q": [
+   {"q": "¿Qué plantilla cumple las condiciones de ESC1?", "a": ["UsuarioLab", "Usuario Lab"], "h": "Hacen falta a la vez: autenticación de cliente, sujeto a elección del solicitante y que se pueda inscribir cualquiera.", "e": "UsuarioLab lo junta todo y sin aprobación: cualquier usuario puede pedir un certificado a nombre de otro."},
+   {"q": "ServidorWeb también deja indicar el sujeto. ¿Por qué no es ESC1?", "o": ["Porque está deshabilitada y ya no emite certificados desde hace años", "Porque sus certificados no sirven para autenticarse como cliente", "Porque la modifican únicamente los administradores del dominio", "Porque sus certificados caducan antes que los de UsuarioLab"], "a": ["Porque sus certificados no sirven para autenticarse como cliente"], "h": "Compara la fila que decide para qué vale el certificado.", "e": "Indicar el nombre es normal en un servidor web; sin autenticación de cliente, ese certificado no permite entrar como nadie."},
+   {"q": "¿Qué grupo puede convertir PortatilVPN en una plantilla vulnerable?", "a": ["GRP-Ofimatica", "GRP Ofimatica", "GRP-Ofimática"], "h": "Es el caso ESC4: el problema no es la plantilla, sino quién la puede tocar.", "e": "Con permiso para modificarla, GRP-Ofimatica podría activar justo la opción que le falta para ser ESC1."},
+   {"q": "¿Qué solicitud del registro hay que investigar ya? Escribe su número.", "a": ["1040"], "h": "Compara quién pide con el nombre que indica.", "e": "juan.prado obtuvo un certificado a nombre de adm.vega, una cuenta de administración."},
+   {"q": "La contraseña de adm.vega se cambió el día 9. ¿Qué falta?", "o": ["Nada: el certificado dejó de valer al cambiar la contraseña", "Esperar a que caduque el certificado y, mientras tanto, vigilar de cerca la cuenta", "Revocar ese certificado y quitar de UsuarioLab la elección del sujeto", "Apagar la entidad de certificación hasta la próxima auditoría"], "a": ["Revocar ese certificado y quitar de UsuarioLab la elección del sujeto"], "h": "¿De qué depende la validez de un certificado? ¿Y qué impide que se repita?", "e": "Un certificado vale hasta que caduca o se revoca, aunque cambie la contraseña; y sin corregir la plantilla, cualquiera pediría otro."}
+  ]
+ },
+ "puente": "Ahora revisa las plantillas de tu laboratorio con esta misma tabla, corrige la vulnerable y comprueba que ya no lo es."
+}

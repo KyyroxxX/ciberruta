@@ -1,0 +1,53 @@
+{
+ "hilo": "Dirás a qué red pertenece cualquier IP de una alerta y si una regla de cortafuegos abre más de la cuenta.",
+ "mira": "Dada una IP y su máscara, ¿cómo calculas dónde empieza y dónde acaba su red?",
+ "caso": {
+  "t": "La regla que decía «solo gestión»",
+  "intro": "Revisas el cortafuegos interno de Brisa, una empresa inventada. La norma dice que solo la red de gestión puede entrar por SSH a los servidores. Tienes el plan de redes, la regla y las conexiones de ayer.",
+  "files": [
+   {
+    "name": "plan-de-redes.txt",
+    "text": "nombre       red              uso\nusuarios     10.40.0.0/22     puestos de oficina\nservidores   10.40.4.0/24     servidores internos\ninvitados    10.40.6.0/24     wifi de visitas\ngestion      10.40.8.64/26    equipos del área de sistemas\n\nEl resto de 10.40.0.0/16 no está asignado a nadie."
+   },
+   {
+    "name": "regla-y-conexiones.txt",
+    "text": "REGLA 14  «SSH a servidores, solo gestión»\norigen 10.40.8.0/24   destino 10.40.4.0/24   puerto 22   permitir\n\nCONEXIONES PERMITIDAS POR LA REGLA 14\nhora    origen         destino\n09:12   10.40.8.70     10.40.4.10\n10:47   10.40.8.101    10.40.4.10\n12:30   10.40.8.126    10.40.4.22\n16:05   10.40.8.130    10.40.4.22\n\nCONEXIONES BLOQUEADAS\nhora    origen         destino\n11:20   10.40.3.200    10.40.4.10\n13:44   10.40.6.18     10.40.4.10"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿A qué red del plan pertenece 10.40.3.200? Escribe su nombre.",
+    "a": ["usuarios", "red usuarios", "red de usuarios"],
+    "h": "Un /22 no acaba en el tercer octeto: abarca cuatro valores seguidos.",
+    "e": "10.40.0.0/22 va de 10.40.0.0 a 10.40.3.255, así que 10.40.3.200 es un puesto de oficina."
+   },
+   {
+    "q": "¿Cuál es la dirección de broadcast de la red de gestión?",
+    "a": ["10.40.8.127"],
+    "h": "Un /26 tiene 64 direcciones. Cuéntalas desde la .64.",
+    "e": "La red empieza en .64 y ocupa 64 direcciones: la última, .127, es el broadcast."
+   },
+   {
+    "q": "¿Qué IP entró por SSH sin ser de la red de gestión?",
+    "a": ["10.40.8.130"],
+    "h": "Compara cada origen permitido con el rango de gestión que acabas de calcular.",
+    "e": "Gestión va de .64 a .127. La .130 queda fuera y además no pertenece a ninguna red del plan."
+   },
+   {
+    "q": "¿Qué origen debe llevar la regla 14 para cumplir la norma?",
+    "o": ["10.40.8.64/26", "10.40.8.0/26", "10.40.8.128/26", "10.40.8.0/25"],
+    "a": ["10.40.8.64/26"],
+    "h": "Tiene que cubrir toda la red de gestión y nada más.",
+    "e": "10.40.8.0/26 y 10.40.8.128/26 son los bloques vecinos, y el /25 añade las 64 direcciones anteriores."
+   },
+   {
+    "q": "Además de corregir la regla, ¿qué haces con la conexión de las 16:05?",
+    "o": ["Nada: la regla la permitió, así que era una conexión autorizada", "Ampliar la red de gestión para que esa dirección quede dentro", "Averiguar qué equipo usaba esa IP y qué hizo en el servidor", "Bloquear toda la red 10.40.0.0/16 hasta saber de quién es el equipo"],
+    "a": ["Averiguar qué equipo usaba esa IP y qué hizo en el servidor"],
+    "h": "Una IP sin red asignada ha entrado en un servidor. ¿Lo sabes todo ya?",
+    "e": "Que la regla la dejase pasar solo prueba que la regla estaba mal. Bloquear todo el /16 pararía la empresa entera."
+   }
+  ]
+ },
+ "puente": "Ahora resuelve a mano las cinco redes: red, broadcast y rango, igual que has hecho con la de gestión."
+}

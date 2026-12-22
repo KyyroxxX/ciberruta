@@ -1,0 +1,5 @@
+{
+ "hilo": "Sabrás leer un registro de Seguridad de Windows y contar, evento a evento, cómo entró alguien y qué hizo después.",
+ "mira": "¿Dónde está el registro de Seguridad dentro del Visor de eventos y qué dato de cada línea te dice qué tipo de evento es?",
+ "puente": "Has seguido un ataque con los eventos 4625, 4624, 4720 y 4732. Ahora abre el registro de tu propio PC y encuentra un 4624 real."
+}

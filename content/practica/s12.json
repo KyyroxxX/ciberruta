@@ -1,0 +1,5 @@
+{
+ "hilo": "Escribirás un script que saca las IP de un log, las cuenta y las ordena para que la sospechosa quede arriba.",
+ "mira": "¿Qué pasos sigue para pasar de un log con miles de líneas a una lista de IP ordenada por número de apariciones?",
+ "puente": "En el caso has contado los fallos por IP de un auth.log. Ahora haz que lo cuente tu script con un log inventado por ti."
+}

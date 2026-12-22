@@ -1,0 +1,11 @@
+{
+ "lesson": "```flow\nRegistro -> ID -> Rango de tiempo -> Contar o listar\n```\n\n| Pieza | Qué hace |\n|---|---|\n| `LogName='Security'` | En qué registro buscas |\n| `Id=4624,4625` | Qué eventos; admite varios |\n| `StartTime` y `EndTime` | Desde y hasta cuándo |\n| `-MaxEvents 5` | Corta tras los 5 más recientes |\n| `Group-Object Id` | Cuenta cuántos hay de cada ID |\n\n- Abre PowerShell **como administrador**: sin permisos no podrás leer Security.\n- Los resultados salen del más nuevo al más antiguo. Para una cronología, ordena con `Sort-Object TimeCreated`.\n- Si no se encuentra ningún evento, el comando no ha fallado: nada cumple el filtro.\n- Guarda las horas en variables y reutilízalas en todas las consultas.\n\n```powershell\n# ¿Cuántas cuentas se crearon o borraron ayer?\n$ini = (Get-Date).Date.AddDays(-1)\n$fin = (Get-Date).Date\nGet-WinEvent -FilterHashtable @{\n  LogName='Security'; Id=4720,4726; StartTime=$ini; EndTime=$fin\n} | Group-Object Id | Select-Object Name, Count\n\nName Count\n---- -----\n4720     3\n4726     1\n```\n\n> [!warning] Error típico: concluir «no hubo nada» con una consulta recortada. Antes de afirmarlo, comprueba registro, ID, rango de horas y que ningún límite haya cortado la lista.",
+ "deep": [
+  "FilterHashtable filtra en el servicio de eventos antes de devolver nada. Traer todo y filtrar después con Where-Object da lo mismo, pero puede tardar muchísimo más.",
+  "La misma sintaxis lee archivos exportados: cambia LogName por Path con la ruta del .evtx. Así analizas la evidencia sin tocar el equipo original.",
+  "TimeCreated se muestra en la hora local del equipo donde ejecutas la consulta. En el XML del evento la hora está en UTC: no mezcles las dos en un informe.",
+  "Los campos concretos están en Properties, por posición, o en el XML con ToXml(). Las posiciones cambian según el ID, así que el XML es más fiable en scripts.",
+  "Get-EventLog es el comando antiguo: no lee registros como el de Sysmon y no existe en PowerShell 7. Usa Get-WinEvent."
+ ],
+ "nota": ""
+}

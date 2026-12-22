@@ -1,0 +1,20 @@
+{
+ "hilo": "Sacar IP, usuario y hora de un log con expresiones regulares y saber cuántas líneas se te escapan.",
+ "mira": "¿Cómo se define un grupo dentro de una expresión regular y cómo recuperas después solo lo que capturó?",
+ "caso": {
+  "t": "El recuento que se queda corto",
+  "intro": "En el turno anterior dijeron que 203.0.113.7 «solo había fallado un par de veces». Sospechas del script que usan para contar, así que lo sigues a mano con un trozo del log.",
+  "files": [
+   {"name": "fallos.py", "text": " 1  import re\n 2  from collections import Counter\n 3\n 4  PAT = re.compile(r\"Failed password for (?P<user>\\S+) from (?P<ip>\\S+) port\")\n 5  fallos = Counter()\n 6  sin_casar = 0\n 7\n 8  with open(\"auth.log\") as f:\n 9      for linea in f:\n10          m = PAT.search(linea)\n11          if m:\n12              fallos[m.group(\"ip\")] += 1\n13          else:\n14              sin_casar += 1\n15\n16  print(fallos.most_common(1), sin_casar)"},
+   {"name": "auth.log", "text": "May 12 03:14:01 srv01 sshd[811]: Failed password for root from 203.0.113.7 port 51234 ssh2\nMay 12 03:14:04 srv01 sshd[813]: Failed password for invalid user admin from 203.0.113.7 port 51240 ssh2\nMay 12 03:15:20 srv01 sshd[820]: Failed password for ana from 10.0.0.15 port 40022 ssh2\nMay 12 03:15:31 srv01 sshd[822]: Failed password for invalid user oracle from 203.0.113.7 port 51262 ssh2\nMay 12 03:15:40 srv01 sshd[820]: Accepted password for ana from 10.0.0.15 port 40022 ssh2\nMay 12 03:16:02 srv01 sshd[831]: Failed password for root from 203.0.113.7 port 51301 ssh2\nMay 12 03:17:01 srv01 CRON[900]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)\nMay 12 03:18:44 srv01 sshd[840]: Failed password for invalid user test from 198.51.100.23 port 33010 ssh2"}
+  ],
+  "q": [
+   {"q": "¿Cuántos fallos le cuenta el script a 203.0.113.7?", "a": ["2", "dos"], "h": "\\S+ no admite espacios. ¿En qué líneas hay una sola palabra entre «for» y «from»?", "e": "Solo casan las líneas de root. En realidad esa IP tiene cuatro fallos: el script ve la mitad."},
+   {"q": "¿Qué valor tiene sin_casar al terminar?", "a": ["5", "cinco"], "h": "Son ocho líneas. Resta las que casan, sean de la IP que sean.", "e": "Casan tres: dos de root y la de ana. Las otras cinco caen en el else, y tres de ellas son fallos de verdad."},
+   {"q": "¿Qué dos palabras del log hacen que el patrón no reconozca esos fallos?", "a": ["invalid user", "«invalid user»", "invalid, user", "invalid y user"], "h": "Compara la primera línea con la segunda.", "e": "sshd las añade cuando la cuenta no existe. Tras capturar «invalid», el patrón espera « from » y encuentra « user»."},
+   {"q": "¿Qué cambio en la línea 4 cuenta todos los fallos y deja en user solo el nombre?", "o": ["for invalid user (?P<user>\\S+) from", "for (?P<user>.*) from", "for (?P<user>\\S+ \\S+ \\S+) from", "for (?:invalid user )?(?P<user>\\S+) from"], "a": ["for (?:invalid user )?(?P<user>\\S+) from"], "h": "Ese texto unas veces está y otras no. ¿Qué símbolo hace que algo sea opcional?", "e": "(?:...)? agrupa sin capturar y lo vuelve opcional. Con .* contaría todos, pero user valdría «invalid user admin»."},
+   {"q": "Con el patrón corregido, sin_casar vale 2. ¿Qué haces con ese dato?", "o": ["Miro esas dos líneas y confirmo que no son fallos", "Quito el contador, porque el script ya funciona", "Cambio el patrón hasta que el valor llegue a cero", "Sumo las dos al total de fallos, por prudencia"], "a": ["Miro esas dos líneas y confirmo que no son fallos"], "h": "¿Cuáles son las dos que quedan?", "e": "Son un acceso correcto y una línea de cron: está bien que no casen. Pero solo lo sabes porque las has mirado."}
+  ]
+ },
+ "puente": "Ahora escribe tus patrones para tres formatos y haz que el script diga siempre cuántas líneas no ha entendido."
+}

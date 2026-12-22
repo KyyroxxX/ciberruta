@@ -1,0 +1,20 @@
+{
+ "hilo": "Convertir una técnica de ATT&CK en una hipótesis que tus propios datos puedan confirmar o refutar.",
+ "mira": "¿Cómo se pasa de una técnica de ATT&CK a una pregunta concreta que puedas buscar en tus logs?",
+ "caso": {
+  "t": "Cuatro ideas para el hunting del jueves",
+  "intro": "Coordinas el hunting del jueves en una empresa de 60 equipos. El equipo ha propuesto cuatro ideas y tienes que decidir cuáles se pueden cazar. De una ya hay un primer resultado.",
+  "files": [
+   {"name": "propuestas.txt", "text": "H1  Buscar cosas raras en PowerShell. Fuente: la que haya.\n\nH2  T1547.001, claves Run. Si alguien persiste, veré valores nuevos que apuntan a carpetas\n    de usuario. Fuente: Sysmon 13. Lo normal: los crea el despliegue corporativo.\n    La refuta: los valores de los últimos 30 días tienen todos origen conocido.\n\nH3  T1003.001, volcado de LSASS. Si ocurre, veré un proceso no habitual abriendo lsass.exe.\n    Fuente: Sysmon 10. Lo normal: el antivirus. La refuta: solo acceden procesos conocidos.\n\nH4  Mirar si la IP 203.0.113.50 de un boletín aparece en el proxy."},
+   {"name": "datos-disponibles.txt", "text": "FUENTE           EQUIPOS QUE ENVIAN  DESDE\nSysmon 1         60 de 60            2026-01-10\nSysmon 10         0 de 60            -\nSysmon 13        60 de 60            2026-01-10\nPowerShell 4104  60 de 60            2026-02-02\nProxy            60 de 60            2026-01-10\n\nPRIMER RESULTADO DE H2 (30 días, por proceso que escribe la clave)\nPROCESO                                       VALORES  EQUIPOS  APUNTA A\nC:\\Program Files\\Despliegue\\agente.exe        118      59       C:\\Program Files\\...\nC:\\Program Files\\Videollamada\\instala.exe      14      14       C:\\Program Files\\...\nC:\\Users\\r.vera\\AppData\\Local\\Temp\\inst.exe     1       1       C:\\Users\\r.vera\\AppData\\Roaming\\sync.exe"}
+  ],
+  "q": [
+   {"q": "¿Qué propuesta está bien escrita, pero hoy no se puede comprobar porque falta el dato?", "a": ["H3", "H-3"], "h": "Cruza la fuente que pide cada una con la tabla de fuentes.", "e": "Necesita Sysmon 10 y no lo envía ningún equipo. Una búsqueda sobre datos que no existen da falsa tranquilidad."},
+   {"q": "¿Qué propuesta solo comprueba un indicador conocido, sin buscar un comportamiento?", "a": ["H4", "H-4"], "h": "Una parte de un dato suelto que el atacante puede cambiar gratis.", "e": "Mirar una IP de un boletín es útil y rápido, pero es repasar una lista. El hunting parte de cómo actúa el atacante."},
+   {"q": "En el resultado de H2, ¿de qué usuario es el perfil que investigas primero?", "a": ["r.vera", "r vera"], "h": "Lo que aparece una sola vez, y desde una carpeta temporal.", "e": "Coincide con lo que decía la hipótesis: un valor único que apunta a una carpeta de usuario. Aún no es un veredicto."},
+   {"q": "¿Cómo reescribes H1 para que se pueda comprobar?", "o": ["Revisar todos los eventos de PowerShell de los 60 equipos", "Buscar comandos sospechosos en PowerShell durante más días", "T1059.001: comprobar que PowerShell está actualizado en los 60 equipos", "T1059.001: 4104 con descargas web; la refuta que todas sean de scripts conocidos"], "a": ["T1059.001: 4104 con descargas web; la refuta que todas sean de scripts conocidos"], "h": "Tiene que decir técnica, dato, qué esperas ver y qué la descartaría.", "e": "Es la única con señal concreta y condición de refutación. Las demás no dicen cuándo has terminado."},
+   {"q": "¿Qué escribes sobre H3 en el informe del jueves?", "o": ["Hueco de visibilidad: hay que activar Sysmon 10 y repetirla", "Refutada: no aparece ningún acceso extraño a lsass.exe", "Confirmada: que falten los eventos indica que alguien los ha manipulado", "Descartada: la técnica no afecta a esta empresa"], "a": ["Hueco de visibilidad: hay que activar Sysmon 10 y repetirla"], "h": "No has visto nada porque no podías verlo.", "e": "Ni confirma ni refuta. Documentar el hueco es un resultado válido y dice qué hay que hacer después."}
+  ]
+ },
+ "puente": "Ahora escribe tus cinco hipótesis y pásales este filtro: técnica, dato que existe, qué es lo normal y qué las refuta."
+}

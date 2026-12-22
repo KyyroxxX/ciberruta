@@ -1,0 +1,53 @@
+{
+ "hilo": "Elegir indicadores que ayuden a dirección a decidir y comprobar que el porcentaje sale de un total fiable.",
+ "mira": "¿Qué diferencia hay entre un KPI y un KRI en el ejemplo de los parches? Apunta cuál mide el trabajo hecho y cuál avisa del riesgo.",
+ "caso": {
+  "t": "Un cuadro muy verde",
+  "intro": "Preparas el cuadro mensual de seguridad de Aceites Montoro del Valle. El borrador trae tres verdes y tu responsable no se los cree. Compruébalo con los datos de origen.",
+  "files": [
+   {
+    "name": "cuadro-abril-2026-borrador.txt",
+    "text": "ID   Indicador                                      Objetivo   Abril      Estado\nI-1  Equipos con EDR activo sobre el inventario     >= 98 %    96 %       ÁMBAR\nI-2  Vulnerabilidades críticas corregidas en plazo  >= 95 %    96 %       VERDE\nI-3  Cuentas de administración sin MFA              0 %        11 %       ROJO\nI-4  Correos bloqueados por el filtro               -          412.380    VERDE\nI-5  Restauraciones de prueba correctas             100 %      4 de 4     VERDE"
+   },
+   {
+    "name": "datos-de-origen.txt",
+    "text": "EDR           192 equipos con agente activo (consola del EDR)\nInventario    200 equipos (hoja de cálculo, última revisión en noviembre de 2025)\nDirectorio    240 equipos con inicio de sesión en abril de 2026\n\nVulnerabilidades críticas con vencimiento en abril: 24\n  Corregidas dentro de plazo:     18\n  Corregidas fuera de plazo:       1\n  Abiertas y vencidas:             5   (las 5 en el ERP: no hay ventana de parada aprobada)\n\nCuentas de administración: 18 · Sin MFA: 2"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué indicador solo cuenta actividad y no ayuda a decidir nada? (id)",
+    "a": ["I-4", "I4", "I 4", "I-04"],
+    "h": "Busca el que no tiene objetivo.",
+    "e": "Más correos bloqueados puede significar más ataques o mejor filtro. No dice si el riesgo sube o baja."
+   },
+   {
+    "q": "¿Qué indicador es un KRI: avisa de una exposición antes de que haya daño? (id)",
+    "o": ["I-2", "I-3", "I-4", "I-5"],
+    "a": ["I-3"],
+    "h": "Los otros miden si un trabajo se hizo, cuánto se hizo o si un control salió bien.",
+    "e": "Una cuenta de administración sin MFA es una puerta abierta, aunque nadie la haya usado todavía."
+   },
+   {
+    "q": "¿Cuál es el porcentaje real de I-2 en abril?",
+    "a": ["75", "75 %", "75%", "75 por ciento"],
+    "h": "Divide las corregidas dentro de plazo entre todas las que vencían.",
+    "e": "18 de 24 es el 75 %. El borrador decía 96 % y ocultaba cinco críticas vencidas."
+   },
+   {
+    "q": "Si usas como total los equipos que han iniciado sesión, ¿qué porcentaje tiene EDR?",
+    "a": ["80", "80 %", "80%", "80 por ciento"],
+    "h": "El numerador es el mismo; cambia el total.",
+    "e": "192 de 240 es el 80 %. El inventario no se revisaba desde noviembre y le faltan equipos."
+   },
+   {
+    "q": "El cuadro debe terminar con una petición a dirección. ¿Cuál se apoya mejor en estos datos?",
+    "o": ["Comprar otro filtro de correo, porque bloquea más de 400.000 mensajes", "Felicitar al equipo, porque cuatro restauraciones han salido bien", "Cambiar el objetivo de I-2 al 75 % para que el cuadro refleje la realidad", "Aprobar una ventana de parada semanal para parchear el ERP"],
+    "a": ["Aprobar una ventana de parada semanal para parchear el ERP"],
+    "h": "¿Dónde están las cinco críticas vencidas y qué las bloquea?",
+    "e": "Las cinco están en el ERP y falta una decisión que solo puede tomar negocio. Un buen cuadro acaba justo ahí."
+   }
+  ]
+ },
+ "puente": "Has corregido un cuadro ajeno. Ahora define tus seis indicadores con numerador, denominador y fuente, y termina la página con una decisión."
+}

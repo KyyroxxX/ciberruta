@@ -1,0 +1,5 @@
+{
+ "hilo": "Sabrás calcular MTTD y MTTR con incidentes reales y decir cuáles incumplen el SLA de su severidad.",
+ "mira": "¿Desde qué momento y hasta cuál se cuenta el MTTD? ¿Y el MTTR? En el caso los calcularás con las horas de cada incidente.",
+ "puente": "Has sacado las métricas de una tabla ajena. Ahora monta la tuya con 8 incidentes, añade la mediana y decide qué cambiarías con esos datos."
+}

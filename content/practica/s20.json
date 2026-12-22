@@ -1,0 +1,5 @@
+{
+ "hilo": "Sabrás leer las cabeceras y el enlace de un correo para decir de dónde viene y a dónde quiere llevarte.",
+ "mira": "¿En qué cabecera ves el resultado de SPF, DKIM y DMARC, y cómo compruebas a qué dominio lleva de verdad un enlace?",
+ "puente": "Has leído Received, SPF, Reply-To y el enlace real de un correo. Ahora haz el mismo recorrido con un ejemplo público y comprueba su enlace sin abrirlo."
+}

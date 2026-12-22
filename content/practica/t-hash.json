@@ -1,0 +1,69 @@
+{
+ "hilo": "Sabrás usar un hash para seguir un archivo por la red y decir qué demuestra, y qué no, un hash o una firma.",
+ "mira": "¿Qué le pasa al hash en el ejemplo del vídeo cuando cambia un solo carácter del texto de entrada?",
+ "caso": {
+  "t": "El mismo archivo con otro nombre",
+  "intro": "Ayer se confirmó malware en PC-01, un archivo llamado factura.exe. Has pedido los hashes de archivos parecidos en el resto de equipos y tienes la lista de bloqueo que alguien preparó con prisas.",
+  "files": [
+   {
+    "name": "inventario.txt",
+    "text": "PC-01  C:\\Users\\Public\\factura.exe\n  SHA-256: cbd688d65b0a1e3b5bc3b385fb6ed50a1ee534e8e28b5611353fa1f821471f50\n  imphash: 2623db08d91be6243cc929d028ebefa2   Firma: no   VirusTotal: 48 de 70\nPC-07  C:\\Users\\r.gil\\Pictures\\playa.scr\n  SHA-256: cbd688d65b0a1e3b5bc3b385fb6ed50a1ee534e8e28b5611353fa1f821471f50\n  imphash: 2623db08d91be6243cc929d028ebefa2   Firma: no   VirusTotal: 48 de 70\nPC-09  C:\\Users\\Public\\pedido.exe\n  SHA-256: 5fae82099d985a47d1673dfffe709c3d342baa78cd20faae745191fa9e033346\n  imphash: 2623db08d91be6243cc929d028ebefa2   Firma: no   VirusTotal: no encontrado\nPC-12  C:\\Program Files\\Lector\\lector.exe\n  SHA-256: e583fc13971e0e2fc4cfc48cc215e9eeee7dad988ca3a7a14861c537e1dc295e\n  imphash: b82ebdaa32ee0db8af366484f6d66a39   Firma: válida (Lector Ejemplo S. L.)   VirusTotal: 0 de 70\nPC-15  C:\\Users\\a.cruz\\Downloads\\manual.tmp\n  SHA-256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n  imphash: -   Firma: no   VirusTotal: 0 de 70"
+   },
+   {
+    "name": "lista-de-bloqueo.txt",
+    "text": "cbd688d65b0a1e3b5bc3b385fb6ed50a1ee534e8e28b5611353fa1f821471f50\ne3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué otro equipo tiene exactamente el mismo archivo que PC-01?",
+    "a": ["PC-07"],
+    "h": "Olvida los nombres y las carpetas. Compara los SHA-256.",
+    "e": "playa.scr y factura.exe tienen el mismo SHA-256: es el mismo contenido con otro nombre. El hash no depende ni del nombre ni de la ruta."
+   },
+   {
+    "q": "¿Qué equipo tiene, probablemente, una variante del mismo malware?",
+    "a": ["PC-09"],
+    "h": "El SHA-256 cambia, pero hay otra huella que resume las funciones que importa el programa.",
+    "e": "pedido.exe tiene otro SHA-256, pero el mismo imphash y la misma carpeta. Basta recompilar o tocar un byte para cambiar el hash exacto."
+   },
+   {
+    "q": "¿Qué problema tiene el segundo hash de la lista de bloqueo?",
+    "o": [
+     "Es un MD5 y la herramienta solo admite SHA-256",
+     "Pertenece a un programa firmado y no se puede bloquear",
+     "Es el de un archivo vacío y saltará en muchos equipos",
+     "Está repetido y anula el primero de la lista"
+    ],
+    "a": ["Es el de un archivo vacío y saltará en muchos equipos"],
+    "h": "Empieza por e3b0c442. En la lección has visto de qué archivo sale.",
+    "e": "Es el SHA-256 de cero bytes. Alguien calculó el hash de una descarga fallida, como manual.tmp. Hay que quitarlo."
+   },
+   {
+    "q": "pedido.exe no está en VirusTotal. ¿Qué haces con PC-09?",
+    "o": [
+     "Lo descarto: si fuera malware, algún motor lo tendría",
+     "Lo trato como sospechoso y lo investigo ya",
+     "Espero a que alguien suba ese archivo a VirusTotal",
+     "Lo descarto: su SHA-256 no está en la lista de bloqueo"
+    ],
+    "a": ["Lo trato como sospechoso y lo investigo ya"],
+    "h": "«No encontrado» no es lo mismo que «0 detecciones», y ninguno de los dos significa «limpio».",
+    "e": "Solo quiere decir que nadie ha subido ese contenido exacto. Con el mismo imphash que un malware confirmado, hay que mirarlo."
+   },
+   {
+    "q": "¿Qué demuestra la firma válida de lector.exe?",
+    "o": [
+     "Quién lo firmó y que no ha cambiado desde entonces",
+     "Que el programa no contiene código malicioso",
+     "Que VirusTotal lo ha revisado y aprobado",
+     "Que se instaló con permiso del administrador"
+    ],
+    "a": ["Quién lo firmó y que no ha cambiado desde entonces"],
+    "h": "Una firma habla del autor y del contenido, no de las intenciones.",
+    "e": "Es una buena señal, no una garantía: hay certificados robados y programas firmados que cargan una DLL maliciosa de su carpeta."
+   }
+  ]
+ },
+ "puente": "Has seguido un archivo por su hash. Ahora calcula los tuyos en Windows y en Linux, cambia una letra y cuenta cuántos caracteres son distintos."
+}

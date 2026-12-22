@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás decidir si bloqueas, vigilas o descartas un indicador, y con quién puedes compartirlo según su TLP.",
+ "mira": "¿Qué tiene que acompañar a un dato suelto, como una IP, para que sea inteligencia y puedas decidir con él?",
+ "caso": {
+  "t": "Tres indicadores y un aviso",
+  "intro": "Eres analista en una empresa de seguros. Tu responsable te pasa tres indicadores para bloquear hoy y un aviso que acaba de llegar del centro de alertas del sector. Antes de bloquear, revisas qué sabes de cada uno.",
+  "files": [
+   {"name": "ficha-indicadores.txt", "text": "[A] 203.0.113.77\n  Reputación:  confianza de abuso 92 %, 148 reportes, el último hace 3 horas\n  Red:         servidor virtual de alquiler\n  En casa:     37 fallos de SSH contra bastion01 esta mañana, 0 accesos correctos\n\n[B] 198.51.100.10\n  Reputación:  confianza de abuso 18 %, 6 reportes, el último hace 11 meses\n  Red:         red de distribución compartida por miles de webs\n  En casa:     la usa cada día el portal de nóminas de la empresa\n\n[C] seguros-clientes.example\n  Reputación:  0 de 90 motores lo detectan\n  Registro:    dominio creado ayer\n  En casa:     aparece como enlace en 2 correos recibidos hoy"},
+   {"name": "aviso-del-sector.txt", "text": "TLP:AMBER+STRICT\nCampaña activa contra aseguradoras. Correos que imitan el portal de clientes.\nFiabilidad de la fuente y del dato: B2.\nSe adjuntan 12 dominios relacionados."}
+  ],
+  "q": [
+   {"q": "¿Qué indicador tiene reportes recientes y además actividad hostil en vuestros registros? Escribe la letra.", "a": ["A", "203.0.113.77", "[A]"], "h": "Compara la fecha del último reporte y la línea «En casa» de los tres.", "e": "A: lo dicen fuentes externas y lo confirman 37 fallos de SSH propios. La coincidencia de las dos cosas da confianza."},
+   {"q": "¿Qué indicador cortaría un servicio legítimo si lo bloqueas? Escribe la letra.", "a": ["B", "198.51.100.10", "[B]"], "h": "Mira quién usa cada dirección dentro de la empresa.", "e": "B es una IP compartida y por ella pasa el portal de nóminas. Sus reportes son pocos y tienen casi un año."},
+   {"q": "¿Qué te dice el «0 de 90» del indicador C?", "o": ["Que es seguro: 90 motores lo han dado por bueno", "Que los motores no pueden analizar dominios nuevos", "Que nadie lo ha marcado todavía; aún no tiene historial", "Que ya fue malicioso, pero lo han retirado de las listas"], "a": ["Que nadie lo ha marcado todavía; aún no tiene historial"], "h": "Fíjate en cuándo se creó el dominio.", "e": "Un dominio de ayer no tiene reputación, ni buena ni mala. Con esa edad y ese nombre, merece vigilancia y no confianza."},
+   {"q": "La empresa que os hace las copias de seguridad te pide los 12 dominios del aviso. ¿Se los envías?", "o": ["No: ese TLP solo permite usarlo dentro de tu organización", "Sí: ese TLP permite pasarlo a clientes y proveedores", "Sí: los dominios no son datos personales y no hay problema", "No: ese TLP prohíbe enseñarlo incluso a tus compañeros"], "a": ["No: ese TLP solo permite usarlo dentro de tu organización"], "h": "Hay dos etiquetas AMBER. La palabra que va detrás del signo + cambia el alcance.", "e": "AMBER+STRICT se queda en tu organización. Si el proveedor lo necesita, se pide permiso a quien envió el aviso."},
+   {"q": "¿Qué decides con el indicador A?", "o": ["Bloquearlo para siempre, porque tiene 148 reportes", "Bloquearlo 30 días, anotar el motivo y revisarlo después", "No hacer nada, porque no ha conseguido entrar todavía", "Bloquear toda la red del proveedor que alquila el servidor"], "a": ["Bloquearlo 30 días, anotar el motivo y revisarlo después"], "h": "Piensa en lo que tarda un servidor de alquiler en cambiar de cliente.", "e": "Hoy es hostil, pero dentro de un tiempo esa IP puede ser de otra persona. Una IP como indicador caduca pronto."}
+  ]
+ },
+ "puente": "Ahora evalúa tú tres fuentes públicas con criterios propios y ponle fiabilidad, vigencia y TLP a tus propios indicadores."
+}

@@ -1,0 +1,20 @@
+{
+ "hilo": "Escribir un riesgo con causa, evento y consecuencia, sin confundir amenaza, vulnerabilidad e impacto.",
+ "mira": "¿En qué se diferencian amenaza, vulnerabilidad e impacto? En el caso tendrás que separarlos en un registro mal escrito.",
+ "caso": {
+  "t": "Cinco riesgos y solo dos bien escritos",
+  "intro": "Entras a ayudar con los riesgos de Conservas Albora, una empresa inventada. El comité quiere decidir mañana con este borrador. Revísalo con la plantilla: debido a una causa, puede ocurrir un evento, lo que provocaría una consecuencia.",
+  "files": [
+   {"name": "registro-borrador.txt", "text": "REGISTRO DE RIESGOS · Conservas Albora · borrador de mayo de 2026\n\nR-01  Debido a que la tienda online lleva dos años sin actualizar, un atacante\n      puede cambiar los precios, lo que provocaría ventas a pérdida.\nR-02  Ransomware.\nR-03  No hay ninguna copia del ERP que se haya probado.\nR-04  Debido a que las cámaras frigoríficas dependen de una sola línea eléctrica,\n      un corte de suministro puede pararlas, lo que echaría a perder el producto\n      de una semana.\nR-05  Debido a que los portátiles de ventas no van cifrados, alguien puede robar\n      uno y copiar la lista de clientes."},
+   {"name": "notas-de-entrevistas.txt", "text": "Administración: «Sin el ERP no se factura. Cada día parado son unos 18.000 €.»\nSistemas:       «Al ERP se entra desde casa solo con usuario y contraseña.»\nCompras:        «El proveedor del ERP sube la tarifa en julio.»\nVentas:         «Los portátiles se renuevan el año que viene.»"}
+  ],
+  "q": [
+   {"q": "¿Qué fila solo nombra una amenaza? (id)", "a": ["R-02", "R02", "R 02", "R-2", "R2"], "h": "Busca la que no dice qué activo afecta, por qué puede pasar ni qué daño haría.", "e": "«Ransomware» es lo que puede hacer daño. Sin causa no sabes qué control poner y sin consecuencia no sabes si importa."},
+   {"q": "¿Qué fila solo cuenta la falta de un control? (id)", "a": ["R-03", "R03", "R 03", "R-3", "R3"], "h": "Es una debilidad, pero no dice qué puede ocurrir.", "e": "No tener copias probadas es la causa. Faltan el evento, por ejemplo perder los datos del ERP, y lo que costaría."},
+   {"q": "¿A qué fila le falta solo la consecuencia? (id)", "a": ["R-05", "R05", "R 05", "R-5", "R5"], "h": "Tiene un «debido a» y un «puede», pero no un «lo que provocaría».", "e": "Dice por qué y qué ocurre, pero no el daño al negocio: una sanción, clientes perdidos… Sin eso no se puede priorizar."},
+   {"q": "En R-04, ¿cuál es la vulnerabilidad?", "o": ["El corte de suministro eléctrico", "La pérdida del producto de una semana", "Las cámaras frigoríficas", "La dependencia de una sola línea eléctrica"], "a": ["La dependencia de una sola línea eléctrica"], "h": "La vulnerabilidad es la debilidad propia que se puede arreglar.", "e": "El corte es la amenaza, las cámaras son el activo y el producto perdido es el impacto. Lo que puedes corregir es depender de una sola línea."},
+   {"q": "Con las entrevistas delante, ¿cómo reescribes R-02?", "o": ["Debido a que al ERP se entra solo con contraseña, un atacante puede cifrarlo, lo que pararía la facturación", "Debido a que existe el ransomware, el ERP puede quedarse sin segundo factor, lo que sería un riesgo muy alto", "Un atacante puede cifrar el ERP con ransomware y pedir a la empresa un rescate de unos 18.000 € al día", "Debido a que el proveedor sube la tarifa, el ERP puede quedar parado, lo que costaría 18.000 € al día"], "a": ["Debido a que al ERP se entra solo con contraseña, un atacante puede cifrarlo, lo que pararía la facturación"], "h": "Comprueba que la causa sea una debilidad real, el evento sea el ataque y la consecuencia sea un daño al negocio.", "e": "La causa señala el control que falta (un segundo factor) y la consecuencia dice a quién le importa (administración). Las otras confunden las piezas, se saltan la causa o usan un dato que no viene al caso."}
+  ]
+ },
+ "puente": "Has separado las piezas de un registro ajeno. Ahora escribe tus diez riesgos con la plantilla y puntúa cada uno antes y después de los controles."
+}

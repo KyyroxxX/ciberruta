@@ -1,0 +1,53 @@
+{
+ "hilo": "Decidir si una empresa entra en NIS2 por sector y tamaño, y qué le exige si está dentro.",
+ "mira": "¿Qué dos cosas se miran para saber si NIS2 obliga a una empresa? Apúntalas: las aplicarás a cinco casos.",
+ "caso": {
+  "t": "Cinco clientes preguntan lo mismo",
+  "intro": "Trabajas en una consultora y cinco clientes quieren saber si NIS2 les afecta. Te piden una primera criba con los anexos de la directiva. Después la confirmará la asesoría jurídica con la norma nacional.",
+  "files": [
+   {
+    "name": "clientes.txt",
+    "text": "ID   Empresa             Actividad                                     Personas  Volumen de negocio\nE-1  Aguas del Tormal    Suministro de agua potable                    320       70 M€\nE-2  Quesos Valdoro      Producción industrial de alimentos            120       28 M€\nE-3  Peluquerías Nela    Cadena de peluquerías                         90        12 M€\nE-4  SoftClínica         Desarrolla un programa que usan hospitales    18        1,5 M€\nE-5  Residuos Lomar      Recogida y gestión de residuos                60        14 M€\n\nCriba usada (regla general de la directiva, sin excepciones)\nAnexo I:   energía, transporte, banca, sanidad, agua potable, infraestructura digital...\nAnexo II:  postal, residuos, química, alimentación, fabricación, investigación...\nTamaño:    pequeña, menos de 50 personas · mediana, de 50 a 249 · grande, 250 o más\nEntra:     sector de un anexo + tamaño mediano o grande\nEsencial:  gran empresa del Anexo I. El resto de las que entran, importante"
+   },
+   {
+    "name": "correo-aguas-del-tormal.txt",
+    "text": "De: Dirección general, Aguas del Tormal\nHemos tenido un incidente significativo. Lo supimos el 12 de mayo a las 08:00.\nEntendemos que de NIS2 se encarga el jefe de informática. Nosotros no\nnecesitamos aprobar nada ni hacer ningún curso, ¿verdad?"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué empresa sería, probablemente, entidad esencial? (id)",
+    "a": ["E-1", "E1", "E 1", "E-01"],
+    "h": "Busca un sector del Anexo I con tamaño grande.",
+    "e": "Agua potable está en el Anexo I y la empresa supera las 250 personas."
+   },
+   {
+    "q": "¿Cuántas de las cinco entran en el ámbito según esta criba?",
+    "a": ["3", "tres"],
+    "h": "Cada empresa tiene que cumplir las dos condiciones: sector y tamaño.",
+    "e": "E-1, E-2 y E-5. E-3 tiene tamaño, pero su sector no está; E-4 es pequeña."
+   },
+   {
+    "q": "¿Hasta cuándo tiene Aguas del Tormal para enviar la alerta temprana? (AAAA-MM-DD HH:MM)",
+    "a": ["2026-05-13 08:00", "13/05/2026 08:00", "13-05-2026 08:00", "13 de mayo a las 08:00", "13 de mayo a las 8:00", "2026-05-13 8:00", "13 de mayo 08:00", "2026-05-13, 08:00", "2026-05-13 a las 08:00", "13/05/2026 8:00"],
+    "h": "La alerta temprana es la primera de las tres entregas y la más rápida.",
+    "e": "Son 24 horas desde que se conoce. Luego vienen la notificación a las 72 horas y el informe final al mes."
+   },
+   {
+    "q": "¿Qué le contestas a la dirección de Aguas del Tormal?",
+    "o": ["Cierto: basta con nombrar a un responsable técnico", "Cierto, siempre que el jefe de informática haga el curso por ellos", "No: dirección aprueba las medidas, las supervisa y se forma", "No: dirección tiene que gestionar ella misma los incidentes"],
+    "a": ["No: dirección aprueba las medidas, las supervisa y se forma"],
+    "h": "Recuerda qué dice el artículo 20 en la ficha de la lección.",
+    "e": "El trabajo técnico se puede delegar. La responsabilidad de aprobar, supervisar y formarse, no."
+   },
+   {
+    "q": "¿Qué le dices a SoftClínica?",
+    "o": ["Que queda fuera por tamaño, pero sus hospitales le exigirán medidas por contrato", "Que queda fuera por tamaño y que NIS2 no le va a llegar por ninguna otra vía", "Que entra como esencial, porque sus clientes son hospitales", "Que entra como importante, porque todo el que desarrolla software está en el Anexo II"],
+    "a": ["Que queda fuera por tamaño, pero sus hospitales le exigirán medidas por contrato"],
+    "h": "Mira a quién vende y qué se le pide a ese cliente.",
+    "e": "Las entidades obligadas tienen que cuidar su cadena de suministro. El requisito llega al proveedor en forma de cláusula."
+   }
+  ]
+ },
+ "puente": "Has cribado cinco empresas con una tabla resumida. Ahora inventa otras cinco, con un caso dudoso, y decide con los anexos de verdad delante."
+}

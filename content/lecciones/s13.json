@@ -1,0 +1,11 @@
+{
+ "lesson": "```flow\nInstalar -> Abrir localhost:8000 -> Add Data -> Source type e índice -> Buscar\n```\n\n| Palabra | Qué es |\n|---|---|\n| Índice | El «cajón» donde se guardan los datos |\n| Evento | Una entrada del log, con su hora |\n| Campo | Un dato con nombre dentro del evento |\n| Source type | Qué formato tiene; decide cómo se separa |\n| Host / source | De qué equipo y de qué archivo viene |\n\n- Los campos aparecen a la izquierda de los resultados; al pulsar uno ves sus valores y cuántas veces sale.\n- Crea un índice propio para practicar y apúntalo: lo necesitarás en cada búsqueda.\n\n```text\nLog subido (source type access_combined, índice pruebas):\n192.0.2.14 - - [12/May/2026:11:20:03 +0200] \"GET /menu HTTP/1.1\" 200 812 \"-\" \"Mozilla/5.0\"\n\nBúsqueda:   index=pruebas sourcetype=access_combined\nRango:      Todo el tiempo\nCampos:     clientip=192.0.2.14  method=GET  uri=/menu  status=200  bytes=812\nComprueba:  líneas del archivo = eventos encontrados\n```\n\n> [!warning] Error típico: buscar con el rango por defecto. Si el log es de hace meses, no saldrá en las últimas 24 horas: pon «Todo el tiempo» y revisa el índice.",
+ "deep": [
+  "La instalación empieza con una licencia de prueba de 60 días. Después puedes pasar a la gratuita, limitada a 500 MB nuevos al día y sin alertas: haz el paso de alertas antes.",
+  "El source type actúa al indexar: decide dónde acaba cada evento y qué hora lleva. Si te equivocas, hay que borrar y volver a subir; los campos, en cambio, se extraen al buscar.",
+  "Compara siempre el número de líneas con el de eventos. Si no coincide, suele haber eventos de varias líneas partidos o líneas pegadas.",
+  "Revisa _time en el primer evento. Una zona horaria mal interpretada desplaza todo y rompe cualquier correlación con otras fuentes.",
+  "En producción no se suben archivos a mano: un Universal Forwarder en cada equipo envía los logs de forma continua, por defecto al puerto 9997."
+ ],
+ "nota": "El vídeo se centra en instalar Splunk; qué es índice, evento y campo, y cómo comprobar la subida, está en la lección."
+}

@@ -1,0 +1,11 @@
+{
+ "lesson": "```flow\nRegla salta -> Cambias una cosa -> Deja de saltar -> Explicas por qué -> Mejoras -> Anotas el límite\n```\n\n| La regla mira… | Se esquiva… | Mejora posible |\n|---|---|---|\n| Cantidad en poco tiempo | Yendo despacio | Ventana más larga |\n| Una cuenta concreta | Repartiendo entre cuentas | Contar cuentas distintas |\n| Una IP | Cambiando de IP | Agrupar por otro campo |\n| Un nombre de archivo | Renombrándolo | Mirar comportamiento o padre |\n| Un texto exacto | Escribiéndolo de otra forma | Añadir variantes |\n\n- Cambia **una sola cosa** por intento o no sabrás cuál funcionó.\n- Prueba cada versión con el ataque **y** con actividad normal.\n\n```text\nRegla R-7 v1: salta si se ejecuta «escaner.exe»\nIntento 2:    mismo programa, llamado «notas.exe»  -> no salta\nPor qué:      la regla mira el nombre, y el nombre lo elige el atacante\nR-7 v2:       un proceso contacta con 20 o más equipos en 5 minutos\nNormal:       el inventario también lo hace -> excluir equipo y cuenta\nLímite:       un escaneo a 1 equipo por minuto seguiría sin verse\n```\n\n> [!warning] Error típico: bajar el umbral hasta que salte con todo. Detecta el ataque, pero también a cualquiera que se equivoque: mide el ruido antes de quedártela.",
+ "deep": [
+  "Ninguna regla lo cubre todo. Se busca que esquivar una obligue a tropezar con otra: es la defensa en profundidad aplicada a las detecciones.",
+  "dc() en SPL cuenta valores distintos y es la base de las reglas contra el password spraying: muchas cuentas, pocos intentos por cuenta.",
+  "Las ventanas largas cuestan más: consumen recursos y avisan tarde. Combina una corta para ráfagas y otra larga, menos frecuente, para lo lento.",
+  "Al publicar, enseña el proceso: versión 1, por qué falló, versión 2 y qué queda fuera. Reconocer el límite convence más que afirmar que detectas todo.",
+  "Antes de publicar, revisa capturas y logs: rutas con tu nombre, IP pública, claves de API y nombre del equipo."
+ ],
+ "nota": "El vídeo es muy corto y cuenta la idea; cómo cambiar una variable, mejorar la regla y anotar su límite está en la lección."
+}

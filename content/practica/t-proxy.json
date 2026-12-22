@@ -1,0 +1,48 @@
+{
+ "hilo": "Reconstruirás con el log del proxy qué hizo un usuario antes y después de una descarga sospechosa.",
+ "mira": "Si toda la navegación de la oficina pasa por un proxy, ¿qué puede anotar de cada visita y qué puede bloquear?",
+ "caso": {
+  "t": "El presupuesto que nadie pidió",
+  "intro": "El antivirus de Olivo, una empresa inventada, avisa de un archivo raro en una descarga de esta mañana. No dice de quién es ni de dónde salió. Tienes el log del proxy, en formato de Squid y sin inspección de HTTPS.",
+  "files": [
+   {
+    "name": "access.log",
+    "text": "1778569200.114    120 10.20.4.31 TCP_MISS/200   15210 GET http://intranet.olivo.example/ mrivas HIER_DIRECT/10.20.0.40 text/html\n1778569214.530    210 10.20.4.55 TCP_MISS/200   22110 GET http://noticias-sur.example/ lcano HIER_DIRECT/198.51.100.12 text/html\n1778569260.902    188 10.20.4.87 TCP_MISS/200   18044 GET http://correo.olivo.example/bandeja bsoler HIER_DIRECT/10.20.0.41 text/html\n1778569271.377     95 10.20.4.87 TCP_MISS/302     398 GET http://ir.enlace-corto.example/p7Kq bsoler HIER_DIRECT/203.0.113.12 text/html\n1778569271.980    340 10.20.4.87 TCP_MISS/200    8841 GET http://presupuestos-web.example/ver?id=88 bsoler HIER_DIRECT/203.0.113.45 text/html\n1778569279.415   1204 10.20.4.87 TCP_MISS/200 1840233 GET http://presupuestos-web.example/presupuesto_88.iso bsoler HIER_DIRECT/203.0.113.45 application/octet-stream\n1778569301.006    150 10.20.4.31 TCP_MISS/200    9120 GET http://intranet.olivo.example/turnos mrivas HIER_DIRECT/10.20.0.40 text/html\n1778569330.771  30211 10.20.4.55 TCP_TUNNEL/200 48210 CONNECT banca.olivar.example:443 lcano HIER_DIRECT/198.51.100.30 -\n1778569398.660  90044 10.20.4.87 TCP_TUNNEL/200  6120 CONNECT 203.0.113.77:443 bsoler HIER_DIRECT/203.0.113.77 -\n1778569420.118     90 10.20.4.31 TCP_MISS/302     398 GET http://ir.enlace-corto.example/p7Kq mrivas HIER_DIRECT/203.0.113.12 text/html\n1778569420.540      4 10.20.4.31 TCP_DENIED/403  3900 GET http://presupuestos-web.example/ver?id=91 mrivas HIER_NONE/- text/html\n1778569455.209    175 10.20.4.55 TCP_MISS/200   20118 GET http://noticias-sur.example/deportes lcano HIER_DIRECT/198.51.100.12 text/html"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué usuario descargó el archivo?",
+    "a": ["bsoler"],
+    "h": "Busca un tipo de contenido que no sea una página web y un tamaño grande.",
+    "e": "bsoler bajó presupuesto_88.iso, de 1,8 MB, con tipo application/octet-stream."
+   },
+   {
+    "q": "¿Desde qué dominio lo redirigieron a la página del presupuesto?",
+    "a": ["ir.enlace-corto.example", "enlace-corto.example", "http://ir.enlace-corto.example/p7Kq", "ir.enlace-corto.example/p7Kq"],
+    "h": "Una redirección lleva un código que empieza por 3. Mira justo antes de la descarga.",
+    "e": "El 302 del acortador lo manda a la página falsa. Antes estaba en el correo, así que el enlace pudo llegar por ahí."
+   },
+   {
+    "q": "Tras la descarga, ¿a qué IP se conecta directamente ese equipo, sin nombre de dominio?",
+    "a": ["203.0.113.77", "203.0.113.77:443"],
+    "h": "Busca un CONNECT del mismo usuario.",
+    "e": "Medio minuto después abre un túnel a una IP pelada que dura minuto y medio: Squid lo anota al cerrarse y el segundo número es la duración en milisegundos. En navegación normal lo habitual es ver un dominio."
+   },
+   {
+    "q": "¿Qué otro usuario pinchó el mismo enlace, aunque el proxy lo frenó?",
+    "a": ["mrivas"],
+    "h": "Busca otra petición al acortador y un DENIED detrás.",
+    "e": "mrivas también hizo clic. Está bloqueado, pero hay que avisarle y buscar quién más recibió el correo."
+   },
+   {
+    "q": "¿Puedes afirmar que el archivo se ejecutó?",
+    "o": ["Sí: la conexión posterior a la IP solo la puede hacer ese archivo", "No: el proxy bloqueó la descarga antes de que terminase", "Sí: el código 200 indica que el archivo se abrió sin errores", "No: es probable, pero hay que confirmarlo en el propio equipo"],
+    "a": ["No: es probable, pero hay que confirmarlo en el propio equipo"],
+    "h": "El proxy ve lo que viaja por la red. ¿Ve lo que pasa dentro del ordenador?",
+    "e": "El proxy prueba la descarga y la conexión. Para saber qué programa la hizo necesitas Sysmon o el EDR."
+   }
+  ]
+ },
+ "puente": "Ahora esconde unas líneas como estas entre 500 normales, encuéntralas con grep y escribe el triage completo."
+}

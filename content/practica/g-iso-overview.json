@@ -1,0 +1,47 @@
+{
+ "hilo": "Relacionar cada documento de un SGSI con su cláusula y ver si el sistema funciona o solo está escrito.",
+ "mira": "¿Qué fases tiene el ciclo de un SGSI y en cuál se comprueba que funciona? La usarás para juzgar el dossier del caso.",
+ "caso": {
+  "t": "Mucha tecnología y poco sistema",
+  "intro": "Imprenta Solana, de 45 personas, quiere certificarse en ISO 27001. Te pasan el índice de su documentación y un correo del director. Tienes que decirles si están listos.",
+  "files": [
+   {
+    "name": "indice-sgsi.txt",
+    "text": "ID    Documento o registro              Fecha        Observaciones\nD-01  Alcance y partes interesadas      2025-11-10   Sede única y servicio de impresión\nD-02  Política de seguridad y roles     2025-11-24   Firmada por el director general\nD-03  Análisis de riesgos y SoA         2026-01-19   37 riesgos, todos con dueño\nD-04  Registro de formación             2026-02-05   44 de 45 personas\nD-05  Plan de tratamiento ejecutado     2026-04-16   9 de 11 acciones terminadas\nD-06  Indicadores de seguridad          2026-04-30   5 indicadores, 3 meses de datos\nD-07  Informe de auditoría interna      2026-05-04   Auditor: el responsable del SGSI\nD-08  Acta de revisión por la dirección 2026-05-11   «Se presenta el informe. Sin comentarios»\nD-09  Registro de no conformidades      -            Vacío"
+   },
+   {
+    "name": "correo-direccion.txt",
+    "text": "Tenemos cortafuegos, EDR, copias diarias y MFA en todo. Nos sobra nivel.\nSomos pocos, así que he pensado declarar que la cláusula 9 no nos aplica\ny ahorrarnos desde el año que viene la auditoría interna y las reuniones de seguimiento."
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué documento prueba la cláusula 5, Liderazgo? (id)",
+    "a": ["D-02", "D02", "D 02", "D-2"],
+    "h": "Busca el compromiso firmado y el reparto de papeles.",
+    "e": "La política firmada por dirección y los roles asignados son la prueba habitual de liderazgo."
+   },
+   {
+    "q": "¿Qué documento pierde valor por quién lo ha hecho? (id)",
+    "a": ["D-07", "D07", "D 07", "D-7"],
+    "h": "¿Quién no debería revisar su propio trabajo?",
+    "e": "El responsable del SGSI ha auditado su propio sistema. El auditor tiene que ser imparcial."
+   },
+   {
+    "q": "¿Qué le falla al acta D-08?",
+    "o": ["Tiene una fecha demasiado reciente para servir de prueba", "Debería firmarla el responsable de TI y no la dirección", "No analiza nada ni deja decisiones con responsable y fecha", "La norma no pide ninguna revisión por la dirección"],
+    "a": ["No analiza nada ni deja decisiones con responsable y fecha"],
+    "h": "Compárala con el acta que has visto en la lección.",
+    "e": "Una revisión por la dirección debe tratar indicadores, auditoría y cambios, y terminar en decisiones. Esta es un trámite."
+   },
+   {
+    "q": "¿Qué contestas al director?",
+    "o": ["Puede quitar la cláusula 9 si lo justifica en la SoA, como cualquier control", "Puede quitarla porque tiene menos de 50 empleados y buenos controles técnicos", "Puede certificarse ya: los controles técnicos son lo que se audita", "No puede quitarla: se certifica el sistema de gestión, de la cláusula 4 a la 10"],
+    "a": ["No puede quitarla: se certifica el sistema de gestión, de la cláusula 4 a la 10"],
+    "h": "Distingue entre los requisitos de la norma y los controles del Anexo A.",
+    "e": "Los controles del Anexo A se pueden excluir con motivo. Las cláusulas 4 a 10 son obligatorias para todos, también para empresas pequeñas."
+   }
+  ]
+ },
+ "puente": "Has unido documentos y cláusulas de otra empresa. Ahora resume las siete cláusulas en una línea y piensa qué prueba enseñaría la tuya en cada una."
+}

@@ -1,0 +1,12 @@
+{
+ "lesson": "```flow\nQué necesita -> Acciones -> Recursos -> Probar lo permitido -> Probar lo prohibido\n```\n\n| Pieza | Qué dice |\n|---|---|\n| `Effect` | Allow o Deny; un Deny explícito siempre gana |\n| `Action` | Qué puede hacer: `s3:GetObject` lee, `s3:PutObject` escribe |\n| `Resource` | Sobre qué; cuanto más ancho, más alcance |\n| `Sid` | Una etiqueta para reconocer el bloque |\n\n- Lo que nadie permite está **denegado por defecto**: no hace falta prohibirlo.\n- Listar va sobre el bucket; leer objetos, sobre `bucket/` y su contenido.\n- Prueba desde ese usuario o en el simulador de políticas de IAM.\n- Parte de lo que pide la persona, no de lo que «quizá necesite».\n\n```json\n{ \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    { \"Sid\": \"Listar\", \"Effect\": \"Allow\", \"Action\": \"s3:ListBucket\",\n      \"Resource\": \"arn:aws:s3:::planos-demo\" },\n    { \"Sid\": \"Leer\", \"Effect\": \"Allow\", \"Action\": \"s3:GetObject\",\n      \"Resource\": \"arn:aws:s3:::planos-demo/*\" } ] }\n\nLeer planos-demo/a.pdf    permitido\nBorrar planos-demo/a.pdf  AccessDenied   <- también hay que probarlo\nLeer otro-demo/b.pdf      AccessDenied\n```\n\n> [!warning] Error típico: comprobar solo que funciona lo que debe. Los permisos de más no dan error: prueba también lo que tendría que fallar.",
+ "deep": [
+  "El simulador evalúa políticas sin hacer la llamada real, así que puedes probar borrados sin riesgo. Puede diferir del entorno real: confirma después lo importante con el usuario.",
+  "Dentro de una cuenta, basta con que la política del usuario o la del bucket permita, si nada lo deniega. Revisar solo IAM puede dejarte sin ver un acceso concedido desde S3.",
+  "Hay permisos que equivalen a ser administrador sin decirlo: iam:AttachUserPolicy, iam:CreatePolicyVersion o iam:PassRole combinado con crear recursos permiten escalar.",
+  "IAM Access Analyzer puede proponer una política a partir de la actividad registrada en CloudTrail, y la información de último acceso muestra qué servicios no se usan.",
+  "Con claves de KMS propias, leer el objeto exige además kms:Decrypt. Un AccessDenied con la política de S3 correcta suele venir de ahí.",
+  "Mejor roles con credenciales temporales que usuarios con claves fijas: una clave filtrada sirve hasta que alguien la revoca."
+ ],
+ "nota": ""
+}

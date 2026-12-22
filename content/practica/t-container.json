@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás revisar un Dockerfile y un manifiesto de Kubernetes y señalar qué abre la puerta al servidor anfitrión.",
+ "mira": "¿Qué comparte un contenedor con la máquina que lo ejecuta, y por qué eso cambia lo que puede hacer un atacante?",
+ "caso": {
+  "t": "La imagen que «ya funciona»",
+  "intro": "Desarrollo quiere subir a producción una API nueva y necesita tu visto bueno. «En mi equipo ya funciona», dicen. Tienes el Dockerfile y el manifiesto del pod.",
+  "files": [
+   {"name": "Dockerfile", "text": "1  FROM node:latest\n2  WORKDIR /app\n3  COPY . .\n4  ENV DB_PASSWORD=Sintetica-2026\n5  RUN apt-get update && apt-get install -y netcat-openbsd\n6  RUN npm ci --omit=dev\n7  EXPOSE 8080\n8  CMD [\"node\", \"server.js\"]"},
+   {"name": "pod.yaml", "text": "apiVersion: v1\nkind: Pod\nmetadata:\n  name: api-pedidos\nspec:\n  automountServiceAccountToken: false\n  containers:\n  - name: api\n    image: registro.almadia.example/api-pedidos:latest\n    ports:\n    - containerPort: 8080\n    securityContext:\n      allowPrivilegeEscalation: false\n    volumeMounts:\n    - name: temporales\n      mountPath: /tmp\n    - name: motor\n      mountPath: /var/run/docker.sock\n  volumes:\n  - name: temporales\n    emptyDir: {}\n  - name: motor\n    hostPath:\n      path: /var/run/docker.sock"}
+  ],
+  "q": [
+   {"q": "¿Qué línea del Dockerfile deja un secreto dentro de la imagen?", "a": ["4", "línea 4", "linea 4"], "h": "Cualquiera con la imagen puede leer su historial de capas.", "e": "ENV guarda la contraseña en la configuración de la imagen y docker history la muestra en claro."},
+   {"q": "¿Qué instrucción falta en el Dockerfile para que la aplicación no se ejecute como root?", "a": ["USER"], "h": "Está en la tabla de riesgos de la lección, en la fila del proceso como root.", "e": "Sin USER, el proceso arranca con el usuario por defecto de la imagen base, que en node es root."},
+   {"q": "¿Qué volumen del pod equivale a dar el control del servidor anfitrión?", "a": ["motor"], "h": "Uno es un directorio vacío. El otro sale del propio host.", "e": "Con el socket de Docker se pueden crear contenedores privilegiados en el host: en la práctica es ser root allí."},
+   {"q": "Proponen pasar la contraseña a un Secret de Kubernetes «porque va cifrado». ¿Qué les dices?", "o": ["Correcto: un Secret se cifra siempre y nadie puede leerlo", "Es mejor que ENV, pero por defecto solo va en base64: hay que limitar quién lo lee", "Es peor que ENV, porque un Secret se publica junto con la imagen", "Da igual, porque el contenedor necesita la contraseña de todas formas"], "a": ["Es mejor que ENV, pero por defecto solo va en base64: hay que limitar quién lo lee"], "h": "Codificar no es cifrar. Pero ¿sigue el secreto dentro de la imagen?", "e": "Lo saca de la imagen, que es un avance, pero quien pueda leer ese Secret obtiene la contraseña en claro."},
+   {"q": "Solo aceptan un cambio antes de desplegar hoy. ¿Cuál exiges?", "o": ["Fijar la versión de la imagen en lugar de usar latest", "Quitar netcat de la imagen para no dar herramientas al atacante", "Quitar el volumen que monta el socket de Docker en el pod", "Poner en solo lectura el sistema de archivos del contenedor"], "a": ["Quitar el volumen que monta el socket de Docker en el pod"], "h": "¿Con cuál de estos fallos un problema en la API pasa a ser un problema en todo el servidor?", "e": "Los demás son mejoras necesarias, pero el socket convierte cualquier fallo de la API en el control del nodo entero."}
+  ]
+ },
+ "puente": "Ahora construye tú la imagen mala, saca la contraseña de sus capas y corrígela riesgo a riesgo."
+}

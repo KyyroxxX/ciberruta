@@ -1,0 +1,11 @@
+{
+ "lesson": "```flow\nTáctica: para qué -> Técnica: cómo -> Subtécnica: variante -> Evidencia en log\n```\n\n| ID | Técnica | Táctica | Cómo se ve |\n|---|---|---|---|\n| T1566 | Phishing | Initial Access | Correo con enlace o adjunto |\n| T1059 | Command and Scripting Interpreter | Execution | PowerShell o cmd con órdenes raras |\n| T1110 | Brute Force | Credential Access | Muchos 4625 seguidos |\n| T1078 | Valid Accounts | Varias, según el uso | Acceso correcto desde un sitio raro |\n\n- Las tácticas llevan `TA` y las técnicas `T`; el punto marca una subtécnica: `T1059.001` es PowerShell.\n- Para etiquetar: describe el hecho con un verbo, busca la técnica y después elige la táctica según el objetivo.\n\n```text\nHecho:     Un correo con enlace a una web falsa llega a 6 buzones\nVerbo:     engañar por correo\nTécnica:   T1566.002  Spearphishing Link\nTáctica:   TA0001     Initial Access\nEvidencia: registro del servidor de correo, 6 destinatarios\n```\n\n> [!warning] Error típico: etiquetar por el nombre de la alerta en vez de por lo que ocurrió. Lee el evento: si no puedes señalar la línea que lo demuestra, no pongas la técnica.",
+ "deep": [
+  "Una técnica puede servir a varias tácticas. T1078, por ejemplo, aparece en acceso inicial, persistencia y escalada de privilegios: la etiqueta correcta depende de para qué se usó.",
+  "ATT&CK cambia de versión y a veces reorganiza tácticas y técnicas. Anota en tus informes qué versión usas para que los identificadores se puedan comprobar.",
+  "Cubrir una técnica no es un sí o un no. Una regla suele ver uno o dos procedimientos de los muchos posibles; un cuadro en verde en el Navigator puede engañar.",
+  "Usa la subtécnica cuando el dato lo permita: T1110.003 (password spraying) y T1110.001 (adivinar contraseñas) se detectan con agrupaciones distintas.",
+  "Cada ficha trae procedimientos reales, mitigaciones y estrategias de detección. Es el mejor punto de partida para decidir qué fuente de datos te falta."
+ ],
+ "nota": ""
+}

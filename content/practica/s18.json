@@ -1,0 +1,54 @@
+{
+ "hilo": "Investigarás un incidente en Splunk pregunta a pregunta: eliges la fuente, documentas la consulta y sacas una conclusión.",
+ "mira": "Antes de escribir cada búsqueda, ¿qué fuente de datos elige y qué campo le da la respuesta?",
+ "caso": {
+  "t": "Tres consultas y una conclusión",
+  "intro": "Juegas un reto interno parecido a Boss of the SOC, con datos inventados. La víctima es el servidor web 10.30.1.20. Tu compañera te deja las fuentes disponibles y tres consultas ya hechas. Te toca cerrar las preguntas.",
+  "files": [
+   {
+    "name": "fuentes.txt",
+    "text": "sourcetype                                            qué guarda\nstream:http                                           peticiones y respuestas web, con los datos de los formularios\nsuricata                                              alertas del IDS\nWinEventLog:Security                                  inicios de sesión y cambios de cuentas en Windows\nXmlWinEventLog:Microsoft-Windows-Sysmon/Operational   procesos creados, con su línea de comandos y su hash"
+   },
+   {
+    "name": "consultas.txt",
+    "text": "A) index=reto sourcetype=stream:http dest_ip=10.30.1.20\n   | stats count dc(uri) as rutas by src_ip | sort - count\n\n   src_ip          count   rutas\n   203.0.113.66    17210   9844\n   198.51.100.23   431     4\n   10.30.4.8       96      22\n   10.30.4.15      71      19\n\nB) index=reto sourcetype=stream:http src_ip=203.0.113.66\n   | stats count by status | sort - count\n\n   status   count\n   404      16988\n   200      222\n\nC) index=reto sourcetype=stream:http src_ip=198.51.100.23 http_method=POST uri=\"/panel/login\"\n   | stats count dc(form_data) as claves_distintas min(_time) as inicio max(_time) as fin\n\n   count   claves_distintas   inicio     fin\n   412     411                21:45:10   21:49:02"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué IP está escaneando el servidor web?",
+    "a": ["203.0.113.66"],
+    "h": "Un escáner pide muchísimas rutas distintas y casi ninguna existe.",
+    "e": "Pide 9844 rutas y recibe 16988 respuestas 404: está probando nombres a ciegas."
+   },
+   {
+    "q": "¿Qué IP está probando contraseñas en el panel?",
+    "a": ["198.51.100.23"],
+    "h": "Mira qué consulta cuenta envíos al formulario de entrada.",
+    "e": "Hace 412 envíos a /panel/login con 411 contenidos distintos en menos de cuatro minutos."
+   },
+   {
+    "q": "¿A qué técnica de MITRE ATT&CK corresponde lo que muestra la consulta C?",
+    "o": ["T1566 Phishing", "T1046 Network Service Discovery", "T1110 Brute Force", "T1486 Data Encrypted for Impact"],
+    "a": ["T1110 Brute Force"],
+    "h": "Muchas contraseñas distintas contra una misma entrada.",
+    "e": "Probar contraseñas de forma repetida es T1110. Anotar la técnica junto a la consulta te ahorra trabajo en el informe."
+   },
+   {
+    "q": "Ahora te piden el hash de un programa que se ejecutó en el servidor. ¿Qué fuente eliges?",
+    "o": ["Sysmon, porque registra cada proceso con su hash", "stream:http, porque guarda lo que se subió a la web", "suricata, porque avisa de los ataques que reconoce", "WinEventLog:Security, porque anota quién entra al equipo"],
+    "a": ["Sysmon, porque registra cada proceso con su hash"],
+    "h": "Relee la columna «qué guarda» y busca la palabra hash.",
+    "e": "Elegir la fuente antes de buscar es media respuesta: solo una de las cuatro guarda procesos con su hash."
+   },
+   {
+    "q": "Solo con A, B y C, ¿qué puedes escribir en el informe?",
+    "o": ["El atacante entró en el panel, porque un envío repite contraseña", "Hubo escaneo y fuerza bruta; falta ver si alguna clave valió", "Las dos IP son de la misma persona, porque atacan el mismo servidor", "El escaneo no encontró nada, porque casi todo fueron errores 404"],
+    "a": ["Hubo escaneo y fuerza bruta; falta ver si alguna clave valió"],
+    "h": "Tacha cada opción que necesite un dato que no sale en las tablas.",
+    "e": "Las tablas prueban los intentos, no el éxito ni quién hay detrás. Además hubo 222 respuestas 200 que habrá que revisar."
+   }
+  ]
+ },
+ "puente": "Ahora carga BOTS v1 y responde a sus cinco primeras preguntas igual: fuente, consulta, resultado y técnica de MITRE."
+}

@@ -1,0 +1,11 @@
+{
+ "lesson": "```flow\nCrear VM -> Instalar Sysmon -> Aislar la red -> Instantánea -> Provocar y buscar\n```\n\n| Red en VirtualBox | Con quién habla la VM | Úsala para |\n|---|---|---|\n| NAT | Internet y, a través de tu PC, tu red | Descargar al principio |\n| Adaptador puente | Tu red de casa, como un equipo más | Evitarla en el laboratorio |\n| Solo anfitrión | Tu PC y otras VM | Pasar archivos |\n| Red interna | Solo otras VM de esa red | Practicar |\n\n- Desactiva carpetas compartidas y portapapeles cuando termines de copiar.\n- Fallo de contraseña (4625): registro Seguridad. Procesos (1) y conexiones (3): Sysmon/Operational.\n- En el evento 1, `ParentImage` dice quién lanzó el programa.\n\n```powershell\n# En la VM, como administrador\n.\\Sysmon64.exe -accepteula -i sysmonconfig-export.xml\n\n# Provocar una conexión y buscarla\nTest-NetConnection www.example.com -Port 443\nGet-WinEvent -FilterHashtable @{\n  LogName='Microsoft-Windows-Sysmon/Operational'; Id=3\n} -MaxEvents 3 | Format-List TimeCreated, Message\n# Mira en Message: Image, DestinationIp, DestinationPort\n```\n\n> [!warning] Error típico: contar en el write-up lo que recuerdas haber hecho. Apunta la hora de cada acción y copia del evento qué programa la hizo.",
+ "deep": [
+  "NAT impide que otros equipos de tu red inicien conexiones hacia la VM, pero la VM sí puede llegar a ellos. Para probar ataques o malware no basta: usa red interna.",
+  "Haz la instantánea con la VM ya configurada y antes de cada prueba. Volver a un estado limpio en segundos es lo que hace repetible un laboratorio.",
+  "Una instantánea no es una copia de seguridad: depende del disco original. Para conservar la máquina, exporta la VM.",
+  "Que una acción no deje evento 3 no prueba que no hubo conexión: la configuración de SwiftOnSecurity solo registra las de ciertos programas, rutas y puertos.",
+  "Las ediciones de evaluación de Windows caducan. Anota la fecha de instalación y guarda tus configuraciones fuera de la VM."
+ ],
+ "nota": "El vídeo instala Windows en la máquina virtual; aislar la red, poner Sysmon y buscar los eventos está en la lección."
+}

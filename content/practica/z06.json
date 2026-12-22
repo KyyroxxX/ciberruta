@@ -1,6 +1,6 @@
 {
  "hilo": "Sabrás decir en qué paso falla una web que no carga: el nombre, la conexión, el permiso o el servidor.",
- "mira": "¿Qué necesita averiguar el navegador antes de poder conectar con una web, y quién le da ese dato?",
+ "mira": "¿Quién le da al navegador la dirección de una web, y qué diferencia hay entre un código 4xx y uno 5xx? En el caso verás fallar las dos cosas.",
  "caso": {
   "t": "«La intranet no funciona»",
   "intro": "Atiendes el teléfono de soporte. Tres personas dicen lo mismo, «la intranet no va», pero cada una ve algo distinto. Has pedido a cada una que ejecute dos comandos.",

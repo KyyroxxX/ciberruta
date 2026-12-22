@@ -1,0 +1,63 @@
+{
+ "hilo": "Sabrás leer una regla YARA, predecir qué archivos detecta y corregirla para que no acuse a un programa limpio.",
+ "mira": "¿Qué pone el vídeo en strings y qué en condition, y cómo comprueba que la regla funciona?",
+ "caso": {
+  "t": "Una regla que acusa de más",
+  "intro": "Un compañero ha escrito su primera regla para una familia de malware de laboratorio. Antes de usarla en toda la empresa te pide que la revises con cinco archivos: dos muestras de la familia y tres archivos limpios.",
+  "files": [
+   {
+    "name": "recolector.yar",
+    "text": "rule LAB_Recolector\n{\n    meta:\n        description = \"Familia Recolector (laboratorio)\"\n    strings:\n        $a = \"cfg_recolector_v2\" ascii\n        $b = \"enviar_lote\" wide\n        $c = \"kernel32.dll\" ascii nocase\n    condition:\n        uint16(0) == 0x5A4D and filesize < 1MB and 2 of them\n}"
+   },
+   {
+    "name": "archivos-de-prueba.txt",
+    "text": "Archivo          Origen    Empieza por  Tamaño   Cadenas que contiene\nmuestra_01.exe   familia   MZ           212 KB   cfg_recolector_v2 (ASCII), enviar_lote (UTF-16), KERNEL32.dll (ASCII)\nmuestra_02.exe   familia   MZ           3,4 MB   cfg_recolector_v2 (ASCII), enviar_lote (UTF-16), KERNEL32.dll (ASCII)\neditor.exe       limpio    MZ           640 KB   KERNEL32.dll (ASCII), guardar_como (UTF-16)\nfacturador.exe   limpio    MZ           480 KB   KERNEL32.dll (ASCII), enviar_lote (UTF-16)\napuntes.txt      limpio    Ho           2 KB     cfg_recolector_v2 (ASCII), enviar_lote (ASCII)"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Cuántos de los cinco archivos detecta la regla tal como está?",
+    "a": ["2", "dos"],
+    "h": "Para cada archivo comprueba tres cosas: empieza por MZ, pesa menos de 1 MB y tiene al menos dos cadenas.",
+    "e": "Detecta muestra_01.exe y facturador.exe. Una acierta y la otra es un error."
+   },
+   {
+    "q": "¿Qué archivo limpio marca por error?",
+    "a": ["facturador.exe", "facturador"],
+    "h": "Busca un archivo de origen «limpio» que cumpla las tres condiciones.",
+    "e": "facturador.exe tiene $b y $c. Un programa de facturas también «envía lotes», y casi todos los ejecutables de Windows citan kernel32.dll."
+   },
+   {
+    "q": "¿Por qué se escapa muestra_02.exe?",
+    "o": [
+     "Porque sus cadenas están en UTF-16 y la regla usa ASCII",
+     "Porque pesa más que el límite puesto en la condición",
+     "Porque no empieza por la cabecera de un ejecutable",
+     "Porque KERNEL32.dll está escrito en mayúsculas"
+    ],
+    "a": ["Porque pesa más que el límite puesto en la condición"],
+    "h": "Tiene las mismas cadenas que muestra_01.exe. ¿En qué se diferencian?",
+    "e": "Pesa 3,4 MB y la condición exige menos de 1 MB. Las mayúsculas no importan: $c lleva nocase."
+   },
+   {
+    "q": "¿Qué cadena quitarías por aparecer en casi cualquier programa? (su identificador)",
+    "a": ["$c", "c", "kernel32.dll"],
+    "h": "Mira cuál comparten todos los ejecutables de la lista, limpios o no.",
+    "e": "$c está en los cuatro .exe, así que no distingue nada. Solo sirve para que «2 of them» se cumpla con facilidad."
+   },
+   {
+    "q": "¿Qué cambio detecta las dos muestras y ningún archivo limpio?",
+    "o": [
+     "Dejar «2 of them» y subir el tamaño a menos de 5 MB",
+     "Pasar a «3 of them» y mantener el límite de 1 MB",
+     "Quitar la comprobación de MZ y usar «1 of them»",
+     "Exigir $a y $b, y subir el tamaño a menos de 5 MB"
+    ],
+    "a": ["Exigir $a y $b, y subir el tamaño a menos de 5 MB"],
+    "h": "Pasa cada opción por facturador.exe y por muestra_02.exe.",
+    "e": "Con «2 of them» y 5 MB se sigue acusando a facturador.exe, con «3 of them» y 1 MB se pierde muestra_02.exe y con «1 of them» sin MZ se acusa a los tres limpios. Exigir las dos cadenas propias acierta en todos."
+   }
+  ]
+ },
+ "puente": "Has probado una regla en papel. Ahora crea tus archivos de prueba, escribe tu regla y comprueba con yara que acierta y que no acusa a los limpios."
+}

@@ -1,0 +1,49 @@
+{
+ "hilo": "Seguirás a un atacante que salta de equipo en equipo con los eventos 4624, 5140 y 7045.",
+ "mira": "¿Qué necesita un atacante para saltar de un equipo a otro y qué servicios de Windows aprovecha?",
+ "caso": {
+  "t": "Saltos de madrugada",
+  "intro": "Son las 08:00 en el SOC de Naranjo, una empresa inventada. Te pasan los eventos de los servidores durante la noche. Sabes que las copias las hace svc_copias desde 10.20.0.9 y que los administradores solo entran desde el equipo de salto 10.20.0.5.",
+  "files": [
+   {
+    "name": "eventos.txt",
+    "text": "hora      equipo      id     tipo  usuario      ip_origen    detalle\n02:00:01  SRV-FS01    4624   3     svc_copias   10.20.0.9    inicio de sesión correcto\n02:00:03  SRV-APP02   4624   3     svc_copias   10.20.0.9    inicio de sesión correcto\n02:00:05  SRV-BD01    4624   3     svc_copias   10.20.0.9    inicio de sesión correcto\n02:00:07  SRV-WEB01   4624   3     svc_copias   10.20.0.9    inicio de sesión correcto\n02:14:10  SRV-FS01    4624   3     adm.rsoler   10.20.8.31   inicio de sesión correcto\n02:14:12  SRV-FS01    5140   -     adm.rsoler   10.20.8.31   recurso compartido \\\\*\\C$\n02:17:40  SRV-WEB01   4624   3     adm.rsoler   10.20.8.31   inicio de sesión correcto\n02:20:02  SRV-BD01    4624   3     adm.rsoler   10.20.8.31   inicio de sesión correcto\n02:25:15  SRV-APP02   4624   3     adm.rsoler   10.20.8.31   inicio de sesión correcto\n02:25:16  SRV-APP02   5140   -     adm.rsoler   10.20.8.31   recurso compartido \\\\*\\ADMIN$\n02:25:18  SRV-APP02   7045   -     -            -            servicio nuevo: kqzvxw, C:\\Windows\\kqzvxw.exe\n03:10:00  SRV-FS01    4634   3     svc_copias   -            cierre de sesión\n07:31:22  SRV-WEB01   4624   10    adm.pgil     10.20.0.5    inicio de sesión correcto"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Desde qué IP se hacen los saltos sospechosos?",
+    "a": ["10.20.8.31"],
+    "h": "Descarta los orígenes que te han dicho que son normales.",
+    "e": "Una cuenta de administración que no viene del equipo de salto, y de madrugada, no encaja con lo normal."
+   },
+   {
+    "q": "¿A cuántos equipos distintos entró adm.rsoler?",
+    "a": ["4", "cuatro", "4 equipos"],
+    "h": "Cuenta equipos, no eventos.",
+    "e": "SRV-FS01, SRV-WEB01, SRV-BD01 y SRV-APP02, en once minutos. svc_copias hace algo parecido, pero desde su sitio de siempre."
+   },
+   {
+    "q": "¿En qué equipo llegó a instalar un servicio?",
+    "a": ["SRV-APP02"],
+    "h": "Busca el evento que registra un servicio nuevo.",
+    "e": "El 7045 llega dos segundos después de tocar ADMIN$: es el rastro típico de una ejecución remota por SMB."
+   },
+   {
+    "q": "¿Qué subtécnica de ATT&CK describe estos saltos?",
+    "o": ["T1021.001 Escritorio remoto (RDP)", "T1021.004 SSH", "T1021.002 SMB y recursos administrativos", "T1021.006 WinRM"],
+    "a": ["T1021.002 SMB y recursos administrativos"],
+    "h": "Fíjate en el tipo de inicio y en los recursos ADMIN$ y C$.",
+    "e": "RDP dejaría un tipo 10, como el de adm.pgil a las 07:31. Aquí hay tipo 3 y recursos administrativos."
+   },
+   {
+    "q": "¿Qué haces primero?",
+    "o": ["Aislar 10.20.8.31 y SRV-APP02, y desactivar la cuenta adm.rsoler", "Desactivar svc_copias, porque entró en los cuatro servidores a las 02:00", "Borrar el servicio de SRV-APP02 y dar el caso por cerrado", "Crear una alerta para cada 4624 de tipo 3 y esperar al siguiente"],
+    "a": ["Aislar 10.20.8.31 y SRV-APP02, y desactivar la cuenta adm.rsoler"],
+    "h": "Corta el origen, la cuenta y el equipo donde ya se ejecutó algo.",
+    "e": "Borrar solo el servicio destruye una prueba y deja la puerta abierta. Y una alerta por cada tipo 3 no la aguanta nadie."
+   }
+  ]
+ },
+ "puente": "Ahora salta tú entre dos máquinas de tu laboratorio y encuentra la misma cadena: 4624, recurso ADMIN$ y 7045."
+}

@@ -1,0 +1,54 @@
+{
+ "hilo": "Completar un registro de actividades y decidir cuándo un tratamiento exige una evaluación de impacto.",
+ "mira": "¿Cuándo es obligatoria una evaluación de impacto? Apunta dos o tres señales de alto riesgo: las vas a buscar en tres proyectos.",
+ "caso": {
+  "t": "Tres proyectos y una evaluación que llega tarde",
+  "intro": "Apoyas a la delegada de protección de datos de Mutua Senda, una aseguradora de salud. Te pide repasar el registro de actividades y decir cuál de los proyectos nuevos necesita evaluación de impacto (EIPD).",
+  "files": [
+   {
+    "name": "registro-actividades.csv",
+    "text": "id;tratamiento;fines;interesados;datos;destinatarios;plazo_supresion;medidas\nRA-01;Nóminas;Pagar salarios;Empleados;Identidad, salario;Gestoría, banco;4 años;Acceso por rol, cifrado\nRA-02;Pólizas;Gestionar el seguro;Clientes;Identidad, salud;Centros médicos;Fin de póliza + 5 años;Acceso por rol, registro de consultas\nRA-03;Selección de personal;Cubrir vacantes;Candidatos;Currículum;-;;Carpeta restringida\nRA-04;Videovigilancia;Seguridad de la sede;Visitantes, empleados;Imagen;-;30 días;Acceso limitado"
+   },
+   {
+    "name": "proyectos-y-borrador-EIPD.txt",
+    "text": "N-1  Buzón anónimo de sugerencias para los 90 empleados\nN-2  Aplicación «Vida Senda»: analiza sueño, peso y ejercicio de 48.000 clientes\n     y ajusta de forma automática el precio de su póliza\nN-3  Cambio de la centralita telefónica por otro modelo, con las mismas funciones\n\n----- borrador-EIPD-N-2.txt -----\nApartado 1  Descripción del tratamiento y sus fines        Redactado\nApartado 2  Riesgos para los derechos de las personas      Redactado\nApartado 3  Medidas previstas                              Redactado\n\nRiesgo que queda tras las medidas: ALTO (precio injusto por un dato erróneo)\nContrato con el proveedor: firmado el 2026-04-30\nPuesta en marcha: 2026-06-15       Fecha para cerrar la EIPD: 2026-09-30"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué fila del registro no dice cuándo se borran los datos? (id)",
+    "a": ["RA-03", "RA03", "RA 03", "RA-3"],
+    "h": "Recorre la columna plazo_supresion.",
+    "e": "Los currículos se quedarían para siempre. El registro debe recoger el plazo previsto para suprimirlos."
+   },
+   {
+    "q": "¿Qué proyecto necesita una EIPD? (id)",
+    "a": ["N-2", "N2", "N 2", "N-02"],
+    "h": "Busca datos de salud, mucha gente y decisiones automáticas.",
+    "e": "Coinciden dos supuestos: datos de salud a gran escala y una evaluación automática que cambia lo que paga cada persona."
+   },
+   {
+    "q": "¿Qué parte obligatoria falta en el borrador?",
+    "o": ["El precio del proyecto y su retorno esperado", "El inventario de servidores que se van a usar", "La necesidad y la proporcionalidad del tratamiento", "La lista de nombres de los 48.000 clientes afectados"],
+    "a": ["La necesidad y la proporcionalidad del tratamiento"],
+    "h": "Alguien tiene que preguntarse si hay una forma menos intrusiva de lograr lo mismo.",
+    "e": "Sin ese apartado, la EIPD es solo una matriz de riesgos. Hay que justificar que hacen falta tantos datos."
+   },
+   {
+    "q": "¿Qué está mal en el calendario?",
+    "o": ["La EIPD termina después de empezar a tratar los datos", "La EIPD empieza antes de que haya reclamaciones", "La puesta en marcha debería ir antes que el contrato", "Nada: el reglamento da un año desde el inicio"],
+    "a": ["La EIPD termina después de empezar a tratar los datos"],
+    "h": "Ordena las tres fechas del borrador.",
+    "e": "Se hace antes, cuando aún se puede cambiar el diseño. En septiembre ya habría miles de personas con el precio ajustado."
+   },
+   {
+    "q": "Si tras aplicar las medidas el riesgo sigue siendo ALTO, ¿qué toca?",
+    "o": ["Empezar igual y revisar el riesgo a los 12 meses", "Que la delegada de protección de datos lo acepte con su firma", "Pedir a los clientes que acepten el riesgo en las condiciones de uso", "Rediseñarlo o consultar a la AEPD antes de empezar"],
+    "a": ["Rediseñarlo o consultar a la AEPD antes de empezar"],
+    "h": "Mira el último paso del esquema de la lección.",
+    "e": "Es la consulta previa del artículo 36. La delegada asesora, pero no puede asumir un riesgo que recae sobre los clientes."
+   }
+  ]
+ },
+ "puente": "Has revisado un registro y una EIPD ajenos. Ahora rellena el registro de cinco tratamientos y evalúa a fondo un sexto con más riesgo."
+}

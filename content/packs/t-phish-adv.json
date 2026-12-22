@@ -18,15 +18,15 @@
  "do": [
   "Prepara una máquina virtual de análisis aislada (sin carpetas compartidas, red desactivada o solo interna), instala oletools con `pip install oletools` y haz una instantánea, hasta poder restaurarla en un clic.",
   "Crea tu propio documento de prueba inofensivo: un `.docm` con una macro `AutoOpen` que solo muestre un `MsgBox` y, en una segunda versión, que llame a `Shell \"calc.exe\"`. Hecho cuando tengas los dos ficheros y sus hashes SHA-256.",
-  "Analiza ambos sin abrirlos con `oleid fichero.docm` y `olevba fichero.docm`, hasta localizar el disparador automático, la llamada sospechosa y poder explicar cada fila de la tabla de resultados.",
-  "Ofusca tu macro a mano (parte la cadena `calc.exe` en trozos concatenados o usa `Chr()`) y vuelve a pasar olevba, hasta comprobar qué deja de ver el análisis estático y qué sigue viendo.",
-  "Con Sysmon instalado en la máquina virtual, abre el documento habilitando macros y busca el Event ID 1 donde `ParentImage` es `WINWORD.EXE` e `Image` es `calc.exe`, hasta tener la evidencia de la relación padre-hijo.",
-  "Comprueba Mark of the Web: descarga tu documento desde un servidor web propio de otra máquina virtual y ejecuta `Get-Content .\\fichero.docm -Stream Zone.Identifier`, hasta ver el `ZoneId` y observar cómo cambia el comportamiento de Office al abrirlo.",
-  "Redacta el análisis de phishing de un caso inventado con tu documento como adjunto: cabeceras sintéticas, hash, hallazgos estáticos, comportamiento observado, IOC, técnicas ATT&CK, veredicto y acciones de contención. Terminado cuando otra persona pueda repetir tu análisis."
+  "Analiza ambos sin abrirlos con `oleid fichero.docm` y `olevba fichero.docm`, hasta localizar el disparador automático, la llamada sospechosa y poder explicar cada fila. Después parte la cadena `calc.exe` en trozos concatenados y repite, para ver qué deja de detectar el análisis estático.",
+  "Crea un ZIP con falso documento: un acceso directo a `calc.exe` llamado `factura.pdf`, con icono de documento, comprimido con contraseña en 7-Zip. Analízalo sin abrirlo: lista el ZIP con `7z l` y lee el destino con `(New-Object -ComObject WScript.Shell).CreateShortcut(\"$PWD\\factura.pdf.lnk\").TargetPath`, hasta demostrar con el nombre completo y el destino que no es un PDF.",
+  "Crea una muestra inofensiva de HTML smuggling: una página cuyo JavaScript guarde en base64 la frase «hola, soy una prueba», la decodifique con `atob` y la ofrezca como descarga `prueba.txt`. Analízala primero en un editor de texto: localiza el bloque base64, `atob` y la descarga, y decodifica el bloque a mano. Hecho cuando la abras sin red y el archivo aparezca igualmente.",
+  "Con Sysmon en la máquina virtual, abre el documento habilitando macros y busca el Event ID 1 con `ParentImage` `WINWORD.EXE` e `Image` `calc.exe`. Descárgalo después desde un servidor web propio de otra máquina virtual y lee su marca con `Get-Content .\\fichero.docm -Stream Zone.Identifier`, hasta tener las dos evidencias.",
+  "Redacta el análisis de phishing de un caso inventado con una de tus tres muestras como adjunto: cabeceras sintéticas, hash, hallazgos estáticos, comportamiento observado, IOC, técnicas ATT&CK, veredicto y acciones de contención. Terminado cuando otra persona pueda repetir tu análisis."
  ],
  "check": [
   "Identificas con olevba el disparador automático y la llamada sospechosa de tu documento de prueba.",
-  "Muestras el evento de Sysmon con Office como proceso padre de otro ejecutable.",
+  "Demuestras sin abrirlos qué esconden tu falso PDF y tu HTML, y muestras el evento de Sysmon con Office como proceso padre.",
   "Explicas qué es Mark of the Web y cómo lo esquiva un contenedor ISO o un HTML smuggling.",
   "Tu informe lista hash, IOC y al menos 3 técnicas ATT&CK correctamente asignadas."
  ],

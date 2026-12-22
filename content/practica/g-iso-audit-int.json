@@ -1,0 +1,46 @@
+{
+ "hilo": "Comprobar un control con una muestra de registros y saber si la auditoría que lo revisa es imparcial.",
+ "mira": "¿Qué tipos de auditoría hay y quién hace cada una? Piensa por qué quien audita no puede ser quien hace el trabajo.",
+ "caso": {
+  "t": "Diez bajas elegidas a dedo",
+  "intro": "Participas en la auditoría interna de Envases Lurbe. Te toca el control de bajas de usuarios. Soporte asegura que todo se cumple y te entrega una muestra ya preparada.",
+  "files": [
+   {
+    "name": "plan-AI-2026-02.txt",
+    "text": "Criterios: ISO/IEC 27001:2022 y procedimiento PR-05\nPR-05, ap. 3.1: la cuenta se desactiva, como muy tarde, el día de la baja.\n\nFranja  Hora         Qué se audita                      Con quién             Auditor\nF-1     18 may 09:30 Cláusulas 4 a 6 del SGSI            Dirección             A. Vidal (responsable del SGSI)\nF-2     18 may 12:00 Bajas de usuarios                   Soporte               L. Prado (Calidad)\nF-3     18 may 16:00 Copias: ver una restauración        Sistemas              L. Prado (Calidad)\nF-4     19 may 09:30 Contratación y formación            RR.HH.                L. Prado (Calidad)\n\nNota de F-2: en el primer trimestre hubo 34 bajas. Soporte ha elegido 10 «para agilizar»."
+   },
+   {
+    "name": "muestra-bajas.csv",
+    "text": "id,fecha_baja,cuenta_desactivada\nB-01,2026-01-09,2026-01-09\nB-02,2026-01-16,2026-01-16\nB-03,2026-01-30,2026-02-11\nB-04,2026-02-06,2026-02-06\nB-05,2026-02-13,2026-02-12\nB-06,2026-02-27,2026-02-27\nB-07,2026-03-06,2026-03-06\nB-08,2026-03-13,sigue activa\nB-09,2026-03-20,2026-03-23\nB-10,2026-03-31,2026-03-31"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Cuántas de las diez bajas incumplen PR-05?",
+    "a": ["3", "tres"],
+    "h": "Compara las dos fechas de cada fila. Desactivar antes de la baja sí está permitido.",
+    "e": "B-03, B-08 y B-09. En B-05 la cuenta se cerró el día anterior, y eso cumple."
+   },
+   {
+    "q": "¿Cuántos días tarde se desactivó la cuenta de B-03?",
+    "a": ["12", "12 días", "doce"],
+    "h": "Enero tiene 31 días.",
+    "e": "Del 30 de enero al 11 de febrero van 12 días. En el hallazgo se escribe el dato, no «con retraso»."
+   },
+   {
+    "q": "¿Qué franja del plan rompe la imparcialidad? (id)",
+    "a": ["F-1", "F1", "F 1", "F-01"],
+    "h": "Mira quién audita y de qué es responsable.",
+    "e": "El responsable del SGSI auditaría su propio sistema. Esa franja la tiene que llevar otra persona."
+   },
+   {
+    "q": "¿Qué haces con la muestra que te ha dado Soporte?",
+    "o": ["Aceptarla: diez casos son bastantes y ya han salido fallos", "Pedir la lista de las 34 bajas y elegir tú la muestra, anotando cómo", "Descartarla y dar el control por conforme hasta la próxima auditoría interna", "Pedir a Soporte otras diez que no tengan problemas"],
+    "a": ["Pedir la lista de las 34 bajas y elegir tú la muestra, anotando cómo"],
+    "h": "¿Quién ha decidido qué casos ves y cuáles no?",
+    "e": "Una muestra elegida por el auditado no representa al conjunto. Los tres fallos valen, pero no sabes cuántos hay en las otras 24."
+   }
+  ]
+ },
+ "puente": "Has probado un control con datos ajenos. Ahora prepara tu plan de dos días, crea treinta bajas con trampas y diseña la muestra que las encuentre."
+}

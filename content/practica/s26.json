@@ -1,0 +1,19 @@
+{
+ "hilo": "Diseñar un laboratorio aislado que imite a una empresa pequeña y decir qué verás en sus logs y qué no.",
+ "mira": "¿Qué tres capas tiene el escenario espejo y por qué la primera es construir el entorno antes de escribir ninguna detección?",
+ "caso": {
+  "t": "Revisa el diseño antes de encender nada",
+  "intro": "Estás montando «Talleres Brisa», una empresa simulada para tu portfolio. Antes de lanzar la primera prueba repasas el diseño y qué logs llegan de verdad a Splunk.",
+  "files": [
+   {"name": "diseno-lab.txt", "text": "LABORATORIO «TALLERES BRISA» · versión 0.3 · 2026-05-12\n\nMAQUINA  SISTEMA         IP          RED                                       FUNCION\nDC01     Windows Server  10.20.0.10  red interna lab-brisa                     dominio y usuarios\nPC-ADM   Windows 11      10.20.0.21  red interna lab-brisa                     puesto de administración\nPC-TAL   Windows 11      10.20.0.22  red interna lab-brisa + adaptador puente  puesto de taller\nSPLUNK   Linux           10.20.0.50  red interna lab-brisa                     recibe y busca los logs\n\nFALLOS PUESTOS A PROPOSITO\n- marta.gil (taller) puede escribir en la carpeta de nóminas\n- la contraseña de svc_copias no caduca nunca"},
+   {"name": "fuentes-en-splunk.txt", "text": "EQUIPO   FUENTE            LLEGA  ULTIMO EVENTO\nDC01     Windows Security  sí     2026-05-12 18:40\nPC-ADM   Windows Security  sí     2026-05-12 18:41\nPC-ADM   Sysmon            sí     2026-05-12 18:41\nPC-TAL   Windows Security  sí     2026-05-12 18:39\nPC-TAL   Sysmon            no     nunca (sin instalar)"}
+  ],
+  "q": [
+   {"q": "¿Qué máquina rompe el aislamiento del laboratorio?", "a": ["PC-TAL", "PCTAL", "PC TAL", "10.20.0.22"], "h": "Mira la columna RED: todas deberían tener lo mismo.", "e": "El adaptador puente la conecta a la red de tu casa. Una prueba lanzada desde ahí podría alcanzar equipos que no son del laboratorio."},
+   {"q": "Quieres saber qué proceso abrió una conexión de red. ¿En qué equipo puedes verlo hoy?", "a": ["PC-ADM", "PCADM", "PC ADM", "10.20.0.21"], "h": "Ese dato lo da Sysmon, no el registro de seguridad de Windows.", "e": "Sysmon asocia cada conexión con su proceso, y solo PC-ADM lo está enviando."},
+   {"q": "Marta entra en PC-TAL y abre un programa que se conecta a otro equipo. Con las fuentes actuales, ¿qué puedes afirmar?", "o": ["Qué programa abrió la conexión y a qué IP se conectó", "Que Marta inició sesión, pero no qué programa se conectó", "Nada, porque de PC-TAL no llega ningún log", "Solo la IP de destino, sin saber quién había entrado"], "a": ["Que Marta inició sesión, pero no qué programa se conectó"], "h": "Repasa las dos filas de PC-TAL en la segunda tabla.", "e": "Llega Windows Security, que recoge el inicio de sesión. Falta Sysmon, que uniría el proceso con la conexión: es un hueco que debes anotar."},
+   {"q": "Tienes media hora antes de la primera prueba de ataque. ¿Qué haces primero?", "o": ["Añadir otro controlador de dominio", "Corregir el permiso de la carpeta de nóminas", "Instalar Sysmon en PC-TAL", "Quitar el adaptador puente de PC-TAL"], "a": ["Quitar el adaptador puente de PC-TAL"], "h": "Un hueco de visibilidad te hace perder datos. ¿Qué otro fallo puede dañar algo que no es tuyo?", "e": "El aislamiento va antes que la visibilidad. Sysmon es lo siguiente, y el permiso de nóminas está mal a propósito: es parte del escenario."}
+  ]
+ },
+ "puente": "Ahora monta y dibuja el tuyo, y pásale la misma revisión: aislamiento, fuentes que llegan y huecos que quedan."
+}

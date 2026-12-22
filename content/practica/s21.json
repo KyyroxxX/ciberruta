@@ -1,0 +1,5 @@
+{
+ "hilo": "Sabrás dar un veredicto sobre un correo dudoso y defenderlo en pocas líneas con pruebas de sus cabeceras y enlaces.",
+ "mira": "De los dos correos del vídeo, ¿qué prueba convierte a uno en falso positivo y al otro en verdadero positivo?",
+ "puente": "Has sacado las pruebas de un correo: IP, SPF, enlace y respuesta. Ahora haz lo mismo con tres ejemplos públicos y ponles veredicto con la plantilla."
+}

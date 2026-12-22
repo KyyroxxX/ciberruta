@@ -1,0 +1,19 @@
+{
+ "hilo": "Sabrás detectar qué le falta a un traspaso de turno y reescribirlo para que nadie empiece de cero.",
+ "mira": "",
+ "caso": {
+  "t": "Recibes el turno a las siete",
+  "intro": "Eres Carla Nadal y entras en el turno de mañana de un SOC. Tu compañero de la noche ya se ha ido a dormir y no coge el teléfono. Solo tienes su traspaso.",
+  "files": [
+   {"name": "traspaso.txt", "text": "TRASPASO SOC · Noche -> mañana · 19/05/2026 07:00 CEST · De: R. Pons · A: C. Nadal\n\nEstado: 27 alertas, 24 cerradas, 3 abiertas.\n\nABIERTOS\n1. INC-0551 [ALTA] Una misma contraseña probada en 22 cuentas desde 203.0.113.45 (03:10-03:40).\n   Hecho: IP bloqueada en el cortafuegos a las 03:55.\n   Falta: saber si alguna de esas pruebas acertó.\n   Siguiente paso: consulta de accesos correctos desde esa IP. Si hay alguno, escalar a N2.\n   Dueña: C. Nadal\n2. INC-0553 [MEDIA] Programa desconocido en PC-LAB-02. Es el inventario de Sistemas.\n   Hecho: preguntado a Sistemas a las 05:20. No han contestado.\n   Dueña: C. Nadal\n3. INC-0554 [MEDIA] Revisar.\n\nEN VIGILANCIA\n- svc_correo: fallos de acceso desde 10.20.3.9. Mirar hasta las 12:00.\n\nCAMBIOS\n- El EDR no recibe datos de la sede norte desde las 04:30. Avisado (OPS-2210)."}
+  ],
+  "q": [
+   {"q": "¿Con qué caso tendrás que empezar de cero? Escribe su id.", "a": ["INC-0554", "0554", "554", "INC 0554"], "h": "Busca el que no dice qué es, qué se ha hecho ni qué falta.", "e": "«Revisar» no es información. Tu compañero sabía de qué iba, pero se fue a casa con ello."},
+   {"q": "¿Qué caso da por hecho algo que nadie ha confirmado? Escribe su id.", "a": ["INC-0553", "0553", "553", "INC 0553"], "h": "Lee dos veces la frase y mira después si alguien contestó.", "e": "Dice «Es el inventario de Sistemas», pero Sistemas no ha contestado. Debería decir «Parece» y «sin confirmar»."},
+   {"q": "Tu jefa comenta: «La sede norte, tranquilísima: ni una alerta del EDR». ¿Desde qué hora no puedes fiarte de eso? (HH:MM)", "a": ["04:30", "4:30"], "h": "Mira el bloque de cambios.", "e": "Desde las 04:30 el EDR no recibe datos de esa sede. No es calma, es que no se ve nada."},
+   {"q": "¿Qué le falta al pendiente de INC-0553?", "o": ["Una hora límite y qué hacer si no contestan", "El nombre de quien tiene que llevar el caso", "La severidad con la que hay que tratarlo", "La hora a la que se preguntó a Sistemas"], "a": ["Una hora límite y qué hacer si no contestan"], "h": "Comprueba cuáles de esos datos sí están escritos.", "e": "Por ejemplo: «Si a las 09:00 no contestan, llamar». Sin plazo, la pregunta se queda en el aire turno tras turno."},
+   {"q": "¿Qué haces primero?", "o": ["Llamar a Sistemas para cerrar rápido INC-0553", "Consultar los accesos correctos desde 203.0.113.45", "Mirar los fallos de svc_correo hasta las 12:00", "Escalar INC-0551 a N2 sin hacer la consulta"], "a": ["Consultar los accesos correctos desde 203.0.113.45"], "h": "Ordena por gravedad y mira qué paso dejó escrito tu compañero.", "e": "Es el caso alto y su duda es la más seria: puede haber alguien dentro desde las tres. La consulta decide si se escala."}
+  ]
+ },
+ "puente": "Ahora escribe tú tres traspasos, uno tranquilo, uno medio y uno complejo, y léelos como si no supieras nada del turno."
+}

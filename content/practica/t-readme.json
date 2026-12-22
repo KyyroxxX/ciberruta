@@ -1,0 +1,20 @@
+{
+ "hilo": "Escribir un README que en 30 segundos explique qué hiciste, qué conseguiste y dónde está la prueba.",
+ "mira": "¿Qué información debe encontrar en las primeras líneas del README alguien que no conoce tu proyecto?",
+ "caso": {
+  "t": "Última revisión antes de publicar",
+  "intro": "Nora, compañera de estudios, va a publicar su laboratorio para buscar trabajo y te pide que se lo revises. Tienes el README, la carpeta de documentos y el historial del repositorio.",
+  "files": [
+   {"name": "README.md", "text": "# Mi súper laboratorio avanzado de ciberseguridad\n\n## Herramientas instaladas\nVirtualBox, Windows Server, Sysmon, Splunk, Kali, Wireshark\n\n## Qué es\nDominio Windows aislado donde ejecuto 8 técnicas de ATT&CK y mido cuáles detecto.\n\n## Resultados\n| Técnica   | Antes      | Después | Evidencia          |\n|-----------|------------|---------|--------------------|\n| T1558.003 | Sin alerta | Alerta  | docs/kerberoast.md |\n| T1053.005 | Sin log    | Alerta  | docs/tareas.md     |\n| T1059.001 | Sin alerta | Alerta  | docs/powershell.md |\n\n## Cómo reproducirlo\n1. Crear la red interna y las dos máquinas.\n2. Enviar los logs con docs/enviar.ps1"},
+   {"name": "repositorio.txt", "text": "$ ls docs\ndiagrama.png  enviar.ps1  kerberoast.md  tareas.md\n\n$ git log --oneline -- docs/enviar.ps1\na91f3c2 quito la clave del script\n3c5d9aa primera versión del script de envío\n\n$ git show a91f3c2\n- $token = \"clave-del-lab-de-nora\"\n+ $token = $env:SPLUNK_TOKEN"}
+  ],
+  "q": [
+   {"q": "¿Qué técnica de la tabla apunta a una evidencia que no existe?", "a": ["T1059.001"], "h": "Compara la columna Evidencia con lo que hay en la carpeta docs.", "e": "No hay ningún powershell.md. Un enlace roto en la tabla de resultados resta credibilidad a toda la tabla."},
+   {"q": "¿Qué archivo de docs debería verse en la primera pantalla y el README ni menciona?", "a": ["diagrama.png", "diagrama", "docs/diagrama.png"], "h": "Es lo que permite entender el laboratorio de un vistazo.", "e": "El diagrama enseña las máquinas y el recorrido de los logs sin leer nada. Está hecho y nadie lo va a ver."},
+   {"q": "¿En qué commit el script todavía lleva la clave escrita dentro? Escribe su identificador.", "a": ["3c5d9aa"], "h": "Un commit la quita. ¿Cuál la introdujo?", "e": "Quien abra 3c5d9aa ve el script con la clave dentro. Borrarla después no toca los commits anteriores."},
+   {"q": "¿Qué debe hacer Nora con esa clave antes de publicar?", "o": ["Nada, porque a91f3c2 ya la quitó del script", "Añadir enviar.ps1 al archivo .gitignore", "Revocarla y limpiar el historial del repositorio", "Avisar en el README de que ya no es válida"], "a": ["Revocarla y limpiar el historial del repositorio"], "h": "Hay que resolver dos cosas: que ya no sirva y que ya no se vea.", "e": "Revocar la inutiliza aunque alguien la copiara, y reescribir el historial o recrear el repositorio la quita de la vista."},
+   {"q": "Solo puedes pedirle un cambio en el orden del texto. ¿Cuál ayuda más a quien lee 30 segundos?", "o": ["Subir «Cómo reproducirlo» justo debajo del título", "Dejar arriba las herramientas y ordenarlas por importancia", "Pasar los resultados al final, como conclusión", "Empezar por «Qué es» y los resultados"], "a": ["Empezar por «Qué es» y los resultados"], "h": "¿Qué quiere saber primero: qué instaló o qué consiguió?", "e": "Interesa el problema y lo que se consiguió. Una lista de programas no distingue a Nora de nadie."}
+  ]
+ },
+ "puente": "Ahora escribe el tuyo y revísalo igual: cada resultado con su archivo, el diagrama arriba y ninguna clave en el historial."
+}

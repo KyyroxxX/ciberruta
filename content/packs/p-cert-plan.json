@@ -3,7 +3,7 @@
     "why":  "Elegir bien la certificación y prepararla con método te ahorra dinero y meses. Estas credenciales abren puertas en el mundo del pentesting.",
     "min":  45,
     "kind":  "aprender",
-    "lesson":  "```flow\nElegir cert -\u003e Base práctica (lab) -\u003e Simulacros -\u003e Reservar fecha -\u003e Examen + informe\n```\n\n| Cert | Enfoque | Formato (verifícalo en la web oficial) |\n|---|---|---|\n| PNPT (TCM Security) | Pentest de red interna, AD, informe | Examen práctico de varios días + informe + defensa en directo |\n| OSCP (OffSec) | Pentest práctico, incluye AD | Examen práctico de 24 h + entrega de informe |\n\n- Regla de oro: una cert a la vez, con fecha reservada.\n- El informe puntúa: practica escribirlo tanto como atacar.\n\n```\n# Calendario de ejemplo (plantilla, no fechas reales)\nSemanas 1-6: base (enumeración, web, AD de este curso)\nSemanas 7-10: simulacros cronometrados + informes\nSemana 11: reservar fecha; examen cuando \u003e80% en 2 simulacros\n```\n\n\u003e [!warning] Error típico: pagar el examen antes de estar listo; reserva la fecha como meta, pero preséntate solo tras superar el 80% en dos simulacros seguidos.",
+    "lesson":  "```flow\nElegir cert -\u003e Fecha objetivo -\u003e Base práctica (lab) -\u003e Simulacros al 80% -\u003e Reservar -\u003e Examen + informe\n```\n\n| Cert | Enfoque | Formato (verifícalo en la web oficial) |\n|---|---|---|\n| PNPT (TCM Security) | Pentest de red interna, AD, informe | Examen práctico de varios días + informe + defensa en directo |\n| OSCP (OffSec) | Pentest práctico, incluye AD | Examen práctico de 24 h + entrega de informe |\n\n- Regla de oro: una cert a la vez. Fija una fecha objetivo y reserva cuando llegues al 80% en dos simulacros seguidos.\n- El informe puntúa: practica escribirlo tanto como atacar.\n\n```\n# Calendario de ejemplo (plantilla, no fechas reales)\nSemanas 1-6: base (enumeración, web, AD de este curso)\nSemanas 7-10: simulacros cronometrados + informes\nSemana 11 (fecha objetivo): \u003e80% en 2 simulacros seguidos, reserva y paga; si no, mueve la fecha\n```\n\n\u003e [!warning] Error típico: pagar el examen antes de estar listo. La fecha objetivo es tuya y se puede mover; la reserva cuesta dinero y va después del 80%.",
     "deep":  [
                  "PNPT y OSCP son prácticas (no tipo test): se aprueban haciendo, no memorizando; por eso todo el laboratorio de este módulo es preparación directa.",
                  "Ambas exigen un informe profesional que puntúa; mucha gente suspende por el informe, no por el ataque, así que el módulo de informes es clave.",
@@ -52,7 +52,7 @@
                   ],
                   [
                       "¿Cuál es la regla de oro al preparar certificaciones?",
-                      "Una certificación a la vez, con la fecha reservada como meta, presentándote solo cuando estés realmente listo."
+                      "Una certificación a la vez, con una fecha objetivo, y reservar solo al superar el 80% en dos simulacros seguidos."
                   ],
                   [
                       "¿Por qué hay que verificar precio y formato en la web oficial?",

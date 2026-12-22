@@ -1,0 +1,46 @@
+{
+ "hilo": "Clasificar controles en los cuatro temas del Anexo A y ver qué riesgo se queda sin cubrir.",
+ "mira": "¿En qué grupos se reparten los controles de ISO 27001? Piensa un ejemplo de cada uno mientras lo ves: los vas a clasificar.",
+ "caso": {
+  "t": "Once medidas y un punto ciego",
+  "intro": "Gestoría Lumbreras ha listado sus medidas de seguridad y las ha repartido por los temas del Anexo A. Eres quien lleva el SGSI. Revisa la clasificación y busca qué falta antes de preparar la SoA.",
+  "files": [
+   {
+    "name": "medidas.txt",
+    "text": "ID    Medida                                          Tema           Tipo         Estado real\nM-01  MFA en la VPN                                   Tecnológico    Preventivo   Activo\nM-02  Formación anual contra el phishing              Personas       Preventivo   Activo\nM-03  Cámaras en la sala de servidores                Tecnológico    Detectivo    Activo\nM-04  Cláusulas de seguridad con proveedores          Organizativo   Preventivo   Activo\nM-05  Copias de seguridad diarias                     Tecnológico    Correctivo   Activo\nM-06  Inventario de activos con dueño                 Organizativo   Preventivo   Activo\nM-07  Cifrado de discos de portátiles                 Tecnológico    Preventivo   Activo\nM-08  Comprobación de antecedentes al contratar       Personas       Preventivo   Activo\nM-09  Puerta con tarjeta en la oficina                Físico         Preventivo   Activo\nM-10  Registros de actividad de los servidores        Tecnológico    Detectivo    Se guardan. Nadie los mira\nM-11  Escaneo mensual de vulnerabilidades             Tecnológico    Preventivo   Activo"
+   },
+   {
+    "name": "riesgos-principales.txt",
+    "text": "R-1  Un portátil robado deja ver expedientes de clientes\nR-2  Un cifrado masivo deja la gestoría sin datos\nR-3  Alguien usa una cuenta válida robada y pasa semanas dentro sin que se note"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué medida está en un tema equivocado? (id)",
+    "a": ["M-03", "M03", "M 03", "M-3"],
+    "h": "Piensa qué protege cada medida: el sistema o el lugar.",
+    "e": "Vigilar una sala con cámaras es un control físico, aunque la cámara lleve tecnología dentro."
+   },
+   {
+    "q": "¿Cuántas medidas de la lista son del tema Personas?",
+    "a": ["2", "dos"],
+    "h": "Cuenta las que actúan sobre la gente: al contratar y mientras trabaja.",
+    "e": "Son M-02 (formación) y M-08 (antecedentes)."
+   },
+   {
+    "q": "¿Qué medida existe en el papel pero no está detectando nada? (id)",
+    "a": ["M-10", "M10", "M 10"],
+    "h": "Lee la columna del estado real.",
+    "e": "Un registro que nadie revisa sirve para investigar después, pero no avisa a tiempo."
+   },
+   {
+    "q": "¿Qué control reduce de verdad R-3?",
+    "o": ["Ampliar el cifrado de discos a los equipos de sobremesa", "Añadir un segundo factor también a la puerta de la oficina", "Hacer copias cada hora en lugar de una vez al día", "Vigilar los inicios de sesión y avisar cuando algo no encaje"],
+    "a": ["Vigilar los inicios de sesión y avisar cuando algo no encaje"],
+    "h": "El riesgo no es solo que entren, sino que nadie se entere.",
+    "e": "Falta un control detectivo que funcione. La lista tiene ocho medidas preventivas y ninguna revisa lo que pasa dentro de los sistemas."
+   }
+  ]
+ },
+ "puente": "Has clasificado once medidas ajenas. Ahora clasifica veinte tuyas en los cuatro temas y busca qué riesgo no detectarías hoy."
+}

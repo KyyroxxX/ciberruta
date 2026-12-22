@@ -1,0 +1,46 @@
+{
+ "hilo": "Estimar un riesgo en euros con rangos, al estilo FAIR, y saber qué cifra enseñar para cada decisión.",
+ "mira": "¿En qué dos grandes factores divide FAIR un riesgo y por qué se estiman con rangos y no con una sola cifra?",
+ "caso": {
+  "t": "Cuánto cuesta un pago a la cuenta equivocada",
+  "intro": "Finanzas de Muebles Tarazaga quiere saber cuánto puede perder por fraude en los pagos a proveedores. Un compañero ha preparado la estimación. Tú la revisas y sacas las cifras para la reunión.",
+  "files": [
+   {
+    "name": "estimacion-fair.txt",
+    "text": "Escenario: un correo falso cambia la cuenta de un proveedor y se paga al estafador\n\nFactor                              Mín      Más probable   Máx       Supuesto\nIntentos serios al año (TEF)        2        10             25        Correos retenidos en 2024 y 2025\nVulnerabilidad                      1 %      5 %            12 %      Una sola persona aprueba cada pago\nPérdida primaria (€ por evento)     8.000    30.000         120.000   Importes de facturas de los 5 mayores\nPérdida secundaria (€ por evento)   5.000    5.000          5.000     -\n\nControl propuesto: doble aprobación y llamada al proveedor\nVulnerabilidad con el control       0,5 %    1 %            3 %       Prueba con 40 facturas en abril"
+   },
+   {
+    "name": "simulacion.txt",
+    "text": "100.000 años simulados            Sin control    Con control\nPérdida anual media               43.000 €       11.000 €\nPercentil 90                      122.000 €      51.000 €\nAños sin ninguna pérdida          52 %           83 %"
+   }
+  ],
+  "q": [
+   {
+    "q": "Con los valores más probables y sin el control, ¿cuántos eventos de pérdida salen al año (LEF)?",
+    "a": ["0,5", "0.5", "0,50", "0.50", "0,5 eventos", "0,5 al año", "medio", "1/2"],
+    "h": "LEF = intentos al año × vulnerabilidad.",
+    "e": "10 intentos × 5 % = 0,5. Es decir, uno cada dos años."
+   },
+   {
+    "q": "¿Qué factor rompe el método, porque no tiene rango ni supuesto?",
+    "a": ["Pérdida secundaria", "la pérdida secundaria", "perdida secundaria (€ por evento)", "secundaria"],
+    "h": "Compara el mínimo y el máximo de cada fila.",
+    "e": "Mínimo, más probable y máximo son iguales y nadie explica de dónde sale. Eso es una cifra única disfrazada de rango."
+   },
+   {
+    "q": "¿En cuántos euros reduce el control la pérdida anual media?",
+    "a": ["32000", "32.000", "32000 €", "32.000 €", "32 000", "32000 euros", "32.000 euros"],
+    "h": "Resta las dos medias de la simulación.",
+    "e": "43.000 − 11.000 = 32.000 € al año. La comparación vale porque los dos escenarios usan los mismos supuestos."
+   },
+   {
+    "q": "Finanzas va a contratar un seguro y pregunta qué pérdida de un año malo debería cubrir. ¿Qué le llevas?",
+    "o": ["43.000 €, porque la media resume todos los años simulados", "0 €, porque en más de la mitad de los años no se pierde nada", "122.000 €, con el rango y los supuestos que hay detrás", "15.000 €, que es medio evento al año por 30.000 €"],
+    "a": ["122.000 €, con el rango y los supuestos que hay detrás"],
+    "h": "Un seguro se contrata para los años malos, no para el año típico.",
+    "e": "La cobertura se dimensiona con la cola de la distribución. Uno de cada diez años simulados llega a esa pérdida o la supera."
+   }
+  ]
+ },
+ "puente": "Has leído una estimación ajena. Ahora haz la tuya con el riesgo más alto de tu registro: rangos, supuestos y una simulación con y sin control."
+}

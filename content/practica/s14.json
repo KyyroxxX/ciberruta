@@ -1,0 +1,5 @@
+{
+ "hilo": "Escribirás búsquedas con stats, sort, where y table para sacar de un log web quién destaca y qué ha hecho.",
+ "mira": "¿Con qué búsqueda averigua qué IP hace más peticiones, y qué filtro añade después para seguir solo a esa IP?",
+ "puente": "Has sacado del log la IP con más peticiones, los 404 y la descarga. Ahora escribe esas búsquedas en SPL sobre tus propios datos."
+}

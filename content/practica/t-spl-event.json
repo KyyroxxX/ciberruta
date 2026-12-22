@@ -1,0 +1,53 @@
+{
+ "hilo": "Compararás una cuenta con su propio pasado para detectar un pico que un umbral fijo no vería.",
+ "mira": "¿Qué diferencia hay entre lo que devuelve stats, lo que añade eventstats y lo que va acumulando streamstats?",
+ "caso": {
+  "t": "El pico que se tapaba a sí mismo",
+  "intro": "En Naranjo, una empresa inventada, dos analistas vigilan los fallos de la cuenta svc_informes con una media móvil. Hubo un ataque a las 08:40. Una versión lo marcó y la otra no. Averigua por qué.",
+  "files": [
+   {
+    "name": "fallos.txt",
+    "text": "(solo la cuenta svc_informes, un recuento cada 10 minutos)\n_time   fallos\n08:00   4\n08:10   6\n08:20   5\n08:30   5\n08:40   40\n08:50   6"
+   },
+   {
+    "name": "versiones.spl",
+    "text": "VERSIÓN A\n| streamstats window=4 current=f avg(fallos) AS media stdev(fallos) AS desv\n| eval umbral=media+3*desv\n| where fallos>umbral\n\nVERSIÓN B\n| streamstats window=4 current=t avg(fallos) AS media stdev(fallos) AS desv\n| eval umbral=media+3*desv\n| where fallos>umbral\n\nLO QUE CALCULARON PARA LAS 08:40 (antes del where)\nversión   media   desv    umbral\nA         ?       0,8     7,4\nB         ?       17,3    66,0"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué media calcula la versión A para las 08:40?",
+    "a": ["5", "5,0", "5.0", "cinco"],
+    "h": "current=f deja fuera la fila actual: usa las cuatro anteriores.",
+    "e": "Son 4, 6, 5 y 5, que suman 20. Entre 4 da 5."
+   },
+   {
+    "q": "¿Y qué media calcula la versión B para las 08:40?",
+    "a": ["14", "14,0", "14.0", "catorce"],
+    "h": "current=t cuenta la fila actual dentro de las cuatro.",
+    "e": "Son 6, 5, 5 y 40, que suman 56. Entre 4 da 14: el pico ha entrado en su propia media."
+   },
+   {
+    "q": "¿Qué versión marca el ataque de las 08:40? Escribe su letra.",
+    "a": ["A", "la A", "versión A"],
+    "h": "Compara 40 con el umbral de cada una.",
+    "e": "40 supera 7,4, pero no 66. En la B el pico sube su propio umbral y se esconde solo."
+   },
+   {
+    "q": "Una cuenta lleva cuatro tramos con 0 fallos y ahora tiene 1. La versión A avisa. ¿Qué cambias para evitarlo sin dejar de ver el ataque de las 08:40?",
+    "o": ["Un mínimo absoluto: | where fallos>umbral AND fallos>=10", "Una ventana más corta: window=2 en lugar de window=4", "La fila actual en el cálculo: current=t en lugar de current=f", "Un umbral más bajo: | eval umbral=media+1*desv"],
+    "a": ["Un mínimo absoluto: | where fallos>umbral AND fallos>=10"],
+    "h": "Con media 0 y desviación 0, el umbral también es 0.",
+    "e": "Un solo fallo no es un ataque por mucho que rompa la media. El suelo fijo evita avisos ridículos."
+   },
+   {
+    "q": "¿Cómo podría un atacante colarse en la versión A aunque le añadas ese mínimo?",
+    "o": ["Lanzando todos los intentos en un único tramo de diez minutos", "Subiendo los fallos poco a poco, para que la media se acostumbre", "Atacando a las 08:40, porque a esa hora ya hubo un aviso", "Usando una contraseña distinta en cada uno de los intentos"],
+    "a": ["Subiendo los fallos poco a poco, para que la media se acostumbre"],
+    "h": "La línea base se calcula con lo último que ha pasado.",
+    "e": "Si crece despacio, cada tramo parece normal frente al anterior. Se compensa con una línea base larga y guardada aparte."
+   }
+  ]
+ },
+ "puente": "Ahora crea tus datos con un pico dentro, calcula la media móvil y compara el umbral con current=f y con current=t."
+}

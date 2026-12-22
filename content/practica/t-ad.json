@@ -1,0 +1,57 @@
+{
+ "hilo": "Sabrás leer el mapa de un dominio y reconocer en sus eventos quién crea una cuenta y quién le da poder.",
+ "mira": "¿Qué diferencia hay entre una unidad organizativa y un grupo, y para qué usa cada cosa quien administra el dominio?",
+ "caso": {
+  "t": "Dos altas en el mismo día",
+  "intro": "Llevas la vigilancia del dominio ejemplo.test. Ayer se crearon dos cuentas. Te piden decir cuál es normal y aclarar una duda de la responsable de Ventas.",
+  "files": [
+   {
+    "name": "dominio-y-peticion.txt",
+    "text": "ejemplo.test\n  OU Usuarios\n    OU Ventas        GPO: FondoCorporativo\n    OU Sistemas      GPO: BloqueoPantalla5min\n  OU Equipos         GPO: BloqueoUSB\n  OU Servidores      GPO: AuditoriaAvanzada\n\nPetición PET-311 (Ventas, 19/05/2026 08:10)\n«Alta de Pilar Nieto. Necesita leer la carpeta de Ventas.»\n\nPetición PET-319 (Ventas, 19/05/2026 12:40)\n«Pasad a Pilar a la OU Sistemas, así podrá entrar en la carpeta de Sistemas.»"
+   },
+   {
+    "name": "dc01-security.log",
+    "text": "19/05 08:31:10  4720  Subject=EJEMPLO\\adm_altas  Target=p.nieto\n19/05 08:31:10  4722  Subject=EJEMPLO\\adm_altas  Target=p.nieto\n19/05 08:31:11  4724  Subject=EJEMPLO\\adm_altas  Target=p.nieto\n19/05 08:33:02  4728  Subject=EJEMPLO\\adm_altas  Group=Ventas-Lectura  Member=p.nieto\n19/05 10:02:45  4738  Subject=EJEMPLO\\adm_altas  Target=r.oliva\n19/05 23:47:19  4720  Subject=EJEMPLO\\j.tena     Target=soporte_ad\n19/05 23:47:19  4722  Subject=EJEMPLO\\j.tena     Target=soporte_ad\n19/05 23:47:20  4724  Subject=EJEMPLO\\j.tena     Target=soporte_ad\n19/05 23:49:03  4728  Subject=EJEMPLO\\j.tena     Group=Domain Admins  Member=soporte_ad"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué cuenta se creó de noche y sin petición?",
+    "a": ["soporte_ad", "EJEMPLO\\soporte_ad"],
+    "h": "La creación de un usuario es el evento 4720. Hay dos.",
+    "e": "El 4720 de las 23:47 crea soporte_ad. No hay ninguna petición que lo respalde."
+   },
+   {
+    "q": "¿Quién la creó?",
+    "a": ["j.tena", "EJEMPLO\\j.tena"],
+    "h": "Un campo dice quién hace la acción y otro sobre quién se hace.",
+    "e": "Subject es quien actúa y Target es la cuenta afectada. Fue j.tena, que no es la cuenta que hace las altas."
+   },
+   {
+    "q": "Si mueves a Pilar a la OU Sistemas, como pide PET-319, ¿qué cambia para ella?",
+    "o": [
+     "Podrá leer la carpeta de Sistemas",
+     "Pasará a administrar los servidores",
+     "Se le aplicará BloqueoPantalla5min",
+     "Perderá el grupo Ventas-Lectura"
+    ],
+    "a": ["Se le aplicará BloqueoPantalla5min"],
+    "h": "Pregúntate qué reparte una OU y qué reparte un grupo.",
+    "e": "La OU organiza y recibe GPO. Los permisos los dan los grupos, y moverla no toca ninguno."
+   },
+   {
+    "q": "Quieres una alerta que salte con lo de la noche y se calle con el alta de Pilar. ¿Cuál eliges?",
+    "o": [
+     "Cualquier 4720 que aparezca en el controlador de dominio",
+     "Un 4728 en el que el grupo sea Domain Admins",
+     "Cualquier 4728, sea cual sea el grupo afectado",
+     "Un 4724 hecho sobre una cuenta recién creada"
+    ],
+    "a": ["Un 4728 en el que el grupo sea Domain Admins"],
+    "h": "Pasa cada opción por las dos altas. Solo una da resultados distintos.",
+    "e": "Las dos altas comparten 4720, 4722, 4724 y 4728. Lo que las separa es el grupo: Domain Admins da control de todo el dominio."
+   }
+  ]
+ },
+ "puente": "Has leído un dominio y sus altas. Ahora dibuja el tuyo, crea un usuario y un grupo, y busca tus propios 4720 y 4728 con su Subject y su Target."
+}

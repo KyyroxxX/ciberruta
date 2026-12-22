@@ -1,0 +1,21 @@
+{
+ "hilo": "Sabrás escribir actualizaciones de un incidente en curso con hechos, dudas y la hora de la siguiente.",
+ "mira": "",
+ "caso": {
+  "t": "La actualización 3 no puede salir así",
+  "intro": "Hay un incidente abierto en una empresa de autobuses y hoy te toca comunicar. Tienes la actualización anterior, lo que se ha apuntado en la sala y el borrador de la siguiente.",
+  "files": [
+   {"name": "actualizacion-2.txt", "text": "INC-0547 · Actualización 2 · 18/05/2026 10:30 CEST · Estado: EN CURSO · TLP:AMBER+STRICT\nSabemos: 4 equipos afectados por un correo fraudulento.\nEn curso: aislamiento de los equipos (L. Vega).\nPróxima actualización: 11:30 CEST."},
+   {"name": "apuntes-de-la-sala.txt", "text": "10:50  Aislados los equipos afectados (L. Vega)\n11:05  Confirmado: uno de los 4 equipos era una falsa alarma. Los afectados son 3\n11:20  Sin saber aún si se copiaron datos. Resultado previsto a las 15:00\n11:25  Venta de billetes: funciona con normalidad\n11:28  Asunto del correo fraudulento: «Nuevo cuadrante». Teléfono para dudas: 4040"},
+   {"name": "borrador-actualizacion-3.txt", "text": "INC-0547 · Actualización 3 · 18/05/2026 11:45 CEST · Estado: CONTENIDO · TLP:AMBER+STRICT\nP1 Sabemos: 3 equipos afectados, aislados desde las 10:50. La venta de billetes funciona.\nP2 Todo apunta a un grupo extranjero muy peligroso.\nP3 No sabemos: si se copiaron datos. Resultado previsto a las 15:00.\nP4 En curso: revisión de los registros de salida (A. Ruiz).\nP5 Necesitamos: que Sistemas prepare 3 equipos de sustitución antes de las 13:00."}
+  ],
+  "q": [
+   {"q": "¿Con cuántos minutos de retraso sale el borrador respecto a la hora prometida?", "a": ["15", "15 minutos", "15 min"], "h": "La actualización 2 anunciaba la hora de la siguiente.", "e": "Se prometió a las 11:30 y sale a las 11:45. Un cuarto de hora de silencio basta para que empiecen los rumores."},
+   {"q": "¿Qué párrafo es una especulación y hay que quitar? Escribe su código.", "a": ["P2"], "h": "Busca algo que no aparezca en los apuntes de la sala.", "e": "P2 atribuye el ataque sin ninguna prueba y además alarma. Ese texto podría acabar delante de un juez."},
+   {"q": "¿Qué elemento fijo falta en el borrador?", "o": ["El estado del incidente", "Lo que todavía no se sabe", "La hora de la próxima actualización", "La etiqueta de con quién se comparte"], "a": ["La hora de la próxima actualización"], "h": "Compáralo con la última línea de la actualización 2.", "e": "Sin una hora comprometida, cada persona preguntará por su cuenta y el equipo dejará de investigar para contestar."},
+   {"q": "La cifra ha pasado de 4 a 3 equipos. ¿Cómo lo tratas?", "o": ["Poner 3 sin comentarlo, para no crear confusión", "Añadir: «En la actualización 2 dijimos 4 equipos; son 3»", "Mantener 4 hasta el informe final y corregirlo allí", "Escribir «entre 3 y 4 equipos» para cubrir los dos datos"], "a": ["Añadir: «En la actualización 2 dijimos 4 equipos; son 3»"], "h": "Piensa en quien leyó la actualización 2 y ya la ha reenviado.", "e": "Si la corrección es explícita, todos trabajan con la misma cifra. Cambiarla en silencio hace dudar de todo lo demás."},
+   {"q": "Hay que avisar también a toda la plantilla. ¿Qué mensaje envías?", "o": ["Hemos sufrido un ataque grave. Pronto daremos más detalles a todos.", "Tres equipos infectados y aislados a las 10:50. Posible copia de datos.", "No abras el correo «Nuevo cuadrante». Si lo abriste, llama al 4040.", "Extremad la precaución con el correo electrónico durante estos días."], "a": ["No abras el correo «Nuevo cuadrante». Si lo abriste, llama al 4040."], "h": "La plantilla necesita saber qué tiene que hacer, no cómo va la investigación.", "e": "Da una instrucción que se puede cumplir y un teléfono, sin detalles sensibles. Contar cuántos equipos cayeron o si hubo copia de datos no ayuda a nadie a protegerse."}
+  ]
+ },
+ "puente": "Ahora escribe tú la serie completa de un incidente: aviso inicial, intermedia con corrección, una «sin novedades» y el cierre."
+}

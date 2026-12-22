@@ -1,0 +1,46 @@
+{
+ "hilo": "Elegir cómo tratar cada riesgo y comprobar que quien acepta lo que queda tiene autoridad y plazo.",
+ "mira": "¿Qué opciones hay para tratar un riesgo y qué pasa con la parte que queda después? Apúntalo: revisarás seis decisiones reales.",
+ "caso": {
+  "t": "Seis riesgos y tres decisiones cojas",
+  "intro": "Eres analista de riesgos en Bodegas Alcorza. El plan de tratamiento va mañana a comité. Compruébalo contra el criterio que aprobó dirección en enero.",
+  "files": [
+   {
+    "name": "criterio-y-correo.txt",
+    "text": "CRITERIO DE ACEPTACIÓN · aprobado por Dirección general el 2026-01-15\nNivel residual   Quién puede aceptar          Plazo máximo\nBAJO             Dueño del riesgo             24 meses\nMEDIO            Dirección de área            12 meses\nALTO             Comité de seguridad          6 meses\nMUY ALTO         Dirección general            3 meses\nToda aceptación lleva nombre del cargo, fecha de firma y fecha de caducidad.\n\n----- correo-rrhh.txt -----\nDe: Dirección de RR.HH.\nPara: Riesgos\nCon el seguro y la cláusula firmados, el riesgo R-03 ya es de la gestoría.\nBorradlo de nuestro registro, por favor."
+   },
+   {
+    "name": "plan-tratamiento.csv",
+    "text": "id;riesgo;opcion;que_se_hace;residual;acepta;firmado;caduca\nR-01;Ransomware para el embotellado;Mitigar;MFA y copia fuera de línea;MEDIO;Dir. Operaciones;2026-04-14;2027-04-14\nR-02;Robo de datos en el FTP público de tarifas;Evitar;Cierre del FTP el 2026-03-02;-;-;-;-\nR-03;Fuga de nóminas en la gestoría;Compartir;Cláusula de penalización y ciberseguro;MEDIO;Dir. RR.HH.;2026-04-14;2027-04-14\nR-04;Parada del ERP, ya sin soporte del fabricante;Aceptar;Nada hasta la migración;ALTO;Dir. Financiera;2026-04-14;2026-10-14\nR-05;Malware en la etiquetadora antigua;Aceptar;Red aislada y USB bloqueado;MEDIO;Dir. Producción;2026-04-14;sin fecha\nR-06;Intruso en la wifi de visitas;;;BAJO;;;"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué riesgo lo ha aceptado alguien sin autoridad suficiente para su nivel? (id)",
+    "a": ["R-04", "R04", "R 04", "R-4"],
+    "h": "Cruza la columna residual con la tabla de quién puede aceptar.",
+    "e": "Un residual ALTO lo acepta el comité. La firma de una dirección de área no vale en ese nivel."
+   },
+   {
+    "q": "¿Qué aceptación firmada incumple el criterio por no tener caducidad? (id)",
+    "a": ["R-05", "R05", "R 05", "R-5"],
+    "h": "Revisa la última columna de los riesgos con firma.",
+    "e": "Una aceptación sin fecha se vuelve eterna. En nivel MEDIO el máximo son 12 meses."
+   },
+   {
+    "q": "¿Qué riesgo no está aceptado, sino ignorado? (id)",
+    "a": ["R-06", "R06", "R 06", "R-6"],
+    "h": "Busca una fila en la que nadie ha decidido nada.",
+    "e": "Es de nivel bajo, pero no tiene opción ni firma. Aceptar es una decisión escrita; dejarlo en blanco, no."
+   },
+   {
+    "q": "¿Qué respondes al correo de RR.HH. sobre R-03?",
+    "o": ["Se queda: compartimos la pérdida, pero la responsabilidad ante la plantilla es nuestra", "Se borra: la cláusula traslada a la gestoría la obligación legal y el coste", "Se borra cuando la aseguradora confirme por escrito que cubre las nóminas y las multas", "Se queda, pero cambiamos el dueño del riesgo y ponemos a la gestoría"],
+    "a": ["Se queda: compartimos la pérdida, pero la responsabilidad ante la plantilla es nuestra"],
+    "h": "¿A quién reclamarían los empleados si se filtran sus nóminas?",
+    "e": "Un seguro o un contrato reparten el coste. La obligación con los afectados no se traslada, y el residual sigue en tu registro."
+   }
+  ]
+ },
+ "puente": "Has revisado las decisiones de otra empresa. Ahora decide el tratamiento de tus diez riesgos y firma cada aceptación con cargo, motivo y caducidad."
+}

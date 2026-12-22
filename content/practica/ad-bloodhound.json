@@ -1,0 +1,18 @@
+{
+ "hilo": "Sabrás leer un camino de ataque en un grafo del dominio y elegir qué relación cortar para cerrarlo.",
+ "mira": "En el grafo de BloodHound, ¿qué es un nodo, qué es una arista y cómo se lee el camino hasta el grupo de administradores?",
+ "caso": {
+  "t": "Cortar el camino antes de que lo usen",
+  "intro": "Trabajas en defensa. Has pasado BloodHound por tu propio dominio para encontrar caminos de ataque. La pregunta de tu jefa es concreta: si roban la cuenta de Ana, ¿pueden llegar a administrar el dominio, y qué quitamos?",
+  "files": [
+   {"name": "relaciones.txt", "text": "Origen           Arista                 Destino\nANA.RUIZ         MemberOf               SOPORTE\nANA.RUIZ         MemberOf               USUARIOS DEL DOMINIO\nSOPORTE          CanRDP                 CLI02\nSOPORTE          ForceChangePassword    SVC_WEB\nCLI02            HasSession             LEO.MAS\nLEO.MAS          GenericAll             GRP-IMPRESION\nLEO.MAS          MemberOf               USUARIOS DEL DOMINIO\nSVC_WEB          MemberOf               USUARIOS DEL DOMINIO\nSVC_WEB          AdminTo                SRV-WEB\nSRV-WEB          HasSession             ADM.VEGA\nADM.VEGA         MemberOf               DOMAIN ADMINS\n\nHasSession: esa cuenta tiene una sesión abierta en ese equipo.\nGRP-IMPRESION no tiene ninguna relación de salida.\nUSUARIOS DEL DOMINIO no tiene ninguna relación de salida."}
+  ],
+  "q": [
+   {"q": "¿Cuántas aristas tiene el camino más corto de ANA.RUIZ a DOMAIN ADMINS?", "a": ["5", "cinco"], "h": "Empieza por el final y ve hacia atrás: ¿quién es miembro de DOMAIN ADMINS y dónde tiene sesión?", "e": "ANA.RUIZ, SOPORTE, SVC_WEB, SRV-WEB, ADM.VEGA y DOMAIN ADMINS: seis nodos unidos por cinco aristas."},
+   {"q": "¿Qué cuenta de administración está dejando una sesión donde no debería?", "a": ["ADM.VEGA", "adm vega"], "h": "Busca las aristas HasSession y mira cuál de esas cuentas tiene privilegios.", "e": "ADM.VEGA es administradora del dominio y tiene sesión en un servidor web que administra una cuenta de servicio."},
+   {"q": "¿Qué permite la arista entre SOPORTE y SVC_WEB?", "o": ["Leer la contraseña actual de SVC_WEB, guardada en claro en el directorio", "Poner una contraseña nueva a SVC_WEB sin saber la anterior", "Entrar por escritorio remoto en los equipos de SVC_WEB", "Añadir a SVC_WEB a cualquier grupo del dominio"], "a": ["Poner una contraseña nueva a SVC_WEB sin saber la anterior"], "h": "El nombre de la arista describe la acción.", "e": "ForceChangePassword permite restablecer la contraseña y, con ello, usar la cuenta."},
+   {"q": "Solo puedes quitar una relación hoy. ¿Cuál corta el camino?", "o": ["CanRDP de SOPORTE sobre CLI02", "GenericAll de LEO.MAS sobre GRP-IMPRESION", "ForceChangePassword de SOPORTE sobre SVC_WEB", "MemberOf de SVC_WEB en USUARIOS DEL DOMINIO"], "a": ["ForceChangePassword de SOPORTE sobre SVC_WEB"], "h": "Comprueba cuál de las cuatro está en el camino que has contado.", "e": "Las otras tres llevan a callejones sin salida; sin ForceChangePassword, SOPORTE no llega a SVC_WEB ni al resto."}
+  ]
+ },
+ "puente": "Ahora recoge los datos de tu laboratorio, encuentra tu camino más corto y escribe qué abuso hay detrás de cada flecha."
+}

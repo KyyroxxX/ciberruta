@@ -1,0 +1,20 @@
+{
+ "hilo": "Descubrir por qué tu propio ataque esquivó una regla tuya y mejorarla sin llenarla de ruido.",
+ "mira": "¿Para qué sirve intentar saltarte tus propias detecciones cuando ya has comprobado que saltan?",
+ "caso": {
+  "t": "La regla que ayer saltó y hoy no",
+  "intro": "En tu laboratorio, la regla D-01 pilló ayer tu fuerza bruta. Hoy has repetido el ataque de otra forma y no ha saltado nada. Tienes que explicar por qué y proponer una versión mejor.",
+  "files": [
+   {"name": "regla-D-01.txt", "text": "REGLA D-01, versión 1\nSalta si hay 10 o más eventos 4625 (inicio de sesión fallido)\ncon la misma IP de origen en una ventana de 5 minutos.\n\nPrueba A (ayer): 24 fallos en 2 minutos desde 10.20.0.66 -> SALTA\nPrueba B (hoy) : ver log                                -> NO SALTA"},
+   {"name": "prueba-B.log", "text": "HORA      ID    USUARIO     IP\n17:58:02  4625  ana.polo    10.20.0.21\n17:58:20  4625  ana.polo    10.20.0.21\n17:58:41  4625  ana.polo    10.20.0.21\n17:58:59  4624  ana.polo    10.20.0.21\n18:00:10  4625  marta.gil   10.20.0.66\n18:01:20  4625  luis.rey    10.20.0.66\n18:02:30  4625  ivan.mas    10.20.0.66\n18:03:40  4625  rosa.cid    10.20.0.66\n18:04:50  4625  pau.vera    10.20.0.66\n18:06:00  4625  noa.lago    10.20.0.66\n18:07:10  4625  eva.rius    10.20.0.66\n18:08:20  4625  hugo.sanz   10.20.0.66\n18:09:30  4625  iris.mora   10.20.0.66\n18:10:40  4625  teo.blas    10.20.0.66\n18:11:50  4624  sara.pino   10.20.0.66"}
+  ],
+  "q": [
+   {"q": "¿Con qué usuario consiguió entrar el ataque?", "a": ["sara.pino", "sara pino"], "h": "Busca el 4624 que viene de la IP del atacante, no el otro.", "e": "El acceso de ana.polo es de una persona que se equivocó tres veces en su puesto. El de sara.pino llega desde la IP que iba probando cuentas."},
+   {"q": "¿Cuántos fallos de 10.20.0.66 caben como máximo en una ventana de 5 minutos?", "a": ["5", "cinco"], "h": "Hay uno cada 70 segundos. Empieza en las 18:00:10 y para antes de las 18:05:10.", "e": "De 18:00:10 a 18:04:50 hay cinco, la mitad de los que pide la regla."},
+   {"q": "¿Por qué no saltó la versión 1?", "o": ["Porque el ataque dejó de generar eventos 4625", "Porque cada intento salió desde una IP diferente", "Porque el ritmo lento nunca llega al umbral", "Porque el acceso final no aparece en el log"], "a": ["Porque el ritmo lento nunca llega al umbral"], "h": "Compara tu respuesta anterior con el número que exige la regla.", "e": "Los eventos están y la IP es la misma. Solo ha cambiado el ritmo, y la regla mide justo eso."},
+   {"q": "¿Qué versión 2 detecta la prueba B sin saltar con ana.polo?", "o": ["3 o más fallos de una misma IP en 5 minutos", "Cualquier acceso correcto que llegue justo después de un fallo", "10 o más fallos de una misma IP en 1 minuto", "8 o más usuarios con fallo por IP en 30 minutos"], "a": ["8 o más usuarios con fallo por IP en 30 minutos"], "h": "¿Qué hace el atacante que una persona despistada no hace nunca?", "e": "Una persona falla con su cuenta; el ataque prueba diez cuentas desde la misma IP. Contar 3 fallos, o cualquier acceso tras un fallo, también saltaría con ana.polo."},
+   {"q": "Si el atacante usara una IP distinta para cada usuario, ¿saltaría esa versión 2?", "o": ["No: cada IP sumaría un único usuario", "Sí: seguiría habiendo diez usuarios con fallo", "Sí: el ataque sigue durando menos de 30 minutos", "No: dejarían de registrarse los fallos"], "a": ["No: cada IP sumaría un único usuario"], "h": "La regla cuenta usuarios, pero ¿agrupados por qué campo?", "e": "Toda mejora tiene un límite. Escribirlo en el informe demuestra más criterio que decir que la regla es perfecta."}
+  ]
+ },
+ "puente": "Ahora repite tu ataque cambiando una sola cosa, mejora la regla que falle y escribe en el informe qué límite le queda."
+}

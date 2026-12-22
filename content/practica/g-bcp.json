@@ -1,0 +1,46 @@
+{
+ "hilo": "Leer un BIA, comparar RTO y RPO con lo que de verdad se tarda en recuperar y decidir qué arreglar primero.",
+ "mira": "¿Qué mide el RPO y qué mide el RTO? Fíjate en cuál depende de cada cuánto se copia y cuál de lo que se tarda en restaurar.",
+ "caso": {
+  "t": "El plan dice 8 horas; el cronómetro, no",
+  "intro": "Coordinas la continuidad de Juguetes Marola, que vende por internet. Acaba de terminar la prueba anual de restauración. Compara los tiempos medidos con lo que pide negocio.",
+  "files": [
+   {
+    "name": "bia-2026.txt",
+    "text": "Proceso                  MTPD    RTO     RPO    Depende de\nVenta en línea           24 h    8 h     1 h    Tienda web, directorio\nPreparación de pedidos   48 h    18 h    4 h    Almacén, directorio\nFacturación              120 h   72 h    24 h   ERP, directorio\nNóminas                  48 h    72 h    24 h   Programa de nóminas\n\nMTPD: parada máxima antes de un daño que no se puede asumir"
+   },
+   {
+    "name": "prueba-restauracion-2026-05-09.txt",
+    "text": "Sistema                Copia cada   Tiempo medido hasta funcionar\nTienda web             30 min       5 h\nAlmacén                24 h         9 h\nERP                    24 h         20 h\nPrograma de nóminas    24 h         10 h\nDirectorio (usuarios)  1 h          14 h\n\nNotas: todos los sistemas se restauraron en paralelo, empezando a la vez.\nLos datos restaurados se verificaron con su hash. Sin errores.\nSin el directorio nadie puede iniciar sesión en la tienda, el almacén ni el ERP."
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué proceso tiene un RTO imposible, porque supera su propio MTPD?",
+    "a": ["Nóminas", "el de nóminas", "proceso de nóminas", "las nóminas"],
+    "h": "En cada fila, el RTO tiene que ser menor que el MTPD.",
+    "e": "Promete volver en 72 h cuando el daño ya es inasumible a las 48. Negocio tiene que revisar esa cifra."
+   },
+   {
+    "q": "¿Qué proceso puede perder más datos de los que admite, por la frecuencia de su copia?",
+    "a": ["Preparación de pedidos", "la preparación de pedidos", "pedidos"],
+    "h": "Compara el RPO de cada proceso con la columna «Copia cada» del sistema que usa.",
+    "e": "Admite perder 4 h y el almacén se copia cada 24. En el peor caso se pierde un día entero de pedidos."
+   },
+   {
+    "q": "¿En cuántas horas volvería de verdad la venta en línea?",
+    "a": ["14", "14 h", "14 horas", "catorce"],
+    "h": "La tienda está lista en 5 h, pero ¿puede entrar alguien?",
+    "e": "Manda la dependencia más lenta. El directorio tarda 14 h, así que el objetivo de 8 h no se cumple."
+   },
+   {
+    "q": "Solo puedes financiar una mejora este trimestre y el objetivo es cumplir el RTO incumplido. ¿Cuál eliges?",
+    "o": ["Bajar la restauración de la tienda web de 5 h a 2 h", "Copiar el almacén cada 4 h en lugar de cada 24 h", "Bajar la restauración del directorio de 14 h a 6 h", "Subir el RTO de la venta en línea a 14 h para que cuadre"],
+    "a": ["Bajar la restauración del directorio de 14 h a 6 h"],
+    "h": "Vuelve a calcular la venta en línea con cada opción.",
+    "e": "Con el directorio en 6 h, la venta vuelve en 6 h. Mejorar la tienda no cambia nada, la copia del almacén arregla el RPO y el RTO lo fija negocio, no el cronómetro."
+   }
+  ]
+ },
+ "puente": "Has comparado objetivos y tiempos de otra empresa. Ahora haz el BIA de cinco procesos y cronometra una restauración real en tu laboratorio."
+}

@@ -1,0 +1,53 @@
+{
+ "hilo": "Traducirás los campos y valores de una fuente a nombres comunes para que una sola detección valga para todas.",
+ "mira": "¿Qué problema aparece cuando cada producto llama de una forma al mismo dato, y cómo lo resuelve el CIM?",
+ "caso": {
+  "t": "La VPN que no cuenta sus fallos",
+  "intro": "En Brisa, una empresa inventada, has normalizado los eventos de la VPN para que la detección de fuerza bruta también los vea. La detección suma menos fallos de los que cuentas a mano. Tienes la configuración y los eventos.",
+  "files": [
+   {
+    "name": "normalizacion.conf",
+    "text": "# props.conf\n[vpn_sint]\nFIELDALIAS-cim_user = usuario AS user\nFIELDALIAS-cim_src  = ip_cliente AS src\nEVAL-action = case(estado==\"OK\", \"success\", estado==\"DENEGADO\", \"failure\")\nEVAL-app = \"vpn\"\n\n# eventtypes.conf\n[vpn_autenticacion]\nsearch = sourcetype=vpn_sint\n\n# tags.conf\n[eventtype=vpn_autenticacion]\nauthentication = enabled"
+   },
+   {
+    "name": "eventos-vpn.log",
+    "text": "2026-05-12T07:58:01Z usuario=lcano ip_cliente=198.51.100.34 gw=vpn-01 estado=OK\n2026-05-12T08:02:10Z usuario=bsoler ip_cliente=203.0.113.140 gw=vpn-01 estado=DENEGADO\n2026-05-12T08:02:15Z usuario=jpena ip_cliente=203.0.113.140 gw=vpn-01 estado=DENEGADO\n2026-05-12T08:02:21Z usuario=mrivas ip_cliente=203.0.113.140 gw=vpn-01 estado=BLOQUEADO\n2026-05-12T08:02:26Z usuario=mrivas ip_cliente=203.0.113.140 gw=vpn-01 estado=BLOQUEADO\n2026-05-12T08:02:33Z usuario=raquel.gil ip_cliente=203.0.113.140 gw=vpn-01 estado=DENEGADO\n2026-05-12T08:10:44Z usuario=mrivas ip_cliente=198.51.100.61 gw=vpn-02 estado=OK\n\nDetección: tag=authentication action=failure | stats count BY src\nNota del fabricante: BLOQUEADO = acceso rechazado porque la cuenta está bloqueada."
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Con qué nombre común queda el campo ip_cliente?",
+    "a": ["src"],
+    "h": "Busca el alias que lo renombra en props.conf.",
+    "e": "En el CIM, el origen de una conexión se llama src. Así vale para Windows, Linux o la VPN."
+   },
+   {
+    "q": "¿Cuántos fallos cuenta ahora la detección para 203.0.113.140?",
+    "a": ["3", "tres"],
+    "h": "Aplica el case a cada evento de esa IP: ¿cuáles acaban siendo failure?",
+    "e": "Solo los tres DENEGADO. Los otros dos eventos tienen el tag, pero se quedan sin action."
+   },
+   {
+    "q": "¿Qué valor original de estado se ha quedado sin traducir?",
+    "a": ["BLOQUEADO"],
+    "h": "Compara los valores del log con los que aparecen en el case.",
+    "e": "Si ningún caso coincide, case deja el campo vacío. Splunk no te avisa de que falta un valor."
+   },
+   {
+    "q": "¿Qué cambio lo arregla para esta detección y para las que vengan después?",
+    "o": ["Añadir OR estado=BLOQUEADO al final de esta detección", "Quitar action=failure de la detección para que entren todos", "Añadir estado==\"BLOQUEADO\", \"failure\" dentro del case", "Añadir un alias: FIELDALIAS-cim_estado = estado AS action"],
+    "a": ["Añadir estado==\"BLOQUEADO\", \"failure\" dentro del case"],
+    "h": "El arreglo tiene que estar en la traducción, no en cada búsqueda.",
+    "e": "Un alias cambia el nombre, no el valor: action sería «BLOQUEADO». Y tocar la detección obliga a repetirlo en todas."
+   },
+   {
+    "q": "¿Cómo te enterarías la próxima vez de que aparece un estado nuevo?",
+    "o": ["Vigilando los eventos que tienen el tag pero no action", "Revisando a mano una muestra del log de la VPN una vez al año", "Esperando a que la detección de fuerza bruta deje de dar avisos", "Subiendo el umbral de la detección para compensar los que falten"],
+    "a": ["Vigilando los eventos que tienen el tag pero no action"],
+    "h": "Piensa qué tenían de raro los dos eventos perdidos.",
+    "e": "Etiquetado y sin action es la huella exacta de una traducción incompleta, y se puede buscar cada día."
+   }
+  ]
+ },
+ "puente": "Ahora normaliza tus tres fuentes, nombres y valores, hasta que una única búsqueda encuentre los fallos de todas."
+}

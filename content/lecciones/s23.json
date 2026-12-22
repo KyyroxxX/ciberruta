@@ -1,0 +1,11 @@
+{
+ "lesson": "```flow\nResumen -> Cuándo y a quién -> Evidencias -> Impacto -> Acciones -> Siguientes pasos\n```\n\n| Apartado | Buena versión |\n|---|---|\n| Resumen | Qué pasó y cómo está ahora, en una frase |\n| Hora | Con zona: 14:05 UTC |\n| Activo | Nombre exacto, copiado de la alerta |\n| Análisis | Hechos; lo que supones, marcado como hipótesis |\n| Impacto | Qué se ha visto afectado y qué no se sabe |\n| Siguiente paso | Quién hace qué y para cuándo |\n\n- Escríbelo en este orden: copia los datos, después el análisis y al final el resumen.\n\n```text\nResumen: la cuenta v.serra envió 340 correos de spam. Está bloqueada.\nDetectado: 20/05/2026, 14:05 UTC\nEvidencias: registro de correo, 340 envíos de 13:40 a 14:03 UTC\nAnálisis: acceso desde 192.0.2.88, IP nueva para esta cuenta.\n  Hipótesis: contraseña reutilizada. Sin confirmar.\nImpacto: 340 destinatarios externos. No consta lectura de archivos.\nAcciones: cuenta bloqueada y sesiones cerradas, 14:12 UTC\nSiguiente: N2 revisa las reglas del buzón, hoy antes de las 17:00 UTC\n```\n\n> [!warning] Error típico: contener y dar el caso por cerrado. Antes de enviar, pregúntate qué no sabes todavía y ponle un responsable.",
+ "deep": [
+  "«No hay evidencia de robo de datos» y «no se han robado datos» no son lo mismo. La primera describe lo que has mirado; la segunda exige haberlo comprobado todo.",
+  "Distingue la hora en que ocurrió de la hora en que se detectó. La diferencia entre las dos es de lo primero que preguntará dirección.",
+  "Escribe para dos lectores: un resumen sin siglas para quien decide y los detalles técnicos debajo para quien continúa la investigación.",
+  "Si hay datos personales afectados, avisa pronto a quien lleve protección de datos: el RGPD da 72 horas para notificar a la autoridad cuando corresponde.",
+  "Un informe puede acabar en manos de abogados, clientes o aseguradoras. Evita culpar a personas y no especules sobre quién es el atacante."
+ ],
+ "nota": "Los vídeos muestran cómo se rellena un caso y las fases de respuesta; la estructura completa del informe está en la lección."
+}

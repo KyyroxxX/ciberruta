@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás revisar qué equipos pueden actuar en nombre de otros usuarios y decidir qué delegación quitas primero.",
+ "mira": "En la delegación sin restricciones, ¿qué se queda guardado en el servidor cuando un usuario se conecta a él?",
+ "caso": {
+  "t": "¿Quién puede hacerse pasar por quién?",
+  "intro": "Preparas la revisión anual del dominio. Has exportado los atributos de delegación de los servidores y el estado de las cuentas de administración. Te piden una lista de riesgos por orden.",
+  "files": [
+   {"name": "delegacion-equipos.txt", "text": "Equipo      TrustedForDelegation  msDS-AllowedToDelegateTo   msDS-AllowedToActOnBehalfOfOtherIdentity\nDC01        True                  -                          -\nDC02        True                  -                          -\nSRV-WEB     True                  -                          -\nSRV-APP     False                 cifs/SRV-FICHEROS          -\nSRV-COPIA   False                 -                          EQ-PRUEBAS$\nSRV-RRHH    False                 -                          -\n\nEn los controladores de dominio el valor True es el normal.\nSRV-APP: la aplicación de facturas lee documentos en nombre del usuario. Documentado.\nSRV-COPIA: nadie sabe quién añadió EQ-PRUEBAS$. Ese equipo lo usan los becarios.\nSRV-WEB: se marcó en 2021 «para que funcionara el portal»."},
+   {"name": "cuentas-y-accesos.txt", "text": "Cuenta      Grupo                 No delegable  Protected Users\nadm.vega    Admins. del dominio   no            no\nadm.pons    Admins. del dominio   sí            sí\n\nInicios de sesión de ayer en SRV-WEB (Kerberos)\n09:12  adm.vega\n09:40  adm.pons\n10:05  nora.vidal"}
+  ],
+  "q": [
+   {"q": "¿Qué servidor tiene delegación sin restricciones y no debería?", "a": ["SRV-WEB", "SRV WEB"], "h": "Mira la columna TrustedForDelegation y descarta los que la traen de serie.", "e": "DC01 y DC02 la tienen por diseño; SRV-WEB es un servidor web y guarda el TGT de quien se conecta a él."},
+   {"q": "¿Qué cuenta de administración pudo dejar ayer su TGT en ese servidor?", "a": ["adm.vega", "adm vega"], "h": "Dos administradoras se conectaron. ¿Cuál no estaba protegida?", "e": "adm.pons está marcada como no delegable y en Protected Users; adm.vega no tiene ninguna de las dos protecciones."},
+   {"q": "¿A qué servicio concreto puede delegar SRV-APP?", "a": ["cifs/SRV-FICHEROS", "cifs/SRV FICHEROS"], "h": "La delegación restringida lista los destinos en su propio atributo.", "e": "msDS-AllowedToDelegateTo limita la delegación a ese servicio: si cae SRV-APP, el alcance es menor que con SRV-WEB."},
+   {"q": "¿Qué significa el valor que aparece en SRV-COPIA?", "o": ["Que SRV-COPIA puede actuar en nombre de usuarios ante EQ-PRUEBAS", "Que EQ-PRUEBAS puede actuar en nombre de usuarios ante SRV-COPIA", "Que EQ-PRUEBAS guarda copia de los datos de SRV-COPIA", "Que SRV-COPIA rechaza cualquier acceso que venga de EQ-PRUEBAS"], "a": ["Que EQ-PRUEBAS puede actuar en nombre de usuarios ante SRV-COPIA"], "h": "En la delegación basada en recursos, la lista está en el destino.", "e": "Quien controle el equipo de los becarios podría presentarse en SRV-COPIA como otro usuario, y nadie sabe quién lo autorizó."},
+   {"q": "¿Qué orden de trabajo propones?", "o": ["SRV-WEB y adm.vega, después SRV-COPIA, y dejar SRV-APP documentado", "DC01 y DC02, después SRV-WEB, y dejar SRV-COPIA para el año que viene", "SRV-APP, después SRV-COPIA, y dejar SRV-WEB porque el portal funciona", "SRV-COPIA, después adm.pons, y dejar SRV-WEB hasta renovar el portal"], "a": ["SRV-WEB y adm.vega, después SRV-COPIA, y dejar SRV-APP documentado"], "h": "Primero lo que puede costar el dominio, después lo que no tiene dueño.", "e": "SRV-WEB más una administradora sin proteger es la vía directa al dominio; lo de SRV-COPIA sobra y lo de SRV-APP está justificado y acotado."}
+  ]
+ },
+ "puente": "Ahora dibuja dónde queda el TGT, busca en tu laboratorio los tres tipos y protege una cuenta privilegiada."
+}

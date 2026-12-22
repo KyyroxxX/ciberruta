@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás escalar un caso a N2 con SBAR para que lo entienda en 30 segundos y sepa qué necesitas.",
+ "mira": "El ejemplo es de un hospital, pero sirve igual: ¿qué información va en cada una de las cuatro letras?",
+ "caso": {
+  "t": "«Tengo una alerta rara en un servidor»",
+  "intro": "Eres N1 y vas a escalar tu primer caso. Tienes tus notas y un borrador en formato SBAR. Antes de enviarlo, comprueba si N2 podría actuar sin llamarte.",
+  "files": [
+   {"name": "mis-notas.txt", "text": "Alerta SIEM-7741, 14/05/2026 10:05 UTC, servidor srv-files02\nCuenta m.duran: 96 fallos de contraseña y después 1 acceso correcto\nOrigen: 10.4.8.33, que es PC-ALM-06, del almacén\nm.duran trabaja en Finanzas y normalmente entra desde PC-FIN-02\nRR. HH. confirma que está de vacaciones hasta el 18/05\nEl acceso sigue abierto a las 10:20\nNo puedo ver qué archivos ha abierto: me falta permiso"},
+   {"name": "borrador-sbar.txt", "text": "S: Tengo una alerta rara en un servidor.\nB: SIEM-7741, 14/05/2026 10:05 UTC. Cuenta m.duran, de Finanzas. Suele entrar desde PC-FIN-02.\n   Está de vacaciones hasta el 18/05.\nA: 96 fallos y 1 acceso correcto desde PC-ALM-06 (10.4.8.33).\n   No he podido ver qué archivos ha abierto: me falta permiso.\nR: Ya me decís."}
+  ],
+  "q": [
+   {"q": "¿Qué servidor está afectado? El borrador no lo dice en ningún sitio.", "a": ["srv-files02", "srv files02", "files02"], "h": "Está en la primera línea de tus notas.", "e": "srv-files02. Es lo primero que preguntaría N2, y si tiene que preguntarlo el escalado estaba incompleto."},
+   {"q": "¿Qué letra del borrador no le dice a N2 qué necesitas de él?", "a": ["R", "la R", "recomendación"], "h": "Es la letra en la que propones o pides algo concreto.", "e": "«Ya me decís» no pide nada. La R es donde demuestras criterio y ahorras tiempo."},
+   {"q": "¿Qué texto pondrías en la S?", "o": ["m.duran trabaja en Finanzas, está de vacaciones y suele entrar desde PC-FIN-02", "Alguien ha entrado con la cuenta m.duran en srv-files02 y sigue dentro ahora", "Propongo bloquear la cuenta m.duran y revisar los archivos de srv-files02", "Ha saltado la alerta SIEM-7741 y creo que deberíais echarle un vistazo pronto"], "a": ["Alguien ha entrado con la cuenta m.duran en srv-files02 y sigue dentro ahora"], "h": "La situación cuenta qué ocurre ahora mismo, en una frase. Lo demás tiene su propia letra.", "e": "Dice qué pasa, dónde y que es urgente. Que esté de vacaciones es contexto, y bloquear la cuenta es una recomendación."},
+   {"q": "¿Qué valoración añadirías a la A?", "o": ["Probable falso positivo: m.duran habrá olvidado su contraseña", "No lo sé: sin ver los archivos no se puede valorar nada", "Probable falso positivo: el origen es un equipo de la empresa", "Probable verdadero positivo: vacaciones y un origen raro"], "a": ["Probable verdadero positivo: vacaciones y un origen raro"], "h": "Junta lo que confirmó RR. HH. con el equipo desde el que se entró.", "e": "Los datos encajan entre sí y apuntan a una contraseña adivinada. Que el equipo sea interno no lo hace legítimo."},
+   {"q": "¿Qué recomendación escribirías en la R?", "o": ["Bloquear la cuenta ya y que N2 mire qué archivos abrió", "Esperar al 18/05 y preguntar a m.duran cuando vuelva", "Apagar srv-files02 hasta saber quién ha entrado en él", "Que N2 lo mire cuando pueda y me cuente qué le parece"], "a": ["Bloquear la cuenta ya y que N2 mire qué archivos abrió"], "h": "El acceso sigue abierto, la dueña no lo está usando y tú no tienes permiso para ver los archivos.", "e": "Corta el acceso sin molestar a nadie, porque está de vacaciones, y pide justo lo que tú no puedes hacer. Apagar el servidor dejaría a todos sin archivos."}
+  ]
+ },
+ "puente": "Ahora escribe tú dos escalados completos con las cuatro letras y comprueba que la R siempre pide algo concreto."
+}

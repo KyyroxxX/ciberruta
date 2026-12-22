@@ -1,0 +1,19 @@
+{
+ "hilo": "Sabrás convertir tus notas del turno en un traspaso que permita a otra persona seguir sin llamarte.",
+ "mira": "",
+ "caso": {
+  "t": "Quedan veinte minutos para el relevo",
+  "intro": "Son las 21:40 y terminas el turno de tarde en el SOC de un hotel. A las 22:00 entra Bruno, que no sabe nada de hoy. Estas son tus notas sueltas: tienes que decidir qué pasa al traspaso y cómo.",
+  "files": [
+   {"name": "notas-del-turno.txt", "text": "14/05/2026, turno de tarde. Horas CEST\n\n16:20  T-310 cerrado. Escaneo de puertos: era el escáner autorizado. Falso positivo.\n19:15  T-312 (media). Memoria USB desconocida en PC-REC-01. He escrito a Recepción para saber de quién es.\n       Todavía no han contestado.\n20:50  T-311 (alta). Posible robo de la cuenta d.rey. Sesiones cerradas y contraseña cambiada.\n       No me ha dado tiempo a mirar si hay reglas de reenvío en su buzón.\n21:10  Sistemas avisa: de 23:00 a 23:30 el cortafuegos estará en mantenimiento y no enviará registros.\n21:25  T-313 (baja). Tres personas preguntan por un correo publicitario. Es publicidad normal.\n       Falta contestarles.\n21:35  Hoy por fin he entendido cómo se leen las cabeceras de un correo."}
+  ],
+  "q": [
+   {"q": "¿Qué ticket pones el primero en «Casos abiertos»? Escribe su id.", "a": ["T-311", "311", "T311"], "h": "Ordena por gravedad los que siguen abiertos.", "e": "Es el único de severidad alta y queda una comprobación importante sin hacer."},
+   {"q": "En T-312, ¿de qué departamento se espera respuesta?", "a": ["Recepción", "de Recepción"], "h": "Mira a quién escribiste a las 19:15.", "e": "La columna «Espera a» existe para esto: sin ella, Bruno no sabría a quién insistir."},
+   {"q": "¿A partir de qué hora faltarán registros del cortafuegos? (HH:MM)", "a": ["23:00"], "h": "Es un aviso de Sistemas, no un ticket.", "e": "De 23:00 a 23:30. Si Bruno no lo sabe, pensará que ese silencio es normal o que el cortafuegos se ha averiado."},
+   {"q": "¿Qué nota va a tu diario de trabajo y no al traspaso?", "o": ["Que el cortafuegos estará en mantenimiento", "Que hoy has entendido las cabeceras de correo", "Que falta contestar a tres personas de T-313", "Que Recepción aún no ha dicho nada del USB"], "a": ["Que hoy has entendido las cabeceras de correo"], "h": "Pregúntate si a Bruno le sirve para trabajar esta noche.", "e": "El diario recoge lo que aprendes tú. El traspaso, solo lo que necesita quien entra."},
+   {"q": "¿Cómo escribes T-311 en el traspaso?", "o": ["T-311, alta: cuenta d.rey. Contenida, ya no hay nada urgente. Revisar.", "T-311, alta: posible robo de la cuenta d.rey. Sigo mañana cuando vuelva.", "T-311, alta: d.rey con sesiones cerradas y clave cambiada. Falta: reglas de reenvío. Si hay alguna, escalar a N2.", "T-311, alta: esta tarde saltó una alerta de d.rey y estuve con ella desde las 20:50 hasta casi el final del turno."], "a": ["T-311, alta: d.rey con sesiones cerradas y clave cambiada. Falta: reglas de reenvío. Si hay alguna, escalar a N2."], "h": "Comprueba si cada frase dice qué se ha hecho, qué falta y qué hacer después.", "e": "Con esa línea Bruno puede seguir sin llamarte. Una regla de reenvío le daría al atacante copia del correo aunque la clave sea nueva."}
+  ]
+ },
+ "puente": "Ahora simula tu propio relevo con tres alertas abiertas y una cerrada, y comprueba que cada línea se entiende sola."
+}

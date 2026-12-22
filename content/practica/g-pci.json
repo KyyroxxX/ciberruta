@@ -1,0 +1,46 @@
+{
+ "hilo": "Localizar dónde guarda un comercio datos de tarjeta, qué debe borrar y cómo reducir lo que hay que proteger.",
+ "mira": "¿A quién se aplica PCI DSS y qué datos de una tarjeta protege? Apunta cuáles no se pueden guardar nunca después del pago.",
+ "caso": {
+  "t": "La floristería que guardaba de más",
+  "intro": "Floristería Brisal vende por la web, en mostrador y por teléfono. Su banco le ha pedido que revise PCI DSS. Haces la primera visita y recoges estos datos. Las tarjetas son números de prueba.",
+  "files": [
+   {
+    "name": "donde-hay-tarjetas.txt",
+    "text": "CANAL WEB · srv-tienda, tabla pagos (una fila de ejemplo)\n  id_pedido      50412\n  tarjeta        ************1111\n  caducidad      12/28\n  cvv_cifrado    b7Qk0x9f==\n  token          tok_8f21c\n\nCANAL TELÉFONO · hoja pedidos_tel.xlsx, en el PC de administración\n  2026-05-06 | L. Ferrer | 4111111111111111 | 12/28 | ramo mediano\n\nCANAL MOSTRADOR · terminal del banco\n  El terminal cifra la tarjeta y la envía al banco. La tienda no la ve"
+   },
+   {
+    "name": "red.txt",
+    "text": "Red 10.30.10.0/24   Tienda y oficina, sin separación entre equipos\n   3 servidores (srv-tienda incluido)\n   14 ordenadores (el PC de administración incluido)\n   2 terminales de cobro\nRed 10.30.30.0/24   Wifi de clientes\n   Sin ruta hacia 10.30.10.0/24. Aislamiento probado el 2026-04-10"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué campo de la tabla pagos no se puede guardar de ninguna forma tras el cobro?",
+    "a": ["cvv_cifrado", "cvv", "cvv cifrado", "el cvv"],
+    "h": "Hay un dato que no se puede conservar ni siquiera cifrado.",
+    "e": "El código de verificación sirve para autorizar el pago. Después se borra siempre, también si está cifrado."
+   },
+   {
+    "q": "¿Qué fichero contiene el número completo de la tarjeta sin proteger?",
+    "a": ["pedidos_tel.xlsx", "pedidos_tel", "pedidos tel", "la hoja pedidos_tel.xlsx"],
+    "h": "Compara cómo aparece la tarjeta en cada canal.",
+    "e": "La web enmascara el número, pero la hoja del teléfono lo guarda entero y legible."
+   },
+   {
+    "q": "¿Cuántos equipos de la tienda y la oficina quedan dentro del alcance de PCI DSS?",
+    "a": ["19", "diecinueve", "19 equipos"],
+    "h": "Entran también los equipos conectados sin separación con los que tienen tarjetas.",
+    "e": "3 + 14 + 2 = 19. Al no haber separación, una sola hoja con tarjetas mete toda esa red. La wifi queda fuera porque está aislada y probada."
+   },
+   {
+    "q": "¿Qué propones primero?",
+    "o": ["Cifrar el CVV con un algoritmo más fuerte y proteger la hoja con contraseña", "Dejar de guardar tarjetas: borrar lo sobrante y cobrar web y teléfono en una pasarela", "Comprar un antivirus nuevo para los 14 ordenadores y repetir la revisión en un año", "Mover la hoja de pedidos a la red de la wifi, que está aislada"],
+    "a": ["Dejar de guardar tarjetas: borrar lo sobrante y cobrar web y teléfono en una pasarela"],
+    "h": "¿Qué dato no hace falta proteger? El que no tienes.",
+    "e": "Es una decisión de diseño: si la tarjeta no pasa por sus equipos, el alcance y el trabajo de cada año se reducen mucho."
+   }
+  ]
+ },
+ "puente": "Has seguido la tarjeta por un comercio ajeno. Ahora dibuja los tres canales del tuyo, cuenta los equipos dentro y redúcelos a la mitad."
+}

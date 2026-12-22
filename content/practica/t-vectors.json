@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás averiguar por dónde entró un atacante mirando el log que ve cada vector y encontrar la cuenta que usó.",
+ "mira": "¿Cuáles son las cuatro categorías de amenazas del vídeo? Piensa en cuál encaja quien entra por una VPN con una contraseña ajena.",
+ "caso": {
+  "t": "Alguien ha entrado por la VPN",
+  "intro": "Una constructora sospecha que alguien ha usado su VPN de madrugada. No ha saltado ninguna alerta ni se ha bloqueado ninguna cuenta. Te dan el log de esa noche.",
+  "files": [
+   {"name": "vpn.log", "text": "2026-05-12T01:47:10Z vpn-gw01 action=login result=OK   user=guardia  src=192.0.2.14\n2026-05-12T02:14:07Z vpn-gw01 action=login result=FAIL user=jlopez   src=198.51.100.23\n2026-05-12T02:14:39Z vpn-gw01 action=login result=FAIL user=mgarcia  src=198.51.100.23\n2026-05-12T02:15:12Z vpn-gw01 action=login result=FAIL user=rsanz    src=198.51.100.23\n2026-05-12T02:15:44Z vpn-gw01 action=login result=FAIL user=tprado   src=198.51.100.23\n2026-05-12T02:16:15Z vpn-gw01 action=login result=FAIL user=lvidal   src=198.51.100.23\n2026-05-12T02:16:48Z vpn-gw01 action=login result=FAIL user=csoto    src=198.51.100.23\n2026-05-12T02:17:20Z vpn-gw01 action=login result=OK   user=aperez   src=198.51.100.23\n2026-05-12T02:17:55Z vpn-gw01 action=login result=FAIL user=nrojo    src=198.51.100.23\n2026-05-12T05:58:02Z vpn-gw01 action=login result=FAIL user=obra2    src=203.0.113.5\n2026-05-12T05:58:20Z vpn-gw01 action=login result=FAIL user=obra2    src=203.0.113.5\n2026-05-12T05:58:41Z vpn-gw01 action=login result=OK   user=obra2    src=203.0.113.5"},
+   {"name": "politica-vpn.txt", "text": "Bloqueo de cuenta: 5 contraseñas falladas seguidas en la misma cuenta.\nSegundo factor: pendiente de activar.\n203.0.113.5: conexión fija de la caseta de obra. 192.0.2.14: casa de la persona de guardia."}
+  ],
+  "q": [
+   {"q": "¿Desde qué IP se hizo el ataque?", "a": ["198.51.100.23"], "h": "Busca un origen que prueba muchas cuentas distintas.", "e": "198.51.100.23 prueba una cuenta tras otra. La caseta de obra falla dos veces, pero siempre con su propia cuenta."},
+   {"q": "¿Cuántas cuentas distintas probó esa IP, contando la que acertó?", "a": ["8", "ocho"], "h": "Cuenta las líneas con esa IP. Ningún usuario se repite.", "e": "Siete fallos y un acierto: ocho cuentas, con un solo intento en cada una."},
+   {"q": "¿Qué cuenta está comprometida?", "a": ["aperez"], "h": "Quédate con la línea que nadie mira: la del resultado correcto desde esa misma IP.", "e": "aperez entró a las 02:17:20. Un inicio de sesión correcto no genera alerta y es justo lo que buscaba el atacante."},
+   {"q": "¿Qué técnica de ATT&CK describe el uso de la cuenta aperez para entrar?", "o": ["T1566, phishing", "T1190, servicio vulnerable", "T1078, cuentas válidas", "T1091, memoria USB"], "a": ["T1078, cuentas válidas"], "h": "Para entrar no usó ningún fallo ni ningún archivo: usó una contraseña que funcionaba.", "e": "Con la contraseña correcta entra como un usuario legítimo. Es el vector más difícil de ver porque no hay malware."},
+   {"q": "La constructora dice: «Con el bloqueo a los 5 fallos estamos cubiertos». ¿Qué respondes?", "o": ["Que no: hubo un intento por cuenta y el bloqueo nunca saltó", "Que sí: el bloqueo saltó y por eso el ataque paró a las 02:17", "Que no: hay que subir el bloqueo a 10 fallos para verlos todos", "Que sí: solo entró en una cuenta y las otras siete resistieron"], "a": ["Que no: hubo un intento por cuenta y el bloqueo nunca saltó"], "h": "Cuenta cuántos fallos acumuló cada cuenta por separado.", "e": "El password spraying prueba poco en muchas cuentas para no llegar al límite. Se detecta contando usuarios distintos por IP."}
+  ]
+ },
+ "puente": "Ahora esconde tú un spraying en 30 líneas de log y encuéntralo contando usuarios por IP, tras completar tu tabla de vectores y logs."
+}

@@ -1,0 +1,20 @@
+{
+ "hilo": "Responder una entrevista de SOC pensando en voz alta: contexto, hipótesis, datos y decisión.",
+ "mira": "De las preguntas del vídeo, ¿cuál no sabrías contestar hoy y con qué frase honesta saldrías del paso?",
+ "caso": {
+  "t": "Corrige el simulacro de Hugo",
+  "intro": "Ayudas a preparar entrevistas en tu grupo de estudio. Hugo ha grabado su simulacro para un puesto de SOC N1 y tienes que puntuarlo y decirle qué cambiar.",
+  "files": [
+   {"name": "simulacro.txt", "text": " 1  P: Un 4624 de tipo 10, ¿qué te dice?\n 2  Hugo: Que alguien ha entrado por escritorio remoto.\n 3  P: ¿Qué puerto usa Kerberos?\n 4  Hugo: El 389.\n 5  P: Ves 50 fallos y un acierto desde la misma IP. ¿Qué haces?\n 6  Hugo: Es un ataque. Bloqueo la IP y desactivo la cuenta.\n 7  P: ¿Seguro que es un ataque?\n 8  Hugo: Con 50 fallos, segurísimo.\n 9  P: ¿Has investigado alguna vez un golden ticket?\n10  Hugo: No. Sé que es un ticket de Kerberos falsificado; miraría cómo se detecta\n    en ATT&CK y lo probaría en mi laboratorio.\n11  P: Cuéntame un error tuyo.\n12  Hugo: Ninguno importante, soy muy perfeccionista.\n13  P: ¿Tienes alguna pregunta?\n14  Hugo: Sí. ¿Cuántas alertas lleva cada analista por turno y cómo es el traspaso?"},
+   {"name": "criterios.txt", "text": "Puntúa: pide contexto · da una explicación benigna · nombra datos concretos · cierra con una decisión\nUn N1 no toma solo decisiones de alto impacto: sigue el procedimiento y escala."}
+  ],
+  "q": [
+   {"q": "¿En qué número de intervención da Hugo un dato técnico falso?", "a": ["4", "cuatro", "la 4"], "h": "Comprueba los puertos de la lección.", "e": "El 389 es LDAP. En un puesto de SOC, los puertos del dominio se dicen sin pensar."},
+   {"q": "¿Cuál era el puerto correcto?", "a": ["88", "puerto 88", "88/tcp", "TCP 88"], "h": "Es uno de los ocho puertos que la lección pide de memoria.", "e": "Kerberos usa el 88. En una lista de puertos abiertos, es una buena pista de que tienes delante un controlador de dominio."},
+   {"q": "¿En qué intervención reconoce que no lo ha hecho y aun así suma puntos?", "a": ["10", "diez", "la 10"], "h": "Busca un «No» seguido de lo que sabe y de cómo lo comprobaría.", "e": "Admite el límite, lo relaciona con lo que conoce y propone cómo averiguarlo. Es justo lo que quieren ver."},
+   {"q": "¿Qué explicación benigna podía haber dado en la intervención 8?", "o": ["Que 50 fallos seguidos siempre son un error de lectura del SIEM", "Que la IP puede haber cambiado de país", "Que un servicio puede tener guardada una clave antigua", "Que un atacante no fallaría tantas veces"], "a": ["Que un servicio puede tener guardada una clave antigua"], "h": "Piensa en algo automático y legítimo que repita el mismo intento.", "e": "Un servicio o un móvil con la clave antigua repite fallos sin mala intención. Nombrarlo demuestra que contrastas."},
+   {"q": "¿Qué respuesta pondrías en la intervención 6?", "o": ["Reviso si es una cuenta o varias, si la IP es habitual y qué hizo después; si no cuadra, escalo", "Bloqueo la IP, desactivo la cuenta y aviso a dirección para que decida qué se comunica a los clientes", "Escribo al usuario a su correo y, si confirma que era él, cierro la alerta sin más", "Depende de muchas cosas, habría que estudiarlo con calma y ver cada caso"], "a": ["Reviso si es una cuenta o varias, si la IP es habitual y qué hizo después; si no cuadra, escalo"], "h": "Pásalas por los criterios: datos concretos y una decisión que le toque a un N1.", "e": "Nombra datos y dice qué hará según el resultado. Escribir al correo de una cuenta dudosa puede ser hablar con el atacante."}
+  ]
+ },
+ "puente": "Ahora grábate con tus diez preguntas y puntúate con los mismos criterios que le has aplicado a Hugo."
+}

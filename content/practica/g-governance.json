@@ -1,0 +1,46 @@
+{
+ "hilo": "Detectar en una matriz RACI y en un acta de comité qué decisiones no tienen un responsable final claro.",
+ "mira": "¿Qué hace un CISO en su día a día y ante quién responde? Apunta qué decide él y qué deja en manos de dirección.",
+ "caso": {
+  "t": "Un comité que se reúne pero no decide",
+  "intro": "Eres la nueva responsable de gobierno de seguridad en Cerámicas Ondara, de 240 personas. El auditor llega en dos semanas y quiere ver la matriz RACI y la última acta. Revísalas antes que él.",
+  "files": [
+   {
+    "name": "raci-seguridad.txt",
+    "text": "R = ejecuta · A = responde del resultado · C = consultado · I = informado\n\nFila  Actividad                         DG   CISO  CIO   RR.HH.  Dueño dato  DPO\n1     Aprobar la política de seguridad  A    R     C     C       I           C\n2     Aceptar un riesgo residual alto   C    A     C     -       R           C\n3     Altas y bajas de accesos          -    C     R     R       A           -\n4     Gestión de parches                -    A     A     -       I           -\n5     Notificar una brecha de datos     A    C     C     -       I           R\n6     Contratar un proveedor TIC        -    C     R     -       C           C"
+   },
+   {
+    "name": "acta-comite-2026-04-21.txt",
+    "text": "ACTA · Comité de seguridad · 2026-04-21 · Cerámicas Ondara\nAsisten: Dirección general, CISO, CIO, RR.HH. (hay quorum)\n\nPunto 1  Informe de parcheo de marzo. Se toma nota.\nPunto 2  Se aprueba exigir MFA en la VPN. Responsable: CIO. Fecha límite: 2026-06-15.\nPunto 3  Riesgo R-09, parada larga del ERP por falta de soporte, nivel ALTO. Lo acepta el CISO.\nPunto 4  Formación de la plantilla. Se verá más adelante.\n\nPróxima reunión: 2026-05-19"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué fila de la matriz tiene dos responsables finales? (número)",
+    "a": ["4", "fila 4", "la 4", "cuatro"],
+    "h": "Cuenta las letras A de cada fila.",
+    "e": "En parches responden el CISO y el CIO a la vez. Con dos responsables finales, en la práctica no responde ninguno."
+   },
+   {
+    "q": "¿Qué fila no tiene ningún responsable final? (número)",
+    "a": ["6", "fila 6", "la 6", "seis"],
+    "h": "Busca la fila en la que solo aparecen R y C.",
+    "e": "El CIO ejecuta la contratación, pero nadie responde del resultado. Falta decidir quién lleva la A."
+   },
+   {
+    "q": "¿Qué punto del acta es el único que recoge una decisión con responsable y fecha? (número)",
+    "a": ["2", "punto 2", "el 2", "dos"],
+    "h": "Una decisión útil dice qué se hace, quién lo hace y para cuándo.",
+    "e": "El punto 2 permite comprobar en junio si se ha cumplido. Los demás no fijan nada que se pueda seguir."
+   },
+   {
+    "q": "La fila 2 y el punto 3 cuentan el mismo problema. ¿Qué propones?",
+    "o": ["Que el CISO siga aceptando los riesgos altos, pero informando al comité después", "Que los acepte el CIO, porque el ERP depende de su equipo", "Que los acepte dirección, con el informe del CISO y del dueño del dato", "Que los acepte el DPO, porque es la figura más independiente"],
+    "a": ["Que los acepte dirección, con el informe del CISO y del dueño del dato"],
+    "h": "¿Quién controla el presupuesto y sufre las consecuencias si el ERP se para?",
+    "e": "El CISO propone, mide e informa. Asumir un riesgo alto compromete al negocio y le toca a dirección."
+   }
+  ]
+ },
+ "puente": "Has encontrado los fallos de una RACI ajena. Ahora construye la tuya con ocho actividades y comprueba que cada fila tenga exactamente una A."
+}

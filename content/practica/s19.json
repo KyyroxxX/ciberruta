@@ -1,0 +1,65 @@
+{
+ "hilo": "Sabrás llevar una alerta de principio a fin y cerrarla con uno de los cuatro veredictos, justificado en tres líneas.",
+ "mira": "¿Qué cinco preguntas se hace el analista sobre la alerta y con qué dato del vídeo responde a cada una?",
+ "caso": {
+  "t": "Cuatro alertas, cuatro veredictos",
+  "intro": "Empiezas turno en el SOC. Tu compañera ya ha investigado cuatro alertas y ha dejado sus notas, pero no ha puesto el veredicto. Te toca a ti cerrarlas o escalarlas.",
+  "files": [
+   {
+    "name": "cola-2026-05-13.txt",
+    "text": "A1  Regla: Inicio de sesión desde un país no habitual\n    Quién:   e.soler (Ventas)      Cuándo: 08:52      Dónde: Lisboa, IP 198.51.100.40\n    Revisado: usa su portátil de empresa y aprobó el MFA. Tiene un viaje a Lisboa\n    aprobado del 12 al 14 de mayo. Nada raro en la sesión.\n\nA2  Regla: Herramienta de robo de credenciales en ejecución\n    Quién:   f.lema (Formación)    Cuándo: 09:10      Dónde: PC-FORM-02\n    Revisado: la regla busca la palabra «mimikatz» en nombres de archivo. El archivo\n    es «curso-defensa-mimikatz.pdf», abierto con el lector de PDF. Ningún proceso raro.\n\nA3  Regla: Office lanza PowerShell oculto\n    Quién:   g.solis (Compras)     Cuándo: 09:34      Dónde: PC-COMP-05\n    Revisado: abrió «pedido.docm» de un remitente desconocido. PowerShell oculto\n    conectó a 203.0.113.77 y dejó un .exe sin firma en AppData. Sigue conectado.\n\nA4  Regla: Cuenta de servicio con inicio de sesión interactivo\n    Quién:   svc_facturas          Cuándo: 04:40      Dónde: SRV-FAC-01\n    Revisado: el servidor no envía logs desde las 04:35. El responsable de la cuenta\n    no contesta. No hay cambios aprobados para esa noche."
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué alerta es un falso positivo? (A1, A2, A3 o A4)",
+    "a": ["A2", "la A2"],
+    "h": "Es falso positivo cuando no ha ocurrido lo que la regla dice detectar.",
+    "e": "La regla dice «herramienta en ejecución», pero solo había un PDF con esa palabra en el nombre."
+   },
+   {
+    "q": "¿Qué alerta es un verdadero positivo benigno? (A1, A2, A3 o A4)",
+    "a": ["A1", "la A1"],
+    "h": "Aquí la regla acierta: pasó lo que dice. La diferencia es que estaba permitido.",
+    "e": "El inicio de sesión desde otro país es real, pero lo explican el viaje aprobado, el portátil de empresa y el MFA."
+   },
+   {
+    "q": "¿Cómo cierras la A4?",
+    "o": [
+     "Falso positivo: no hay ninguna prueba de ataque",
+     "Verdadero positivo benigno: será una tarea nocturna",
+     "Verdadero positivo malicioso: aislar el servidor ya",
+     "Inconcluso: escalar y decir qué datos faltan"
+    ],
+    "a": ["Inconcluso: escalar y decir qué datos faltan"],
+    "h": "¿Puedes demostrar que es bueno? ¿Puedes demostrar que es malo?",
+    "e": "Faltan los logs y la respuesta del responsable. Con lo que tienes no puedes decidir, y no enviar logs a esa hora ya merece que lo mire N2."
+   },
+   {
+    "q": "¿Por cuál empiezas y qué haces?",
+    "o": [
+     "Por la A1, porque es la más antigua de la mañana",
+     "Por la A3: escalar ya y pedir que se aísle el equipo",
+     "Por la A2: corregir la regla para que no moleste más",
+     "Por la A3: esperar a que termine la conexión y anotarla"
+    ],
+    "a": ["Por la A3: escalar ya y pedir que se aísle el equipo"],
+    "h": "Busca la que está haciendo daño ahora mismo.",
+    "e": "Es un verdadero positivo malicioso y la conexión sigue abierta. Cada minuto cuenta; ajustar la regla de A2 puede esperar."
+   },
+   {
+    "q": "¿Qué justificación pones en la A1?",
+    "o": [
+     "«Parece normal. El usuario está de viaje, creo. Se cierra.»",
+     "«Falso positivo. La regla se equivoca con los viajes. Se cierra.»",
+     "«Acceso real desde Lisboa con su portátil y MFA. Viaje aprobado del 12 al 14. Se cierra.»",
+     "«Acceso desde Lisboa con MFA aprobado. Se bloquea la cuenta hasta que vuelva el 14.»"
+    ],
+    "a": ["«Acceso real desde Lisboa con su portátil y MFA. Viaje aprobado del 12 al 14. Se cierra.»"],
+    "h": "Una buena nota dice qué pasó, qué lo demuestra y qué haces.",
+    "e": "Da hechos comprobables y una acción. «Creo» y «parece» no son pruebas, y la regla no se equivocó: el acceso existió."
+   }
+  ]
+ },
+ "puente": "Has puesto veredicto a cuatro alertas. Ahora invéntate una, rellena entera la plantilla de triage y justifícala en tres líneas."
+}

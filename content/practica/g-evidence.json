@@ -1,0 +1,53 @@
+{
+ "hilo": "Comprobar si una evidencia se sostiene: de qué sistema sale, cuándo se recogió y si alguien la ha cambiado.",
+ "mira": "¿Qué hace que una evidencia de auditoría sea válida? Apunta las condiciones: con ellas revisarás seis archivos.",
+ "caso": {
+  "t": "Seis archivos antes de la auditoría",
+  "intro": "Hoy es 14 de mayo de 2026. El auditor llega el lunes 18 a Cartonajes Ibaizar y revisará de julio de 2025 a marzo de 2026. Te toca comprobar el repositorio de evidencias antes de abrírselo.",
+  "files": [
+   {
+    "name": "indice-evidencias.txt",
+    "text": "ID    Control             Archivo                                 Periodo   Recogida     Quién     SHA-256 (8 primeros)\nE-01  Revisión accesos    EV-accesos-dc01-2025-09-29.csv          T3 2025   2025-09-29   r.salas   4be19c02\nE-02  Revisión accesos    EV-accesos-dc01-2025-12-22.csv          T4 2025   2025-12-22   r.salas   a07f33d1\nE-03  Revisión accesos    EV-accesos-dc01-2026-05-11.csv          T1 2026   2026-05-11   r.salas   91c6e8ba\nE-04  Restauración        captura_final_buena.png                 -         -            -         5d20aa7e\nE-05  Parcheo             EV-escaner-srv-2026-02-27.csv           feb 2026  2026-02-27   n.pons    c83b1f60\nE-06  Formación           EV-formacion-asistentes-2026-02-12.pdf  2026      2026-02-12   e.rey     77f0d94c"
+   },
+   {
+    "name": "comprobacion-y-mensaje.txt",
+    "text": "Hash calculado hoy sobre cada archivo (8 primeros)\nE-01  4be19c02\nE-02  a07f33d1\nE-03  91c6e8ba\nE-04  5d20aa7e\nE-05  c83b9f06\nE-06  77f0d94c\n\n----- mensaje-sistemas.txt -----\nEl auditor pide las altas de usuarios del periodo. Hubo 63.\nHe apartado 5 que están perfectas para que no pierda tiempo. ¿Se las paso?"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué evidencia no dice de qué sistema sale ni cuándo se obtuvo? (id)",
+    "a": ["E-04", "E04", "E 04", "E-4"],
+    "h": "Busca los guiones en el índice y mira el nombre del archivo.",
+    "e": "Una captura sin sistema, fecha ni autor no se puede comprobar. Mejor el informe que exporta la herramienta."
+   },
+   {
+    "q": "¿Qué archivo ha cambiado desde que se guardó? (id)",
+    "a": ["E-05", "E05", "E 05", "E-5"],
+    "h": "Compara los hash de los dos listados, carácter a carácter.",
+    "e": "c83b1f60 no es c83b9f06. Puede ser un cambio inocente, pero ya no vale: hay que averiguar qué pasó y exportarlo de nuevo."
+   },
+   {
+    "q": "¿Qué evidencia se recogió fuera del periodo que dice demostrar? (id)",
+    "a": ["E-03", "E03", "E 03", "E-3"],
+    "h": "Compara las columnas Periodo y Recogida.",
+    "e": "El primer trimestre acabó el 31 de marzo y se recogió el 11 de mayo. Muestra cómo estaban los accesos ese día, no entonces."
+   },
+   {
+    "q": "¿Qué haces con esa evidencia fuera de plazo?",
+    "o": ["Cambiar la fecha del nombre a marzo, porque el contenido es casi igual", "Borrarla y confiar en que el auditor no pregunte por ese trimestre", "Dejarla con su fecha real y reconocer que la revisión se hizo tarde", "Usarla dos veces, para el primer trimestre y también para el segundo"],
+    "a": ["Dejarla con su fecha real y reconocer que la revisión se hizo tarde"],
+    "h": "¿Qué le pasa a la confianza en las demás si una está maquillada?",
+    "e": "Un retraso reconocido es un hallazgo que se puede corregir. Una fecha falsa invalida todo el repositorio."
+   },
+   {
+    "q": "¿Qué contestas al mensaje de Sistemas?",
+    "o": ["Que entregue la lista completa de las 63 y que elija el auditor", "Que entregue las 5, pero explicando que están bien revisadas", "Que entregue 10 en lugar de 5, para que parezca más representativo", "Que no entregue ninguna hasta que el auditor lo pida por escrito"],
+    "a": ["Que entregue la lista completa de las 63 y que elija el auditor"],
+    "h": "¿Qué demuestra una muestra elegida por el propio auditado?",
+    "e": "Primero va la población completa, sacada del sistema. La muestra la elige quien audita."
+   }
+  ]
+ },
+ "puente": "Has revisado un repositorio ajeno. Ahora define la prueba de diez controles, recoge tres en tu laboratorio y guarda su hash en un índice."
+}

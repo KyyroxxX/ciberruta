@@ -1,0 +1,19 @@
+{
+ "hilo": "Sabrás leer el registro de accesos de un entorno Zero Trust y detectar una sesión robada aunque pasara el MFA.",
+ "mira": "¿Qué se comprueba en cada acceso con Zero Trust, aunque la persona ya esté dentro de la red?",
+ "caso": {
+  "t": "El MFA dice que sí, el dispositivo dice que no",
+  "intro": "Tu empresa ha quitado la VPN y ahora cada aplicación pide permiso al proveedor de identidad. Es martes por la mañana y revisas su registro de accesos en busca de cuentas en peligro.",
+  "files": [
+   {"name": "accesos.csv", "text": "hora_utc;usuario;aplicacion;ip;gestionado;mfa;resultado\n06:58;l.vera;Correo;192.0.2.20;si;correcto;permitido\n07:10;a.navarro;Correo;192.0.2.31;si;correcto;permitido\n07:12;svc_informes;Base de datos;10.20.0.15;si;no usa;permitido\n07:26;a.navarro;ERP-Finanzas;198.51.100.61;no;token previo;bloqueado\n07:27;a.navarro;ERP-Finanzas;198.51.100.61;no;token previo;bloqueado\n07:31;j.prat;Correo;203.0.113.8;sin datos;rechazado;bloqueado\n07:32;j.prat;Correo;192.0.2.44;si;correcto;permitido\n07:40;l.vera;Nóminas;192.0.2.20;si;correcto;permitido\n08:03;svc_informes;Base de datos;10.20.0.15;si;no usa;permitido\n08:15;svc_informes;Base de datos;10.20.7.88;si;no usa;permitido\n08:20;m.sala;ERP-Finanzas;192.0.2.52;si;correcto;permitido"},
+   {"name": "notas-de-la-politica.txt", "text": "Finanzas-solo-equipos-gestionados: ERP-Finanzas exige un equipo gestionado por la empresa.\nsvc_informes: cuenta de servicio. Solo debe usarse desde su servidor, 10.20.0.15.\nj.prat avisa a las 07:35: «He rechazado un aviso del móvil que no era mío».\nPDP: proveedor de identidad. PEP: pasarela que hay delante de cada aplicación."}
+  ],
+  "q": [
+   {"q": "¿Qué usuario tiene una sesión que se intenta usar desde un equipo no gestionado?", "a": ["a.navarro", "anavarro", "a navarro"], "h": "Mira la columna «gestionado» y busca un «no».", "e": "a.navarro entra bien a las 07:10 y a las 07:26 su sesión aparece en otra IP y otro equipo. El MFA figura como ya superado."},
+   {"q": "¿Desde qué IP se usa la cuenta de servicio fuera de su patrón?", "a": ["10.20.7.88"], "h": "Compara los tres accesos de svc_informes con la nota de la política.", "e": "La cuenta solo debe usarse desde 10.20.0.15. El acceso de las 08:15 se permitió, y por eso nadie habría mirado."},
+   {"q": "En este entorno, ¿qué componente decide que a.navarro queda bloqueado?", "o": ["El PEP, la pasarela que hay delante del ERP", "El PDP, que aquí es el proveedor de identidad", "El ERP, al ver que el usuario no tiene permiso", "El equipo de a.navarro, porque no está gestionado"], "a": ["El PDP, que aquí es el proveedor de identidad"], "h": "Uno decide y otro aplica la decisión delante del recurso.", "e": "El PDP evalúa identidad, equipo y riesgo. El PEP solo abre o cierra la puerta según lo que le digan."},
+   {"q": "Un compañero dice: «Lo de a.navarro está bloqueado, no hay nada que hacer». ¿Qué respondes?", "o": ["Que tiene razón: la política ha parado el ataque del todo", "Que basta con pedirle que apruebe otra vez el MFA en su móvil", "Que hay que cerrar sus sesiones: el token robado sigue valiendo", "Que hay que permitir ese equipo para ver qué intenta hacer"], "a": ["Que hay que cerrar sus sesiones: el token robado sigue valiendo"], "h": "El ERP exige un equipo gestionado. ¿Lo exigen también todas las demás aplicaciones?", "e": "El bloqueo protege el ERP, no la sesión. Hasta que se revoque, el token puede servir en otra aplicación con una política más laxa."}
+  ]
+ },
+ "puente": "Ahora crea tú 20 inicios de sesión con tres anomalías escondidas y escribe la lógica que encuentre solo esas tres."
+}

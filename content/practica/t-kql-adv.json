@@ -1,0 +1,53 @@
+{
+ "hilo": "Detectarás un password spraying con KQL y usarás join para saber si alguna cuenta cayó.",
+ "mira": "¿Qué filas conserva cada tipo de join: inner, leftouter y leftanti?",
+ "caso": {
+  "t": "¿Cayó alguna cuenta?",
+  "intro": "En Olivo, una empresa inventada, revisas los accesos a la nube de anoche con Microsoft Sentinel. La consulta agrupa los fallos por IP y luego los une con los accesos correctos. Tienes los dos lados del join antes de unirlos.",
+  "files": [
+   {
+    "name": "consulta.kql",
+    "text": "let umbral = 15;\nSigninLogs\n| where TimeGenerated > ago(1d) and ResultType == \"50126\"     // contraseña incorrecta\n| summarize Fallos = count(), Usuarios = dcount(UserPrincipalName) by IPAddress\n| where Usuarios >= umbral\n| join kind=leftouter (\n    SigninLogs\n    | where TimeGenerated > ago(1d) and ResultType == \"0\"      // acceso correcto\n    | summarize CuentasOK = make_set(UserPrincipalName, 10) by IPAddress\n  ) on IPAddress"
+   },
+   {
+    "name": "lados-del-join.txt",
+    "text": "IZQUIERDA (tras el summarize, antes de «where Usuarios >= umbral»)\nIPAddress        Fallos   Usuarios\n203.0.113.45     24       22\n198.51.100.30    18       18\n192.0.2.77       400      1\n198.51.100.61    3        2\n\nDERECHA\nIPAddress        CuentasOK\n203.0.113.45     [\"pvidal@olivo.example\"]\n198.51.100.61    [\"lcano@olivo.example\",\"mrivas@olivo.example\"]\n192.0.2.14       [\"bsoler@olivo.example\"]"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué IP tiene muchos fallos, pero no es spraying sino fuerza bruta sobre una sola cuenta?",
+    "a": ["192.0.2.77"],
+    "h": "Compara la columna Fallos con la columna Usuarios.",
+    "e": "400 fallos sobre 1 usuario. Esta consulta no la muestra porque cuenta usuarios distintos: necesita otra regla."
+   },
+   {
+    "q": "¿Cuántas filas devuelve la consulta completa?",
+    "a": ["2", "dos", "2 filas"],
+    "h": "Aplica primero el umbral. leftouter conserva todo lo que quede a la izquierda.",
+    "e": "Pasan 203.0.113.45 y 198.51.100.30. La segunda sale con CuentasOK vacío, porque no tiene pareja."
+   },
+   {
+    "q": "Si cambias leftouter por leftanti, ¿qué IP devuelve?",
+    "a": ["198.51.100.30"],
+    "h": "leftanti se queda con lo de la izquierda que no tiene pareja a la derecha.",
+    "e": "Es la que intentó el spraying y no tiene ningún acceso correcto."
+   },
+   {
+    "q": "¿Qué atiendes primero?",
+    "o": ["La cuenta lcano, que entró desde una IP con tres fallos", "La IP 192.0.2.77, que es la que más fallos ha acumulado", "La cuenta pvidal, que entró desde una IP que hacía spraying", "La cuenta bsoler, que entró desde una IP sin ningún fallo"],
+    "a": ["La cuenta pvidal, que entró desde una IP que hacía spraying"],
+    "h": "Busca un éxito desde una IP que ha pasado el umbral.",
+    "e": "Un acceso correcto desde la IP que ataca es una cuenta comprometida hasta que se demuestre lo contrario."
+   },
+   {
+    "q": "Mañana el atacante usa 300 IP y prueba una cuenta distinta desde cada una. ¿Qué regla lo vería?",
+    "o": ["La misma consulta, bajando el umbral a 2 usuarios por IP", "Contar por ventana de tiempo los usuarios distintos con fallo, sin agrupar por IP", "La misma consulta, con join kind=inner en lugar de leftouter", "Contar los fallos de cada usuario y avisar cuando alguno pase de 20"],
+    "a": ["Contar por ventana de tiempo los usuarios distintos con fallo, sin agrupar por IP"],
+    "h": "Cada IP y cada usuario por separado tendrán un único fallo. ¿Qué sigue siendo raro?",
+    "e": "Lo que no puede esconder es que fallen cientos de cuentas a la vez. Agrupar por IP reparte la señal hasta hacerla invisible."
+   }
+  ]
+ },
+ "puente": "Ahora crea los datos con datatable, escribe la detección y cambia el tipo de join para comparar las filas."
+}

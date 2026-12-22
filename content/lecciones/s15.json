@@ -1,0 +1,11 @@
+{
+ "lesson": "```flow\nTexto libre -> rex extrae -> eval calcula -> timechart dibuja\n```\n\n| Pieza | Qué significa |\n|---|---|\n| `(?<ms>…)` | Crea el campo `ms` con lo capturado |\n| `\\d+` | Una o más cifras |\n| `\\w+` | Letras, cifras y guion bajo; nada más |\n| `\\S+` | Todo hasta el próximo espacio |\n| `eval x=if(cond,\"a\",\"b\")` | Crea un campo a partir de otros |\n| `timechart span=5m count by x` | Cuenta por tramos de 5 minutos |\n\n- **rex** saca un dato que ya está en el texto; **eval** crea uno que no estaba.\n- Si el patrón no casa entero, no se crea ninguno de sus campos, pero el evento sigue ahí.\n\n```text\nEvento: 2026-05-12 10:02:44 pedido 8841 tardó 1730 ms\n\nindex=lab sourcetype=pedidos\n| rex field=_raw \"pedido (?<pedido>\\d+) tardó (?<ms>\\d+) ms\"\n| eval lento=if(ms>1000,\"sí\",\"no\")\n| timechart span=5m count by lento\n\n_time  no  sí\n10:00  12  3\n10:05  15  0\n```\n\n> [!warning] Error típico: probar el patrón con un solo evento. Busca los que quedan sin campo con `where isnull(ms)`: ahí están los formatos que no habías previsto.",
+ "deep": [
+  "Lo que sale de rex es texto. En comparaciones y sumas Splunk suele convertirlo, pero si dudas usa tonumber(ms): comparar como texto pone \"9\" por encima de \"10\".",
+  "Ancla el patrón a palabras fijas de antes y después del dato. Un patrón suelto como \\d+ captura el primer número que encuentre, que quizá sea la fecha.",
+  "Si vas a usar la misma extracción cada día, guárdala como extracción de campo en Splunk. Así todo el equipo tiene el mismo nombre y el mismo patrón.",
+  "timechart rellena con cero los tramos sin eventos al contar; stats by _time no crea esas filas. Para ver silencios, timechart es mejor.",
+  "Con muchos valores en el by, timechart muestra diez series y agrupa el resto en OTHER. Se cambia con limit y useother."
+ ],
+ "nota": "Los vídeos cubren rex y timechart; eval y cómo encadenar los tres comandos están en la lección."
+}

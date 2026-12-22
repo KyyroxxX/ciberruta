@@ -1,0 +1,11 @@
+{
+ "lesson": "```flow\nS: qué pasa ahora -> B: contexto -> A: qué creo -> R: qué necesito\n```\n\n| Letra | Responde a | Longitud |\n|---|---|---|\n| S · Situación | ¿Qué ocurre, dónde y sigue activo? | Una frase |\n| B · Contexto | Alerta, hora, activo y qué es lo normal | 2-3 datos |\n| A · Evaluación | Qué comprobé, qué falta y mi valoración | 2-3 líneas |\n| R · Recomendación | Qué acción propongo y qué pido a N2 | Una petición |\n\n- La valoración se moja: probable falso positivo, probable verdadero positivo o no lo sé, **y por qué**.\n- Di también lo que no pudiste comprobar.\n\n```text\nS: PC-LAB-09 está cifrando archivos de la carpeta compartida ahora mismo.\nB: EDR-5120, 18/05/2026 08:31 UTC. Equipo de c.prat, Calidad.\n   Ese equipo no suele tocar esa carpeta.\nA: 2.100 archivos renombrados en 6 minutos y una nota de rescate.\n   Probable verdadero positivo. No sé si hay más equipos afectados.\nR: Aislar PC-LAB-09 ya. Necesito que N2 busque la misma nota\n   en los demás equipos.\n```\n\n> [!warning] Error típico: contar la historia en orden y dejar lo urgente para el final. Quien lee debe saber qué pasa y si sigue activo en la primera línea.",
+ "deep": [
+  "SBAR nació en entornos militares y se extendió en sanidad, donde un aviso incompleto cuesta vidas. Funciona porque ambas partes saben qué viene en cada letra.",
+  "En algo urgente, llama primero y escribe después. Un ticket perfecto que nadie abre en veinte minutos no es un escalado.",
+  "Confirma la recepción: hora y nombre de quien lo coge. Hasta entonces el caso sigue siendo tuyo.",
+  "Propón la acción menos dañina que corte el problema: cerrar sesiones o aislar un equipo antes que apagar un servidor, que además borra la memoria.",
+  "Tu recomendación puede estar equivocada y aun así ser útil: enseña tu razonamiento y permite que N2 lo corrija en segundos."
+ ],
+ "nota": "El ejemplo del vídeo es sanitario; la lección lleva las cuatro letras de SBAR a un escalado de SOC."
+}

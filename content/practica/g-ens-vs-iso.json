@@ -1,0 +1,47 @@
+{
+ "hilo": "Decidir qué se aprovecha de una ISO 27001 para cumplir el ENS y qué huecos hay que cubrir.",
+ "mira": "¿Qué trabajo sirve a la vez para ISO 27001 y para el ENS? Apunta también en qué se diferencian: te toca encontrar los huecos.",
+ "caso": {
+  "t": "«Con la ISO ya cumplimos»",
+  "intro": "Datarúa, de 38 personas, tiene ISO 27001 y acaba de ganar un contrato público que exige ENS en categoría MEDIA. Dirección cree que es un trámite. Te piden revisar el análisis de diferencias.",
+  "files": [
+   {
+    "name": "matriz-diferencias.txt",
+    "text": "Alcance certificado ISO 27001:  sistema «CitaClara» (citas médicas)\nSistema que exige el contrato:  «ExpedienteFácil» (expedientes municipales)\n\nMedida ENS                    ISO 27001:2022      Reutilizable  Lo que tenemos hoy\norg.1 Política de seguridad   Cl. 5.2, A.5.1      Sí            Política con los roles del ENS, 2026-01-12\nop.pl.1 Análisis de riesgos   Cl. 6.1.2, 8.2      Sí            Análisis de C, I y D, 2026-02-20\nop.exp.7 Gestión incidentes   A.5.24 a A.5.28     Parcial       Procedimiento sin aviso al CERT\nop.exp.8 Registro actividad   A.8.15              Parcial       Registros sin plazo de retención\nmp.per.3 Concienciación       A.6.3               Sí            Plan anual y asistencia"
+   },
+   {
+    "name": "roles.txt",
+    "text": "Responsable de la información:  dirección de Operaciones\nResponsable del servicio:       dirección de Operaciones\nResponsable de la seguridad:    N. Abril\nResponsable del sistema:        N. Abril\n\nDirección: «Si ya tenemos la ISO, ponedlo en la oferta como cumplido»."
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué sistema pide el contrato y no está dentro del alcance de la ISO?",
+    "a": ["ExpedienteFácil", "expediente fácil", "el sistema ExpedienteFácil"],
+    "h": "Compara las dos primeras líneas de la matriz.",
+    "e": "El certificado cubre las citas, no los expedientes. Las evidencias de un sistema no demuestran nada del otro."
+   },
+   {
+    "q": "¿Qué medida está marcada con «Sí» y debería ser «Parcial»? (código)",
+    "a": ["op.pl.1", "op pl 1", "oppl1", "op.pl.1 Análisis de riesgos"],
+    "h": "El ENS valora cinco dimensiones.",
+    "e": "El análisis solo cubre confidencialidad, integridad y disponibilidad. Faltan trazabilidad y autenticidad."
+   },
+   {
+    "q": "¿Qué problema tiene el reparto de roles para el ENS?",
+    "o": ["Operaciones no puede ser responsable de la información", "La misma persona fija la seguridad y opera el sistema", "Falta nombrar a un responsable de calidad", "Los cuatro roles tienen que recaer en dirección"],
+    "a": ["La misma persona fija la seguridad y opera el sistema"],
+    "h": "Busca un nombre repetido y piensa si se vigilaría a sí mismo.",
+    "e": "El ENS separa a quien decide las medidas de quien las opera. En la ISO nadie lo había señalado."
+   },
+   {
+    "q": "¿Qué respondes a dirección?",
+    "o": ["Que se ponga como cumplido, porque la ISO es más exigente que el ENS", "Que hay que empezar de cero, porque la ISO no aporta nada al ENS", "Que basta con ampliar el alcance de la ISO para cumplir el ENS", "Que hay buena base, pero quedan huecos y una certificación propia por pasar"],
+    "a": ["Que hay buena base, pero quedan huecos y una certificación propia por pasar"],
+    "h": "Cuenta las filas que sí sirven y las que tienen huecos.",
+    "e": "La gestión se reutiliza. Faltan medidas concretas, roles separados y la auditoría ENS, que en categoría MEDIA es obligatoria."
+   }
+  ]
+ },
+ "puente": "Has revisado una matriz ajena. Ahora haz la tuya con diez medidas del Anexo II y busca al menos cuatro huecos que la ISO no garantice."
+}

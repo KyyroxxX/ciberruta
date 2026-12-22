@@ -1,0 +1,5 @@
+{
+ "hilo": "Sabrás leer eventos de CloudTrail y decir quién hizo qué, desde qué IP y sobre qué recurso.",
+ "mira": "¿Qué campos de un evento de CloudTrail dicen quién hizo la acción, desde dónde y cuándo? Con ellos encontrarás la clave robada.",
+ "puente": "Has seguido a un intruso por sus eventos. Ahora crea y borra un recurso en tu cuenta y encuentra tu propio rastro con los mismos campos."
+}

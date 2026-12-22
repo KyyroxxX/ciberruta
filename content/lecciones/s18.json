@@ -1,0 +1,11 @@
+{
+ "lesson": "```flow\nPregunta -> Fuente -> Consulta -> Resultado -> Qué demuestra -> MITRE\n```\n\n| Si preguntan por… | Fuente | Campo útil |\n|---|---|---|\n| Visitas y formularios | `stream:http` | `src_ip`, `uri`, `form_data` |\n| Ataques conocidos | `suricata` | firma de la alerta |\n| Accesos en Windows | `WinEventLog:Security` | `EventCode`, cuenta |\n| Programas y hashes | Sysmon | `Image`, `CommandLine`, `Hashes` |\n\n- Empieza por ver qué hay: `index=botsv1 earliest=0` y `stats count by sourcetype`.\n- `dc(campo)` cuenta valores distintos: separa insistir en lo mismo de probar cosas nuevas.\n- Un intento no es un éxito: busca la respuesta que lo demuestre.\n- Escribe la técnica de MITRE junto a cada hallazgo, mientras lo tienes delante.\n\n```text\nPregunta:   ¿desde qué equipo se consultó el dominio raro?\nFuente:     stream:dns\nConsulta:   index=reto sourcetype=stream:dns query=\"panel-9.example\"\n            | stats count by src_ip\nResultado:  10.30.4.8, 57 consultas\nDemuestra:  ese equipo preguntó por el nombre\nNo prueba:  que llegara a conectarse\nMITRE:      T1071.004, si se confirma C2 por DNS\n```\n\n> [!warning] Error típico: guardar solo la respuesta. Sin la consulta y el rango de tiempo nadie puede comprobarla, ni tú dentro de un mes.",
+ "deep": [
+  "El paquete solo con ataques ocupa unos 135 MB comprimidos frente a los 6,1 GB del completo. Es cómodo, pero sin tráfico normal todo parece sospechoso: no aprendes a separar el ruido.",
+  "Los datos de BOTS v1 son de 2016. Si no pones earliest=0 o «Todo el tiempo», las búsquedas saldrán vacías.",
+  "Algunos campos solo aparecen con los complementos que indica el repositorio. Si una consulta publicada no te devuelve nada, comprueba antes que el campo exista.",
+  "Pivota: de una IP saca una URL, de la URL un archivo, del archivo un hash y del hash otros equipos. Anota cada salto y tendrás la cronología casi hecha.",
+  "Una IP no es una persona. Varias pueden ser del mismo atacante y una puede ser compartida; atribuir exige más pruebas que coincidir en el objetivo."
+ ],
+ "nota": ""
+}

@@ -1,0 +1,53 @@
+{
+ "hilo": "Diseñarás un panel de Splunk en el que cada gráfico sirva para decidir algo y no sature el sistema.",
+ "mira": "¿Cómo se convierte una búsqueda en un panel, y cómo se consigue que un selector de tiempo afecte a todos?",
+ "caso": {
+  "t": "El panel que nadie abre",
+  "intro": "En Alba, una empresa inventada, el SOC tiene un panel de accesos que va lento y casi nadie usa. Te piden arreglarlo. Tienes su ficha y lo que enseña ahora mismo.",
+  "files": [
+   {
+    "name": "ficha-del-panel.txt",
+    "text": "Nombre: Accesos (turno)\nLo abren a la vez: 8 analistas     Se refresca: cada minuto\nBúsqueda base: ninguna, cada panel lanza la suya\n\nP1  Fallos por hora                                   líneas\nP2  Orígenes con más usuarios distintos               tabla\nP3  Accesos correctos tras 20 fallos o más            tabla\nP4  Reparto de accesos por versión de navegador       tarta\nP5  Minutos desde el último evento de cada fuente     tabla"
+   },
+   {
+    "name": "lo-que-ensena-ahora.txt",
+    "text": "P1  (ahora son las 09:58)   06h: 41   07h: 38   08h: 44   09h: 12\n\nP2  src             usuarios   fallos\n    10.20.4.17      6          19\n    198.51.100.61   1          4\n\nP3  (sin resultados)\n\nP4  versión 126: 61 %   versión 125: 30 %   otras: 9 %\n\nP5  fuente          minutos\n    linux           1\n    windows         3\n    vpn             74\n    proxy           2"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Cuántas búsquedas lanzan los 8 analistas en cada refresco?",
+    "a": ["40", "cuarenta", "40 búsquedas"],
+    "h": "Cada panel lanza la suya, y eso se repite por cada persona.",
+    "e": "5 paneles por 8 personas son 40 búsquedas por minuto, que compiten con las detecciones."
+   },
+   {
+    "q": "¿Qué panel quitas porque no cambia ninguna decisión? Escribe su código.",
+    "a": ["P4", "el P4", "panel P4"],
+    "h": "Pregúntate qué harías distinto según lo que enseñe cada uno.",
+    "e": "Que un 61 % use una versión u otra no te dice qué alerta atender. Es decoración que gasta recursos."
+   },
+   {
+    "q": "A las 09h los fallos bajan de golpe. ¿Qué fuente explica por qué quizá no sea una buena noticia?",
+    "a": ["vpn", "la vpn"],
+    "h": "Busca en P5 la que lleva más tiempo callada.",
+    "e": "La VPN lleva 74 minutos sin enviar nada. Puede que no haya menos fallos, sino que no los estés viendo."
+   },
+   {
+    "q": "¿Qué búsqueda base puedes poner para alimentar P1 y P2?",
+    "o": ["tag=authentication", "tag=authentication | head 1000", "tag=authentication action=failure | bin _time span=1h | stats count BY _time src user", "tag=authentication action=failure | bin _time span=1h | stats count BY _time src"],
+    "a": ["tag=authentication action=failure | bin _time span=1h | stats count BY _time src user"],
+    "h": "P1 necesita la hora. P2 necesita el origen y el usuario. Y la base tiene que resumir.",
+    "e": "Resume con stats y conserva los tres campos. Con eventos crudos los paneles pueden perder datos, y la última olvida el usuario."
+   },
+   {
+    "q": "P3 es lo más grave que puede enseñar este panel. ¿Basta con tenerlo ahí?",
+    "o": ["Sí, si se pone arriba del todo y en color rojo", "No, tiene que ser también una alerta que avise sola", "Sí, porque se refresca cada minuto y hay 8 personas", "No, hay que quitarlo: ahora mismo no da resultados"],
+    "a": ["No, tiene que ser también una alerta que avise sola"],
+    "h": "Un panel solo funciona si alguien lo está mirando.",
+    "e": "Lo que obliga a actuar tiene que avisar solo. El panel queda para dar contexto. Y que esté vacío es buena señal, no un defecto."
+   }
+  ]
+ },
+ "puente": "Ahora monta tu panel de cuatro gráficos con una búsqueda base, un selector de tiempo y uno que vigile las fuentes."
+}

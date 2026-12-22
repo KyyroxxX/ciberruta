@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás elegir entre PNPT y OSCP, montar un calendario realista y decidir con datos si ya puedes presentarte.",
+ "mira": "¿Cómo se reparte el tiempo quien prepara la OSCP en 90 días, y qué parte de ese plan encaja con tu situación?",
+ "caso": {
+  "t": "¿Se presenta Irene en junio?",
+  "intro": "Irene prepara su primera certificación ofensiva y te pide opinión. Quiere pagar el examen hoy, 20 de mayo de 2026. Su regla es la de esta sesión: más del 80 % en dos simulacros cronometrados seguidos.",
+  "files": [
+   {"name": "simulacros-irene.txt", "text": "N.  Fecha   Nota global  Máquinas (sobre 60)  Informe (sobre 40)\nS1  11/04   71           52                   19\nS2  18/04   82           55                   27\nS3  25/04   77           56                   21\nS4  09/05   78           57                   21\nS5  16/05   84           56                   28\n\nReparto de su tiempo de estudio: 90 % máquinas, 10 % informes."},
+   {"name": "notas-irene.txt", "text": "Lo que he apuntado de cada certificación\n  PNPT   práctica de varios días + informe + defensa en directo\n  OSCP   práctica de 24 horas + informe\n\nMi situación\n  - Trabajo por las mañanas. No puedo pasar 24 horas seguidas delante del examen.\n  - Quiero dedicarme a redes internas y Active Directory.\n  - Hablo bien en público.\n\nMi idea\n  - Pagar hoy.\n  - Preparar la otra certificación a la vez, y así aprovecho.\n  - Precio: el que me dijo un amigo que se presentó en 2023."}
+  ],
+  "q": [
+   {"q": "¿Cuántos simulacros seguidos por encima del 80 % lleva Irene a día de hoy?", "a": ["1", "uno"], "h": "Cuenta desde el último hacia atrás y para en el primero que no llegue.", "e": "S5 es un 84, pero S4 fue un 78: la racha acaba de empezar y le falta otro más."},
+   {"q": "¿En qué parte pierde más puntos en todos los simulacros?", "a": ["informe", "el informe", "informes", "en el informe"], "h": "Compara lo que le falta para 60 con lo que le falta para 40.", "e": "En máquinas pierde entre 3 y 8 puntos; en el informe, entre 12 y 21. Y solo le dedica un 10 % del tiempo."},
+   {"q": "Según sus propias notas, ¿qué certificación encaja mejor como primera?", "a": ["PNPT", "la PNPT"], "h": "Cruza su situación con el formato de cada examen.", "e": "La práctica dura varios días en lugar de 24 horas, va de redes internas con Active Directory y la defensa oral juega a su favor."},
+   {"q": "¿Qué cambio en su preparación le dará más puntos?", "o": ["Resolver más máquinas cada semana hasta llegar a los 60 puntos en todos los simulacros", "Hacer los simulacros sin límite de tiempo, para trabajar con calma", "Escribir un informe completo de cada práctica y pedir que lo revisen", "Estudiar a la vez la otra certificación, porque comparten temario"], "a": ["Escribir un informe completo de cada práctica y pedir que lo revisen"], "h": "¿Dónde queda más margen de mejora?", "e": "Le quedan pocos puntos por ganar en máquinas y muchos en el informe, que en estos exámenes también decide el aprobado."},
+   {"q": "¿Qué le aconsejas hoy?", "o": ["Pagar hoy: la última nota supera el 80 % y eso ya es suficiente", "Hacer otro simulacro, mirar el precio oficial y pagar si pasa del 80 %", "Dejarlo un año, porque con esas notas de informe no va a aprobar", "Pagar las dos hoy, para tener más opciones de aprobar alguna"], "a": ["Hacer otro simulacro, mirar el precio oficial y pagar si pasa del 80 %"], "h": "Aplica su regla y revisa de dónde sale el precio.", "e": "Está muy cerca, pero la regla pide dos seguidos, y un precio de 2023 contado por un amigo no sirve para decidir."}
+  ]
+ },
+ "puente": "Ahora haz tu tabla con datos de las webs oficiales, tu calendario y tu propia regla de «estoy listo»."
+}

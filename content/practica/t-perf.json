@@ -1,0 +1,53 @@
+{
+ "hilo": "Leerás el Job Inspector de una búsqueda lenta y la reescribirás para que lea solo lo que necesita.",
+ "mira": "¿Qué filtros recomienda poner al principio de la búsqueda, y por qué ahorran más que los que van detrás de la barra?",
+ "caso": {
+  "t": "Cuatro minutos para tres mil eventos",
+  "intro": "En Trébol, una empresa inventada, una búsqueda del cortafuegos tarda cuatro minutos y retrasa las demás. Tienes la búsqueda, lo que dice el Job Inspector y una muestra de los eventos.",
+  "files": [
+   {
+    "name": "busqueda-lenta.txt",
+    "text": "index=* *203.0.113.45*\n| search sourcetype=fw_trafico\n| stats count BY puerto\n\nRango: últimos 30 días (la investigación es de ayer)\n\nJob Inspector\n  scanCount       12000000\n  eventCount      3000\n  tiempo total    241 s"
+   },
+   {
+    "name": "muestra-fw_trafico.log",
+    "text": "(todos están en index=fw)\n2026-05-12T09:00:01Z src=10.20.4.31 dst=203.0.113.45 puerto=443 accion=permitido\n2026-05-12T09:00:04Z src=203.0.113.45 dst=10.20.1.20 puerto=22 accion=bloqueado\n2026-05-12T09:00:05Z src=203.0.113.45 dst=10.20.1.20 puerto=23 accion=bloqueado\n2026-05-12T09:00:07Z src=203.0.113.45 dst=10.20.1.20 puerto=445 accion=bloqueado\n2026-05-12T09:00:09Z src=203.0.113.45 dst=10.20.1.20 puerto=80\n2026-05-12T09:00:12Z src=203.0.113.45 dst=10.20.1.20 puerto=443 accion=permitido"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Cuántos eventos lee la búsqueda por cada uno que casa?",
+    "a": ["4000", "4.000", "4000 eventos", "cuatro mil"],
+    "h": "Divide scanCount entre eventCount.",
+    "e": "12 000 000 entre 3000 son 4000 leídos por cada uno útil. El filtro del principio no está ayudando."
+   },
+   {
+    "q": "¿Qué cambias primero?",
+    "o": ["Añadir | sort - count al final de la búsqueda", "Acotar el tiempo a ayer e indicar index=fw sourcetype=fw_trafico", "Pasar la búsqueda a modo Verbose para que saque todos los campos", "Cambiar | search por | where en la segunda línea"],
+    "a": ["Acotar el tiempo a ayer e indicar index=fw sourcetype=fw_trafico"],
+    "h": "¿Qué evita que Splunk abra datos que no hacen falta?",
+    "e": "El tiempo y el índice descartan bloques enteros sin leerlos. Lo que va detrás de la barra se aplica a eventos ya leídos."
+   },
+   {
+    "q": "Escribe el TERM() que busca 203.0.113.45 como origen en estos eventos.",
+    "a": ["TERM(src=203.0.113.45)"],
+    "h": "El signo igual no separa términos: el valor se guarda pegado a su clave.",
+    "e": "Aquí el término guardado es «src=203.0.113.45» entero. TERM(203.0.113.45) no encontraría nada."
+   },
+   {
+    "q": "De los seis eventos de la muestra, ¿cuántos devuelve «NOT accion=permitido»?",
+    "a": ["4", "cuatro"],
+    "h": "NOT también devuelve los eventos que no tienen ese campo.",
+    "e": "Son los tres bloqueados y el del puerto 80, que no trae accion. Con accion!=permitido saldrían solo tres."
+   },
+   {
+    "q": "Tu versión nueva tarda 2 segundos. ¿Cómo sabes que es mejor y no solo más rápida?",
+    "o": ["Porque el tiempo total ha bajado más de cien veces", "Porque scanCount ha bajado, aunque salgan menos puertos", "Porque la búsqueda ocupa menos líneas y usa TERM()", "Porque da lo mismo para ayer con menos scanCount"],
+    "a": ["Porque da lo mismo para ayer con menos scanCount"],
+    "h": "Una búsqueda rápida que pierde datos no sirve.",
+    "e": "Compara siempre las dos sobre el mismo rango. Si con TERM(src=...) dejas fuera eventos donde la IP es destino, cambias la pregunta."
+   }
+  ]
+ },
+ "puente": "Ahora escribe a propósito una búsqueda lenta y mejórala paso a paso, apuntando scanCount y tiempo tras cada cambio."
+}

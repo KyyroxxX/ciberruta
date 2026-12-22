@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás leer un plan de Terraform y parar, antes del apply, el cambio que borra datos o abre un puerto.",
+ "mira": "¿Qué ventaja tiene describir la infraestructura en archivos en vez de crearla a mano? En el caso revisarás un cambio escrito así.",
+ "caso": {
+  "t": "Una mejora de seguridad con sorpresa",
+  "intro": "Una compañera pide que apruebes su cambio: «Cifro la base de datos, protejo un bucket y arreglo mi acceso por SSH». El entorno es producción. Tienes el plan y la lista de archivos del commit.",
+  "files": [
+   {"name": "plan.txt", "text": "  # aws_db_instance.clientes must be replaced\n-/+ resource \"aws_db_instance\" \"clientes\" {\n      ~ storage_encrypted = false -> true # forces replacement\n        # (24 unchanged attributes hidden)\n    }\n\n  # aws_s3_bucket_public_access_block.informes will be created\n  + resource \"aws_s3_bucket_public_access_block\" \"informes\" {\n      + block_public_acls       = true\n      + block_public_policy     = true\n      + ignore_public_acls      = true\n      + restrict_public_buckets = true\n    }\n\n  # aws_vpc_security_group_ingress_rule.admin will be updated in-place\n  ~ resource \"aws_vpc_security_group_ingress_rule\" \"admin\" {\n      ~ cidr_ipv4   = \"10.0.4.0/24\" -> \"0.0.0.0/0\"\n        from_port   = 22\n        to_port     = 22\n    }\n\nPlan: 2 to add, 1 to change, 1 to destroy."},
+   {"name": "archivos-del-commit.txt", "text": "M  datos.tf\nM  red.tf\nA  informes.tf\nA  terraform.tfstate\nM  .terraform.lock.hcl\n\nComentario: «La contraseña de la base de datos es una variable\ncon sensitive = true, así que no hay secretos en el commit.»"}
+  ],
+  "q": [
+   {"q": "¿Qué recurso se destruirá y se volverá a crear? Escribe su dirección completa.", "a": ["aws_db_instance.clientes", "aws_db_instance clientes"], "h": "Busca el símbolo -/+ al principio de un recurso.", "e": "-/+ destruye y crea de nuevo: activar el cifrado así sustituye la base de datos de clientes, con pérdida de sus datos."},
+   {"q": "¿Qué recurso abre SSH a todo Internet? Escribe su dirección completa.", "a": ["aws_vpc_security_group_ingress_rule.admin", "aws_vpc_security_group_ingress_rule admin"], "h": "Lee el valor antiguo y el nuevo de cada línea con ~.", "e": "cidr_ipv4 pasa de una red interna a 0.0.0.0/0 en el puerto 22."},
+   {"q": "¿Qué archivo no debería estar en el commit?", "a": ["terraform.tfstate", "tfstate"], "h": "Uno de ellos guarda los valores reales de los recursos.", "e": "El estado se guarda en un backend remoto con acceso restringido; el .terraform.lock.hcl, en cambio, sí va al repositorio."},
+   {"q": "¿Es cierto que sensitive = true evita el problema?", "o": ["Sí, porque Terraform cifra en el estado los valores marcados", "Sí, siempre que el repositorio sea privado y tenga pocos lectores", "No, porque solo la oculta en la terminal y en el estado va en claro", "No, porque sensitive solo funciona con las salidas del módulo"], "a": ["No, porque solo la oculta en la terminal y en el estado va en claro"], "h": "¿Qué parte de Terraform deja de mostrar el valor? ¿Y dónde sigue escrito?", "e": "La contraseña está en claro en el archivo de estado: hay que sacarlo del repositorio y cambiar la contraseña."},
+   {"q": "¿Qué haces con la petición?", "o": ["Aprobarla, porque cifrar la base de datos compensa los otros fallos", "Aprobarla y restaurar después la base de datos desde una copia", "Rechazarla entera, incluido el bucket, y prohibir cambios en producción", "No aprobarla: separar el bucket y pedir otro plan para lo demás"], "a": ["No aprobarla: separar el bucket y pedir otro plan para lo demás"], "h": "Uno de los tres cambios es bueno tal como está. Los otros dos, no.", "e": "El bloqueo del bucket puede salir ya; el cifrado necesita una migración de datos planificada y la regla de SSH debe volver a la red interna."}
+  ]
+ },
+ "puente": "Ahora despliega tu bucket, lee el plan línea a línea y provoca una deriva para que sea el plan quien te la enseñe."
+}

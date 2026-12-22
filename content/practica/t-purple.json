@@ -1,0 +1,20 @@
+{
+ "hilo": "Medir con pruebas reales qué técnicas detecta tu laboratorio, cuáles solo registra y cuáles no ve.",
+ "mira": "¿Qué aporta que el equipo que ataca y el que defiende trabajen juntos en vez de cada uno por su lado?",
+ "caso": {
+  "t": "Seis pruebas y una matriz demasiado verde",
+  "intro": "Tu equipo ha ejecutado seis pruebas atómicas en un laboratorio autorizado. Te piden clasificar cada resultado de 0 a 3 y revisar si se puede pintar de verde la matriz de cobertura.",
+  "files": [
+   {"name": "resultados.txt", "text": "EQUIPO WS01 · 2026-05-14\nN  TECNICA    LANZADA  QUE SE ENCONTRO\n1  T1059.001  10:42    4104 a las 10:42. La alerta «PowerShell codificado» salta sola a las 10:44\n2  T1053.005  10:55    0 eventos 4698. La auditoría está desactivada\n3  T1547.001  11:08    Sysmon 13 a las 11:08. Ninguna consulta escrita lo busca\n4  T1003.001  11:20    El antivirus bloquea la prueba. No hay eventos de acceso a lsass.exe\n5  T1087.001  11:31    La consulta «enumeración de cuentas» la encuentra si la lanzas a mano\n6  T1136.001  11:45    4720 a las 11:45. La alerta «cuenta nueva» salta sola a las 12:31"},
+   {"name": "reglas-activas.txt", "text": "R-03  T1059.001  PowerShell codificado         último disparo: hoy 10:44\nR-09  T1136.001  Cuenta nueva                  último disparo: hoy 12:31\nR-14  T1003.001  Acceso a memoria de LSASS     último disparo: nunca\n\nNIVELES: 0 nada · 1 telemetría · 2 detección al lanzar la consulta · 3 alerta"}
+  ],
+  "q": [
+   {"q": "¿Qué prueba queda en nivel 0 porque falta la fuente de datos? Escribe su número.", "a": ["2", "dos", "prueba 2", "la 2"], "h": "Busca la que no generó eventos por un ajuste del propio Windows.", "e": "Sin auditoría no hay 4698. En la prueba 4 tampoco hay eventos, pero porque el antivirus la cortó antes."},
+   {"q": "¿Qué nivel, de 0 a 3, le corresponde a la prueba 3?", "a": ["1", "uno", "nivel 1"], "h": "El log existe. ¿Hay alguien, o algo, mirándolo?", "e": "Es telemetría: el dato está, pero nadie ha escrito la consulta. Es el hueco más barato de cerrar."},
+   {"q": "¿Cuántos minutos tardó en saltar la alerta de la prueba 6?", "a": ["46", "46 min", "46 minutos", "cuarenta y seis"], "h": "De 11:45 a 12:31.", "e": "Tiene nivel 3, pero 46 minutos de retraso son un hallazgo: el atacante tiene ese margen."},
+   {"q": "¿Cómo anotas la prueba 4?", "o": ["Nivel 3, porque el ataque no llegó a funcionar", "Nivel 1, porque el antivirus guarda sus registros", "Prevención, en una casilla aparte de la detección", "Se elimina, porque la prueba no llegó a terminar"], "a": ["Prevención, en una casilla aparte de la detección"], "h": "Que se bloquee es buena noticia. ¿Demuestra algo sobre el SIEM?", "e": "Un bloqueo es un resultado válido, pero no demuestra que verías una variante que el antivirus no conozca."},
+   {"q": "Tu jefe quiere pintar T1003.001 de verde porque R-14 está activa. ¿Qué le dices?", "o": ["Que sí, porque la regla está activa y sin errores", "Que no, porque nadie la ha visto saltar con una prueba", "Que sí, porque el antivirus ya cubre esa técnica", "Que no, porque esa técnica no se puede detectar"], "a": ["Que no, porque nadie la ha visto saltar con una prueba"], "h": "Mira la última columna de R-14.", "e": "Cobertura es lo que has visto saltar, no lo que hay escrito. Hace falta una prueba que el antivirus no corte, en el laboratorio."}
+  ]
+ },
+ "puente": "Ahora lanza tus diez pruebas, clasifícalas con estos mismos niveles y sube al menos dos huecos repitiendo la prueba."
+}

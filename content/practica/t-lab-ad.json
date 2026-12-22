@@ -1,0 +1,20 @@
+{
+ "hilo": "Montar un dominio de Active Directory aislado y arreglar lo que impide que un equipo se una o reciba una GPO.",
+ "mira": "¿Qué dirección debe tener el cliente como servidor DNS para encontrar el dominio, y en qué momento del montaje se configura?",
+ "caso": {
+  "t": "El cliente que no encuentra el dominio",
+  "intro": "Estás montando el dominio lab.ejemplo.test en tu red interna. PC01 hace ping al servidor, pero no consigue unirse. Tienes la salida de los dos equipos y tu ficha de la GPO.",
+  "files": [
+   {"name": "PC01.txt", "text": "C:\\> ipconfig /all   (recortado)\n   Nombre de host. . . . . : PC01\n   Dirección IPv4. . . . . : 10.10.10.20\n   Máscara de subred . . . : 255.255.255.0\n   Puerta de enlace. . . . :\n   Servidores DNS. . . . . : 10.0.2.3\n\nC:\\> ping 10.10.10.10\nRespuesta desde 10.10.10.10: bytes=32 tiempo<1m TTL=128\n\nPS C:\\> Add-Computer -DomainName \"lab.ejemplo.test\" -Restart\nError: el dominio no existe o no se pudo contactar con él.\n\nReloj de PC01: 12/05/2026 10:09:10"},
+   {"name": "DC01.txt", "text": "PS C:\\> Get-ADDomain | Select-Object DNSRoot, NetBIOSName\nDNSRoot           NetBIOSName\nlab.ejemplo.test  LAB\n\nIP fija: 10.10.10.10/24     Servicio DNS: en marcha\nReloj de DC01: 12/05/2026 10:00:40\n\nOU Empleados: ana.ruiz, leo.paz, sol.vidal\nOU Servicios: svc_web, svc_sql\nCuenta de equipo PC01: irá al contenedor Computers\n\nGPO Auditoria-Lab (configuración de equipo)\nEnlazada en: OU=Servicios,DC=lab,DC=ejemplo,DC=test"}
+  ],
+  "q": [
+   {"q": "¿Qué dirección de la configuración de PC01 impide que encuentre el dominio?", "a": ["10.0.2.3"], "h": "El ping funciona, así que la red está bien. Lo que falla es traducir un nombre.", "e": "Es el DNS del NAT de VirtualBox, que no conoce tu dominio. El mensaje de error no lo menciona."},
+   {"q": "¿Qué IP pondrías en su lugar?", "a": ["10.10.10.10"], "h": "¿Qué máquina tiene el servicio DNS que conoce lab.ejemplo.test?", "e": "El cliente debe preguntar al controlador de dominio, que guarda los registros SRV con los que se localiza el dominio."},
+   {"q": "Con el DNS ya corregido, Kerberos sigue rechazando la autenticación. ¿Qué dato lo explica?", "o": ["PC01 no tiene puerta de enlace configurada", "El nombre NetBIOS del dominio es LAB", "El TTL de la respuesta al ping es 128", "Los relojes se llevan más de cinco minutos"], "a": ["Los relojes se llevan más de cinco minutos"], "h": "Compara la última línea de PC01 con la del servidor.", "e": "Hay 8 minutos y medio de diferencia, y Kerberos tolera 5 por defecto. Sin puerta de enlace se trabaja bien en una red interna."},
+   {"q": "PC01 ya está unido, pero `gpresult /r` no lista Auditoria-Lab. ¿Por qué?", "o": ["Porque está enlazada a una OU donde PC01 no está", "Porque una GPO solo afecta a cuentas de usuario", "Porque PC01 necesita salida a Internet para leerla", "Porque hay que crear la GPO otra vez dentro de PC01"], "a": ["Porque está enlazada a una OU donde PC01 no está"], "h": "Busca dónde está enlazada y dónde queda la cuenta de equipo.", "e": "La GPO es de configuración de equipo y está enlazada en Servicios. PC01 cae en Computers, así que no le llega."},
+   {"q": "Quieres la auditoría en todos los equipos del laboratorio, incluidos los que añadas. ¿Qué haces?", "o": ["Mover a los empleados a la OU Servicios", "Enlazar la GPO a la raíz del dominio", "Configurar la auditoría a mano en cada equipo", "Enlazar la GPO a la OU Empleados"], "a": ["Enlazar la GPO a la raíz del dominio"], "h": "Piensa en qué punto del árbol quedan por debajo todas las cuentas de equipo.", "e": "Desde la raíz alcanza a Computers y a cualquier OU futura. En Empleados solo hay usuarios, y a mano no se mantiene."}
+  ]
+ },
+ "puente": "Ahora monta tu dominio y comprueba en este orden: DNS del cliente, relojes, unión al dominio y GPO visible en gpresult."
+}

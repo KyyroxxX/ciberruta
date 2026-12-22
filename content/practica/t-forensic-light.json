@@ -1,0 +1,53 @@
+{
+ "hilo": "Sabrás demostrar qué programa se ejecutó en un Windows, cuándo y quién lo hizo, sin tener Sysmon ni EDR.",
+ "mira": "¿Qué te cuenta un archivo de Prefetch sobre un programa y qué marcas de tiempo enseña el vídeo?",
+ "caso": {
+  "t": "¿Lo ejecutó o solo lo descargó?",
+  "intro": "En PC-ALM-02 no hay Sysmon y los logs ya han rotado. La usuaria, Vera Mora, dice que descargó dos archivos pero no abrió ninguno. Un compañero ha extraído estos artefactos y te piden comprobarlo.",
+  "files": [
+   {
+    "name": "artefactos-PC-ALM-02.txt",
+    "text": "Todas las horas están en UTC.\n\n== HISTORIAL DEL NAVEGADOR (perfil v.mora) ==\n2026-05-11 16:19:32  Descarga  facturas.exe    https://descargas.envios-lab.example/facturas.exe\n2026-05-11 16:55:10  Descarga  limpiador.exe   https://descargas.envios-lab.example/limpiador.exe\n\n== PREFETCH (PECmd) ==\n7Z.EXE-11D0A9E4.pf        Run count: 14   Last run: 2026-05-11 09:39:52\n  \\PROGRAM FILES\\7-ZIP\\7Z.EXE\nFACTURAS.EXE-7A31C0D2.pf  Run count: 2    Last run: 2026-05-11 16:48:20\n  Other run times: 2026-05-11 16:21:05\n  \\USERS\\V.MORA\\DOWNLOADS\\FACTURAS.EXE\n\n== AMCACHE ==\nc:\\program files\\7-zip\\7z.exe               SHA-1 7127ec39709cfa374421b1b30160b1b326dbfb08\nc:\\users\\v.mora\\downloads\\facturas.exe     SHA-1 d3563db6bbfc4e166e70aade13e93ed2da9d4a85\nc:\\users\\v.mora\\downloads\\limpiador.exe    SHA-1 36b6d9e101727631aadf4c123af12240d747f31b\n\n== USERASSIST (NTUSER.DAT de v.mora) ==\nC:\\Users\\v.mora\\Downloads\\facturas.exe      Ejecuciones: 2   Última: 2026-05-11 16:48:20\n\n== SHIMCACHE ==\nC:\\Users\\v.mora\\Downloads\\facturas.exe\nC:\\Users\\v.mora\\Downloads\\limpiador.exe"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿A qué hora se ejecutó facturas.exe por primera vez? (HH:MM:SS)",
+    "a": ["16:21:05", "2026-05-11 16:21:05"],
+    "h": "Prefetch guarda la última ejecución y, aparte, las anteriores.",
+    "e": "Se ejecutó dos veces. La última fue a las 16:48:20 y la otra a las 16:21:05, menos de dos minutos después de descargarlo."
+   },
+   {
+    "q": "¿Qué artefacto demuestra que lo abrió la cuenta v.mora desde la interfaz gráfica?",
+    "a": ["UserAssist", "User Assist"],
+    "h": "Busca un artefacto que viva en el perfil de cada usuario y cuente ejecuciones.",
+    "e": "UserAssist está en el NTUSER.DAT de v.mora y solo recoge lo lanzado desde el Explorador. Prefetch prueba la ejecución, pero no dice quién."
+   },
+   {
+    "q": "limpiador.exe sale en Amcache y en Shimcache. ¿Qué puedes afirmar?",
+    "o": [
+     "Que se ejecutó una vez, porque sale en dos sitios",
+     "Que estuvo en el equipo, pero no que se ejecutara",
+     "Que se ejecutó y después alguien borró su Prefetch",
+     "Que nunca llegó a descargarse del todo"
+    ],
+    "a": ["Que estuvo en el equipo, pero no que se ejecutara"],
+    "h": "Pregúntate qué prueba cada uno de esos dos artefactos en Windows 10 y 11.",
+    "e": "Los dos prueban presencia. Para hablar de ejecución harían falta Prefetch, UserAssist o BAM, y ahí no está."
+   },
+   {
+    "q": "¿Qué frase firmarías en el informe?",
+    "o": [
+     "«Se ejecutaron facturas.exe y limpiador.exe desde Descargas.»",
+     "«No hay pruebas de ejecución; la usuaria dice la verdad.»",
+     "«facturas.exe se ejecutó dos veces; de limpiador.exe no consta.»",
+     "«facturas.exe se ejecutó catorce veces; limpiador.exe, ninguna.»"
+    ],
+    "a": ["«facturas.exe se ejecutó dos veces; de limpiador.exe no consta.»"],
+    "h": "Cada afirmación necesita un artefacto que la pruebe. Lo que no tiene prueba se dice así.",
+    "e": "Prefetch y UserAssist coinciden en dos ejecuciones de facturas.exe. De limpiador.exe no afirmas ni niegas: dices que no consta."
+   }
+  ]
+ },
+ "puente": "Has contrastado una versión con artefactos. Ahora ejecuta tres veces un programa en tu máquina y comprueba si PECmd cuenta lo mismo que tú."
+}

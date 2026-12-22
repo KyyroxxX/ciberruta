@@ -1,0 +1,59 @@
+{
+ "hilo": "Sabrás encontrar equipos infectados mirando qué nombres preguntan al DNS, cada cuánto y qué se les responde.",
+ "mira": "¿Qué datos trae cada línea de un log de DNS y qué patrones señala el vídeo como sospechosos?",
+ "caso": {
+  "t": "Cuatro minutos de DNS",
+  "intro": "El cortafuegos ve consultas DNS raras, pero todas parecen venir del servidor DNS interno. Has pedido el log de ese servidor. Te toca decir qué equipos tienen un problema y cuál es.",
+  "files": [
+   {
+    "name": "dns-interno.log",
+    "text": "hora      cliente     tipo  consulta                                               rcode\n14:00:03  10.50.1.21  A     intranet.ejemplo.test                                  NOERROR\n14:00:10  10.50.1.34  A     panel.meteo-rural.example                              NOERROR\n14:00:22  10.50.1.47  A     wqzkvmtrpl.example                                     NXDOMAIN\n14:00:22  10.50.1.47  A     bxjdnqyhsw.example                                     NXDOMAIN\n14:00:23  10.50.1.47  A     kfpgzrlvut.example                                     NXDOMAIN\n14:00:23  10.50.1.47  A     hmqwxcvbzt.example                                     NXDOMAIN\n14:00:24  10.50.1.47  A     zltrkqpsdn.example                                     NOERROR\n14:00:41  10.50.1.21  A     e7d41c09-img.cdn-prensa.example                        NOERROR\n14:00:58  10.50.1.52  A     intranett.ejemplo.test                                 NXDOMAIN\n14:01:04  10.50.1.52  A     intranet.ejemplo.test                                  NOERROR\n14:01:10  10.50.1.34  A     panel.meteo-rural.example                              NOERROR\n14:01:33  10.50.1.63  TXT   6e6f6d696e61732d6d61796f2d30312d.a1.copiarapida.example  NOERROR\n14:01:34  10.50.1.63  TXT   646e693b6962616e3b6e6f6d6272653b.a2.copiarapida.example  NOERROR\n14:01:35  10.50.1.63  TXT   66696e2d70617274652d3030312d2d2d.a3.copiarapida.example  NOERROR\n14:02:10  10.50.1.34  A     panel.meteo-rural.example                              NOERROR\n14:02:19  10.50.1.21  A     correo.ejemplo.test                                    NOERROR\n14:03:10  10.50.1.34  A     panel.meteo-rural.example                              NOERROR\n14:03:44  10.50.1.52  A     correo.ejemplo.test                                    NOERROR\n14:04:10  10.50.1.34  A     panel.meteo-rural.example                              NOERROR"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué equipo prueba nombres aleatorios hasta que uno existe? (IP)",
+    "a": ["10.50.1.47"],
+    "h": "Busca una ráfaga de NXDOMAIN en un par de segundos.",
+    "e": "10.50.1.47 pide cuatro nombres sin sentido que no existen y da con el quinto. Es el patrón de un algoritmo de generación de dominios."
+   },
+   {
+    "q": "¿Qué dominio encontró al final ese equipo y hay que bloquear?",
+    "a": ["zltrkqpsdn.example"],
+    "h": "Es el único de su ráfaga con una respuesta distinta.",
+    "e": "zltrkqpsdn.example responde NOERROR: existe, así que es el candidato a servidor de control."
+   },
+   {
+    "q": "¿Cada cuántos segundos pregunta 10.50.1.34 por el mismo nombre?",
+    "a": ["60", "60 s", "60 segundos", "cada 60 segundos", "1 minuto", "sesenta"],
+    "h": "Resta las horas de dos consultas seguidas. Comprueba que se repite.",
+    "e": "Siempre en el segundo 10 de cada minuto: 60 segundos exactos. Una persona no es tan regular; un programa sí."
+   },
+   {
+    "q": "¿Qué está haciendo 10.50.1.63?",
+    "o": [
+     "Buscar un servidor de control entre dominios que no existen",
+     "Cargar imágenes de una red de distribución de contenidos",
+     "Sacar datos escondidos en los nombres que consulta",
+     "Comprobar el registro SPF de un dominio de correo"
+    ],
+    "a": ["Sacar datos escondidos en los nombres que consulta"],
+    "h": "Mira el tipo de consulta, lo largo del primer trozo y que cada nombre es distinto.",
+    "e": "Subdominios largos, únicos y en hexadecimal, con consultas TXT, bajo un mismo dominio: un túnel DNS. El primero se lee «nominas-mayo-01-»."
+   },
+   {
+    "q": "Quieres saber qué programa de 10.50.1.34 hace esas consultas. ¿Dónde lo miras?",
+    "o": [
+     "En el log del cortafuegos, filtrando por el puerto 53",
+     "En el evento 22 de Sysmon de ese equipo, campo Image",
+     "En este mismo log, comparando el tipo de consulta",
+     "En el log del resolver público al que se reenvía"
+    ],
+    "a": ["En el evento 22 de Sysmon de ese equipo, campo Image"],
+    "h": "Los logs de red dicen qué equipo pregunta. Tú necesitas algo que se registre dentro del equipo.",
+    "e": "Sysmon 22 guarda el proceso que hizo la consulta. Con eso sabrás si es un programa legítimo muy puntual o una baliza."
+   }
+  ]
+ },
+ "puente": "Has encontrado tres patrones a ojo. Ahora crea tu CSV de consultas, mézclalos con tráfico normal y haz que los encuentren los números."
+}

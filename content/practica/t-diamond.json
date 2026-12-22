@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás colocar los datos de una intrusión en los cuatro vértices del diamante y saltar de uno a otro para saber más.",
+ "mira": "¿Cuáles son los cuatro vértices del modelo y qué pregunta responde cada uno? Los rellenarás en el caso.",
+ "caso": {
+  "t": "La factura falsa y el diamante",
+  "intro": "Investigas un correo malicioso en una empresa de muebles. Tienes la nota de la primera víctima y un trozo del log del proxy. Te piden el diamante del evento y el alcance.",
+  "files": [
+   {"name": "nota-del-caso.txt", "text": "11/05/2026 07:14 UTC · l.ortega (Contabilidad) abre factura_abril.docm en PC-CONTA-03\nRemitente: facturas@maderas-duero.example\nLa macro del documento lanza PowerShell y descarga un archivo desde 203.0.113.50\nComentario de un compañero: «Usa PowerShell, como el grupo Lince Gris. Seguro que son ellos.»"},
+   {"name": "proxy.log", "text": "2026-05-11T07:02:41Z PC-VENTAS-08 GET 198.51.100.20 /catalogo.pdf 200\n2026-05-11T07:14:22Z PC-CONTA-03  GET 203.0.113.50 /a/doc2.bin 200\n2026-05-11T07:20:05Z PC-CONTA-01  GET 198.51.100.20 /tarifas.pdf 200\n2026-05-11T07:31:48Z PC-RRHH-02   GET 203.0.113.50 /a/doc2.bin 200\n2026-05-11T07:33:10Z PC-VENTAS-08 GET 198.51.100.35 /noticias 200\n2026-05-11T07:52:17Z PC-ALMACEN-1 GET 203.0.113.50 /a/doc2.bin 200\n2026-05-11T08:05:30Z PC-CONTA-03  GET 198.51.100.35 /noticias 200\n2026-05-11T08:10:02Z PC-RRHH-02   GET 203.0.113.50 /a/doc2.bin 200"}
+  ],
+  "q": [
+   {"q": "¿Qué IP va en el vértice de infraestructura?", "a": ["203.0.113.50"], "h": "Busca desde dónde se descargó el archivo tras abrir el documento.", "e": "203.0.113.50 sirve el archivo. El remitente también es infraestructura, pero no es una IP."},
+   {"q": "Pivota desde esa IP: ¿cuántos equipos la han contactado, además de PC-CONTA-03?", "a": ["2", "dos"], "h": "Filtra el proxy por la IP y cuenta equipos distintos, no líneas.", "e": "PC-RRHH-02 y PC-ALMACEN-1. El primero aparece dos veces, pero es una sola víctima."},
+   {"q": "¿Qué va en el vértice de capacidad?", "o": ["La cuenta de correo facturas@maderas-duero.example", "El equipo PC-CONTA-03 y su usuaria, l.ortega", "La descarga hecha a las 07:14 desde el proxy", "El documento con la macro que lanza PowerShell"], "a": ["El documento con la macro que lanza PowerShell"], "h": "La capacidad responde a «¿con qué ataca?».", "e": "Es la herramienta y la técnica. El correo es infraestructura, l.ortega es la víctima y la hora es una metacaracterística."},
+   {"q": "¿Qué escribes en el vértice de adversario?", "o": ["Lince Gris, porque la técnica coincide", "Lince Gris, con confianza media", "Desconocido, y se agrupa por lo observado", "Maderas Duero, que es quien envía el correo"], "a": ["Desconocido, y se agrupa por lo observado"], "h": "¿Cuántos atacantes distintos usan PowerShell?", "e": "Una técnica tan común no identifica a nadie. Y el nombre del remitente se puede imitar o robar."},
+   {"q": "Quieres encontrar víctimas que recibieron el correo pero aún no lo han abierto. ¿Qué pivote haces?", "o": ["Buscar en todos los buzones el remitente y el hash del adjunto", "Buscar en el proxy qué otros equipos han contactado con 203.0.113.50", "Buscar en el proxy todo lo que ha visitado PC-CONTA-03 esta semana", "Buscar en los informes públicos otros ataques del grupo Lince Gris"], "a": ["Buscar en todos los buzones el remitente y el hash del adjunto"], "h": "Quien no ha abierto el documento todavía no ha dejado rastro en el proxy.", "e": "Saltas de la infraestructura y la capacidad a nuevas víctimas por el log que sí las ve. El proxy solo muestra a quien ya lo abrió."}
+  ]
+ },
+ "puente": "Ahora modela tú un phishing inventado: un diamante por fase y dos pivotes por vértice, cada uno con la consulta que harías."
+}

@@ -1,0 +1,11 @@
+{
+ "lesson": "```flow\nNotas del turno -> Separar abierto y cerrado -> Ordenar por gravedad -> Siguiente paso -> Confirmar\n```\n\n| Va en… | Qué | Ejemplo |\n|---|---|---|\n| Casos abiertos | Estado, qué falta, a quién se espera | Ticket de severidad alta |\n| Mantenimientos | Qué dejará de verse y a qué horas | Corte de una fuente |\n| Alertas ruidosas | Qué salta y por qué | Regla en pruebas |\n| Diario personal | Lo que has aprendido tú | Un comando nuevo |\n\n- Cada línea abierta responde a: **qué se ha hecho, qué falta y qué hacer si…**\n- Lo cerrado se nombra en una línea, por si vuelve a saltar.\n\n```text\nTRASPASO 19/05/2026 · mañana -> tarde · horas CEST\nABIERTOS\nT-501 alta   PC-CAJA-2 aislado a las 12:40. Falta: resultado del\n             análisis. Si es malicioso, escalar a N2. Espera a: Sistemas\nT-498 baja   Usuario pregunta por un aviso de MFA. Falta: llamarle\nCERRADOS     T-495, falso positivo: prueba de copias\nAVISOS       16:00-16:20 el proxy se reinicia y no enviará logs\n```\n\n> [!warning] Error típico: escribir «revisar» o «seguir atento». No dice qué mirar ni cuándo parar. Pon la comprobación exacta y qué hacer según el resultado.",
+ "deep": [
+  "El traspaso lo valida quien entra, no quien sale: que te lo resuma con sus palabras. Si duda en algo, falta en el texto.",
+  "Indica la zona horaria, sobre todo con equipos en varios países y en las noches de cambio de hora, cuando una hora se repite o desaparece.",
+  "El traspaso no sustituye al ticket. Si la única copia de un dato está en el mensaje de relevo, se perderá: actualiza el ticket y enlázalo.",
+  "Los silencios previstos importan tanto como las alertas. Una ventana de mantenimiento sin avisar puede ocultar un ataque o provocar un escalado inútil.",
+  "Reserva los últimos minutos del turno para esto y evita abrir investigaciones largas justo antes. Un caso recién empezado es el que peor se traspasa."
+ ],
+ "nota": ""
+}

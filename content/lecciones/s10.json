@@ -1,0 +1,11 @@
+{
+ "lesson": "```flow\nEscribes la URL -> DNS da la IP -> Saludo TCP -> TLS si es HTTPS -> Petición HTTP\n```\n\n| Puertos | Servicio |\n|---|---|\n| 22 / 3389 | SSH / RDP: control remoto |\n| 25 / 53 | SMTP: correo / DNS: nombres |\n| 80 / 443 | HTTP / HTTPS: web |\n| 88 / 389 | Kerberos / LDAP: dominio |\n| 135 / 445 | RPC / SMB: Windows y carpetas |\n\n- **Saludo TCP**: SYN, SYN-ACK, ACK. Hasta el tercero no viajan datos.\n- SYN repetido sin respuesta: nadie contesta o algo lo filtra. **RST**: conexión rechazada, normalmente por puerto cerrado.\n- El puerto conocido es el del **destino**; el alto del origen es temporal.\n\n```text\n10.9.1.20:51200 -> 10.9.0.2:53       UDP  consulta A web.example\n10.9.0.2:53 -> 10.9.1.20:51200       UDP  respuesta A 192.0.2.10\n10.9.1.20:51344 -> 192.0.2.10:80     TCP  SYN\n192.0.2.10:80 -> 10.9.1.20:51344     TCP  SYN, ACK\n10.9.1.20:51344 -> 192.0.2.10:80     TCP  ACK\n10.9.1.20:51344 -> 192.0.2.10:80     HTTP GET /\n192.0.2.10:80 -> 10.9.1.20:51344     HTTP 200 OK\n```\n\n> [!warning] Error típico: decir «no va la red» sin mirar en qué paso falla. Recorre en orden DNS, saludo y respuesta, y nombra el primero que se rompe.",
+ "deep": [
+  "Un puerto no garantiza el servicio. Es una costumbre: un atacante puede montar su C2 en el 443 y una web puede vivir en el 8443.",
+  "DNS usa UDP 53 casi siempre, pero también TCP 53 para respuestas grandes y transferencias de zona. Bloquear el TCP 53 rompe cosas difíciles de diagnosticar.",
+  "Con DNS sobre HTTPS, las consultas viajan por el 443 y desaparecen de tus logs de DNS. Muchas empresas obligan a usar su propio servidor para no perder esa visibilidad.",
+  "HTTP/3 funciona sobre QUIC, que usa UDP 443: ahí no verás el saludo de tres vías aunque la web cargue bien.",
+  "Muchos SYN de un origen a muchos puertos o equipos, sin saludo completo, es la huella típica de un escaneo."
+ ],
+ "nota": "Los vídeos cubren los puertos y DNS; el saludo de TCP, HTTP y cómo ver dónde falla una conexión están en la lección."
+}

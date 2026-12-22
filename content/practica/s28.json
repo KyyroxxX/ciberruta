@@ -1,0 +1,20 @@
+{
+ "hilo": "Lanzar pruebas de ataque solo en tu laboratorio y demostrar con evidencias cuáles detectas y cuáles no.",
+ "mira": "En el ataque por SSH del vídeo, ¿qué se repite muchas veces y qué rastro esperarías encontrar en el equipo atacado?",
+ "caso": {
+  "t": "Lo que lancé frente a lo que saltó",
+  "intro": "Has pasado la tarde atacando tu propio laboratorio aislado. Tienes tus notas de cada prueba y las alertas del SIEM, y toca rellenar la tabla de resultados.",
+  "files": [
+   {"name": "pruebas.txt", "text": "PRUEBAS · 2026-05-13 · laboratorio aislado, equipos propios\nN  HORA   EQUIPO   TECNICA    QUE HICE\n1  17:05  SRV-LIN  T1110.001  Fuerza bruta SSH con un diccionario mío, 60 intentos\n2  17:20  PC-ADM   T1059.001  PowerShell con comando codificado\n3  17:35  PC-ADM   T1053.005  Crear una tarea programada\n4  17:50  PC-ADM   T1136.001  Crear una cuenta local\n\nBUSQUEDA A MANO DESPUES DE CADA PRUEBA\n1  60 líneas «Failed password» en auth.log de SRV-LIN\n2  Sysmon 1 a las 17:20:31, con la línea de comandos completa\n3  Security 4698: 0 resultados. La auditoría no está activada\n4  Security 4720 a las 17:50:12"},
+   {"name": "alertas-siem.txt", "text": "HORA   EQUIPO   ALERTA                               DETALLE\n17:06  SRV-LIN  Muchos fallos SSH desde una IP       origen 10.20.0.66\n17:12  PC-TAL   Fallos de inicio de sesión seguidos  usuario marta.gil, 5 fallos y un acceso\n17:51  PC-ADM   Cuenta local nueva                   cuenta prueba01"}
+  ],
+  "q": [
+   {"q": "¿Cuántas de las cuatro pruebas hicieron saltar una alerta?", "a": ["2", "dos"], "h": "Empareja cada alerta con una prueba por equipo y por hora.", "e": "La 1 (17:06, SRV-LIN) y la 4 (17:51, PC-ADM). La tercera alerta no corresponde a ninguna prueba."},
+   {"q": "¿Qué prueba no dejó ningún rastro en la fuente donde la buscaste? Escribe su número.", "a": ["3", "tres", "prueba 3", "la 3"], "h": "Fíjate en la búsqueda a mano que no devolvió nada.", "e": "Sin la auditoría activada no se genera el 4698. Primero hay que conseguir el dato y después escribir la regla."},
+   {"q": "¿Cómo clasificas la alerta de las 17:12?", "o": ["Acierto de la prueba 1, que llegó con retraso", "Ajena a las pruebas: otro equipo y otra hora", "Acierto de la prueba 2, detectada antes de tiempo", "Fallo del SIEM, porque la alerta no describe nada"], "a": ["Ajena a las pruebas: otro equipo y otra hora"], "h": "¿Lanzaste algo en PC-TAL?", "e": "Es ruido del propio laboratorio. Si la apuntas como acierto, tu tabla mentirá."},
+   {"q": "La prueba 2 no generó alerta. ¿Qué hay que hacer?", "o": ["Instalar Sysmon en PC-ADM, porque falta la fuente", "Repetir la prueba hasta que salte alguna alerta", "Escribir la regla, porque el dato ya llega", "Quitar la prueba de la tabla, porque no salió bien"], "a": ["Escribir la regla, porque el dato ya llega"], "h": "Compara lo que encontraste a mano en la prueba 2 con lo de la prueba 3.", "e": "El evento está registrado con todo el detalle; lo que falta es una regla que lo busque."},
+   {"q": "¿Qué frase es la más honesta para la fila T1110.001 de tu informe?", "o": ["Fuerza bruta cubierta por completo en el laboratorio", "Fuerza bruta detectada en todos los equipos y servicios", "Fuerza bruta sin detectar, porque solo hubo una alerta", "Detectada una ráfaga de 60 intentos por SSH en SRV-LIN"], "a": ["Detectada una ráfaga de 60 intentos por SSH en SRV-LIN"], "h": "Escribe solo lo que has visto, no lo que supones.", "e": "Has probado una variante en un equipo. Un ataque más lento o contra otro servicio sigue sin comprobarse."}
+  ]
+ },
+ "puente": "Ahora lanza tus pruebas y rellena la misma tabla: hora, técnica, si saltó o no, y la evidencia que lo demuestra."
+}

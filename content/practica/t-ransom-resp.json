@@ -1,0 +1,69 @@
+{
+ "hilo": "Sabrás qué hacer, en qué orden y qué no tocar en la primera media hora de un ransomware.",
+ "mira": "De los cinco pasos del vídeo, ¿cuáles sirven antes del ataque y cuáles cuando ya está ocurriendo?",
+ "caso": {
+  "t": "Las 03:05",
+  "intro": "Estás de guardia en el SOC. Salta una alerta de cambios masivos de archivos en un servidor. Son las 03:05 del 18 de mayo y tienes los eventos de los últimos veinte minutos y el estado de las copias.",
+  "files": [
+   {
+    "name": "eventos.txt",
+    "text": "02:48:10  SRV-DATOS-02  ID 4624  Usuario=svc_copias  TipoInicio=10  IP=10.70.5.23\n02:50:33  PC-DIS-08     ID 1     Usuario=m.oro       notepad.exe C:\\Users\\m.oro\\notas.txt\n02:55:02  SRV-DATOS-02  ID 1     Usuario=svc_copias  net stop AgenteCopias\n02:55:31  SRV-DATOS-02  ID 1     Usuario=svc_copias  vssadmin delete shadows /all /quiet\n02:55:40  SRV-DATOS-02  ID 1     Usuario=svc_copias  bcdedit /set {default} recoveryenabled no\n02:56:12  SRV-DATOS-02  ID 11    D:\\Proyectos\\plano_01.dwg.qz7\n02:56:12  SRV-DATOS-02  ID 11    D:\\Proyectos\\LEEME_QZ7.txt\n02:56:13  SRV-DATOS-02  ID 11    D:\\Proyectos\\plano_02.dwg.qz7   (y 4.300 más)\n03:01:47  SRV-DATOS-03  ID 4624  Usuario=svc_copias  TipoInicio=10  IP=10.70.5.23\n03:03:20  SRV-DATOS-03  ID 1     Usuario=svc_copias  net stop AgenteCopias\n03:04:05  SRV-DATOS-03  ID 1     Usuario=svc_copias  vssadmin delete shadows /all /quiet"
+   },
+   {
+    "name": "estado-03-05.txt",
+    "text": "SRV-DATOS-02   encendido, cifrando. El EDR responde y puede aislarlo.\nSRV-DATOS-03   encendido, sin archivos .qz7 por ahora. El EDR responde.\nSRV-COPIAS     en red. svc_copias tiene permisos de escritura en el repositorio.\nCopia offline  la última es del 17/05 a las 20:00. Está desconectada."
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué cuenta está usando el atacante?",
+    "a": ["svc_copias"],
+    "h": "Mira quién ejecuta las órdenes que impiden recuperar el sistema.",
+    "e": "svc_copias para el agente de copias, borra las copias de sombra y entra en los dos servidores por escritorio remoto."
+   },
+   {
+    "q": "¿Qué servidor será el siguiente en cifrarse?",
+    "a": ["SRV-DATOS-03"],
+    "h": "Compara la secuencia de órdenes de SRV-DATOS-02 con lo que ya ha pasado en otro equipo.",
+    "e": "En SRV-DATOS-03 se repiten los mismos pasos. En el otro servidor, el cifrado empezó 41 segundos después de borrar las copias de sombra."
+   },
+   {
+    "q": "Un compañero quiere apagar SRV-DATOS-02 en remoto. ¿Qué le dices?",
+    "o": [
+     "Que lo apague: así se guarda intacta la memoria",
+     "Que lo deje en red para ver qué más hace",
+     "Que lo aísle con el EDR y lo deje encendido",
+     "Que lo reinicie en modo seguro y lo limpie"
+    ],
+    "a": ["Que lo aísle con el EDR y lo deje encendido"],
+    "h": "Quieres cortar el daño sin perder lo que hay en la memoria.",
+    "e": "Aislarlo lo separa de los demás y conserva procesos, conexiones y quizá claves. Apagar solo se plantea si no puedes aislar."
+   },
+   {
+    "q": "¿Qué conjunto de acciones pides en los próximos cinco minutos?",
+    "o": [
+     "Aislar solo SRV-DATOS-02 y estudiar el otro con calma",
+     "Aislar los dos, sacar SRV-COPIAS de la red y escalar",
+     "Restaurar SRV-DATOS-02 desde la copia y luego escalar",
+     "Escribir a la dirección de la nota y pedir una prueba"
+    ],
+    "a": ["Aislar los dos, sacar SRV-COPIAS de la red y escalar"],
+    "h": "Repasa el segundo archivo: ¿a qué más puede llegar esa cuenta?",
+    "e": "SRV-DATOS-03 está a punto de cifrarse y svc_copias puede escribir en el repositorio. Hay que proteger las dos cosas a la vez y avisar ya."
+   },
+   {
+    "q": "A las 03:30 te piden restaurar de inmediato con la copia offline. ¿Qué respondes?",
+    "o": [
+     "Que sí: la copia está limpia y se gana tiempo",
+     "Que no: las copias offline no sirven tras un cifrado",
+     "Que sí, si antes se borra la nota de rescate",
+     "Que no todavía: antes hay que cerrar la entrada"
+    ],
+    "a": ["Que no todavía: antes hay que cerrar la entrada"],
+    "h": "La copia es buena. El problema es lo que sigue dentro de la red.",
+    "e": "El atacante conserva una cuenta válida y un equipo, 10.70.5.23. Si restauras sin echarlo, puede cifrar otra vez."
+   }
+  ]
+ },
+ "puente": "Has decidido bajo presión. Ahora escribe tu lista de los primeros 30 minutos y provoca en tu máquina virtual las señales que has leído."
+}

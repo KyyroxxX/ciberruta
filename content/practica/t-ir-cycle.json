@@ -1,0 +1,19 @@
+{
+ "hilo": "Sabrás decir en qué fase de la respuesta está cada acción de un incidente y qué paso se dio antes de tiempo.",
+ "mira": "¿Qué fase va justo antes de eliminar la causa del incidente y qué se consigue con ella?",
+ "caso": {
+  "t": "La bitácora del equipo de compras",
+  "intro": "Preparas la reunión de lecciones aprendidas de un incidente ya cerrado. Tienes la bitácora completa y te piden clasificar las acciones y encontrar la que se hizo mal.",
+  "files": [
+   {"name": "bitacora.txt", "text": "INC-0512 · 07/05/2026 · horas en UTC\n\nB01  09:48  El EDR avisa: programa desconocido en PC-COMPRAS-03\nB02  09:55  El proxy confirma la descarga desde 203.0.113.61 a las 09:41\nB03  10:02  PC-COMPRAS-03 queda aislado de la red, encendido\nB04  10:20  Se busca la misma descarga en el resto: aparece PC-COMPRAS-07\nB05  10:24  PC-COMPRAS-07 queda aislado de la red, encendido\nB06  10:30  Se formatea PC-COMPRAS-07 para devolverlo cuanto antes\nB07  10:45  Sistemas renueva el certificado de la web (tarea ya planificada)\nB08  11:10  Captura de memoria y copia de registros de PC-COMPRAS-03\nB09  11:50  En PC-COMPRAS-03 se elimina el programa y su tarea programada; se cambia la contraseña de la usuaria\nB10  13:30  PC-COMPRAS-03 vuelve a trabajar, con vigilancia reforzada 72 horas"}
+  ],
+  "q": [
+   {"q": "¿Cuál es la primera acción de contención? Escribe su id.", "a": ["B03", "B3"], "h": "Contener es frenar la propagación. Las dos primeras entradas solo detectan y confirman.", "e": "B03 corta la red del equipo y lo deja encendido: el daño no se extiende y la memoria se conserva."},
+   {"q": "Después de contener hubo que volver a analizar para medir el alcance. ¿En qué entrada se ve?", "a": ["B04", "B4"], "h": "Busca la entrada en la que aparece un equipo afectado que nadie conocía.", "e": "B04: al buscar la misma descarga aparece otro equipo. El ciclo no es una línea recta, se vuelve atrás."},
+   {"q": "¿A qué fase pertenece B09? Escribe su nombre.", "a": ["erradicación", "fase de erradicación", "erradicar"], "h": "Se quita la causa: el programa, lo que lo hacía volver y la contraseña expuesta.", "e": "Es erradicación. Borrar solo el programa habría dejado viva la tarea programada y la contraseña robada."},
+   {"q": "¿Qué acción fue el error de este incidente?", "o": ["Aislar PC-COMPRAS-03 sin haber apagado antes el equipo", "Dejar PC-COMPRAS-03 con vigilancia después de devolverlo", "Formatear PC-COMPRAS-07 sin haber recogido sus evidencias", "Consultar el proxy antes de haber aislado ningún equipo"], "a": ["Formatear PC-COMPRAS-07 sin haber recogido sus evidencias"], "h": "Compara lo que se hizo con los dos equipos entre el aislamiento y la limpieza.", "e": "B06 salta de contener a borrar. Ya no se sabrá qué hizo el atacante en ese equipo ni si llegó a otros desde él."},
+   {"q": "¿Qué acuerdo de la reunión sirve de verdad para que no se repita?", "o": ["Recordar a todo el equipo que las evidencias son importantes", "La jefa de turno añade la captura de memoria al procedimiento el 15/05", "Pedir a quien formateó el equipo que tenga más cuidado la próxima vez", "Revisar el procedimiento de respuesta cuando haya un hueco en la agenda"], "a": ["La jefa de turno añade la captura de memoria al procedimiento el 15/05"], "h": "Dentro de un mes, ¿podrías comprobar si se ha hecho? ¿Sabrías a quién preguntar?", "e": "Tiene responsable, fecha y un cambio que se puede comprobar. Los otros acuerdos son buenas intenciones."}
+  ]
+ },
+ "puente": "Ahora inventa tú un incidente de 15 acciones desordenadas, ponles fase y hora, y marca dónde se vuelve de una fase a otra."
+}

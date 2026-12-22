@@ -1,0 +1,65 @@
+{
+ "hilo": "Sabrás distinguir una tarea o un servicio legítimo de uno puesto por un atacante leyendo los eventos 4698 y 7045.",
+ "mira": "En la investigación del vídeo, ¿qué datos de la tarea programada hacen pensar que no es legítima?",
+ "caso": {
+  "t": "Mantenimiento a las tres de la mañana",
+  "intro": "El turno de noche te deja una alerta de SRV-APP-03: «servicio nuevo con nombre raro». Tienes los eventos de tareas, servicios e inicios de sesión de esa noche y te piden una conclusión.",
+  "files": [
+   {
+    "name": "eventos-2026-05-14.txt",
+    "text": "[1] 00:30:12  PC-RRHH-07   Security 4698  Subject=EJEMPLO\\svc_despliegue\n    Task Name: \\Inventario\\RecogidaSemanal\n    <CalendarTrigger>  <UserId>S-1-5-18</UserId>\n    <Command>C:\\Program Files\\Inventario\\agente.exe</Command>\n\n[2] 02:41:36  SRV-APP-03   Security 4624  Usuario=EJEMPLO\\adm_ruano  TipoInicio=3  IP=10.40.2.66\n\n[3] 02:41:38  SRV-APP-03   System 7045\n    Service Name: kqzvtmwa   Start Type: demand start   Account: LocalSystem\n    ImagePath: %SystemRoot%\\kqzvtmwa.exe\n\n[4] 02:43:10  SRV-APP-03   Security 4698  Subject=EJEMPLO\\adm_ruano\n    Task Name: \\Microsoft\\Windows\\UpdateOrchestrator\\RevisionDiaria\n    <BootTrigger>  <UserId>S-1-5-18</UserId>\n    <Command>C:\\ProgramData\\rev.exe</Command> <Arguments>-q</Arguments>\n\n[5] 07:15:20  SRV-APP-03   System 7045\n    Service Name: AgenteCopias   Start Type: auto start   Account: LocalSystem\n    ImagePath: \"C:\\Program Files\\AgenteCopias\\agente.exe\"\n\nCambios aprobados: CAM-207 (instalar AgenteCopias en SRV-APP-03, 14/05 a las 07:00)."
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué programa ejecuta la tarea sospechosa? (ruta completa o nombre)",
+    "a": ["C:\\ProgramData\\rev.exe", "rev.exe", "C:\\ProgramData\\rev.exe -q", "rev.exe -q"],
+    "h": "Hay dos eventos 4698. Lee el Command de cada uno, no el nombre de la tarea.",
+    "e": "Es rev.exe, en ProgramData. La otra tarea lanza un agente instalado en Program Files y la crea la cuenta de despliegue."
+   },
+   {
+    "q": "¿Desde qué IP se conectaron a SRV-APP-03 justo antes?",
+    "a": ["10.40.2.66"],
+    "h": "Un 4624 de tipo 3 es un acceso por red. Mira los segundos anteriores al servicio.",
+    "e": "El acceso por red de adm_ruano desde 10.40.2.66 ocurre dos segundos antes de instalarse el servicio."
+   },
+   {
+    "q": "¿Qué te indica un 7045 con nombre aleatorio dos segundos después de un acceso por red?",
+    "o": [
+     "Que el servidor se ha reiniciado tras instalar un parche",
+     "Que alguien ejecuta en el servidor desde otro equipo",
+     "Que la cuenta adm_ruano se acaba de bloquear",
+     "Que Windows ha reparado un servicio dañado"
+    ],
+    "a": ["Que alguien ejecuta en el servidor desde otro equipo"],
+    "h": "Piensa en qué hacen herramientas como PsExec en el equipo de destino.",
+    "e": "Esas herramientas instalan un servicio temporal en el destino. Es señal de movimiento lateral, no solo de persistencia."
+   },
+   {
+    "q": "¿Cuándo volverá a ejecutarse rev.exe si nadie toca la tarea?",
+    "o": [
+     "Cada vez que arranque el servidor",
+     "Cada vez que entre adm_ruano",
+     "Todas las noches a las 02:43",
+     "Nunca, porque era de un solo uso"
+    ],
+    "a": ["Cada vez que arranque el servidor"],
+    "h": "En el XML hay una etiqueta que termina en «Trigger».",
+    "e": "BootTrigger es el arranque del equipo. Con S-1-5-18 corre además como SYSTEM, sin que nadie inicie sesión."
+   },
+   {
+    "q": "Un compañero quiere cerrar: «la tarea está en \\Microsoft\\Windows, así que es del sistema». ¿Qué respondes?",
+    "o": [
+     "Que sí: solo Windows puede crear tareas en esa carpeta",
+     "Que sí: al correr como SYSTEM tiene que ser del sistema",
+     "Que no: las tareas de Windows nunca corren como SYSTEM",
+     "Que no: esa carpeta la elige quien crea la tarea"
+    ],
+    "a": ["Que no: esa carpeta la elige quien crea la tarea"],
+    "h": "Compara quién la creó, a qué hora y dónde está el programa.",
+    "e": "El nombre y la carpeta no prueban nada. La creó adm_ruano de madrugada, sin cambio aprobado y con un programa en ProgramData."
+   }
+  ]
+ },
+ "puente": "Has separado lo legítimo de lo puesto a mano. Ahora crea tu tarea y tu servicio de prueba, encuentra su 4698 y su 7045, y bórralos."
+}

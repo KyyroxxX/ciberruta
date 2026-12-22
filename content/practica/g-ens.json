@@ -1,0 +1,54 @@
+{
+ "hilo": "Categorizar un sistema según el ENS a partir de sus cinco dimensiones y elegir cómo acreditar que cumple.",
+ "mira": "¿A quién obliga el ENS y qué categorías de sistema hay? Fíjate en qué cambia al pasar de una categoría a otra.",
+ "caso": {
+  "t": "Una categoría calculada a ojo",
+  "intro": "Ayudas a la Mancomunidad de Vallehermoso a adaptar al ENS su sistema de ayudas al alquiler. Sistemas ha enviado un borrador de categorización. Revísalo antes de que se firme.",
+  "files": [
+   {
+    "name": "categorizacion-borrador.txt",
+    "text": "SISTEMA: Gestión de ayudas al alquiler        Fecha: 2026-05-12\nNiveles: C confidencialidad, I integridad, T trazabilidad, A autenticidad, D disponibilidad\n\nActivo esencial                      C       I       T       A       D\nInformación: expedientes de ayudas   MEDIO   MEDIO   BAJO    MEDIO   -\nInformación: listado de requisitos   BAJO    BAJO    BAJO    BAJO    -\nServicio: solicitud en línea         -       -       BAJO    MEDIO   BAJO\nServicio: consulta de estado         -       -       BAJO    BAJO    BAJO\n\nCategoría propuesta: BÁSICA (la mayoría de las casillas están en BAJO)\nVía de conformidad:  autoevaluación y declaración de conformidad\nValorado por:        técnico de sistemas\nVisto bueno:         pendiente"
+   },
+   {
+    "name": "comentarios.txt",
+    "text": "Intervención:  si el sistema se para un día, se atiende en ventanilla sin perjuicio relevante.\nInformática:   yo pondría la disponibilidad en ALTO, por si acaso."
+   }
+  ],
+  "q": [
+   {
+    "q": "Aplicando los máximos, ¿cuántas dimensiones del sistema quedan en nivel MEDIO?",
+    "a": ["3", "tres"],
+    "h": "En cada columna, quédate con el valor más alto.",
+    "e": "Confidencialidad, integridad y autenticidad. Trazabilidad y disponibilidad se quedan en BAJO."
+   },
+   {
+    "q": "¿Qué categoría le corresponde al sistema?",
+    "a": ["MEDIA", "categoría media", "medio"],
+    "h": "La categoría la marca la dimensión más alta, no la más repetida.",
+    "e": "Basta una dimensión en MEDIO para que el sistema sea de categoría MEDIA. No se hace la media ni se vota."
+   },
+   {
+    "q": "¿Quién debería haber hecho estas valoraciones?",
+    "o": ["El técnico de sistemas, porque conoce los servidores", "El responsable del sistema, porque implanta las medidas", "Los responsables de la información y del servicio", "La entidad de certificación, durante la auditoría"],
+    "a": ["Los responsables de la información y del servicio"],
+    "h": "¿Quién sabe qué perjuicio causa que se filtre un expediente o se pare un trámite?",
+    "e": "Valora quien responde de los datos y del servicio. Sistemas aporta información, pero no decide el perjuicio."
+   },
+   {
+    "q": "Con la categoría corregida, ¿cómo se acredita la conformidad?",
+    "o": ["Con la misma autoevaluación, porque es un organismo pequeño", "Con el certificado ISO 27001 del proveedor de la aplicación", "Con una declaración firmada por la presidencia, sin más trámite", "Con una auditoría hecha por una entidad de certificación acreditada"],
+    "a": ["Con una auditoría hecha por una entidad de certificación acreditada"],
+    "h": "La autoevaluación solo basta en una de las tres categorías.",
+    "e": "En MEDIA y en ALTA hace falta auditoría de certificación. El error de categoría cambiaba también este punto."
+   },
+   {
+    "q": "¿Qué haces con el comentario de Informática sobre la disponibilidad?",
+    "o": ["No subirla: Intervención dice que un día parado no causa un perjuicio relevante", "Subirla a ALTO: pasarse de seguro no tiene inconvenientes y evita discusiones", "Subirla a MEDIO, como punto intermedio entre las dos opiniones", "Quitar la disponibilidad de la tabla, porque no hay acuerdo sobre ella"],
+    "a": ["No subirla: Intervención dice que un día parado no causa un perjuicio relevante"],
+    "h": "Cada nivel se justifica con un perjuicio real.",
+    "e": "En ALTO, el sistema pasaría a categoría ALTA, con más medidas y más coste, sin un perjuicio que lo explique."
+   }
+  ]
+ },
+ "puente": "Has corregido una categorización ajena. Ahora valora las cinco dimensiones de tu sistema y busca en el Anexo II doce medidas que le apliquen."
+}

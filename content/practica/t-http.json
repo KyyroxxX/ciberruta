@@ -1,0 +1,49 @@
+{
+ "hilo": "Leerás peticiones HTTP y decidirás, por el código y el tamaño de la respuesta, si un ataque web funcionó.",
+ "mira": "¿Qué te dicen los códigos que empiezan por 2, por 4 y por 5, y qué cabecera cuenta con qué programa navega el cliente?",
+ "caso": {
+  "t": "¿Se llevó algo?",
+  "intro": "El WAF de Alba, una tienda inventada, estuvo apagado diez minutos. Te pasan el log de acceso de ese rato y te preguntan si alguno de los intentos funcionó.",
+  "files": [
+   {
+    "name": "access.log",
+    "text": "10.20.4.31 - - [12/May/2026:09:14:01 +0200] \"GET /inicio HTTP/1.1\" 200 5123 \"-\" \"Mozilla/5.0 (Windows NT 10.0; Win64; x64)\"\n10.20.4.31 - - [12/May/2026:09:14:01 +0200] \"GET /css/estilo.css HTTP/1.1\" 200 1840 \"/inicio\" \"Mozilla/5.0 (Windows NT 10.0; Win64; x64)\"\n203.0.113.60 - - [12/May/2026:09:14:20 +0200] \"GET /admin HTTP/1.1\" 403 199 \"-\" \"Mozilla/5.0 (Windows NT 10.0; Win64; x64)\"\n203.0.113.60 - - [12/May/2026:09:14:20 +0200] \"GET /.env HTTP/1.1\" 404 196 \"-\" \"Mozilla/5.0 (Windows NT 10.0; Win64; x64)\"\n203.0.113.60 - - [12/May/2026:09:14:21 +0200] \"GET /backup.zip HTTP/1.1\" 404 196 \"-\" \"Mozilla/5.0 (Windows NT 10.0; Win64; x64)\"\n203.0.113.60 - - [12/May/2026:09:14:21 +0200] \"GET /copia.zip HTTP/1.1\" 404 196 \"-\" \"Mozilla/5.0 (Windows NT 10.0; Win64; x64)\"\n198.51.100.23 - - [12/May/2026:09:15:02 +0200] \"GET /producto.php?id=7 HTTP/1.1\" 200 2210 \"-\" \"Mozilla/5.0 (X11; Linux x86_64)\"\n203.0.113.60 - - [12/May/2026:09:15:40 +0200] \"GET /producto.php?id=7%27 HTTP/1.1\" 500 310 \"-\" \"Mozilla/5.0 (Windows NT 10.0; Win64; x64)\"\n203.0.113.60 - - [12/May/2026:09:15:58 +0200] \"GET /producto.php?id=7%20OR%201=1 HTTP/1.1\" 200 48211 \"-\" \"Mozilla/5.0 (Windows NT 10.0; Win64; x64)\"\n198.51.100.77 - - [12/May/2026:09:16:10 +0200] \"POST /login HTTP/1.1\" 401 88 \"-\" \"python-requests/2.31\"\n198.51.100.77 - - [12/May/2026:09:16:11 +0200] \"POST /login HTTP/1.1\" 401 88 \"-\" \"python-requests/2.31\"\n198.51.100.77 - - [12/May/2026:09:16:12 +0200] \"POST /login HTTP/1.1\" 401 88 \"-\" \"python-requests/2.31\"\n198.51.100.77 - - [12/May/2026:09:16:13 +0200] \"POST /login HTTP/1.1\" 401 88 \"-\" \"python-requests/2.31\"\n198.51.100.23 - - [12/May/2026:09:17:30 +0200] \"GET /producto.php?id=12 HTTP/1.1\" 200 2304 \"-\" \"Mozilla/5.0 (X11; Linux x86_64)\""
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Cuántas peticiones recibieron un 404?",
+    "a": ["3", "tres"],
+    "h": "El código es el número que va justo detrás de la petición entrecomillada.",
+    "e": "/.env, /backup.zip y /copia.zip no existen: alguien probó nombres y no acertó ninguno."
+   },
+   {
+    "q": "¿Qué IP está probando a entrar en el login?",
+    "a": ["198.51.100.77"],
+    "h": "Busca el método que envía datos y el código que pide autenticarse.",
+    "e": "Son cuatro POST a /login con respuesta 401, uno por segundo y con una herramienta de programación."
+   },
+   {
+    "q": "¿Cuántos bytes tiene la respuesta de /producto.php que se sale de lo normal?",
+    "a": ["48211", "48.211", "48211 bytes"],
+    "h": "Compara el tamaño de las respuestas 200 de esa misma ruta.",
+    "e": "Una ficha normal ocupa unos 2200 bytes. La de 48211 lleva mucho más contenido del que debería."
+   },
+   {
+    "q": "Un compañero dice que 203.0.113.60 es un cliente porque usa un navegador normal. ¿Qué le respondes?",
+    "o": ["Tiene razón: una herramienta de ataque no puede enviar ese User-Agent", "Tiene razón: el servidor comprueba el navegador antes de anotarlo", "No vale: el User-Agent lo rellena el servidor con un valor por defecto", "No vale: el User-Agent lo escribe el cliente a su gusto"],
+    "a": ["No vale: el User-Agent lo escribe el cliente a su gusto"],
+    "h": "¿Quién envía esa cabecera, el cliente o el servidor?",
+    "e": "Es una pista, no una prueba. Su comportamiento, pidiendo copias y manipulando parámetros, dice más que la cabecera."
+   },
+   {
+    "q": "¿Qué escalas primero?",
+    "o": ["Los 401 del login, porque alguien está probando contraseñas ahora", "El 200 más grande de /producto.php, porque parece que devolvió datos", "El 403 de /admin, porque alguien ha encontrado el panel interno", "El 500 de /producto.php, porque la web ha dejado de funcionar"],
+    "a": ["El 200 más grande de /producto.php, porque parece que devolvió datos"],
+    "h": "Separa los intentos que fallaron del que parece haber salido bien.",
+    "e": "401, 403 y 500 son intentos sin premio. Un 200 con un tamaño veinte veces mayor tras manipular el parámetro sí apunta a fuga."
+   }
+  ]
+ },
+ "puente": "Ahora genera tus propios 200 y 404 con curl y escribe un log con tres ataques escondidos para encontrarlos después."
+}

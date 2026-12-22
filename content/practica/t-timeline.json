@@ -1,0 +1,5 @@
+{
+ "hilo": "Sabrás ordenar en UTC evidencias de fuentes distintas y contar un incidente sin mezclar hechos y suposiciones.",
+ "mira": "¿Por qué hay que poner todas las horas en la misma zona antes de ordenar los eventos? En el caso cada fuente usa la suya.",
+ "puente": "Has ordenado las evidencias de otro. Ahora provoca 15 eventos en tu laboratorio, pásalos a UTC y marca los huecos que queden."
+}

@@ -1,0 +1,19 @@
+{
+ "hilo": "Sabrás resumir un incidente en seis líneas para dirección: qué pasó, cuánto afecta y qué decisión necesitas.",
+ "mira": "¿Qué quiere saber primero un directivo que lee el informe y qué detalles técnicos le sobran?",
+ "caso": {
+  "t": "Seis líneas para la directora",
+  "intro": "La directora de una distribuidora de material escolar leerá tu resumen en el móvil antes de una reunión. Un compañero ha escrito el borrador. Compáralo con el informe técnico y arréglalo.",
+  "files": [
+   {"name": "informe-tecnico.txt", "text": "INC-0540 · martes 12/05/2026 · horas en UTC\n08:31  Ejecución de macro en WS-0207, usuaria e.lago (facturación)\n08:47  Acceso por SMB a SRV-FAC01 con la cuenta e.lago\n09:22  WS-0207 y SRV-FAC01 aislados. Fin del acceso\nDatos en SRV-FAC01: facturas de 1.200 clientes\nFacturación parada 3 horas mientras se revisaba el servidor\nProxy revisado del 10 al 12/05: sin subidas de datos. El tráfico interno no se registra\nAnálisis externo: presupuesto sin aprobar. Si se aprueba el miércoles 13/05, resultado el viernes 15/05"},
+   {"name": "borrador-direccion.txt", "text": "1. El martes 12 un atacante entró en el ordenador de una persona de facturación con un correo falso.\n2. Accedió durante 51 minutos a un servidor con facturas de 1.200 clientes. Facturación paró 3 horas.\n3. No se han robado datos.\n4. Aislados WS-0207 y SRV-FAC01, revisado el proxy y descartado beaconing.\n5. Queda por confirmar si salió información. El viernes 15 podemos tener la respuesta.\n6. Quedamos a su disposición para cualquier duda."}
+  ],
+  "q": [
+   {"q": "¿Cuántos minutos duró de verdad el acceso al servidor?", "a": ["35", "35 minutos", "35 min"], "h": "Cuenta desde que entra en el servidor, no desde que se ejecuta la macro.", "e": "De 08:47 a 09:22 son 35. El borrador contó desde las 08:31, que es cuando cayó el ordenador."},
+   {"q": "¿Qué línea del borrador no entendería una persona sin conocimientos técnicos? Escribe su número.", "a": ["4", "la 4", "línea 4"], "h": "Busca nombres de equipos y palabras en inglés.", "e": "La 4. Basta con decir: «Hemos desconectado los dos equipos afectados y revisado las conexiones a internet»."},
+   {"q": "La línea 3 es peligrosa. ¿Por cuál la cambias?", "o": ["No hay evidencia de robo de datos, así que podemos estar tranquilos", "Es muy probable que hayan robado las facturas de los 1.200 clientes", "No vemos salida de datos a internet, pero aún no podemos descartarla", "El equipo técnico sigue trabajando y no puede decir nada todavía"], "a": ["No vemos salida de datos a internet, pero aún no podemos descartarla"], "h": "Compara lo que se revisó con lo que no se registra. ¿Qué puedes afirmar?", "e": "Dice lo que se comprobó y lo que falta. Afirmar que no hubo robo contradice la línea 5 y puede volverse en contra."},
+   {"q": "¿Qué escribes en la línea 6?", "o": ["Necesitamos que apruebe el miércoles 13 el análisis externo", "Le mantendremos informada en cuanto haya alguna novedad", "Le adjuntamos el informe técnico completo por si quiere leerlo", "Recomendamos reforzar la seguridad de la empresa este año"], "a": ["Necesitamos que apruebe el miércoles 13 el análisis externo"], "h": "¿Qué está parado ahora mismo a la espera de que ella decida?", "e": "Es una petición concreta y con fecha. Sin esa aprobación, la respuesta del viernes que promete la línea 5 no llegará."}
+  ]
+ },
+ "puente": "Ahora haz lo mismo con un informe técnico tuyo: seis líneas, sin siglas, con las mismas cifras y una petición con fecha al final."
+}

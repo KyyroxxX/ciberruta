@@ -1,0 +1,12 @@
+{
+ "lesson": "```flow\nElegir interfaz -> Capturar -> Filtrar -> Seguir la conversación\n```\n\n| Filtro | Qué deja ver |\n|---|---|\n| `dns` | Consultas y respuestas de nombres |\n| `http` | Web sin cifrar |\n| `ip.addr==192.0.2.10` | Lo que va o viene de esa IP |\n| `tcp.port==443` | Conexiones por ese puerto |\n| `dns && ip.addr==10.9.0.2` | Las dos condiciones a la vez |\n| `tls.handshake.type==1` | Inicio de conexiones HTTPS |\n\n- Una consulta DNS y su respuesta comparten **identificador** (0x…). La respuesta dice «response».\n- «No such name» también es una respuesta: ese nombre no existe.\n- Con HTTPS, `http` sale casi vacío: el contenido va cifrado.\n\n```text\nNo. Origen      Destino     Prot  Info\n41  10.9.1.20   10.9.0.2    DNS   Standard query 0x51aa A blog.example\n42  10.9.0.2    10.9.1.20   DNS   Standard query response 0x51aa A 192.0.2.10\n43  10.9.1.20   192.0.2.10  TCP   51344 > 443 [SYN]\n44  192.0.2.10  10.9.1.20   TCP   443 > 51344 [SYN, ACK]\nFiltro para verlo junto: dns || ip.addr==192.0.2.10\n```\n\n> [!warning] Error típico: confundir filtro de captura y de visualización. `port 53` va antes de capturar; `dns` va en la barra de arriba, con la captura ya hecha.",
+ "deep": [
+  "El filtro de visualización solo oculta paquetes y se puede quitar. El de captura descarta: lo que no guardaste no se recupera.",
+  "ip.addr mira origen y destino. Para excluir una IP usa !(ip.addr==x); la forma ip.addr != x se comportó de otro modo en versiones antiguas y confunde.",
+  "«Seguir flujo TCP» reconstruye la conversación entera de una conexión. Es la forma más rápida de leer una petición web sin cifrar.",
+  "Aunque la web use HTTPS, el nombre del servidor suele verse en el campo SNI del Client Hello, salvo que se use Encrypted Client Hello.",
+  "Una captura contiene datos personales y a veces credenciales. No subas capturas reales a servicios públicos y borra las que ya no necesites.",
+  "Captura solo en redes tuyas o con autorización. En una red con switch verás tu tráfico y poco más: para ver el de otros hace falta un puerto espejo o un TAP."
+ ],
+ "nota": ""
+}

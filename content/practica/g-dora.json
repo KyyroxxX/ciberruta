@@ -1,0 +1,53 @@
+{
+ "hilo": "Leer un registro de proveedores TIC como lo haría DORA: funciones esenciales, cláusulas y dependencia.",
+ "mira": "¿Qué cinco pilares tiene DORA? Quédate con el de proveedores: ¿quién responde si falla un servicio contratado fuera?",
+ "caso": {
+  "t": "Todo cuelga del mismo proveedor",
+  "intro": "Eres analista de riesgo TIC en Pagos Arlanzón, una entidad de pago. El comité quiere saber de qué proveedores depende y qué contratos hay que arreglar. Tienes el registro de información y un comentario de Compras.",
+  "files": [
+   {
+    "name": "registro-proveedores-tic.txt",
+    "text": "Contrato  Proveedor        Servicio                       Función que soporta     E/I  Auditoría  Plan de salida     Sustituir\nCT-01     NubeSur Cloud    Servidores en la nube          Ejecutar pagos          Sí   Sí         PS-01, sin probar  Difícil\nCT-02     NubeSur Cloud    Base de datos de cuentas       Consultar saldos        Sí   Sí         No tiene           Difícil\nCT-03     PapelNorte       Impresoras de oficina          Administración          No   No         No tiene           Fácil\nCT-04     FirmaClara       Alta de clientes con firma     Dar de alta clientes    Sí   No         PS-04, 2026-03     Media\nCT-05     BoletínYa        Envío de boletines             Marketing               No   No         No tiene           Fácil\nCT-06     NubeSur Cloud    Copias de seguridad            Ejecutar pagos          Sí   Sí         PS-01, sin probar  Difícil\n\nE/I: función esencial o importante\nAuditoría: el contrato permite auditar e inspeccionar al proveedor"
+   },
+   {
+    "name": "comentario-compras.txt",
+    "text": "NubeSur tiene todas las certificaciones del mercado. Al contratarlo todo con ellos,\nel riesgo ya es suyo y nosotros tenemos una sola factura. Yo no tocaría nada."
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Cuántos contratos soportan una función esencial o importante?",
+    "a": ["4", "cuatro"],
+    "h": "Cuenta los «Sí» de la columna E/I.",
+    "e": "CT-01, CT-02, CT-04 y CT-06. En ellos se concentran casi todas las exigencias de DORA."
+   },
+   {
+    "q": "¿A qué contrato esencial le falta la cláusula de auditoría? (id)",
+    "a": ["CT-04", "CT04", "CT 04", "CT-4"],
+    "h": "Cruza las columnas E/I y Auditoría. No todos los «No» importan igual.",
+    "e": "FirmaClara soporta el alta de clientes y no se la puede inspeccionar. CT-03 y CT-05 no soportan funciones esenciales."
+   },
+   {
+    "q": "¿Qué contrato esencial no tiene plan de salida? (id)",
+    "a": ["CT-02", "CT02", "CT 02", "CT-2"],
+    "h": "Busca un «No tiene» en una fila marcada con «Sí» en E/I.",
+    "e": "Si NubeSur falla o se rompe el acuerdo, nadie ha escrito cómo se llevarían las cuentas a otro sitio."
+   },
+   {
+    "q": "¿Qué contestas a Compras?",
+    "o": ["Que tiene razón: un proveedor certificado asume la responsabilidad", "Que la entidad sigue respondiendo y que ahora depende de uno solo", "Que hay que cancelar hoy los tres contratos con NubeSur", "Que el problema es la factura única, porque dificulta la auditoría"],
+    "a": ["Que la entidad sigue respondiendo y que ahora depende de uno solo"],
+    "h": "¿Quién da la cara ante el supervisor si se paran los pagos?",
+    "e": "Externalizar no traslada la responsabilidad. Y juntar tres servicios esenciales en un proveedor concentra el riesgo."
+   },
+   {
+    "q": "¿Qué acción llevas primero al comité?",
+    "o": ["Añadir la cláusula de auditoría al contrato de las impresoras", "Pedir a NubeSur una copia actualizada de todos sus certificados", "Cambiar de proveedor de boletines para repartir mejor el riesgo", "Probar la salida de NubeSur e incluir las cuentas en el plan"],
+    "a": ["Probar la salida de NubeSur e incluir las cuentas en el plan"],
+    "h": "Elige la que reduce el daño si NubeSur deja de estar disponible.",
+    "e": "Tres servicios esenciales dependen de él, el plan nunca se ha probado y las cuentas no tienen ninguno. Los certificados no resuelven una caída."
+   }
+  ]
+ },
+ "puente": "Has leído un registro de proveedores ajeno. Ahora crea el de tu entidad con seis contratos y escribe qué pasa si cae el más repetido."
+}

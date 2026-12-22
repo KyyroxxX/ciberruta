@@ -1,0 +1,53 @@
+{
+ "hilo": "Leerás y llamarás bien a una macro con argumentos, y sabrás qué se rompe si cambia un índice o se va su dueño.",
+ "mira": "¿Cómo se llama a una macro desde una búsqueda y cómo recibe los valores que le pasas?",
+ "caso": {
+  "t": "La macro de Diego",
+  "intro": "Diego se va el viernes de Olivo, una empresa inventada, y te deja las búsquedas del equipo. Una macro suya sostiene casi todas las alertas de acceso. Revisa qué hereda el equipo antes de que se borre su cuenta.",
+  "files": [
+   {
+    "name": "macros.conf",
+    "text": "[indices_auth]\ndefinition = (index=windows OR index=vpn) tag=authentication\n\n[fallos_auth(2)]\nargs = umbral, ventana\ndefinition = `indices_auth` action=failure \\\n| bin _time span=$ventana$ \\\n| stats count AS fallos dc(user) AS usuarios BY _time src \\\n| where fallos>=$umbral$"
+   },
+   {
+    "name": "inventario.txt",
+    "text": "OBJETO                      TIPO     DUEÑO    PERMISOS   CONTENIDO\nindices_auth                macro    diego    app        (ver macros.conf)\nfallos_auth(2)              macro    diego    app        (ver macros.conf)\nFallos por origen           alerta   irene    app        `fallos_auth(20, 10m)`\nFallos fuera de horario     alerta   diego    app        `fallos_auth(5, 1h)`\nRáfaga corta                alerta   irene    app        `fallos_auth(5m, 15)`\nCuentas bloqueadas          alerta   irene    app        index=windows EventCode=4740 | stats count BY user\n\nAVISO DE SISTEMAS: el lunes, index=windows se divide en index=win_puestos e index=win_servidores."
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué alerta llama a la macro con los argumentos al revés?",
+    "a": ["Ráfaga corta", "la de Ráfaga corta"],
+    "h": "Mira en args qué va primero y compáralo con cada llamada.",
+    "e": "El orden es umbral y ventana. Al expandirla queda span=15 y fallos>=5m, que no es lo que nadie quería."
+   },
+   {
+    "q": "En «Fallos por origen», ¿qué queda escrito en el where al expandir la macro?",
+    "a": ["where fallos>=20", "fallos>=20", "| where fallos>=20", "where fallos >= 20", "fallos >= 20", "| where fallos >= 20"],
+    "h": "Cambia $umbral$ por el valor que le pasa la alerta.",
+    "e": "Los argumentos se sustituyen como texto. Con Ctrl+Shift+E ves la búsqueda ya expandida."
+   },
+   {
+    "q": "El lunes cambias solo la macro indices_auth. ¿Qué alerta seguirá buscando en el índice viejo?",
+    "a": ["Cuentas bloqueadas", "la de Cuentas bloqueadas"],
+    "h": "Busca la que tiene el índice escrito a mano.",
+    "e": "Las otras tres heredan el cambio a través de la macro. Esa se quedaría sin eventos nuevos y sin dar error."
+   },
+   {
+    "q": "¿Qué pasa con «Fallos fuera de horario» si el viernes se borra la cuenta de Diego?",
+    "o": ["Sigue igual, porque está compartida con toda la app", "Se queda sin dueño y deja de ejecutarse", "Pasa sola a Irene, porque ella tiene las otras tres alertas", "Se ejecuta, pero sin poder expandir ninguna de las macros"],
+    "a": ["Se queda sin dueño y deja de ejecutarse"],
+    "h": "Una búsqueda programada se ejecuta con los permisos de alguien.",
+    "e": "Compartir un objeto no cambia su dueño. Sin cuenta detrás, la búsqueda programada queda huérfana."
+   },
+   {
+    "q": "¿Qué haces antes del viernes?",
+    "o": ["Copiar el contenido de las macros en cada alerta para no depender de ellas", "Pedir que la cuenta de Diego siga activa hasta que alguien tenga tiempo", "Cambiar el dueño, corregir la llamada y quitar el índice fijo", "Poner las dos macros en privado para que nadie más pueda cambiarlas"],
+    "a": ["Cambiar el dueño, corregir la llamada y quitar el índice fijo"],
+    "h": "Has encontrado tres problemas. ¿Qué opción los resuelve todos?",
+    "e": "Copiar el contenido multiplica los sitios que cambiar, y una macro privada dejaría de funcionar en las alertas del equipo."
+   }
+  ]
+ },
+ "puente": "Ahora crea tu macro de índices y otra con umbral y ventana, expándela y comprueba qué ocurre al cambiar sus permisos."
+}

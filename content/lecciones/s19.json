@@ -1,0 +1,11 @@
+{
+ "lesson": "```flow\nAlerta -> Contexto -> Investigación -> Veredicto -> Cerrar o escalar\n```\n\n| Veredicto | Cuándo | Qué haces |\n|---|---|---|\n| Falso positivo | No pasó lo que dice la regla | Cerrar y proponer ajuste |\n| Verdadero positivo benigno | Pasó, pero estaba permitido | Cerrar con la prueba |\n| Verdadero positivo malicioso | Pasó y es un ataque | Escalar y contener |\n| Inconcluso | Faltan datos para decidir | Escalar y decir cuáles |\n\n- Pregunta siempre **quién, qué, cuándo, dónde y por qué**.\n- Orden de la cola: primero lo que sigue activo y puede hacer daño, no lo más antiguo.\n- Justifica en tres líneas: qué pasó, qué lo demuestra, qué haces.\n\n```text\nRegla:   Borrado masivo de archivos\nQuién:   n.roca (Archivo)     Cuándo: 12:15 UTC\nDónde:   SRV-DOC-02           Qué: 1.800 archivos borrados\nPor qué: limpieza aprobada en el cambio CH-442, de 12:00 a 13:00\n\nVeredicto: verdadero positivo benigno. El borrado es real y coincide\nen cuenta, servidor y hora con CH-442. Se cierra sin acción.\n```\n\n> [!warning] Error típico: llamar «falso positivo» a todo lo que no es un ataque. Si la regla acertó y la actividad estaba autorizada, es un verdadero positivo benigno: la regla funciona y lo que falta es contexto.",
+ "deep": [
+  "La diferencia entre falso positivo y benigno decide el arreglo: el primero pide corregir la lógica; el segundo, añadir contexto, como cambios aprobados o viajes.",
+  "Cuidado con el sesgo de confirmación: busca también el dato que desmontaría tu hipótesis. Si crees que es legítimo, pregunta qué verías si no lo fuera.",
+  "La ausencia de logs es un dato. Un equipo que calla justo a la hora del suceso merece más atención, no un cierre por falta de pruebas.",
+  "Un MFA aprobado no demuestra que fuera el usuario: hay phishing que roba la sesión ya iniciada y personas que aprueban avisos por cansancio.",
+  "Ponte un límite de tiempo por alerta. Si en ese plazo no puedes decidir, escalar como inconcluso con lo comprobado es mejor que seguir dando vueltas."
+ ],
+ "nota": ""
+}

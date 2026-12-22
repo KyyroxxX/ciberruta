@@ -1,0 +1,63 @@
+{
+ "hilo": "Sabrás decir a qué servidor lleva de verdad un enlace y dar un veredicto sin abrirlo ni exponer a la víctima.",
+ "mira": "¿Qué te enseña VirusTotal al buscar una URL y qué significa que solo unos pocos motores la marquen, o ninguno?",
+ "caso": {
+  "t": "Cinco enlaces y un solo banco",
+  "intro": "Varios empleados han recibido mensajes que dicen ser de Banco Lario, cuyo dominio real es bancolario.example. Te pasan cinco enlaces, ya desarmados, y los datos que un compañero ha reunido sin visitarlos.",
+  "files": [
+   {
+    "name": "enlaces.txt",
+    "text": "1  hxxps://portal.bancolario.example.validar-acceso.test/cliente?u=i.robles@ejemplo.test&t=9fk2x7\n2  hxxps://bancolario.example@203.0.113.88/entrar\n3  hxxps://www.bancolario.example/ayuda/contacto\n4  hxxps://xn--bancolrio-51a.example/tarjetas\n5  hxxps://bancolario-clientes.test:8443/aviso"
+   },
+   {
+    "name": "datos-pasivos.txt",
+    "text": "Fecha de la consulta: 21/05/2026\n\nDominio                      Creado        VirusTotal   Notas\nbancolario.example           14/03/2009    0 motores    web oficial del banco\nvalidar-acceso.test          20/05/2026    0 motores    urlscan (análisis de otra persona): formulario de usuario y clave, logotipo del banco\nxn--bancolrio-51a.example    18/05/2026    2 motores    se muestra como «bancolário.example»\nbancolario-clientes.test     19/05/2026    1 motor      certificado gratuito de hace 2 días\n203.0.113.88                 -             4 motores    servidor alquilado"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué número de enlace lleva de verdad a la web del banco?",
+    "a": ["3", "el 3", "enlace 3"],
+    "h": "En cada enlace, busca lo que hay justo antes de la primera barra y léelo de derecha a izquierda.",
+    "e": "Solo el 3 termina en bancolario.example. Los demás usan el nombre como adorno."
+   },
+   {
+    "q": "¿Cuál es el dominio registrado del enlace 1?",
+    "a": ["validar-acceso.test"],
+    "h": "Todo lo que va delante son subdominios, y los pone quien quiere.",
+    "e": "El dominio es validar-acceso.test. «portal.bancolario.example» es solo texto colocado delante para engañar."
+   },
+   {
+    "q": "¿A qué servidor conecta el enlace 2?",
+    "a": ["203.0.113.88"],
+    "h": "Fíjate en la arroba.",
+    "e": "Lo que va antes de la arroba se toma como nombre de usuario. El destino es lo que va después: 203.0.113.88."
+   },
+   {
+    "q": "Quieres enviar el enlace 1 a un analizador público. ¿Qué haces antes?",
+    "o": [
+     "Cambiar https por http para que no use cifrado",
+     "Acortarlo con un servicio para ocultar el destino",
+     "Quitar los parámetros con el correo y el código",
+     "Nada: los analizadores no publican lo que reciben"
+    ],
+    "a": ["Quitar los parámetros con el correo y el código"],
+    "h": "Mira qué hay después del signo de interrogación.",
+    "e": "Lleva el correo de la víctima y un código único. Si lo publicas, la expones y avisas al atacante de que lo investigas."
+   },
+   {
+    "q": "El enlace 1 tiene 0 motores en VirusTotal. ¿Qué veredicto das?",
+    "o": [
+     "Legítimo: ningún motor lo marca como malicioso",
+     "Phishing: dominio de un día que copia el acceso del banco",
+     "Sin decidir: hay que abrirlo en tu equipo para verlo",
+     "Legítimo: contiene el dominio oficial del banco"
+    ],
+    "a": ["Phishing: dominio de un día que copia el acceso del banco"],
+    "h": "Compara la fecha de creación con la de la consulta y lee la nota.",
+    "e": "Cero detecciones en un dominio creado ayer solo significa que nadie lo ha marcado aún. Las demás pruebas bastan."
+   }
+  ]
+ },
+ "puente": "Has desmontado cinco enlaces. Ahora escribe ocho URL con trampas distintas, acierta su dominio real y compruébalo con Python."
+}

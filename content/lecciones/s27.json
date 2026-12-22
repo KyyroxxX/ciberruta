@@ -1,0 +1,11 @@
+{
+ "lesson": "```flow\nComportamiento -> Técnica ATT&CK -> Fuente de datos -> Búsqueda -> Falsos positivos -> Prueba\n```\n\n| Campo de la ficha | Pregunta que resuelve |\n|---|---|\n| Qué detecta | ¿Qué hace el atacante, con un verbo? |\n| Técnica | ¿Describe justo ese verbo? |\n| Fuente | ¿Llega ese evento a Splunk ahora? |\n| Falsos positivos | ¿Quién hace lo mismo de forma legítima? |\n| Exclusión | ¿Qué campos, juntos, lo identifican? |\n\n- Cero disparos tiene dos lecturas: no ocurrió o no llega el dato. Cuenta los eventos de la fuente para distinguirlas.\n- Una exclusión buena combina **equipo + cuenta + programa**.\n\n```text\nD-10  Cuenta local nueva en un puesto\nTécnica:  T1136.001 Create Account: Local Account\nFuente:   Security 4720        (esta semana: 3 eventos, llega)\nBúsqueda: index=lab EventCode=4720 host=PC-*\n          | table _time, host, user\nFP:       soporte crea una cuenta al preparar un equipo\nExcluir:  nada todavía; medir dos semanas\nPrueba:   crear «prueba_det» y comprobar que salta\n```\n\n> [!warning] Error típico: elegir la técnica por parecido. Abre su ficha en ATT&CK y comprueba que describe la acción que genera tu evento, no lo que vendría después.",
+ "deep": [
+  "Elige las primeras detecciones por riesgo y por dato disponible. Una técnica muy temida sin su fuente de logs es una tarea de ingeniería, no una regla.",
+  "Reparte las cinco entre tácticas distintas. Cinco reglas de fuerza bruta cubren un instante del ataque; una por fase te da cinco oportunidades.",
+  "Que un evento exista no garantiza el campo que necesitas: comprueba que la línea de comandos o la IP vienen rellenas antes de basar la regla en ellas.",
+  "Escribe qué debe hacer el analista cuando salte. Una alerta sin primer paso acaba cerrada por costumbre.",
+  "Versiona cada regla y guarda junto a ella el evento de prueba. Así podrás repetir la comprobación cuando cambies Sysmon, Splunk o la propia regla."
+ ],
+ "nota": ""
+}

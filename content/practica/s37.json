@@ -1,0 +1,19 @@
+{
+ "hilo": "Sabrás ordenar tus certificaciones de AWS y decidir con tus notas cuándo toca pagar cada examen.",
+ "mira": "¿Por qué certificación de AWS conviene empezar si vienes de cero, y cuáles van después si tu meta es la seguridad?",
+ "caso": {
+  "t": "El plan con prisas de Bruno",
+  "intro": "Bruno empieza de cero en AWS y te pide que revises su plan antes de gastar dinero. Seguís las reglas de esta sesión: una certificación a la vez, y no pagar hasta superar el 80 % en dos simulacros seguidos.",
+  "files": [
+   {"name": "plan-bruno.txt", "text": "PLAN DE CERTIFICACIONES (versión 1)\n\nMayo      Cloud Practitioner. Pago el examen el día 8, con la nota de ese día.\nJunio     Solutions Architect Associate y Security Specialty a la vez,\n          que comparten temas.\nJulio     Descanso.\n\nPresupuesto: precios sacados de un foro de 2024.\nMaterial: curso gratuito de Skill Builder.\nHorario: 1 hora de lunes a viernes, de 19:00 a 20:00."},
+   {"name": "simulacros.csv", "text": "fecha,examen,nota\n2026-05-05,Cloud Practitioner,68\n2026-05-08,Cloud Practitioner,81\n2026-05-12,Cloud Practitioner,79\n2026-05-15,Cloud Practitioner,84\n2026-05-19,Cloud Practitioner,83\n2026-05-22,Cloud Practitioner,88"}
+  ],
+  "q": [
+   {"q": "¿Qué día cumple Bruno por primera vez la regla para pagar? Escríbelo como día/mes.", "a": ["19/05", "19/5", "19-05", "19-5", "19 de mayo", "2026-05-19", "19/05/2026", "19 mayo"], "h": "Busca la primera pareja de notas consecutivas por encima de 80.", "e": "El 8 saca un 81, pero el 12 baja a 79 y rompe la racha; la primera pareja válida es 84 y 83."},
+   {"q": "¿Qué certificación hay que sacar de junio para respetar el orden de la sesión?", "a": ["Security Specialty", "AWS Security Specialty", "Security - Specialty", "AWS Certified Security - Specialty", "Security"], "h": "Una a la vez. ¿Cuál de las dos de junio va la última en el orden recomendado?", "e": "El orden es Cloud Practitioner, Solutions Architect Associate y después Security Specialty, sin solaparlas."},
+   {"q": "¿Qué dato del plan no sirve todavía para tomar una decisión?", "o": ["El horario, porque una hora al día es muy poco para cualquiera", "El material, porque un curso gratuito no prepara un examen", "El presupuesto, porque los precios no salen de la web oficial", "El descanso de julio, porque hace olvidar lo que se ha estudiado"], "a": ["El presupuesto, porque los precios no salen de la web oficial"], "h": "¿Cuál se apoya en una fuente que nadie ha comprobado?", "e": "Precios y requisitos cambian: se miran en la web oficial justo antes de planificar el gasto."},
+   {"q": "Imagina que es 8 de mayo: Bruno acaba de sacar el 81 y quiere pagar. ¿Qué le dices?", "o": ["Que pague ya: ha superado el 80 % y la motivación cuenta mucho", "Que espere: le falta repetir por encima de 80 en el siguiente simulacro", "Que cambie a Solutions Architect, porque Cloud Practitioner ya lo domina", "Que no haga más simulacros hasta terminar todos los cursos gratuitos"], "a": ["Que espere: le falta repetir por encima de 80 en el siguiente simulacro"], "h": "Una nota buena puede ser suerte. ¿Qué pide la regla?", "e": "El siguiente simulacro fue un 79: la regla de dos seguidos evitó pagar con un nivel que aún no era estable."}
+  ]
+ },
+ "puente": "Ahora haz tu versión: orden, fecha y simulacros propios, con precios y requisitos de la web oficial."
+}

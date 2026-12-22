@@ -1,6 +1,6 @@
 {
  "hilo": "Sabrás leer una línea de ls -l, decir quién puede leer, cambiar o ejecutar un archivo y corregir un permiso.",
- "mira": "¿De qué carpeta cuelgan todas las demás en Linux y cómo se escribe la ruta completa de un archivo desde ella?",
+ "mira": "¿Cómo se escribe la ruta absoluta de un archivo y qué tres grupos de permisos cambia chmod? Usarás las dos cosas en el caso.",
  "caso": {
   "t": "La carpeta compartida de la oficina",
   "intro": "Una gestoría te pide revisar los permisos de su carpeta compartida. Marta y Luis son del grupo contabilidad, Ana es del grupo recepcion y hay un becario que no está en ninguno de los dos.",

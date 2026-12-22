@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás reconocer un envenenamiento LLMNR en una captura de red y elegir los cambios que lo eliminan.",
+ "mira": "En la captura del vídeo, ¿qué paquete delata que quien responde al nombre no es el servidor de verdad?",
+ "caso": {
+  "t": "Un servidor que no existe ha contestado",
+  "intro": "Un sensor de red avisa de tráfico LLMNR en la oficina de Almadía Reformas. Te pasan la captura resumida y el inventario. Tienes que explicar qué ha pasado y proponer el arreglo.",
+  "files": [
+   {"name": "captura.txt", "text": "N.   Hora      Origen       Destino       Protocolo  Resumen\n1    11:02:10  10.0.5.33    10.0.5.10     DNS        Consulta A intranet.almadia.test\n2    11:02:10  10.0.5.10    10.0.5.33     DNS        Respuesta A 10.0.5.20\n3    11:04:31  10.0.5.21    10.0.5.10     DNS        Consulta A srv-fichero.almadia.test\n4    11:04:31  10.0.5.10    10.0.5.21     DNS        Respuesta: No such name\n5    11:04:31  10.0.5.21    224.0.0.252   LLMNR      Consulta A srv-fichero\n6    11:04:31  10.0.5.66    10.0.5.21     LLMNR      Respuesta A srv-fichero -> 10.0.5.66\n7    11:04:32  10.0.5.21    10.0.5.66     SMB2       NTLMSSP_NEGOTIATE\n8    11:04:32  10.0.5.66    10.0.5.21     SMB2       NTLMSSP_CHALLENGE\n9    11:04:32  10.0.5.21    10.0.5.66     SMB2       NTLMSSP_AUTH, usuario ALMADIA\\nora.vidal\n10   11:05:02  10.0.5.33    10.0.5.20     HTTP       GET /inicio"},
+   {"name": "inventario.txt", "text": "Equipo         IP           Firma SMB obligatoria\nDC01           10.0.5.10    sí\nSRV-INTRANET   10.0.5.20    sí\nSRV-FICHEROS   10.0.5.15    no\nPC-NORA        10.0.5.21    sí\nPC-OMAR        10.0.5.33    sí\n(10.0.5.66 no está asignada a ningún equipo)"}
+  ],
+  "q": [
+   {"q": "¿Desde qué IP se está suplantando al servidor?", "a": ["10.0.5.66"], "h": "Mira quién contesta por LLMNR y búscalo en el inventario.", "e": "10.0.5.66 responde «soy yo» a un nombre que no existe y no figura en el inventario."},
+   {"q": "¿Qué usuaria ha enviado su autenticación al impostor?", "a": ["nora.vidal", "ALMADIA\\nora.vidal", "nora vidal"], "h": "Busca el último paso del intercambio NTLM.", "e": "En el paquete 9, su equipo manda la respuesta NTLM con su usuario al equipo falso."},
+   {"q": "¿Qué provocó que el equipo preguntara por LLMNR?", "o": ["Que el controlador de dominio estaba apagado en ese momento", "Que Nora escribió mal el nombre y el DNS no lo encontró", "Que el servidor de ficheros rechazó la contraseña de Nora", "Que PC-OMAR había visitado antes la intranet"], "a": ["Que Nora escribió mal el nombre y el DNS no lo encontró"], "h": "Compara el nombre consultado con el del inventario, letra a letra.", "e": "Pidió srv-fichero en vez de srv-ficheros; al fallar el DNS, Windows pregunta a toda la red local."},
+   {"q": "¿Ante qué servidor podría servir esa autenticación reenviada, sin averiguar la contraseña?", "a": ["SRV-FICHEROS", "SRV FICHEROS", "10.0.5.15"], "h": "El reenvío por SMB falla si el destino exige una cosa concreta.", "e": "Es el único equipo que no obliga a firmar SMB, y esa es la condición que hace posible el relay."},
+   {"q": "¿Qué propones para que no se repita?", "o": ["Bloquear la IP 10.0.5.66 en el cortafuegos y cerrar el aviso", "Pedir a la plantilla que escriba bien los nombres de los servidores", "Cambiar la contraseña de Nora cada mes y vigilar su cuenta", "Desactivar LLMNR y NBT-NS por GPO y exigir firma SMB en todos los equipos"], "a": ["Desactivar LLMNR y NBT-NS por GPO y exigir firma SMB en todos los equipos"], "h": "Busca la opción que elimina la causa, no la que tapa este caso.", "e": "Sin esos protocolos no hay pregunta que envenenar, y con la firma obligatoria el reenvío por SMB falla; además hay que localizar el equipo .66 y cambiar la clave de Nora."}
+  ]
+ },
+ "puente": "Ahora mira ese tráfico en tu laboratorio, antes y después de desactivar LLMNR, y escribe tu ficha de detección."
+}

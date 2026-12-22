@@ -1,0 +1,42 @@
+{
+ "hilo": "Sacarás de un conn.log de Zeek una fuga de datos, un escaneo y un servicio escondido, sin ver el contenido.",
+ "mira": "¿Qué anota Zeek de cada conexión y en qué se diferencia de guardar una captura completa?",
+ "caso": {
+  "t": "Quién habló con quién",
+  "intro": "En Brisa, una empresa inventada, sospechan que hubo una fuga de datos la semana pasada. No hay capturas, pero sí el conn.log de Zeek. Los equipos internos son 10.x. Recuerda: orig es quien inicia la conexión y resp quien la recibe.",
+  "files": [
+   {
+    "name": "conn.log",
+    "text": "uid     orig_h       resp_h          resp_p  proto  service  duration  orig_bytes  resp_bytes   conn_state\nCa01    10.20.4.31   10.20.0.2       53      udp    dns      0.02      62          140          SF\nCa02    10.20.4.31   198.51.100.12   443     tcp    ssl      12.40     4120        188204       SF\nCa03    10.20.4.55   198.51.100.40   443     tcp    ssl      610.22    52110       2140332871   SF\nCa04    10.20.4.87   203.0.113.90    443     tcp    ssl      1712.90   894003112   40210        SF\nCa05    10.20.4.60   10.20.1.10      445     tcp    -        0.00      0           0            S0\nCa06    10.20.4.60   10.20.1.11      445     tcp    -        0.00      0           0            S0\nCa07    10.20.4.60   10.20.1.12      445     tcp    -        0.01      0           0            REJ\nCa08    10.20.4.60   10.20.1.13      445     tcp    -        0.00      0           0            S0\nCa09    10.20.4.60   10.20.1.14      445     tcp    -        0.00      0           0            S0\nCa10    10.20.4.22   203.0.113.25    443     tcp    ssh      3605.10   20411       31870        SF\nCa11    10.20.4.31   10.20.0.40      80      tcp    http     0.80      610         15233        SF\nCa12    10.20.4.55   10.20.0.2       53      udp    dns      0.01      58          132          SF"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué uid tiene la conexión que parece una fuga de datos?",
+    "a": ["Ca04"],
+    "h": "Fuga es que sale mucho. ¿Qué columna cuenta lo que envía quien inicia?",
+    "e": "10.20.4.87 envió casi 900 MB y recibió 40 KB. Ca03 mueve más, pero es al revés: una descarga."
+   },
+   {
+    "q": "¿Qué IP está buscando equipos con el puerto 445 abierto?",
+    "a": ["10.20.4.60"],
+    "h": "Mira los estados S0 y REJ y quién los repite.",
+    "e": "Cinco destinos seguidos, mismo puerto y ninguna conexión completa: así se ve un escaneo en conn.log."
+   },
+   {
+    "q": "Hay una conexión al puerto 443 que no es web. ¿Qué servicio ha reconocido Zeek en ella?",
+    "a": ["ssh"],
+    "h": "Compara la columna service en todas las filas con puerto 443.",
+    "e": "Zeek reconoce el protocolo por su contenido, no por el puerto. Un SSH en el 443 hacia fuera merece una pregunta."
+   },
+   {
+    "q": "¿Qué puedes afirmar ante dirección solo con este log?",
+    "o": ["Qué archivos salieron, porque conn.log guarda sus nombres", "Qué persona los envió, porque la IP identifica al empleado", "Que no hubo fuga, porque la conexión iba cifrada de principio a fin", "Qué equipo envió, a qué IP y cuánto, pero no qué contenía"],
+    "a": ["Qué equipo envió, a qué IP y cuánto, pero no qué contenía"],
+    "h": "Repasa las columnas: ¿hay alguna con contenido o con nombres de persona?",
+    "e": "Un registro de conexiones responde a quién, cuándo y cuánto. Para el qué necesitas el propio equipo o una captura."
+   }
+  ]
+ },
+ "puente": "Ahora sube un archivo entre dos máquinas tuyas, pasa la captura por Zeek y encuentra esa subida solo con conn.log."
+}

@@ -1,0 +1,53 @@
+{
+ "hilo": "Reconstruirás sesiones completas a partir de eventos sueltos y encontrarás las que nunca se cerraron.",
+ "mira": "¿Cómo sabe transaction dónde empieza y dónde acaba una sesión, y qué campos nuevos crea al agrupar?",
+ "caso": {
+  "t": "La sesión que no aparece",
+  "intro": "En Trébol, una empresa inventada, buscas sesiones de VPN raras. La búsqueda de tu compañero funciona, pero cuentas las conexiones a mano y te falta una. Tienes los eventos y su búsqueda.",
+  "files": [
+   {
+    "name": "eventos-vpn.txt",
+    "text": "_time                user    src_ip          action\n2026-05-12 08:01:00  lcano   198.51.100.9    connect\n2026-05-12 08:03:30  bsoler  198.51.100.22   connect\n2026-05-12 12:31:00  lcano   198.51.100.9    disconnect\n2026-05-12 13:40:10  lcano   198.51.100.9    connect\n2026-05-12 16:03:30  bsoler  198.51.100.22   disconnect\n2026-05-12 17:10:10  lcano   198.51.100.9    disconnect\n2026-05-13 03:12:40  pvidal  203.0.113.140   connect"
+   },
+   {
+    "name": "busqueda.spl",
+    "text": "index=vpn (action=connect OR action=disconnect)\n| transaction user src_ip startswith=eval(action==\"connect\") endswith=eval(action==\"disconnect\") maxspan=12h\n| table _time user src_ip duration eventcount"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Cuántas sesiones devuelve la búsqueda?",
+    "a": ["3", "tres", "3 sesiones"],
+    "h": "Empareja cada connect con su disconnect.",
+    "e": "Dos de lcano y una de bsoler. La que no tiene cierre no aparece."
+   },
+   {
+    "q": "¿Qué valor tiene duration en la primera sesión de lcano? (en segundos)",
+    "a": ["16200", "16.200", "16200 s", "16200 segundos"],
+    "h": "De 08:01 a 12:31 van cuatro horas y media. Pásalo a segundos.",
+    "e": "Son 270 minutos por 60. duration es la diferencia en segundos entre el primer y el último evento."
+   },
+   {
+    "q": "¿Qué usuario se ha perdido por el camino?",
+    "a": ["pvidal"],
+    "h": "Busca un connect sin pareja.",
+    "e": "Su sesión quedó abierta y transaction descarta por defecto las incompletas, sin avisar."
+   },
+   {
+    "q": "¿Qué cambio hace que salga también esa sesión?",
+    "o": ["Quitar maxspan=12h", "Cambiar maxspan por maxpause=12h", "Quitar src_ip de los campos que unen", "Añadir keepevicted=true"],
+    "a": ["Añadir keepevicted=true"],
+    "h": "Necesitas conservar las sesiones que no llegaron a cerrarse.",
+    "e": "Con keepevicted=true salen también las incompletas, y las reconoces porque closed_txn vale 0."
+   },
+   {
+    "q": "Ya ves la sesión de pvidal. ¿Qué haces con ella?",
+    "o": ["Escalarla como intrusión, porque una sesión sin cierre siempre lo es", "Investigarla: es de madrugada y desde una IP que nadie más usa", "Descartarla, porque muchos cierres no llegan a registrarse nunca", "Esperar a que se cierre para poder calcular cuánto ha durado"],
+    "a": ["Investigarla: es de madrugada y desde una IP que nadie más usa"],
+    "h": "La falta de cierre sola no prueba nada. ¿Qué más tiene esta sesión?",
+    "e": "Se suman la hora, el origen y la falta de cierre. Toca hablar con pvidal y mirar qué hizo esa conexión."
+   }
+  ]
+ },
+ "puente": "Ahora genera tu log de VPN con tres sesiones sin cerrar y recupéralas con transaction y también con stats."
+}

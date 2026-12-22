@@ -1,0 +1,57 @@
+{
+ "hilo": "Sabrás montar una máquina Windows aislada con Sysmon, provocar actividad y encontrar el evento que deja cada acción.",
+ "mira": "¿Qué pasos sigue el vídeo para crear la máquina virtual y qué recursos de tu PC (memoria, procesador, disco) le reserva?",
+ "caso": {
+  "t": "Revisar el laboratorio de una compañera",
+  "intro": "Nora acaba de montar su primer laboratorio y te pide una revisión antes de publicar el write-up. Te pasa la ficha de la máquina con sus apuntes y los eventos que ha recogido.",
+  "files": [
+   {
+    "name": "ficha-y-apuntes.txt",
+    "text": "FICHA DE LA MÁQUINA VIRTUAL\nNombre:                  LAB-WIN11\nSistema:                 Windows 11 Enterprise (evaluación)\nMemoria / CPU / disco:   4096 MB / 2 / 64 GB\nAdaptador de red 1:      Adaptador puente (tarjeta Ethernet de mi PC)\nCarpetas compartidas:    ninguna\nPortapapeles compartido: desactivado\nInstantáneas:            «limpia-antes-de-sysmon» (20/05/2026 17:40)\nSysmon:                  instalado con configuración de SwiftOnSecurity\n\nAPUNTES DE NORA\n1. Fallé la contraseña a propósito una vez y luego entré bien.\n2. Lancé un comando raro de PowerShell desde el símbolo del sistema.\n3. Hice una conexión de red. La hizo el navegador."
+   },
+   {
+    "name": "eventos.txt",
+    "text": "Hora      Registro            ID    Detalle\n17:58:30  Seguridad           4624  Usuario=nora  TipoInicio=2\n18:01:12  Sysmon/Operational  1     Image=C:\\Windows\\System32\\notepad.exe  ParentImage=C:\\Windows\\explorer.exe\n18:05:37  Seguridad           4625  Usuario=nora  TipoInicio=2\n18:05:44  Seguridad           4624  Usuario=nora  TipoInicio=2\n18:09:03  Sysmon/Operational  1     Image=powershell.exe  CommandLine=powershell.exe -NoProfile -Command \"Get-Date; whoami\"  ParentImage=C:\\Windows\\System32\\cmd.exe\n18:09:04  Sysmon/Operational  1     Image=C:\\Windows\\System32\\whoami.exe  ParentImage=powershell.exe\n18:11:48  Sysmon/Operational  3     Image=powershell.exe  DestinationIp=203.0.113.20  DestinationPort=443"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿A qué hora falló Nora la contraseña? (HH:MM:SS)",
+    "a": ["18:05:37"],
+    "h": "El fallo de inicio de sesión está en el registro de Seguridad, no en el de Sysmon.",
+    "e": "El 4625 es el inicio de sesión fallido; el 4624 de siete segundos después es el que salió bien."
+   },
+   {
+    "q": "¿Qué programa lanzó el PowerShell de las 18:09:03?",
+    "a": ["cmd.exe", "cmd", "C:\\Windows\\System32\\cmd.exe", "símbolo del sistema"],
+    "h": "En el evento 1 de Sysmon hay un campo para el proceso y otro para su padre.",
+    "e": "ParentImage vale cmd.exe, así que coincide con el apunte 2: lo lanzó desde el símbolo del sistema."
+   },
+   {
+    "q": "¿Qué ajuste de la ficha rompe la regla de tener la máquina aislada de la red principal?",
+    "o": [
+     "La instantánea hecha antes de instalar Sysmon",
+     "El portapapeles compartido desactivado",
+     "El adaptador de red en modo puente",
+     "La configuración de Sysmon descargada"
+    ],
+    "a": ["El adaptador de red en modo puente"],
+    "h": "Busca el ajuste que decide con qué otros equipos puede hablar la máquina.",
+    "e": "En modo puente la máquina se conecta a la red de casa como un equipo más. Una red interna la mantiene apartada."
+   },
+   {
+    "q": "Nora quiere publicar el apunte 3 tal cual. ¿Qué le dices?",
+    "o": [
+     "Que está bien: el evento 3 no dice qué programa conectó",
+     "Que lo corrija: el evento 3 dice que conectó PowerShell",
+     "Que lo borre: una conexión no deja eventos en Sysmon",
+     "Que está bien: el puerto 443 demuestra que fue el navegador"
+    ],
+    "a": ["Que lo corrija: el evento 3 dice que conectó PowerShell"],
+    "h": "Lee el campo Image del evento de las 18:11:48.",
+    "e": "El campo Image del evento 3 nombra al proceso que conectó. Un write-up cuenta lo que se ve en el evento, no lo que uno recuerda."
+   }
+  ]
+ },
+ "puente": "Has comprobado los eventos de otra persona. Ahora monta tu máquina, provoca el fallo, el PowerShell y la conexión, y comprueba los tuyos igual."
+}

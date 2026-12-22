@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás predecir a qué cuentas afecta una SCP y detectar la que dejaría a todos sin poder trabajar.",
+ "mira": "¿Qué puede limitar una SCP y a qué cuenta de la organización no afecta nunca?",
+ "caso": {
+  "t": "La SCP de regiones que lo rompe todo",
+  "intro": "Tu empresa quiere impedir que se creen recursos fuera de Europa. La SCP está en pruebas en una unidad de ensayo y ya llegan quejas. El viernes la quieren adjuntar a la raíz y te piden el visto bueno.",
+  "files": [
+   {"name": "organizacion.txt", "text": "Raíz                          [FullAWSAccess]\n|-- matriz-pagos              (cuenta de administración)\n|-- OU Seguridad              [FullAWSAccess]\n|   `-- registro-central\n|-- OU Producción             [FullAWSAccess, no-salir-org]\n|   |-- tienda-prod\n|   `-- facturas-prod\n`-- OU Ensayo                 [FullAWSAccess, no-salir-org, regiones-ue]\n    `-- lab-01\n\nno-salir-org: Deny organizations:LeaveOrganization sobre \"*\", sin condiciones.\n\nPruebas en lab-01 con un usuario AdministratorAccess\n  ec2:RunInstances  eu-west-1   permitido\n  ec2:RunInstances  us-west-2   denegado (explicit deny in a service control policy)\n  iam:CreateRole    (global)    denegado (explicit deny in a service control policy)"},
+   {"name": "scp-regiones-ue.json", "text": "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [{\n    \"Sid\": \"SoloEuropa\",\n    \"Effect\": \"Deny\",\n    \"Action\": \"*\",\n    \"Resource\": \"*\",\n    \"Condition\": {\n      \"StringNotEquals\": { \"aws:RequestedRegion\": [\"eu-west-1\", \"eu-south-2\"] }\n    }\n  }]\n}"}
+  ],
+  "q": [
+   {"q": "¿A qué cuenta no afectaría ninguna SCP, ni siquiera puesta en la raíz?", "a": ["matriz-pagos", "matriz pagos"], "h": "Hay una cuenta con un papel especial en la organización.", "e": "Las SCP no se aplican a la cuenta de administración; por eso no debe alojar cargas de trabajo."},
+   {"q": "¿Qué cuenta miembro no tiene ninguna SCP que le impida salir de la organización?", "a": ["registro-central", "registro central"], "h": "Recorre el árbol y mira dónde está adjunta no-salir-org.", "e": "La OU Seguridad solo tiene FullAWSAccess: la cuenta que guarda los registros es justo la que quedó sin proteger."},
+   {"q": "¿Qué elemento debe sustituir a \"Action\" para que se pueda seguir usando IAM?", "a": ["NotAction"], "h": "Hay que decir «todo menos estos servicios globales».", "e": "IAM es global y sus peticiones van a us-east-1; con NotAction se deja fuera del Deny a iam, organizations y otros servicios globales."},
+   {"q": "En tienda-prod, el usuario raíz de la cuenta intenta sacarla de la organización. ¿Qué pasa?", "o": ["Lo consigue, porque el usuario raíz está por encima de cualquier política", "Lo consigue, porque FullAWSAccess permite todas las acciones", "Se le deniega, porque el Deny de la OU alcanza también al usuario raíz", "Se le deniega, pero solo si además tiene un permission boundary"], "a": ["Se le deniega, porque el Deny de la OU alcanza también al usuario raíz"], "h": "¿Limitan las SCP a la raíz de una cuenta miembro? ¿Y qué gana entre Allow y Deny?", "e": "Las SCP son de los pocos controles que limitan a la raíz de una cuenta miembro, y un Deny gana a FullAWSAccess."},
+   {"q": "¿Qué respondes sobre el despliegue del viernes?", "o": ["Adelante, porque la prueba en us-west-2 se denegó como se esperaba", "Corregirla, repetir las pruebas en Ensayo y ampliar por unidades", "Adelante, pero dando AdministratorAccess a quien se quede bloqueado", "Descartarla, porque una SCP no puede limitar las regiones"], "a": ["Corregirla, repetir las pruebas en Ensayo y ampliar por unidades"], "h": "La prueba de Ensayo ya ha enseñado un fallo. ¿Qué pasaría con él en la raíz?", "e": "En la raíz dejaría a todas las cuentas miembro sin gestionar identidades a la vez, y ningún permiso de IAM anula una SCP."}
+  ]
+ },
+ "puente": "Ahora escribe tus tres SCP, con la de regiones bien hecha, y valídalas antes de pensar dónde las adjuntarías."
+}

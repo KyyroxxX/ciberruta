@@ -1,0 +1,46 @@
+{
+ "hilo": "Asignar controles CIS a los riesgos y distinguir un control que funciona de una herramienta comprada.",
+ "mira": "¿Qué pide cada uno de los 18 controles CIS y por qué el inventario va el primero? Quédate con los números 6, 8, 9, 11 y 14.",
+ "caso": {
+  "t": "Controles en la hoja, no en la realidad",
+  "intro": "Eres analista de GRC en Transportes Belmar. Hoy es 13 de mayo de 2026 y la auditoría empieza el día 18. Repasas la matriz de controles y las pruebas que ha entregado cada equipo.",
+  "files": [
+   {
+    "name": "matriz-riesgo-control.txt",
+    "text": "Línea  Riesgo (nivel)                        Control CIS                              Función\nC-01   R-01 Ransomware por acceso remoto (A) 6  Gestión de control de acceso (MFA)    Preventivo\nC-02   R-01 Ransomware por acceso remoto (A) 11 Recuperación de datos                 Correctivo\nC-03   R-02 Robo de cuentas de correo (A)    9  Protección de correo y navegador      Preventivo\nC-04   R-02 Robo de cuentas de correo (A)    14 Concienciación y formación            Preventivo\nC-05   R-03 Malware en portátiles (M)        10 Defensas contra malware (EDR)         Detectivo\nC-06   R-04 Equipos desconocidos en red (M)  1  Inventario de activos empresariales   Detectivo\nC-07   R-05 Cuentas de exempleados (M)       5  Gestión de cuentas: revisión trimestral  Detectivo"
+   },
+   {
+    "name": "pruebas-entregadas.txt",
+    "text": "Periodo auditado: de mayo de 2025 a abril de 2026\nC-01  Exportación de la política MFA de la VPN, 2026-04-30. Usuarios con MFA: 118 de 118\nC-02  Doce informes mensuales de restauración, todos con fecha y resultado\nC-03  Configuración del filtro exportada el 2026-04-29\nC-04  Registro de formación: 203 de 210 personas, octubre de 2025\nC-05  Factura de 210 licencias de EDR, marzo de 2025\nC-06  Conciliación mensual del inventario: 12 de 12 meses\nC-07  Acta de revisión de cuentas del 2026-05-11. No constan otras"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué línea demuestra una compra y no que el control funcione? (id)",
+    "a": ["C-05", "C05", "C 05", "C-5"],
+    "h": "Busca la prueba que no dice nada de equipos protegidos ni de alertas atendidas.",
+    "e": "Una factura no prueba que el EDR esté instalado en todos los equipos ni que alguien mire sus alertas."
+   },
+   {
+    "q": "¿Qué control parece haberse ejecutado solo para la auditoría? (id)",
+    "a": ["C-07", "C07", "C 07", "C-7"],
+    "h": "Compara la frecuencia prometida con las fechas de las pruebas.",
+    "e": "La revisión es trimestral y solo hay un acta, de una semana antes de la auditoría y fuera del periodo. El diseño es bueno; la operación, no."
+   },
+   {
+    "q": "¿Qué riesgo de nivel alto tiene solo controles preventivos? (id)",
+    "a": ["R-02", "R02", "R 02", "R-2"],
+    "h": "Mira la columna función de los dos riesgos marcados con (A).",
+    "e": "R-02 depende de que el filtro y las personas acierten siempre. Si fallan, nadie se entera."
+   },
+   {
+    "q": "¿Qué control añades a ese riesgo para que haya defensa en profundidad?",
+    "o": ["Un segundo filtro de correo de otro fabricante (control 9)", "Revisar los registros de inicio de sesión del correo y avisar de los anómalos (control 8)", "Una sesión de formación más al año para toda la plantilla, con examen final (control 14)", "Un inventario de los buzones que hay en la empresa (control 1)"],
+    "a": ["Revisar los registros de inicio de sesión del correo y avisar de los anómalos (control 8)"],
+    "h": "Ya tienes dos controles que intentan impedirlo. ¿Qué pasa cuando no lo consiguen?",
+    "e": "Hace falta algo que detecte el robo cuando la prevención falla. Otro filtro o más formación refuerzan lo que ya había."
+   }
+  ]
+ },
+ "puente": "Has comprobado una matriz ajena. Ahora asigna controles CIS a tus diez riesgos y escribe qué prueba demostraría que cada uno funciona."
+}

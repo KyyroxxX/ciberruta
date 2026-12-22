@@ -1,0 +1,65 @@
+{
+ "hilo": "Sabrás encontrar un programa que se cuela en el arranque por una clave Run y decir quién lo puso y a quién afecta.",
+ "mira": "¿Qué diferencia hay entre Run y RunOnce, y qué cambia si la clave está en HKCU o en HKLM?",
+ "caso": {
+  "t": "Lo que arranca con Clara",
+  "intro": "En PC-LOG-04 aparece una ventana negra que dura un segundo cada vez que Clara Lozano inicia sesión. Tienes los eventos de Sysmon de esa mañana y te piden encontrar la causa.",
+  "files": [
+   {
+    "name": "sysmon-PC-LOG-04.txt",
+    "text": "Usuarios: S-1-5-21-1111111111-2222222222-3333333333-1104 = c.lozano\n          S-1-5-21-1111111111-2222222222-3333333333-1117 = m.duarte\n\n09:05:41  ID 13  Image=C:\\Program Files\\SincroNube\\setup.exe\n  TargetObject=HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\SincroNube\n  Details=\"C:\\Program Files\\SincroNube\\sincronube.exe\" /inicio\n09:58:12  ID 11  Image=C:\\Windows\\explorer.exe\n  TargetFilename=C:\\Users\\m.duarte\\Desktop\\pedido.xlsx\n11:20:07  ID 11  Image=C:\\Users\\c.lozano\\AppData\\Local\\Temp\\visor_pdf.exe\n  TargetFilename=C:\\Users\\Public\\act.ps1\n11:20:09  ID 13  Image=C:\\Users\\c.lozano\\AppData\\Local\\Temp\\visor_pdf.exe\n  TargetObject=HKU\\S-1-5-21-1111111111-2222222222-3333333333-1104\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\VisorUpdate\n  Details=powershell.exe -w hidden -f C:\\Users\\Public\\act.ps1\n12:14:55  ID 13  Image=C:\\Windows\\System32\\msiexec.exe\n  TargetObject=HKLM\\Software\\Wow6432Node\\Microsoft\\Windows\\CurrentVersion\\Run\\LectorTarjetas\n  Details=\"C:\\Program Files (x86)\\LectorTarjetas\\lector.exe\""
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Cómo se llama el valor sospechoso que se escribió en una clave Run?",
+    "a": ["VisorUpdate"],
+    "h": "Hay tres valores Run nuevos. Compara qué programa arranca cada uno y desde qué carpeta.",
+    "e": "VisorUpdate lanza PowerShell oculto con un script de una carpeta pública. Los otros dos arrancan programas instalados en Program Files."
+   },
+   {
+    "q": "¿Qué ejecutable lo escribió? (solo el nombre)",
+    "a": ["visor_pdf.exe", "visor_pdf", "C:\\Users\\c.lozano\\AppData\\Local\\Temp\\visor_pdf.exe"],
+    "h": "En el evento 13, el campo Image dice qué proceso tocó el registro.",
+    "e": "Lo escribió visor_pdf.exe desde Temp. Saber quién escribe la clave suele decir más que el propio valor."
+   },
+   {
+    "q": "Si ahora inicia sesión m.duarte en ese equipo, ¿se ejecuta act.ps1?",
+    "o": [
+     "Sí, porque el script está en una carpeta pública",
+     "Sí, porque las claves Run valen para todo el equipo",
+     "No, porque la clave está en la rama de c.lozano",
+     "No, porque m.duarte no es administrador del equipo"
+    ],
+    "a": ["No, porque la clave está en la rama de c.lozano"],
+    "h": "Mira en qué termina el SID de la ruta y compáralo con la lista de usuarios.",
+    "e": "HKU con el SID acabado en 1104 es el HKCU de c.lozano. Solo se lanza cuando ella inicia sesión."
+   },
+   {
+    "q": "Un compañero buscó «HKCU» en estos eventos, no encontró nada y dio el equipo por limpio. ¿Qué filtro le propones?",
+    "o": [
+     "Buscar «HKEY_CURRENT_USER» con el nombre completo",
+     "Buscar «\\CurrentVersion\\Run» en TargetObject",
+     "Buscar «powershell.exe» en el campo Image",
+     "Buscar «HKLM» para cubrir a todos los usuarios"
+    ],
+    "a": ["Buscar «\\CurrentVersion\\Run» en TargetObject"],
+    "h": "Elige la parte de la ruta que comparten los tres valores del registro.",
+    "e": "Sysmon escribe HKU y el SID, nunca HKCU. Ese fragmento encuentra las tres entradas, también la de Wow6432Node."
+   },
+   {
+    "q": "Soporte borra el valor VisorUpdate y quiere cerrar el caso. ¿Qué respondes?",
+    "o": [
+     "Que se cierre: sin la clave Run ya no puede ejecutarse nada",
+     "Que falta reiniciar en modo seguro para que se aplique",
+     "Que falta borrar también SincroNube y LectorTarjetas",
+     "Que falta investigar visor_pdf.exe y act.ps1, que siguen ahí"
+    ],
+    "a": ["Que falta investigar visor_pdf.exe y act.ps1, que siguen ahí"],
+    "h": "La clave es solo el despertador. Piensa en qué despertaba y quién lo puso.",
+    "e": "Quitar el valor corta el arranque, pero el programa que lo escribió y el script siguen en el disco, y no sabes qué hicieron ya."
+   }
+  ]
+ },
+ "puente": "Has leído la persistencia de otro. Ahora pon tu valor inofensivo en Run, mira cómo arranca, encuentra su evento 13 y déjalo limpio con Autoruns."
+}

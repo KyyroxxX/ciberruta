@@ -1,0 +1,12 @@
+{
+ "lesson": "```flow\nBúsqueda -> Umbral -> Horario -> Condición -> Acción\n```\n\n| Decisión | Pregunta |\n|---|---|\n| Umbral | ¿Cuánto es raro aquí? `> 10` no incluye el 10 |\n| Agrupación | ¿Cuento por cuenta, por equipo o por IP? |\n| Horario | ¿Cada cuánto corre y qué minutos mira? |\n| Condición | Normalmente, resultados mayor que 0 |\n| Excepción | ¿Qué caso concreto y justificado callo? |\n\n- **Alerta**: Save As > Alert. **Panel**: ejecuta la búsqueda y Save As > Dashboard Panel.\n- La licencia gratuita de Splunk no incluye alertas: usa la de prueba.\n- Un número idéntico y a ritmo fijo suele ser una tarea automática, no una persona.\n\n```text\nALERTA: cuentas creadas en ráfaga\nindex=wineventlog EventCode=4720\n| bin _time span=15m\n| stats count as altas by _time, host\n| where altas >= 5\nHorario: cada 15 min, sobre los 15 anteriores\nCondición: número de resultados mayor que 0\n\nPANEL: altas por día\nindex=wineventlog EventCode=4720\n| timechart span=1d count\n```\n\n> [!warning] Error típico: subir el umbral para que se calle. Pierdes también los ataques pequeños. Averigua qué origen hace ruido y trata solo ese caso, buscando su causa.",
+ "deep": [
+  "Los tramos fijos parten las ráfagas: 6 fallos a las 10:04 y 6 a las 10:05 caen en tramos distintos y no saltan. Se evita con ventanas solapadas o con streamstats.",
+  "Los logs llegan con retraso. Si la alerta mira hasta «ahora», perderá los que entren tarde; deja unos minutos de margen, por ejemplo de -7m a -2m.",
+  "La supresión (throttle) evita avisos repetidos del mismo caso. Configúrala por campo, como usuario, para que un caso ruidoso no silencie a los demás.",
+  "Evita las alertas en tiempo real: consumen recursos de forma permanente. Una programada cada pocos minutos suele ser suficiente.",
+  "Prueba la alerta en los dos sentidos: que salte cuando debe y que calle con un usuario despistado. Luego pásala por los últimos 30 días para estimar el ruido.",
+  "Un dashboard no avisa a nadie. Sirve para ver tendencias y contexto; lo que exige actuar tiene que ser una alerta con responsable."
+ ],
+ "nota": "El vídeo enseña a crear alertas; el panel de fallos por hora y cómo elegir umbral y excepciones están en la lección."
+}

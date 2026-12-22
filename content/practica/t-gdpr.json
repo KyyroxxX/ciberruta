@@ -1,0 +1,19 @@
+{
+ "hilo": "Sabrás decir si un incidente es una brecha de datos personales, cuándo vencen las 72 horas y qué hechos aportar.",
+ "mira": "¿Cuándo hay que avisar a la autoridad y cuándo, además, a las personas afectadas?",
+ "caso": {
+  "t": "Viernes por la tarde en la tienda online",
+  "intro": "Eres analista en una tienda de ropa por internet, que es la responsable de los datos de sus clientes. Un viernes confirmas un acceso no autorizado. La delegada de protección de datos (DPD) te pide los hechos para decidir.",
+  "files": [
+   {"name": "ficha-de-hechos.txt", "text": "INC-0538 · horas CEST\n\nvie 15/05/2026 16:05  El atacante entra en el servidor de pedidos (se sabrá después)\nvie 15/05/2026 17:20  Salta una alerta por un acceso inusual\nvie 15/05/2026 18:00  El SOC confirma que alguien ha leído la base de datos de clientes\nvie 15/05/2026 18:25  Servidor aislado. Aviso a la DPD\n\nDatos: nombre, NIF, dirección e IBAN de unos 2.300 clientes (estimación)\nCifrado: la base de datos no estaba cifrada\nCambios o borrados: ninguno. La tienda siguió funcionando\nSalida de datos: revisado el proxy de los días 14 y 15, no se observa. Tráfico interno sin registrar\nInvestigación completa: terminará hacia el viernes 22/05"}
+  ],
+  "q": [
+   {"q": "¿Cuándo vence el plazo de 72 horas? Escribe día y hora así: DD/MM HH:MM", "a": ["18/05 18:00", "18/05/2026 18:00", "18/05 a las 18:00", "lunes 18/05 18:00", "18/5 18:00"], "h": "El reloj empieza cuando la empresa tiene constancia, no cuando entra el atacante. El fin de semana cuenta.", "e": "Se confirma el viernes a las 18:00, así que vence el lunes a las 18:00. Sábado y domingo no paran el plazo."},
+   {"q": "¿Qué dimensión de los datos se ha visto afectada?", "a": ["confidencialidad", "la confidencialidad"], "h": "Nadie cambió ni borró nada y la tienda siguió abierta. ¿Qué pasó con los datos?", "e": "Alguien sin permiso los leyó. No hace falta que se los llevara para que sea una brecha."},
+   {"q": "El lunes todavía no sabréis todo. ¿Qué le explicas a la DPD?", "o": ["Que se puede esperar al día 22 para notificar todo junto", "Que se puede notificar en plazo y completar los datos por fases", "Que el plazo se amplía si la investigación sigue abierta", "Que sin confirmar la cifra de clientes no se puede notificar"], "a": ["Que se puede notificar en plazo y completar los datos por fases"], "h": "El RGPD ya cuenta con que a las 72 horas falte información.", "e": "Se notifica con lo que se sabe, indicando qué es estimación, y se completa después. Esperar al 22 incumple el plazo."},
+   {"q": "¿Qué dato de la ficha pesa más para tener que avisar también a los clientes?", "o": ["Que la investigación terminará una semana más tarde", "Que el servidor quedó aislado a las 18:25 del viernes", "Que el NIF y el IBAN estaban juntos y sin cifrar", "Que la tienda siguió funcionando durante el ataque"], "a": ["Que el NIF y el IBAN estaban juntos y sin cifrar"], "h": "A los afectados se les avisa si es probable un alto riesgo para ellos. ¿Qué podría hacerles daño?", "e": "Con esos datos legibles se puede suplantar a alguien o intentar un fraude. Bien cifrados y con la clave a salvo, el riesgo sería otro."},
+   {"q": "¿Qué frase escribes en el ticket sobre la salida de datos?", "o": ["No se han robado datos de los clientes en este incidente", "Se han robado los datos de 2.300 clientes de la tienda", "Es una brecha grave que obliga a indemnizar a los clientes", "Proxy del 14 y 15/05 sin salida; tráfico interno sin registrar"], "a": ["Proxy del 14 y 15/05 sin salida; tráfico interno sin registrar"], "h": "El analista aporta lo que ha comprobado y con qué fuente. No califica.", "e": "Dice qué se miró, qué se vio y qué no se puede ver. Las otras afirman algo sin prueba o hacen una valoración legal que no te toca."}
+  ]
+ },
+ "puente": "Ahora clasifica tú seis casos, calcula tres vencimientos con fines de semana por medio y dibuja tu árbol de decisión."
+}

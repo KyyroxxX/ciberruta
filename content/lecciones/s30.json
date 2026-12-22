@@ -1,0 +1,12 @@
+{
+ "lesson": "```flow\nAbrir -> Leer línea a línea -> Validar -> Extraer la IP -> Contar -> Enriquecer\n```\n\n| Pieza | Para qué |\n|---|---|\n| `with open(...)` | Abre y cierra el archivo solo |\n| `linea.split()` | Parte la línea en una lista, desde la posición 0 |\n| `Counter()` | Cuenta; lo que no existe empieza en cero |\n| `most_common()` | Devuelve de más a menos |\n| `os.environ[\"CLAVE\"]` | Lee la clave sin escribirla en el código |\n\n- Pedir una posición que la lista no tiene detiene el programa: comprueba antes con `len()`.\n- Informa de cuántas líneas descartas; así sabes si el recuento es fiable.\n\n```python\nfrom collections import Counter\n\nvisitas, raras = Counter(), 0\nwith open(\"web.log\", encoding=\"utf-8\") as f:\n    for linea in f:\n        campos = linea.split()        # 192.0.2.5 GET /menu 200\n        if len(campos) != 4:\n            raras += 1\n            continue\n        visitas[campos[0]] += 1\n\nfor ip, n in visitas.most_common(3):\n    print(ip, n)\nprint(\"Líneas descartadas:\", raras)\n```\n\n> [!warning] Error típico: envolverlo todo en `try` y `except: pass`. El script ya no falla, pero tampoco cuenta lo que se saltó y te crees un número falso.",
+ "deep": [
+  "Leer línea a línea con for mantiene la memoria estable aunque el log pese gigas. f.read() o readlines() lo cargan entero.",
+  "Valida la IP con el módulo ipaddress y descarta las privadas (is_private) antes de consultar una API: no aportan nada y expones tu direccionamiento interno.",
+  "Al llamar a una API pon siempre timeout, comprueba el código de estado y respeta el 429 (demasiadas peticiones) esperando antes de reintentar.",
+  "Guarda en caché las respuestas por IP. Los planes gratuitos tienen un cupo diario y un log repite mucho las mismas direcciones.",
+  "Si una clave llega a un repositorio, revócala. Borrarla en otro commit no sirve: sigue en el historial.",
+  "Un regex tolera cambios de posición, pero acepta falsos aciertos; split es estricto y frágil. Si el formato es CSV o JSON, usa su módulo en lugar de ambos."
+ ],
+ "nota": "El vídeo explica qué es un log y qué datos trae; el script de Python y las líneas raras están en la lección."
+}

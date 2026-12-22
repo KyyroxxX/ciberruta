@@ -1,0 +1,53 @@
+{
+ "hilo": "Encontrarás un equipo que llama a su C2 midiendo cada cuánto conecta, cuánto envía y quién más va a ese destino.",
+ "mira": "¿En qué se fija la herramienta del vídeo para puntuar una conexión como posible baliza, si no puede leer su contenido?",
+ "caso": {
+  "t": "El equipo que llama a casa",
+  "intro": "En Naranjo, una empresa inventada, sospechan que un equipo tiene un implante. Todo el tráfico va cifrado. Te dan las conexiones de media hora hacia tres destinos y cuántos equipos de la empresa hablan con cada uno.",
+  "files": [
+   {
+    "name": "conexiones.txt",
+    "text": "hora      origen       destino         bytes_enviados\n10:00:00  10.20.4.44   198.51.100.10   540\n10:00:02  10.20.4.31   203.0.113.50    298\n10:01:47  10.20.4.31   198.51.100.20   1204\n10:01:52  10.20.4.31   198.51.100.20   8830\n10:05:01  10.20.4.31   203.0.113.50    298\n10:09:30  10.20.4.31   198.51.100.20   640\n10:10:00  10.20.4.44   198.51.100.10   540\n10:10:04  10.20.4.31   203.0.113.50    298\n10:15:02  10.20.4.31   203.0.113.50    298\n10:20:00  10.20.4.44   198.51.100.10   540\n10:20:03  10.20.4.31   203.0.113.50    2140\n10:22:18  10.20.4.31   198.51.100.20   3312\n10:25:02  10.20.4.31   203.0.113.50    298\n10:30:00  10.20.4.44   198.51.100.10   540"
+   },
+   {
+    "name": "destinos.txt",
+    "text": "destino         equipos_que_conectan (7 días)   dominio visto en DNS\n198.51.100.10   1850                            actualiza.programa-oficina.example\n198.51.100.20   312                             noticias-sur.example\n203.0.113.50    1                               (ninguno)"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué IP de destino parece el C2?",
+    "a": ["203.0.113.50"],
+    "h": "Busca la que junta ritmo regular, tamaño fijo y muy pocos equipos.",
+    "e": "Llama cada cinco minutos, casi siempre con 298 bytes, y solo un equipo de toda la empresa habla con ella."
+   },
+   {
+    "q": "¿Cuál es el intervalo medio, en segundos, entre sus seis conexiones?",
+    "a": ["300", "300 s", "300 segundos"],
+    "h": "De la primera a la última hay cinco saltos. Divide el tiempo total entre cinco.",
+    "e": "De 10:00:02 a 10:25:02 van 1500 segundos, entre 5 saltos son 300. El pequeño baile de 1 a 3 segundos es el jitter."
+   },
+   {
+    "q": "¿A qué hora parece que el implante envió el resultado de una orden?",
+    "a": ["10:20:03"],
+    "h": "Busca la llamada que no mide lo mismo que las demás.",
+    "e": "Pasa de 298 a 2140 bytes. Cuando no hay tarea, el tamaño casi no cambia."
+   },
+   {
+    "q": "198.51.100.10 recibe conexiones cada 600 segundos exactos. ¿Por qué no es tu prioridad?",
+    "o": ["Porque un C2 nunca usa intervalos de más de cinco minutos", "Porque envía más bytes por conexión que el otro destino", "Porque conectan 1850 equipos y es un servicio de actualización", "Porque un intervalo tan exacto solo lo puede hacer una persona"],
+    "a": ["Porque conectan 1850 equipos y es un servicio de actualización"],
+    "h": "Mira el segundo archivo: ¿cuántos equipos van a ese destino?",
+    "e": "Muchos programas legítimos laten como un reloj. La prevalencia separa el software común de lo raro."
+   },
+   {
+    "q": "Si el atacante sube el jitter al 50 %, ¿qué señal te sigue sirviendo mejor?",
+    "o": ["Que solo un equipo va a ese destino y envía casi siempre lo mismo", "Que el tiempo entre dos llamadas seguidas es siempre el mismo", "Que la desviación de los intervalos sigue estando muy cerca de cero", "Que las llamadas caen siempre en minutos múltiplos de cinco"],
+    "a": ["Que solo un equipo va a ese destino y envía casi siempre lo mismo"],
+    "h": "El jitter cambia el cuándo. ¿Qué no cambia?",
+    "e": "Las otras tres dependen de un ritmo regular, que es justo lo que rompe el jitter. El tamaño y la prevalencia aguantan."
+   }
+  ]
+ },
+ "puente": "Ahora crea tu propio latido en un log de 24 horas, mide sus intervalos y súbele el jitter para ver qué deja de funcionar."
+}

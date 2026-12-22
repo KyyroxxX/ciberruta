@@ -1,0 +1,20 @@
+{
+ "hilo": "Comparar dos ofertas en bruto anual y negociar con datos, sin aceptar nada que no esté por escrito.",
+ "mira": "¿De qué depende, según el vídeo, que dos personas del mismo puesto cobren distinto, y qué parte de eso puedes demostrar tú?",
+ "caso": {
+  "t": "Dos ofertas y una llamada con prisa",
+  "intro": "Tienes dos ofertas para tu primer puesto de SOC. Una te mete prisa por teléfono y la otra te da hasta el viernes. Antes de contestar pones las dos en la misma tabla.",
+  "files": [
+   {"name": "ofertas.txt", "text": "                 NORVIA (turnos)                    SAGITTA (oficina)\nFijo bruto       1.600 € al mes, 14 pagas           23.400 € al año, 12 pagas\nHorario          24x7, una semana de noches al mes  lunes a viernes, de 8 a 17 h\nPlus de noches   «ya va incluido»                   no hay noches\nVariable         hasta un 10 %, «se suele cobrar»   no hay\nFormación        un curso, con permanencia de       una certificación al año,\n                 24 meses; importe sin indicar      pagada y sin permanencia\nTeletrabajo      no                                 3 días por semana\nCómo la tengo    por teléfono                       por escrito\nRespuesta        «la necesitamos hoy»               antes del viernes"},
+   {"name": "mi-hoja.txt", "text": "Mi mínimo   : 21.000 € brutos al año\nMi objetivo : 24.000 € brutos al año\nLo que aporto: laboratorio con 6 detecciones documentadas, inglés B2 con título\nMi situación : me suben el alquiler en julio"}
+  ],
+  "q": [
+   {"q": "¿Cuál es el fijo bruto anual de Norvia, en euros?", "a": ["22400", "22.400", "22 400", "22400 €", "22.400 €", "22400 euros", "22.400 euros", "22,400"], "h": "Multiplica el mes por el número de pagas.", "e": "1.600 × 14 = 22.400 €. Con las pagas igualadas, Sagitta ofrece 1.000 € más de fijo y sin noches."},
+   {"q": "¿Cuántos euros brutos al año le faltan a Sagitta para llegar a tu objetivo?", "a": ["600", "600 €", "600 euros"], "h": "Resta su cifra a la de tu hoja.", "e": "24.000 − 23.400 = 600 €. Es una distancia corta: se puede pedir sin poner en riesgo la oferta."},
+   {"q": "¿Qué falta por aclarar en la formación de Norvia antes de aceptarla?", "o": ["Qué academia imparte el curso y en qué ciudad", "Cuántas personas lo hicieron el año pasado", "Cuánto tendrías que devolver si te vas antes", "Si el curso sirve también para otros sectores"], "a": ["Cuánto tendrías que devolver si te vas antes"], "h": "Hay un plazo de 24 meses, pero falta un dato importante.", "e": "Un pacto de permanencia puede ser legítimo, pero debe constar por escrito con importe y duración. Sin la cifra no sabes qué firmas."},
+   {"q": "Norvia quiere la respuesta hoy. ¿Qué contestas?", "o": ["Me interesa. Enviádmela por escrito y mañana os respondo", "Acepto ahora mismo y ya concretaremos los detalles al firmar", "Con esas prisas no me interesa, gracias por llamar", "Acepto si me decís que lo del variable es seguro"], "a": ["Me interesa. Enviádmela por escrito y mañana os respondo"], "h": "Gana tiempo sin cerrar la puerta y pide lo que te falta.", "e": "Hasta que no está por escrito, no hay oferta. Pedir un día es normal, y un «se suele cobrar» por teléfono no obliga a nadie."},
+   {"q": "Vas a pedirle a Sagitta que llegue a tu objetivo. ¿Con qué argumento?", "o": ["En julio me suben el alquiler y con esa cifra no llego", "Norvia me paga 26.000 € brutos al año, así que tendréis que igualarlo", "Para un puesto así, menos de 24.000 € no es serio", "Aporto 6 detecciones documentadas e inglés B2. ¿Encajarían 24.000 €?"], "a": ["Aporto 6 detecciones documentadas e inglés B2. ¿Encajarían 24.000 €?"], "h": "Lo que aportas, no lo que necesitas. Y que sea verdad.", "e": "Se apoya en pruebas y deja espacio para hablar. La de Norvia es falsa: si se descubre, pierdes la oferta y la confianza."}
+  ]
+ },
+ "puente": "Ahora rellena tu hoja con tu rango, tu mínimo y tu objetivo, y ensaya en voz alta la respuesta a «lo necesitamos hoy»."
+}

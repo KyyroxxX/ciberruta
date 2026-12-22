@@ -1,0 +1,69 @@
+{
+ "hilo": "Sabrás separar un acceso normal a lsass de un volcado de credenciales y decir qué cuentas hay que dar por robadas.",
+ "mira": "¿Qué guarda LSASS que le interesa tanto a Mimikatz, y qué protección propone el vídeo?",
+ "caso": {
+  "t": "¿Quién ha leído la memoria de lsass?",
+  "intro": "La regla «acceso a lsass.exe» salta varias veces al día en PC-TALLER-04 y casi siempre se cierra. Hoy un compañero te pide que mires bien antes de cerrarla. Tienes los eventos de Sysmon y las sesiones abiertas.",
+  "files": [
+   {
+    "name": "sysmon-PC-TALLER-04.txt",
+    "text": "TargetImage de todos los ID 10: C:\\Windows\\system32\\lsass.exe\n\n07:58:02  ID 10  SourceImage=C:\\Windows\\System32\\wbem\\WmiPrvSE.exe   GrantedAccess=0x1400    SourceUser=SYSTEM\n08:11:45  ID 10  SourceImage=C:\\Program Files\\AntivirusLab\\avsvc.exe  GrantedAccess=0x1010    SourceUser=SYSTEM\n09:11:45  ID 10  SourceImage=C:\\Program Files\\AntivirusLab\\avsvc.exe  GrantedAccess=0x1010    SourceUser=SYSTEM\n09:36:17  ID 10  SourceImage=C:\\Windows\\System32\\svchost.exe          GrantedAccess=0x1000    SourceUser=SYSTEM\n10:11:45  ID 10  SourceImage=C:\\Program Files\\AntivirusLab\\avsvc.exe  GrantedAccess=0x1010    SourceUser=SYSTEM\n10:24:31  ID 10  SourceImage=C:\\Users\\Public\\inventario.exe           GrantedAccess=0x1FFFFF  SourceUser=EJEMPLO\\adm_local\n          CallTrace=...\\ntdll.dll+9d4c4|...\\KERNELBASE.dll+2c13e|...\\dbgcore.dll+6f1a\n10:24:33  ID 11  Image=C:\\Users\\Public\\inventario.exe  TargetFilename=C:\\Users\\Public\\i.dat  (58 MB)\n11:11:45  ID 10  SourceImage=C:\\Program Files\\AntivirusLab\\avsvc.exe  GrantedAccess=0x1010    SourceUser=SYSTEM\n\nLínea base de 30 días: WmiPrvSE.exe 0x1400, avsvc.exe 0x1010, svchost.exe 0x1000."
+   },
+   {
+    "name": "sesiones-10-24.txt",
+    "text": "Cuenta       Tipo de sesión      Desde\no.medina     Interactiva         PC-TALLER-04\nadm_local    Interactiva         PC-TALLER-04\nadm_lara     Escritorio remoto   PC-SISTEMAS-02  (administradora del dominio)\nsvc_copias   Servicio            -"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué programa ha volcado la memoria de lsass? (nombre del ejecutable)",
+    "a": ["inventario.exe", "C:\\Users\\Public\\inventario.exe", "inventario"],
+    "h": "Busca el que no aparece en la línea base y mira desde qué carpeta corre.",
+    "e": "inventario.exe corre desde una carpeta pública y pide 0x1FFFFF, acceso total, a las 10:24:31."
+   },
+   {
+    "q": "¿Qué DLL de su CallTrace es típica de un volcado de memoria?",
+    "a": ["dbgcore.dll", "dbgcore"],
+    "h": "En la traza hay tres. Dos aparecen en casi cualquier llamada de Windows.",
+    "e": "dbgcore.dll es la que escribe volcados de memoria. ntdll.dll y KERNELBASE.dll están en cualquier traza normal."
+   },
+   {
+    "q": "avsvc.exe pide 0x1010, que incluye leer memoria. ¿Por qué no es tu primera sospecha?",
+    "o": [
+     "Porque 0x1010 solo permite consultar información básica",
+     "Porque corre como SYSTEM, y SYSTEM nunca es malicioso",
+     "Porque Sysmon ya ha comprobado que es un antivirus",
+     "Porque lo hace cada hora y está en la línea base"
+    ],
+    "a": ["Porque lo hace cada hora y está en la línea base"],
+    "h": "La máscara no lo descarta. Mira la repetición y la nota del final.",
+    "e": "El bit 0x10 está en 0x1010, así que podría leer. Lo que lo explica es que es un origen conocido, con ruta y ritmo habituales."
+   },
+   {
+    "q": "¿Qué confirma que el volcado llegó a hacerse y no fue solo un intento?",
+    "o": [
+     "El archivo de 58 MB que crea el mismo proceso dos segundos después",
+     "El acceso de svchost.exe de las 09:36, un rato antes del volcado",
+     "El acceso de avsvc.exe de las 11:11, después del volcado",
+     "El hecho de que adm_local tenga una sesión interactiva abierta"
+    ],
+    "a": ["El archivo de 58 MB que crea el mismo proceso dos segundos después"],
+    "h": "Busca un evento de otro tipo que venga del mismo programa.",
+    "e": "El evento 10 más un evento 11 con un archivo grande del mismo proceso es la pareja que confirma el volcado, tenga o no extensión .dmp."
+   },
+   {
+    "q": "¿Qué cuentas das por comprometidas?",
+    "o": [
+     "Solo adm_local, la cuenta que lanzó el programa",
+     "Solo adm_lara, la única que administra el dominio",
+     "Las cuatro que tenían sesión en ese equipo",
+     "Solo o.medina, la persona que usa el puesto"
+    ],
+    "a": ["Las cuatro que tenían sesión en ese equipo"],
+    "h": "Piensa qué guarda lsass y de quién.",
+    "e": "lsass guarda credenciales de todas las sesiones activas. La de adm_lara es la más grave: abre la puerta al dominio entero."
+   }
+  ]
+ },
+ "puente": "Has separado el ruido del volcado. Ahora saca la línea base de tu máquina, genera un volcado con el Administrador de tareas y encuentra sus eventos 10 y 11."
+}

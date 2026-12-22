@@ -1,0 +1,11 @@
+{
+ "lesson": "```flow\nEvento -> Qué demuestra -> Técnica ATT&CK -> Write-up\n```\n\n| Apartado | Qué escribes |\n|---|---|\n| Objetivo | Qué querías comprobar, en una frase |\n| Entorno | Sistema, fuente de logs y configuración |\n| Qué esperaba | ID y registro previstos |\n| Qué vi | El evento, con hora y campos clave |\n| Técnica | ID, nombre y la línea que lo justifica |\n| Qué aprendí | Un fallo, una duda o una mejora |\n\n- Para justificar, une **campo + valor + técnica**. Sin campo que lo pruebe, es una hipótesis.\n- Táctica es el objetivo; técnica, el método. En tu laboratorio, el objetivo es simulado: dilo.\n\n```text\nObjetivo:   comprobar si Sysmon registra una tarea programada\nEsperaba:   Sysmon 1 con schtasks.exe\nVi:         11:32:08 UTC  Sysmon 1\n            Image=C:\\Windows\\System32\\schtasks.exe\n            CommandLine=schtasks /create /tn Prueba /sc daily /tr calc.exe\nTécnica:    T1053.005 Scheduled Task. Lo prueba «/create»\n            en CommandLine\nAprendí:    el evento no dice si la tarea llegó a ejecutarse\n```\n\n> [!warning] Error típico: pegar capturas sin explicarlas. Debajo de cada evento escribe qué campo mirar y qué demuestra; así lo entiende quien no estuvo allí.",
+ "deep": [
+  "Separa siempre observación e interpretación. «powershell.exe ejecutó X» es un hecho; «el atacante quería persistencia» es una lectura que debes marcar como tal.",
+  "Incluye lo que no funcionó. Explicar por qué un evento esperado no apareció demuestra más criterio que un write-up donde todo sale a la primera.",
+  "Hazlo reproducible: versión de Windows, versión de Sysmon, configuración usada y comando exacto. Otra persona debería obtener el mismo evento.",
+  "Revisa los metadatos antes de publicar: nombre de usuario en las rutas, nombre del equipo, IP pública y pestañas abiertas en las capturas.",
+  "Elige la técnica más concreta que el dato permita y no añadas otras «por si acaso». Tres técnicas sin prueba restan credibilidad a la que sí la tiene."
+ ],
+ "nota": "El vídeo explica tácticas y técnicas de ATT&CK; cómo justificarlas con un evento y escribir el write-up está en la lección."
+}

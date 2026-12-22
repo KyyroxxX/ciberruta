@@ -1,0 +1,53 @@
+{
+ "hilo": "Calcularás el riesgo de un usuario o un equipo sumando señales y decidirás cuál merece un aviso.",
+ "mira": "En las alertas basadas en riesgo, ¿qué se suma, a quién se le suma y cuándo se avisa al analista?",
+ "caso": {
+  "t": "El riesgo repartido",
+  "intro": "En Alba, una empresa inventada, el SIEM suma puntos de riesgo por usuario y por equipo. Esta mañana solo ha avisado de una persona, pero tu jefa cree que falta otra. Tienes los eventos de riesgo de las últimas 24 horas y la regla.",
+  "files": [
+   {
+    "name": "eventos-de-riesgo.txt",
+    "text": "risk_object    risk_object_type  risk_score  source\nlcano          user              40          Acceso VPN desde país nuevo\nrvega          user              40          Acceso VPN desde país nuevo\nlcano          user              40          PowerShell codificado\nALBA\\rvega     user              40          PowerShell codificado\nPC-207         system            5           Escaneo interno   (repetido 25 veces, 5 puntos cada una)\nlcano          user              30          Regla de reenvío de correo\nrvega          user              30          Regla de reenvío de correo\nmgil           user              20          Contraseña cambiada fuera de horario"
+   },
+   {
+    "name": "regla.spl",
+    "text": "index=risk earliest=-24h\n| stats sum(risk_score) AS riesgo dc(source) AS detecciones BY risk_object risk_object_type\n| where riesgo>=100 AND detecciones>=3\n| sort - riesgo"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué risk_object devuelve la regla?",
+    "a": ["lcano"],
+    "h": "Tiene que cumplir las dos condiciones: 100 puntos y 3 detecciones distintas.",
+    "e": "Suma 40 + 40 + 30 = 110 puntos con tres reglas distintas. Ninguna de las tres habría sido un caso por sí sola."
+   },
+   {
+    "q": "¿Cuántos puntos acumula PC-207?",
+    "a": ["125", "125 puntos"],
+    "h": "Multiplica los puntos por las repeticiones.",
+    "e": "25 por 5 son 125: más que lcano, pero con una única regla que se repite."
+   },
+   {
+    "q": "PC-207 tiene más puntos que lcano. ¿Por qué no avisa la regla?",
+    "o": ["Porque la regla solo tiene en cuenta a los usuarios", "Porque sus puntos vienen todos de una sola detección", "Porque cada una de sus señales vale menos de 10 puntos", "Porque sus señales tienen más de 24 horas de antigüedad"],
+    "a": ["Porque sus puntos vienen todos de una sola detección"],
+    "h": "Comprueba la segunda condición del where.",
+    "e": "Exigir varias detecciones evita que una sola regla ruidosa infle el riesgo a base de repetirse."
+   },
+   {
+    "q": "¿Cuántos puntos sumaría rvega si sus señales estuvieran bajo un único nombre?",
+    "a": ["110", "110 puntos"],
+    "h": "Busca las dos formas en que aparece esa persona.",
+    "e": "70 puntos como «rvega» y 40 como «ALBA\\rvega». Juntos serían 110 con tres detecciones, igual que lcano."
+   },
+   {
+    "q": "¿Qué arreglas para que no vuelva a pasar?",
+    "o": ["Bajar el umbral a 70 puntos y 2 detecciones para todos", "Quitar la condición de detecciones para que cuenten solo los puntos", "Unificar los nombres de cada identidad antes de sumar el riesgo", "Duplicar los puntos de cada señal cuando el objeto sea un usuario"],
+    "a": ["Unificar los nombres de cada identidad antes de sumar el riesgo"],
+    "h": "El riesgo de rvega estaba ahí. ¿Por qué no se sumó?",
+    "e": "Tocar el umbral tapa este caso y añade ruido en los demás. La causa es que el SIEM ve dos personas donde hay una."
+   }
+  ]
+ },
+ "puente": "Ahora crea tu índice de riesgo, haz que tres reglas sumen puntos y comprueba que avisa del usuario y no del equipo ruidoso."
+}

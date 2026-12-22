@@ -1,0 +1,53 @@
+{
+ "hilo": "Convertirás una búsqueda en una alerta con un umbral pensado y sabrás qué ajustar cuando avise de más.",
+ "mira": "Al guardar una búsqueda como alerta, ¿dónde se decide cada cuánto se ejecuta y qué condición tiene que cumplirse para que avise?",
+ "caso": {
+  "t": "La alerta que suena toda la mañana",
+  "intro": "Ayer activaste en Naranjo, empresa inventada, tu primera alerta de fallos de inicio de sesión. Hoy el equipo se queja de que no para de avisar. Tienes la configuración y lo que ha contado la búsqueda en cada tramo.",
+  "files": [
+   {
+    "name": "alerta.txt",
+    "text": "Nombre:     Fallos de inicio de sesión por usuario\nBúsqueda:   index=wineventlog EventCode=4625\n            | bin _time span=5m\n            | stats count as fallos by _time, usuario, equipo\n            | where fallos > 10\nHorario:    cada 5 minutos, sobre los 5 minutos anteriores\nCondición:  número de resultados mayor que 0\nAcción:     aviso en el canal del equipo"
+   },
+   {
+    "name": "fallos-por-tramo.txt",
+    "text": "(todos los tramos, antes de aplicar el where)\n_time   usuario       equipo       fallos\n10:00   lmarin        PC-118       2\n10:00   svc_copias    SRV-COP01    12\n10:05   svc_copias    SRV-COP01    12\n10:10   raquel.gil    PC-140       10\n10:10   svc_copias    SRV-COP01    12\n10:15   admin.redes   SRV-WEB02    34\n10:15   svc_copias    SRV-COP01    12\n10:20   jpena         PC-122       3\n10:20   svc_copias    SRV-COP01    12\n10:25   lmarin        PC-118       1"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Cuántas filas de la tabla pasan el filtro «where fallos > 10»?",
+    "a": ["6", "seis", "6 filas"],
+    "h": "Cuenta las filas con 11 fallos o más.",
+    "e": "Son las cinco de svc_copias y la de admin.redes."
+   },
+   {
+    "q": "¿Qué usuario se queda justo en el límite y no hace saltar la alerta?",
+    "a": ["raquel.gil", "raquel gil"],
+    "h": "El signo > no incluye el propio 10.",
+    "e": "Tiene 10 fallos y 10 no es mayor que 10. Decide siempre si quieres > o >=."
+   },
+   {
+    "q": "¿Qué usuario parece un falso positivo: una tarea automática con la contraseña mal puesta?",
+    "a": ["svc_copias", "svc copias"],
+    "h": "Una persona no falla el mismo número exacto de veces cada cinco minutos.",
+    "e": "Doce fallos clavados en cada tramo, siempre desde el mismo servidor, encajan con una tarea que reintenta sola."
+   },
+   {
+    "q": "¿Qué final de búsqueda usarías para un panel con los fallos por hora?",
+    "o": ["| table _time, usuario, equipo", "| timechart span=1h count", "| sort - _time", "| stats count by usuario"],
+    "a": ["| timechart span=1h count"],
+    "h": "Necesitas agrupar por tiempo y contar.",
+    "e": "timechart reparte los eventos en tramos de una hora y cuenta cada uno, justo lo que pinta un gráfico."
+   },
+   {
+    "q": "¿Qué ajuste quita el ruido sin perder lo importante?",
+    "o": ["Subir el umbral a más de 40 fallos por tramo para todos los usuarios", "Apagar la alerta hasta que alguien arregle la tarea de las copias", "Excluir svc_copias solo desde SRV-COP01 y pedir que corrijan la tarea", "Excluir de la alerta todos los servidores y dejar solo los puestos"],
+    "a": ["Excluir svc_copias solo desde SRV-COP01 y pedir que corrijan la tarea"],
+    "h": "Comprueba con cada opción si seguirías viendo los 34 fallos de admin.redes.",
+    "e": "La excepción estrecha calla solo ese caso y ataca la causa. Las demás te dejarían sin ver a admin.redes en SRV-WEB02."
+   }
+  ]
+ },
+ "puente": "Ahora crea tú la alerta de más de 10 fallos en 5 minutos, provócala y monta el panel de fallos por hora."
+}

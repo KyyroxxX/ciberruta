@@ -158,9 +158,9 @@ function web(seed, o = {}) {
 
 const GEN = { auth, winlogon, sysmon, phish, web, ...GEN2 };
 const BY_STEP = {
-  z05: 'zero', z09: 'auth', 't-sla': 'sla', s05: 'winlogon', 't-det-brute': 'winlogon', 't-acct-comp': 'winlogon', s07: 'sysmon', s09: 'sysmon', s12: 'auth', 't-linux-logs': 'auth', 't-bash': 'auth',
+  z05: 'zero', z09: 'auth', 't-sla': 'sla', s05: 'winlogon', 't-det-brute': 'winlogon', s07: 'sysmon', s09: 'sysmon', s12: 'auth', 't-linux-logs': 'auth', 't-bash': 'auth',
   's14': 'web', s16: 'web', 'w-recon': 'web', s20: 'phish', s21: 'phish', 't-mailproto': 'phish', 't-timeline': 'timeline', 't-rule-test': 'detect', 't-firewall': 'flow', 't-weblog': 'web', s36: 'cloudtrail', 't-aws-ct': 'cloudtrail', 't-aws-ir': 'cloudtrail',
-  'p-nmap': 'nmap', 'ad-kerberoast': 'kerb', 't-ad-events': 'kerb', 't-lab-kerb': 'kerb', 'g-risk-basics': 'risk', 'g-risk-method': 'risk', 'g-access-review': 'audit' };
+  'p-nmap': 'nmap', 'ad-kerberoast': 'kerb', 't-ad-events': 'kerb', 't-lab-kerb': 'kerb', 'g-risk-matrix': 'risk', 'g-access-review': 'audit' };
 const BY_MOD = { m2: ['winlogon', 'sysmon', 'auth'], m4: ['web'], m5: ['phish', 'auth'], ...BY_MOD2 };
 
 /* Caso generado que trata exactamente del tema de esa sesión. El resto tiene su práctica propia en content/practica */

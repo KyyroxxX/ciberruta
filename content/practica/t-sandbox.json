@@ -1,0 +1,65 @@
+{
+ "hilo": "Sabrás leer el informe de una sandbox, sacar sus indicadores y decir qué no ha podido ver.",
+ "mira": "¿Qué es una sandbox y qué partes del informe revisa el vídeo para decidir si un archivo es malicioso?",
+ "caso": {
+  "t": "Sesenta segundos de película",
+  "intro": "Una usuaria ha recibido «presupuesto_obra.js» y no lo ha abierto. Lo has pasado por la sandbox interna de tu empresa. El informe solo dice «sospechoso» y tu responsable te pide algo más útil.",
+  "files": [
+   {
+    "name": "informe-sandbox.txt",
+    "text": "Muestra:    presupuesto_obra.js\nSHA-256:    a003230281890c372832d34cb757605732c7fada772585bb223f0eafacd6e544\nEntorno:    Windows 10, 60 segundos, sin interacción, sin reinicio\nVeredicto:  sospechoso (55/100)\n\nPROCESOS\nsvchost.exe (912)  -k netsvcs -p\nexplorer.exe (1880)\n  wscript.exe (3144)  \"C:\\Users\\lab\\Downloads\\presupuesto_obra.js\"\n    powershell.exe (3620)  -nop -w hidden -f C:\\Users\\lab\\AppData\\Local\\Temp\\p1.ps1\n      schtasks.exe (3904)  /create /tn \"SincroDiaria\" /tr \"C:\\Users\\lab\\AppData\\Roaming\\sdi.exe\" /sc onlogon\n\nRED\nDNS   hora.sistema-lab.example -> 198.51.100.12          (svchost.exe)\nDNS   archivos.obras-lab.example -> 203.0.113.61         (powershell.exe)\nHTTP  GET http://archivos.obras-lab.example/sdi.bin 200  (powershell.exe)\n\nARCHIVOS CREADOS\nC:\\Users\\lab\\AppData\\Local\\Temp\\p1.ps1                    (wscript.exe)\nC:\\Users\\lab\\AppData\\Roaming\\sdi.exe                      (powershell.exe)\n\nREGISTRO\nSin cambios relevantes"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Desde qué dominio se descarga el segundo archivo?",
+    "a": ["archivos.obras-lab.example", "http://archivos.obras-lab.example/sdi.bin", "http://archivos.obras-lab.example"],
+    "h": "En la sección de red, mira qué proceso hace cada petición.",
+    "e": "PowerShell pide sdi.bin a archivos.obras-lab.example. La otra consulta es de svchost.exe, ruido normal del sistema."
+   },
+   {
+    "q": "¿Con qué nombre queda instalada la persistencia?",
+    "a": ["SincroDiaria"],
+    "h": "No está en el registro. Mira el último proceso del árbol.",
+    "e": "schtasks.exe crea la tarea programada SincroDiaria, que lanza sdi.exe cuando el usuario inicia sesión."
+   },
+   {
+    "q": "sdi.exe no aparece entre los procesos. ¿Por qué?",
+    "o": [
+     "Porque el antivirus de la sandbox lo borró al crearlo",
+     "Porque la descarga falló y el archivo está vacío",
+     "Porque es un archivo de datos y no se puede ejecutar",
+     "Porque se lanza al iniciar sesión y eso no ocurrió"
+    ],
+    "a": ["Porque se lanza al iniciar sesión y eso no ocurrió"],
+    "h": "Cruza el final de la orden de schtasks con la línea «Entorno».",
+    "e": "La tarea lleva /sc onlogon y el análisis duró 60 segundos sin reinicio. La parte principal del malware ni siquiera se ha visto."
+   },
+   {
+    "q": "¿Qué escribes sobre su servidor de control?",
+    "o": [
+     "Que no tiene, porque en red solo hay una descarga",
+     "Que no se ha podido observar y hay que repetir el análisis",
+     "Que es 198.51.100.12, la primera IP que se resuelve",
+     "Que es 203.0.113.61, porque es la IP más sospechosa"
+    ],
+    "a": ["Que no se ha podido observar y hay que repetir el análisis"],
+    "h": "Piensa qué programa hablaría con ese servidor y si llegó a arrancar.",
+    "e": "Quien hablaría con el control es sdi.exe, que no arrancó. Se repite cerrando y abriendo sesión, y se anota la limitación."
+   },
+   {
+    "q": "Quieres una búsqueda en el SIEM que siga sirviendo cuando cambien de servidor y de archivo. ¿Cuál eliges?",
+    "o": [
+     "Equipos que hayan conectado con la IP 203.0.113.61",
+     "Archivos con el mismo SHA-256 que presupuesto_obra.js",
+     "Equipos donde wscript.exe lance PowerShell oculto",
+     "Consultas DNS a cualquier nombre de obras-lab.example"
+    ],
+    "a": ["Equipos donde wscript.exe lance PowerShell oculto"],
+    "h": "Tres opciones buscan algo que el atacante cambia en un día. La otra busca lo que hace.",
+    "e": "IP, dominio y hash caducan enseguida. El comportamiento dura mucho más. Las otras tres búsquedas también se hacen, pero para el caso de hoy."
+   }
+  ]
+ },
+ "puente": "Has leído un informe y sus huecos. Ahora abre tres informes públicos, saca sus indicadores a una tabla y envía una muestra inofensiva tuya."
+}

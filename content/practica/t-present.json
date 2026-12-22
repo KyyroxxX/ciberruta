@@ -1,0 +1,20 @@
+{
+ "hilo": "Contar tu proyecto en dos minutos con un problema, un solo caso, un número y algo que aprendiste.",
+ "mira": "De los cinco pasos del vídeo, ¿con cuál se abre una presentación y qué se consigue empezando así?",
+ "caso": {
+  "t": "La primera toma de Bruno",
+  "intro": "Bruno tiene mañana una entrevista para un SOC y te manda la transcripción de su primera grabación, con marcas de tiempo. Te pide que le digas qué corregir.",
+  "files": [
+   {"name": "toma-1.txt", "text": "[0:00] He usado VirtualBox, Windows Server, Sysmon, Splunk, Kali y Atomic Red Team.\n[0:20] Primero instalé VirtualBox, luego el servidor, luego lo promocioné a dominio,\n       luego puse Sysmon, luego el envío de logs, que me costó bastante.\n[0:55] También probé tareas programadas, cuentas nuevas, PowerShell y alguna cosa más.\n[1:20] Con Kerberoasting mi búsqueda no encontraba nada. Miré por qué y era que\n       el controlador de dominio no estaba auditando esos tickets.\n[1:40] Activé la auditoría, repetí la prueba y la regla saltó.\n[1:52] De diez técnicas que probé, ahora detecto seis con alerta.\n[2:00] Lo monté porque quería saber si un ataque a un dominio se vería en los logs.\n[2:10] Y nada, eso es todo, creo.\n[2:14] (fin)"},
+   {"name": "la-entrevista.txt", "text": "Duración pedida  : 2 minutos\nQuién escucha    : Carmen, de selección de personal. No tiene perfil técnico.\nEstructura       : problema, qué construí, un caso, resultado, aprendizaje"}
+  ],
+  "q": [
+   {"q": "¿Cuántas herramientas nombra Bruno en la primera frase?", "a": ["6", "seis"], "h": "Cuéntalas en la línea [0:00].", "e": "Seis nombres seguidos que nadie va a recordar. Con dos o tres, y cuando hagan falta, basta."},
+   {"q": "¿En qué marca de tiempo está la frase con la que debería empezar?", "a": ["2:00", "[2:00]", "02:00", "2.00"], "h": "Busca dónde explica para qué montó el laboratorio.", "e": "El problema va primero, en lenguaje llano. Bruno lo cuenta cuando ya se le ha acabado el tiempo."},
+   {"q": "Tiene que recortar. ¿Qué tramo quitarías casi entero?", "o": ["De 0:20 a 1:20", "De 1:20 a 1:40", "De 1:40 a 1:52", "De 1:52 a 2:10"], "a": ["De 0:20 a 1:20"], "h": "Un tramo es una lista de instalaciones y otra lista de pruebas sin contar ninguna.", "e": "Gasta un minuto en pasos que haría cualquiera. El fallo de la auditoría, el arreglo y el número son lo que hay que conservar."},
+   {"q": "¿Qué cierre pondrías en lugar de «Y nada, eso es todo, creo»?", "o": ["Todavía me queda mucho por aprender, la verdad", "También podría hablar de las otras nueve técnicas", "Aprendí a comprobar que el dato existe antes de escribir la regla", "Splunk es la mejor herramienta que hay para este tipo de proyectos"], "a": ["Aprendí a comprobar que el dato existe antes de escribir la regla"], "h": "El último bloque de la estructura es el aprendizaje. ¿Cuál sale de su propio caso?", "e": "Cierra con una idea que nace del caso que acaba de contar y demuestra método."},
+   {"q": "¿Cómo le explicas a Carmen qué es Kerberoasting?", "o": ["Pedir tickets TGS de cuentas con SPN y romperlos offline", "Es la técnica T1558.003 de la matriz ATT&CK", "Una serie de eventos 4769 con cifrado RC4 en muy poco tiempo", "Un ataque para robar contraseñas de cuentas de servicio"], "a": ["Un ataque para robar contraseñas de cuentas de servicio"], "h": "Vuelve a mirar quién escucha.", "e": "Las cuatro son ciertas, pero solo una se entiende sin formación técnica. Las otras sirven para un jefe de SOC."}
+  ]
+ },
+ "puente": "Ahora grábate tú y pásale la misma revisión a tu toma: herramientas nombradas, dónde está el problema y con qué cierras."
+}

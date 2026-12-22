@@ -1,0 +1,20 @@
+{
+ "hilo": "Recoger con PowerShell procesos, conexiones y persistencia de un equipo sospechoso y unirlos para encontrar lo anómalo.",
+ "mira": "¿Qué datos del equipo recoge el script del vídeo y cuáles se perderían si lo apagaras antes de ejecutarlo?",
+ "caso": {
+  "t": "Dos svchost y solo uno es bueno",
+  "intro": "Salta una alerta en WS01, el puesto de j.soler. Tu script de triage ya ha devuelto por la sesión remota los procesos, las conexiones y las tareas programadas. Te toca leerlos.",
+  "files": [
+   {"name": "procesos.csv", "text": "ProcessId,ParentProcessId,Name,CommandLine\n812,640,svchost.exe,C:\\Windows\\System32\\svchost.exe -k netsvcs\n1304,640,spoolsv.exe,C:\\Windows\\System32\\spoolsv.exe\n4120,3988,explorer.exe,C:\\Windows\\explorer.exe\n5012,4120,msedge.exe,C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe\n5880,4120,powershell.exe,powershell.exe -File C:\\Users\\j.soler\\Downloads\\factura.ps1\n6240,5880,svchost.exe,C:\\Users\\j.soler\\AppData\\Local\\Temp\\svchost.exe"},
+   {"name": "conexiones-y-tareas.txt", "text": "== conexiones.csv ==\nLocalPort,RemoteAddress,RemotePort,State,OwningProcess\n49810,10.0.0.10,445,Established,4\n49822,203.0.113.50,443,Established,6240\n49901,198.51.100.80,443,Established,5012\n\n== tareas.csv (fuera de \\Microsoft\\) ==\nTaskName,State,Accion\nCopia-Nocturna,Ready,robocopy C:\\Datos \\\\FS01\\copias /MIR\nActualizador,Ready,C:\\Users\\j.soler\\AppData\\Local\\Temp\\svchost.exe\nLimpieza-Logs,Ready,C:\\Scripts\\limpia.cmd"}
+  ],
+  "q": [
+   {"q": "¿Qué ProcessId tiene el svchost.exe falso?", "a": ["6240"], "h": "El nombre es igual en los dos. Mira la ruta.", "e": "El legítimo vive en System32. Uno que se ejecuta desde la carpeta temporal de un usuario solo ha copiado el nombre."},
+   {"q": "¿Qué programa lo lanzó? Escribe el nombre del ejecutable.", "a": ["powershell.exe", "powershell"], "h": "Busca su ParentProcessId en la primera columna.", "e": "El padre es el 5880: PowerShell ejecutando factura.ps1 desde Descargas. Ahí empieza la cadena."},
+   {"q": "Con el equipo delante, ¿qué comando lista las conexiones de ese proceso?", "o": ["Get-NetTCPConnection | Where-Object LocalPort -eq 6240", "Get-Process -Id 6240 | Select-Object CommandLine", "Get-NetTCPConnection | Where-Object OwningProcess -eq 6240", "Get-ScheduledTask | Where-Object State -eq 6240"], "a": ["Get-NetTCPConnection | Where-Object OwningProcess -eq 6240"], "h": "¿Qué columna de conexiones.csv se corresponde con ProcessId?", "e": "OwningProcess es el proceso dueño de la conexión. Aquí lleva a 203.0.113.50 por el puerto 443."},
+   {"q": "¿Qué tarea programada lo volvería a lanzar tras un reinicio?", "a": ["Actualizador"], "h": "Compara la columna Accion con la ruta del proceso falso.", "e": "Es la persistencia. El nombre suena inofensivo a propósito; lo que la delata es lo que ejecuta."},
+   {"q": "¿Qué haces a continuación, según el procedimiento?", "o": ["Reiniciar WS01 para cortar la conexión activa", "Aislarlo de la red sin apagarlo y capturar la memoria", "Borrar el ejecutable y la tarea antes de que se repita", "Entrar por escritorio remoto como administrador del dominio"], "a": ["Aislarlo de la red sin apagarlo y capturar la memoria"], "h": "Hay que cortar la comunicación sin destruir lo que desaparece al apagar.", "e": "Reiniciar o borrar elimina evidencias, y entrar por escritorio remoto dejaría credenciales privilegiadas en un equipo comprometido."}
+  ]
+ },
+ "puente": "Ahora planta tus tres señales en el laboratorio, lanza el script y localízalas uniendo los CSV igual que aquí."
+}

@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás leer el inventario de un dominio y señalar qué cuentas y recursos dejan demasiado a la vista.",
+ "mira": "¿Qué se puede averiguar de un dominio sin tener ninguna contraseña, y qué cambia al tener una cuenta normal?",
+ "caso": {
+  "t": "Lo que ve cualquiera en tu dominio",
+  "intro": "Eres del equipo de sistemas de Almadía Reformas. Has pedido una revisión del directorio hecha con una cuenta normal, sin privilegios, para saber qué vería un intruso. Te toca leer el resultado y decidir qué se corrige.",
+  "files": [
+   {"name": "usuarios.txt", "text": "samaccountname  grupos                 serviceprincipalname       preautenticación  description\nadministrador   Admins. del dominio    -                          sí                Cuenta integrada\nana.ruiz        Contabilidad           -                          sí                Ext. 204\nsvc_sql         Servicios              MSSQLSvc/sql01:1433        sí                Cuenta de servicio SQL\nleo.mas         Almacén                -                          no                Ext. 118\nbecaria01       Soporte                -                          sí                Clave inicial: Sintetica-Mayo26\nsvc_web         Servicios              HTTP/web01                 sí                Portal interno\nsvc_copias      Admins. del dominio    -                          sí                Copias nocturnas\nomar.gil        Ventas                 -                          sí                Ext. 131"},
+   {"name": "recursos-sin-credenciales.txt", "text": "Servidor FS01, conexión anónima\nRecurso     Permiso    Comentario\nADMIN$      -          Administración remota\nC$          -          Recurso predeterminado\nIPC$        lectura    IPC remota\nPublica     lectura    Manuales y plantillas\nNominas     -          Solo RR. HH."}
+  ],
+  "q": [
+   {"q": "¿Qué cuenta tiene una contraseña a la vista de cualquier usuario del dominio?", "a": ["becaria01"], "h": "Lee el campo que la gente usa como bloc de notas.", "e": "El campo description lo puede leer cualquier cuenta del dominio: no es sitio para una contraseña."},
+   {"q": "¿Cuántas cuentas son candidatas a Kerberoasting?", "a": ["2", "dos"], "h": "Cuenta las que tienen algo en serviceprincipalname.", "e": "svc_sql y svc_web tienen SPN: necesitan contraseñas largas y aleatorias, o ser gMSA."},
+   {"q": "¿Qué cuenta tiene desactivada la preautenticación de Kerberos?", "a": ["leo.mas", "leo mas"], "h": "Hay una columna solo para eso.", "e": "leo.mas no la requiere y eso la expone a AS-REP roasting; se corrige volviendo a activar la opción."},
+   {"q": "¿Qué carpeta compartida con archivos se puede leer sin ninguna credencial?", "a": ["Publica", "Pública"], "h": "Busca permiso de lectura y descarta IPC$, que no guarda archivos.", "e": "Aunque solo tenga manuales, el acceso anónimo sobra: se limita a usuarios del dominio y se revisa qué hay dentro."},
+   {"q": "¿Qué corriges hoy mismo?", "o": ["El acceso anónimo a Publica, porque no pide ninguna credencial", "La contraseña de becaria01: cambiarla y borrarla de la descripción", "Los nombres de svc_sql y svc_web, para que nadie sepa qué son", "La visibilidad del directorio, para que nadie pueda listar usuarios"], "a": ["La contraseña de becaria01: cambiarla y borrarla de la descripción"], "h": "¿Qué dato da acceso inmediato, sin romper ni adivinar nada?", "e": "Es una credencial lista para usar: se cambia, no solo se borra, porque ya puede haberla leído cualquiera."}
+  ]
+ },
+ "puente": "Ahora enumera tu laboratorio con y sin credenciales, y mira a la vez qué rastro deja en el controlador."
+}

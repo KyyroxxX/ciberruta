@@ -1,0 +1,5 @@
+{
+ "hilo": "Leerás las cabeceras de un correo y dirás si SPF, DKIM y DMARC respaldan de verdad a quien firma.",
+ "mira": "En el correo del vídeo, ¿dónde se lee el resultado de SPF, DKIM y DMARC, y qué dominio comprueba cada uno?",
+ "puente": "En el caso has leído las cabeceras de un correo dudoso. Ahora escribe tú las de tres: uno legítimo, uno suplantado y uno reenviado."
+}

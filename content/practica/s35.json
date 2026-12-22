@@ -1,0 +1,19 @@
+{
+ "hilo": "Sabrás recortar una política de IAM hasta dejar solo lo que la persona necesita, y comprobar que no puede más.",
+ "mira": "En una política de IAM, ¿qué dice cada pieza: Effect, Action y Resource? Las vas a leer una a una en el caso.",
+ "caso": {
+  "t": "Solo quería ver facturas",
+  "intro": "Trabajas en el equipo de sistemas de Almadía Reformas. Nora, de Contabilidad, ha pedido acceso a las facturas y un compañero ya le ha escrito la política. Te toca revisarla antes de darla por buena.",
+  "files": [
+   {"name": "politica-nora.txt", "text": "Petición de Nora: «Necesito ver la lista de facturas y descargarlas.\nNo tengo que subir, cambiar ni borrar nada, ni ver otros buckets.»\n\n{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    { \"Sid\": \"VerLista\", \"Effect\": \"Allow\", \"Action\": \"s3:ListBucket\",\n      \"Resource\": \"arn:aws:s3:::facturas-almadia\" },\n    { \"Sid\": \"LeerFacturas\", \"Effect\": \"Allow\", \"Action\": \"s3:GetObject\",\n      \"Resource\": \"arn:aws:s3:::facturas-almadia/*\" },\n    { \"Sid\": \"PorSiAcaso\", \"Effect\": \"Allow\", \"Action\": [\"s3:PutObject\", \"s3:DeleteObject\"],\n      \"Resource\": \"arn:aws:s3:::facturas-almadia/*\" },\n    { \"Sid\": \"VerTodo\", \"Effect\": \"Allow\", \"Action\": \"s3:GetObject\",\n      \"Resource\": \"*\" }\n  ]\n}"},
+   {"name": "pruebas-con-su-usuario.txt", "text": "N.  Acción probada                                 Resultado\n1   Listar facturas-almadia                        permitido\n2   Descargar facturas-almadia/2026/f-0412.pdf     permitido\n3   Subir prueba.txt a facturas-almadia            permitido\n4   Borrar prueba.txt de facturas-almadia          permitido\n5   Descargar nominas-almadia/2026/abril.pdf       permitido\n6   Crear un usuario de IAM                        AccessDenied"}
+  ],
+  "q": [
+   {"q": "¿Qué Sid permite a Nora cambiar o borrar facturas?", "a": ["PorSiAcaso", "por si acaso"], "h": "Mira las acciones: Get y List leen. ¿Cuáles escriben?", "e": "s3:PutObject y s3:DeleteObject son acciones de escritura, y Nora solo pidió ver y descargar."},
+   {"q": "¿Qué Sid le deja leer las nóminas?", "a": ["VerTodo", "ver todo"], "h": "La acción es de lectura y parece inocente. El problema está en el otro campo.", "e": "Con Resource en \"*\" la lectura vale para los objetos de cualquier bucket de la cuenta, incluido nominas-almadia."},
+   {"q": "¿Cuántas de las seis pruebas salen permitidas cuando deberían fallar?", "a": ["3", "tres"], "h": "Compara cada resultado con lo que pidió Nora, no con lo que dice la política.", "e": "Sobran la 3 (subir), la 4 (borrar) y la 5 (leer otro bucket); la 1 y la 2 son justo lo que pidió."},
+   {"q": "Tu compañero propone darle AdministratorAccess «y ya lo recortamos otro día». ¿Qué decides?", "o": ["Aceptarlo con fecha de fin, porque Nora es de confianza y corre prisa", "Quitar los dos Sid que sobran y repetir las seis pruebas con su usuario", "Dejar la política como está, porque crear usuarios ya le da AccessDenied", "Quitar solo el Sid de escritura, porque leer no puede causar daños"], "a": ["Quitar los dos Sid que sobran y repetir las seis pruebas con su usuario"], "h": "Privilegio mínimo es lo que pide la tarea. Y se demuestra probando.", "e": "Con VerLista y LeerFacturas ya puede trabajar; repetir las pruebas confirma que la 3, la 4 y la 5 pasan a denegarse."}
+  ]
+ },
+ "puente": "Ahora recorta tú una política demasiado amplia y prueba en el simulador qué deja pasar y qué no."
+}

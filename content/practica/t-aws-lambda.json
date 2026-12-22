@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás revisar una respuesta automática: qué la dispara, qué hace y qué la hace peligrosa en producción.",
+ "mira": "¿Cómo decide una regla de EventBridge si un evento llega a su destino? En el caso tendrás que hacer tú de regla.",
+ "caso": {
+  "t": "El robot que apagaba servidores",
+  "intro": "Un compañero ha preparado una función que responde sola a los hallazgos de GuardDuty y quiere activarla hoy en producción. Te pide que revises el patrón y el código. Tienes también los eventos de ayer.",
+  "files": [
+   {"name": "patron-y-eventos.txt", "text": "PATRÓN DE LA REGLA\n{ \"source\": [\"aws.guardduty\"],\n  \"detail-type\": [\"GuardDuty Finding\"],\n  \"detail\": { \"severity\": [{ \"numeric\": [\">=\", 7] }],\n              \"resource\": { \"resourceType\": [\"Instance\"] } } }\n\nEVENTOS DE AYER (todos aws.guardduty / GuardDuty Finding)\nev  detail.id  severity  resourceType  recurso      service.count\nE1  f-7a10     8         Instance      i-lote-03    1\nE2  f-7a22     5         Instance      i-web-01     4\nE3  f-7a31     8         AccessKey     rol-web      2\nE4  f-7a10     8         Instance      i-lote-03    9\nE5  f-7a40     2         Instance      i-bastion    60"},
+   {"name": "funcion.py", "text": " 1  import os, boto3\n 2  ec2 = boto3.client(\"ec2\")\n 3  SG = os.environ[\"SG_CUARENTENA\"]\n 4\n 5  def handler(event, context):\n 6      iid = event[\"detail\"][\"resource\"][\"instanceDetails\"][\"instanceId\"]\n 7      ec2.create_tags(Resources=[iid], Tags=[{\"Key\": \"ir-estado\", \"Value\": \"aislada\"}])\n 8      ec2.modify_instance_attribute(InstanceId=iid, Groups=[SG])\n 9      ec2.create_snapshot(VolumeId=buscar_volumen(iid))\n10      ec2.terminate_instances(InstanceIds=[iid])\n11      return {\"instancia\": iid}"}
+  ],
+  "q": [
+   {"q": "¿Cuántos de los cinco eventos disparan la función?", "a": ["2", "dos"], "h": "Tienen que cumplirse a la vez la severidad y el tipo de recurso.", "e": "Solo E1 y E4 tienen severidad 7 o más y son de tipo Instance."},
+   {"q": "¿Qué evento grave se queda fuera por el tipo de recurso? Escribe su código.", "a": ["E3"], "h": "Severidad 8, pero no llega a la función.", "e": "E3 es una credencial (AccessKey), no una instancia: necesita otra regla y otra respuesta."},
+   {"q": "¿Qué número de línea destruye pruebas?", "a": ["10", "línea 10", "linea 10"], "h": "Una de las llamadas no tiene vuelta atrás.", "e": "Terminar la instancia pierde la memoria y los discos efímeros, y el autoescalado levantaría otra igual de vulnerable."},
+   {"q": "E1 y E4 son el mismo hallazgo actualizado. ¿Qué le falta a la función?", "o": ["Comprobar si la instancia ya tiene la etiqueta ir-estado antes de actuar", "Esperar unos segundos entre una ejecución y la siguiente para que no coincidan", "Subir la severidad mínima del patrón de 7 a 8", "Leer el campo service.count y actuar solo si es mayor que 5"], "a": ["Comprobar si la instancia ya tiene la etiqueta ir-estado antes de actuar"], "h": "El mismo evento puede llegar varias veces. El resultado debe ser el mismo.", "e": "Tiene que ser idempotente: sin esa comprobación repite los snapshots y las demás acciones en cada actualización."},
+   {"q": "¿Qué le respondes a tu compañero?", "o": ["Activarla hoy: el patrón es correcto y el aislamiento también funciona bien", "Descartar la idea: una respuesta a incidentes nunca debe automatizarse", "Activarla hoy, pero ampliando el patrón a todas las severidades", "Quitar el borrado, añadir la comprobación y arrancar en modo simulación"], "a": ["Quitar el borrado, añadir la comprobación y arrancar en modo simulación"], "h": "Queremos contener rápido, poder deshacerlo y no tumbar nada por un falso positivo.", "e": "Así conservas las pruebas, evitas repeticiones y ves qué haría con eventos reales antes de darle permiso para tocar producción."}
+  ]
+ },
+ "puente": "Ahora prueba tu patrón con un evento que debe pasar y otro que no, y lanza la función en modo simulación."
+}

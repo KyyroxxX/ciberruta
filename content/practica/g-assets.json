@@ -1,0 +1,52 @@
+{
+ "hilo": "Revisar un inventario de activos (dueño, clasificación y dependencias) y encontrar lo que nadie había apuntado.",
+ "mira": "¿Qué es un activo de información y por qué no basta con apuntar los equipos? Busca en el vídeo qué datos se anotan de cada activo.",
+ "caso": {
+  "t": "El servidor que valía menos que sus datos",
+  "intro": "Trabajas en GRC en Conservas Marbela (180 personas). El inventario se hizo deprisa y dirección quiere usarlo para el análisis de riesgos. Te piden validarlo y cruzarlo con los gastos de tarjeta.",
+  "files": [
+   {
+    "name": "inventario.csv",
+    "text": "id,activo,tipo,dueño,custodio,clasif,C,I,D,datos_personales,depende_de\nA-01,Pedidos de clientes,información,Dir. Comercial,Sistemas,Confidencial,A,A,A,sí,A-05\nA-02,Nóminas,información,Dir. RR.HH.,Sistemas,Restringido,A,A,M,sí,A-06\nA-03,Fórmulas de producto,información,Dir. Producción,Sistemas,Restringido,A,A,M,no,A-06\nA-04,Web corporativa,aplicación,Dir. Marketing,Agencia externa,Público,B,M,B,no,-\nA-05,srv-bd01 (base de datos),servidor,Dir. Comercial,Sistemas,Confidencial,A,A,A,sí,-\nA-06,srv-fich01 (ficheros),servidor,TI,Sistemas,Interno,M,M,M,no,-\nA-07,Fichas de control de calidad,información,Dir. Calidad,Sistemas,Interno,B,A,M,no,A-06\nA-08,Catálogo de tarifas,información,Dir. Comercial,Sistemas,Público,B,M,B,no,A-05\n\nNiveles, de menor a mayor: Público < Interno < Confidencial < Restringido"
+   },
+   {
+    "name": "gastos-tarjeta-abril-2026.csv",
+    "text": "fecha,area,concepto,importe_eur,nota\n2026-04-02,Dirección,Billetes de tren,86.40,visita a cliente\n2026-04-09,Marketing,Suscripción anual encuestas.example,240.00,encuestas a clientes: nombre y correo\n2026-04-15,Producción,Guantes y gafas,132.10,almacén\n2026-04-22,RR.HH.,Inscripción a jornada,60.00,formación"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué activo no tiene como dueño un puesto de negocio? (id)",
+    "a": ["A-06", "A06", "A 06", "A-6"],
+    "h": "Recorre la columna dueño y busca un departamento genérico.",
+    "e": "TI custodia el servidor, pero no puede decidir cuánto valen las nóminas o las fórmulas que guarda."
+   },
+   {
+    "q": "¿Cuántos activos de información se apoyan en srv-fich01?",
+    "a": ["3", "tres"],
+    "h": "Busca su id en la columna depende_de.",
+    "e": "Son A-02, A-03 y A-07: nóminas, fórmulas y fichas de calidad."
+   },
+   {
+    "q": "¿Qué nivel de clasificación le corresponde a srv-fich01?",
+    "a": ["Restringido", "restringida", "nivel restringido"],
+    "h": "Un activo de soporte hereda el nivel más alto de lo que aloja.",
+    "e": "Aloja nóminas y fórmulas, que son Restringido. No puede valer menos que ellas."
+   },
+   {
+    "q": "En la fila de srv-fich01 hay un «no» que contradice lo que aloja. ¿En qué columna?",
+    "a": ["datos_personales", "datos personales", "la columna datos_personales"],
+    "h": "Piensa qué contiene una nómina.",
+    "e": "Guarda nóminas, así que contiene datos personales. Si no se corrige, tampoco cuadrará con el registro de actividades."
+   },
+   {
+    "q": "En los gastos aparece un servicio que no está en el inventario. ¿Qué haces?",
+    "o": ["Apuntarlo con Sistemas como dueño, porque es una aplicación en la nube", "Dejarlo fuera, porque cuesta poco y no está en nuestros servidores", "Cancelar la suscripción hoy mismo y avisar después a Marketing", "Registrarlo con Marketing como dueño y clasificar los datos que guarda"],
+    "a": ["Registrarlo con Marketing como dueño y clasificar los datos que guarda"],
+    "h": "Lee la nota del gasto: ¿qué datos hay dentro y quién los usa?",
+    "e": "Contiene nombre y correo de clientes. Primero tiene que existir en la lista, con dueño de negocio y nivel; después se decide si se mantiene."
+   }
+  ]
+ },
+ "puente": "Has corregido un inventario ajeno. Ahora crea el tuyo con quince activos y comprueba que ningún servidor valga menos que el dato que aloja."
+}

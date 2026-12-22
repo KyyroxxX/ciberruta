@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás leer una política de IAM y su política de confianza, y encontrar lo que no funciona y lo que permite escalar.",
+ "mira": "Si una política permite una acción y otra la deniega, ¿qué decide AWS? ¿Y si ninguna la menciona?",
+ "caso": {
+  "t": "El rol del proveedor de despliegues",
+  "intro": "Un proveedor externo, Cobalto CI, va a publicar la web de tu empresa asumiendo un rol en vuestra cuenta. Te pasan la política de permisos y la de confianza. Tienes que revisarlas antes de aprobarlas.",
+  "files": [
+   {"name": "permisos-rol-despliegue.json", "text": "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    { \"Sid\": \"SubirWeb\", \"Effect\": \"Allow\", \"Action\": \"s3:PutObject\",\n      \"Resource\": \"arn:aws:s3:::web-almadia/*\" },\n    { \"Sid\": \"ListarWeb\", \"Effect\": \"Allow\", \"Action\": \"s3:ListBucket\",\n      \"Resource\": \"arn:aws:s3:::web-almadia/*\" },\n    { \"Sid\": \"LimpiarTemporales\", \"Effect\": \"Allow\", \"Action\": \"s3:DeleteObject\",\n      \"Resource\": \"arn:aws:s3:::web-almadia/tmp/*\" },\n    { \"Sid\": \"SinBorrados\", \"Effect\": \"Deny\", \"Action\": \"s3:DeleteObject\",\n      \"Resource\": \"arn:aws:s3:::web-almadia/*\" },\n    { \"Sid\": \"Versiones\", \"Effect\": \"Allow\", \"Action\": \"iam:CreatePolicyVersion\",\n      \"Resource\": \"*\" }\n  ]\n}"},
+   {"name": "confianza-rol-despliegue.json", "text": "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    { \"Sid\": \"CobaltoCI\", \"Effect\": \"Allow\",\n      \"Principal\": { \"AWS\": \"arn:aws:iam::444455556666:root\" },\n      \"Action\": \"sts:AssumeRole\" }\n  ]\n}"}
+  ],
+  "q": [
+   {"q": "¿Qué Sid no servirá de nada porque el recurso está mal escrito?", "a": ["ListarWeb", "listar web"], "h": "Hay acciones que van sobre el bucket y otras sobre sus objetos. Fíjate en el final de cada ARN.", "e": "s3:ListBucket es una acción de bucket: el ARN debe ser arn:aws:s3:::web-almadia, sin /*."},
+   {"q": "El proveedor intenta borrar web-almadia/tmp/build.zip con este rol. ¿Qué pasa?", "o": ["Se borra, porque LimpiarTemporales es más concreto que SinBorrados", "Se borra, porque LimpiarTemporales aparece antes en la política", "Se deniega, porque SinBorrados es un Deny explícito que también cubre tmp/", "Se deniega, porque falta permiso para listar el bucket antes de borrar"], "a": ["Se deniega, porque SinBorrados es un Deny explícito que también cubre tmp/"], "h": "Ni el orden ni el detalle cuentan. ¿Qué gana siempre?", "e": "Un Deny explícito gana a cualquier Allow, sea cual sea su posición o lo concreto que sea el recurso."},
+   {"q": "¿Qué acción de la política permitiría llegar a administrador?", "a": ["iam:CreatePolicyVersion", "CreatePolicyVersion"], "h": "Las acciones de S3 mueven archivos. Busca la que cambia permisos.", "e": "Con iam:CreatePolicyVersion sobre \"*\" se puede reescribir una política gestionada que ya tenga el rol y darse cualquier permiso."},
+   {"q": "Cobalto CI trabaja para muchos clientes. ¿Qué clave de condición falta en la política de confianza?", "a": ["sts:ExternalId", "ExternalId"], "h": "Evita que otro cliente del mismo proveedor le haga actuar sobre tu cuenta.", "e": "Sin sts:ExternalId hay riesgo de confused deputy: el proveedor podría asumir tu rol por encargo de otro cliente."},
+   {"q": "El despliegue es esta tarde y te piden una respuesta. ¿Cuál das?", "o": ["Aprobar ahora y quitar Versiones la semana que viene, con un ticket abierto", "Aprobar si se quita Versiones y se exige ExternalId; el ARN mal puesto se corrige ya", "Rechazar el rol y crear para el proveedor un usuario con una clave permanente que solo él conozca", "Aprobar tal cual, porque SinBorrados ya impide que el proveedor haga daño"], "a": ["Aprobar si se quita Versiones y se exige ExternalId; el ARN mal puesto se corrige ya"], "h": "Separa lo que impide trabajar de lo que pone en riesgo toda la cuenta.", "e": "Los dos fallos graves se corrigen en minutos y no frenan el despliegue; una clave permanente sería peor que un rol."}
+  ]
+ },
+ "puente": "Ahora escribe tú la política mínima y el rol, y deja que el simulador te diga qué se permite y qué no."
+}

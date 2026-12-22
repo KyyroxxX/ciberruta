@@ -1,0 +1,63 @@
+{
+ "hilo": "Sabrás ajustar una regla ruidosa con números delante y escribir qué dejas de ver a cambio.",
+ "mira": "¿Qué es un falso positivo y qué opciones da el vídeo para gestionarlo sin apagar la regla?",
+ "caso": {
+  "t": "La regla que salta todos los días",
+  "intro": "La regla de fuerza bruta de tu SOC cansa al turno. Te piden proponer un ajuste. Tienes la regla y las doce alertas de la última semana, ya investigadas.",
+  "files": [
+   {
+    "name": "regla.txt",
+    "text": "Nombre:     Fuerza bruta de inicio de sesión\nCondición:  5 o más eventos 4625 de la misma cuenta y origen en 10 minutos\nSeveridad:  media\nExcepciones: ninguna"
+   },
+   {
+    "name": "alertas-semana.csv",
+    "text": "id,cuenta,origen,fallos_10min,luego_4624,veredicto\nR01,svc_inventario,SRV-INV-01,12,no,FP: contraseña vieja en una tarea\nR02,l.cano,PC-118,5,si,FP: olvidó la contraseña\nR03,svc_inventario,SRV-INV-01,12,no,FP: contraseña vieja en una tarea\nR04,svc_inventario,SRV-INV-01,12,no,FP: contraseña vieja en una tarea\nR05,r.mateo,PC-204,6,si,FP: olvidó la contraseña\nR06,svc_inventario,SRV-INV-01,12,no,FP: contraseña vieja en una tarea\nR07,svc_inventario,SRV-INV-01,12,no,FP: contraseña vieja en una tarea\nR08,d.pons,10.60.3.77,9,si,VP: cuenta comprometida\nR09,svc_inventario,SRV-INV-01,12,no,FP: contraseña vieja en una tarea\nR10,b.salas,PC-131,5,si,FP: olvidó la contraseña\nR11,svc_inventario,SRV-INV-01,12,no,FP: contraseña vieja en una tarea\nR12,j.arce,PC-090,5,no,FP: teclado bloqueado en mayúsculas"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué cuenta genera más ruido?",
+    "a": ["svc_inventario"],
+    "h": "Agrupa las alertas por cuenta y cuenta cuántas tiene cada una.",
+    "e": "Es una cuenta de servicio que repite siempre lo mismo: mismo origen, mismos 12 fallos y ningún acceso."
+   },
+   {
+    "q": "¿Cuántas de las doce alertas desaparecen si excluyes esa cuenta solo cuando viene de SRV-INV-01?",
+    "a": ["7", "siete"],
+    "h": "Cuenta las filas que cumplen las dos cosas: esa cuenta y ese origen.",
+    "e": "R01, R03, R04, R06, R07, R09 y R11: siete de doce, más de la mitad del ruido con una sola excepción."
+   },
+   {
+    "q": "Alguien propone subir el umbral de 5 a 10 fallos. ¿Qué alerta importante se perdería? (id)",
+    "a": ["R08"],
+    "h": "Busca el único verdadero positivo y mira cuántos fallos tuvo.",
+    "e": "R08 tuvo 9 fallos y era una cuenta comprometida. Además, las de svc_inventario, con 12, seguirían saltando: lo peor de los dos mundos."
+   },
+   {
+    "q": "¿Qué ajuste propones?",
+    "o": [
+     "Excluir todas las cuentas que empiecen por svc_, vengan de donde vengan",
+     "Excluir svc_inventario desde SRV-INV-01, con fecha de revisión",
+     "Desactivar la regla hasta que se arregle la contraseña de la tarea",
+     "Exigir que después de los fallos haya un 4624 para que salte la alerta"
+    ],
+    "a": ["Excluir svc_inventario desde SRV-INV-01, con fecha de revisión"],
+    "h": "Elige el que quita ruido conocido y toca lo menos posible.",
+    "e": "Es estrecho, está justificado y caduca. Exigir un 4624 deja sin ver los ataques en curso, y las otras dos opciones abren huecos enormes."
+   },
+   {
+    "q": "¿Qué riesgo escribes junto a ese ajuste?",
+    "o": [
+     "No veremos fuerza bruta contra ninguna cuenta de servicio",
+     "No veremos a los usuarios que olvidan su contraseña",
+     "No veremos ataques que lleguen desde IP desconocidas",
+     "No veremos ataques a esa cuenta hechos desde ese servidor"
+    ],
+    "a": ["No veremos ataques a esa cuenta hechos desde ese servidor"],
+    "h": "Lo que dejas de ver es justo lo que describe la excepción, ni más ni menos.",
+    "e": "Si alguien toma SRV-INV-01 y ataca esa cuenta, la regla callará. Por eso hay fecha de revisión y se pide arreglar la contraseña de la tarea."
+   }
+  ]
+ },
+ "puente": "Has elegido un ajuste y has escrito su riesgo. Ahora hazlo con otra alerta ruidosa que se te ocurra, usando la plantilla de detección."
+}

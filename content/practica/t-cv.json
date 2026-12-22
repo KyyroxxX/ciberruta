@@ -1,0 +1,20 @@
+{
+ "hilo": "Reescribir tu currículum y tu LinkedIn para una oferta de SOC con logros que puedas demostrar.",
+ "mira": "¿Qué busca el primer filtro de un proceso de selección en tu currículum antes de que lo lea alguien técnico?",
+ "caso": {
+  "t": "Diez líneas para revisar",
+  "intro": "Olga quiere su primer puesto en un SOC y te pasa su currículum, la oferta y unas notas con lo que hay de verdad detrás de cada línea. Le has prometido ser sincero.",
+  "files": [
+   {"name": "curriculum.txt", "text": "L1   Apasionada de la ciberseguridad\nL2   PROYECTOS\nL3   Monté un dominio Active Directory con Sysmon y Splunk y escribí 5 detecciones (enlace)\nL4   Conocimientos de phishing\nL5   EXPERIENCIA\nL6   2022-2026  Dependienta en tienda de electrónica\nL7   FORMACION\nL8   2022  Grado superior de Administración de Sistemas\nL9   2026  Security+ (certificada)\nL10  IDIOMAS   Inglés B1"},
+   {"name": "oferta-y-notas.txt", "text": "OFERTA · Analista SOC N1 · Sagitta Seguridad\nImprescindible: SIEM (Splunk), seguir procedimientos, turnos rotativos\nDeseable      : inglés B2, Python\n\nNOTAS DE OLGA (11 de mayo de 2026)\n- Security+: me examino el 20 de junio.\n- En la tienda trabajaba a turnos rotativos. Registraba cada reparación según el\n  procedimiento y pasaba al servicio técnico las que no podía resolver.\n- Phishing: leí dos artículos."}
+  ],
+  "q": [
+   {"q": "¿Qué línea afirma algo que todavía no es verdad? Escribe su código (L1 a L10).", "a": ["L9", "9", "L 9", "línea 9"], "h": "Cruza las fechas de sus notas con el apartado de formación.", "e": "Aún no se ha examinado. Lo correcto es «en curso, examen en junio de 2026». Una falsedad así se comprueba en un minuto."},
+   {"q": "¿Qué línea sigue ya la fórmula verbo, qué, con qué y prueba?", "a": ["L3", "3", "L 3", "línea 3"], "h": "Solo una empieza por un verbo en pasado y lleva un enlace.", "e": "Dice qué hizo, con qué herramientas, cuánto y dónde verlo. Es el modelo para las demás."},
+   {"q": "¿Cómo reescribes L6 sin inventar nada?", "o": ["Analista de incidencias de seguridad en comercio, en turnos 24x7", "Registré reparaciones según el procedimiento, a turnos, y escalé las complejas", "Cobro en caja, reposición, limpieza, escaparate, inventario y atención telefónica", "Persona dinámica, responsable y con don de gentes en un entorno exigente"], "a": ["Registré reparaciones según el procedimiento, a turnos, y escalé las complejas"], "h": "Traduce lo que hizo de verdad a las palabras de la oferta.", "e": "Turnos, procedimiento y escalado son justo lo que piden, y todo sale de sus notas. Lo de «analista de incidencias» se inventa un puesto."},
+   {"q": "¿Qué titular pondrías en L1?", "o": ["Futura analista con muchísima motivación", "Especialista sénior en Splunk y phishing", "Dependienta que busca un cambio de sector", "Analista SOC N1 · Splunk y Active Directory"], "a": ["Analista SOC N1 · Splunk y Active Directory"], "h": "El puesto al que aspira y dos tecnologías que pueda defender.", "e": "Coincide con la oferta y las dos las respalda L3. De phishing solo ha leído dos artículos."},
+   {"q": "No llega al B2 de inglés. ¿Qué le aconsejas?", "o": ["Que se presente y deje escrito su nivel real, B1", "Que espere a tener el B2 antes de presentarse", "Que se presente y ponga B2, porque casi llega", "Que se presente y borre la línea de idiomas"], "a": ["Que se presente y deje escrito su nivel real, B1"], "h": "¿En qué lista de la oferta está el inglés?", "e": "Es deseable, no imprescindible, y lo esencial lo cumple. Mentir u ocultarlo le costaría la confianza en la entrevista."}
+  ]
+ },
+ "puente": "Ahora pasa tus propias líneas por las mismas preguntas: si es verdad, si tiene prueba y si usa las palabras de la oferta."
+}

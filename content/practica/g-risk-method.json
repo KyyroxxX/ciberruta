@@ -1,0 +1,20 @@
+{
+ "hilo": "Hacer un análisis de riesgos de principio a fin: fijar el criterio, valorar, calcular y decidir qué se trata.",
+ "mira": "¿Qué metodologías cita el vídeo y qué pasos tienen en común? En el caso seguirás los de MAGERIT con números.",
+ "caso": {
+  "t": "La hoja que había que terminar",
+  "intro": "La Clínica Alborada, inventada, analiza sus riesgos con MAGERIT. Tu compañera ha dejado la hoja a medias y dirección la espera hoy. El criterio de aceptación ya está aprobado.",
+  "files": [
+   {"name": "criterios.txt", "text": "Aprobado por dirección el 2026-04-10, antes de puntuar\nImpacto = valor del activo (0-10) × degradación (%)\n\n                 Prob. BAJA   Prob. MEDIA   Prob. ALTA\nImpacto 0 - 2,9    BAJO         BAJO          MEDIO\nImpacto 3 - 5,9    BAJO         MEDIO         ALTO\nImpacto 6 - 10     MEDIO        ALTO          MUY ALTO\n\nSe acepta un riesgo residual BAJO o MEDIO. Por encima, se trata."},
+   {"name": "hoja-de-analisis.txt", "text": "ACTIVOS (valor)\nA-01 Historias clínicas   [D]=8  [I]=9  [C]=10\nA-02 Web informativa      [D]=2  [I]=4  [C]=1\n\nPOTENCIAL, sin salvaguardas\nFila  Activo  Amenaza                 Dim.  Degradación  Impacto  Probabilidad  Riesgo\nF1    A-01    Ransomware              [D]   100 %        8,0      ALTA          MUY ALTO\nF2    A-01    Fuga por cuenta robada  [C]    80 %        ?        MEDIA         ALTO\nF3    A-01    Error al teclear datos  [I]    50 %        4,5      MEDIA         MEDIO\nF4    A-02    Saturación de la web    [D]   100 %        2,0      ALTA          MEDIO\n\nSALVAGUARDAS YA IMPLANTADAS\nS1  Copia diaria fuera de línea, restauración probada    actúa en F1\nS2  Segundo factor para entrar en las historias          actúa en F2\nS3  Aviso si un dato se sale de lo normal                actúa en F3\n\nRESIDUAL, con salvaguardas\nFila  Degradación  Impacto  Probabilidad  Riesgo\nF1     40 %        ?        ALTA          ?\nF2     80 %        ?        BAJA          ?\nF3     20 %        1,8      MEDIA         ?\nF4    100 %        2,0      ALTA          ?"}
+  ],
+  "q": [
+   {"q": "¿Qué impacto potencial tiene F2? Escribe el número.", "a": ["8", "8,0", "8.0", "ocho"], "h": "Usa el valor de la dimensión afectada, no el más alto por costumbre: mira la columna Dim.", "e": "La fuga afecta a la confidencialidad, que vale 10. Y 10 × 80 % = 8."},
+   {"q": "¿Qué impacto residual tiene F1? Escribe el número con un decimal.", "a": ["3,2", "3.2"], "h": "El valor del activo no cambia. Lo que ha cambiado es la degradación.", "e": "8 × 40 % = 3,2. La copia no evita el ataque, pero limita el daño."},
+   {"q": "¿Qué salvaguarda baja la probabilidad en lugar de la degradación? (S1, S2 o S3)", "a": ["S2", "S-2", "S 2"], "h": "Compara las dos tablas fila a fila y mira qué columna se mueve.", "e": "En F2 la degradación sigue en el 80 % y la probabilidad pasa de MEDIA a BAJA: con segundo factor cuesta más entrar, pero si entran el daño es el mismo."},
+   {"q": "¿Qué fila sigue por encima de lo que dirección acepta? (F1, F2, F3 o F4)", "a": ["F1", "F-1", "F 1"], "h": "Calcula los impactos que faltan y cruza cada uno con su probabilidad en la tabla de criterios.", "e": "F1 da 3,2 con probabilidad ALTA: riesgo ALTO. F2 (8 y BAJA) y F4 (2 y ALTA) quedan en MEDIO, y F3 en BAJO."},
+   {"q": "Un responsable propone cerrar F1 hoy mismo. ¿Qué recomiendas?", "o": ["Subir el criterio y aceptar también los riesgos ALTOS, porque la copia ya funciona", "Tratarlo con una medida que baje la probabilidad y volver a calcularlo", "Aceptarlo, porque su impacto residual es menor que el de F2", "Bajar a 5 el valor del activo, para que el resultado entre en MEDIO"], "a": ["Tratarlo con una medida que baje la probabilidad y volver a calcularlo"], "h": "Mira qué pasaría en la tabla si 3,2 se cruzara con probabilidad MEDIA.", "e": "Con probabilidad MEDIA, un 3,2 da MEDIO y se podría aceptar. Cambiar el criterio o el valor a posteriori solo maquilla el resultado."}
+  ]
+ },
+ "puente": "Has terminado una hoja ajena: impacto, salvaguardas y decisión. Ahora monta la tuya con fórmulas para diez activos, con el criterio fijado antes de puntuar."
+}

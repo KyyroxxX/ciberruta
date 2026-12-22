@@ -1,0 +1,5 @@
+{
+ "hilo": "Sabrás distinguir en los eventos 4768 y 4769 una ráfaga de Kerberoasting del uso normal de Kerberos.",
+ "mira": "¿Qué evento deja cada ataque, AS-REP roasting y Kerberoasting, y qué tipo de cifrado te hará sospechar en el registro?",
+ "puente": "Ya has encontrado la ráfaga de otro. Ahora localiza en tu controlador de laboratorio el 4769 que provocas tú y comprueba la defensa."
+}

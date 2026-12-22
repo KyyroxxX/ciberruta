@@ -1,6 +1,6 @@
 {
  "hilo": "Sabrás moverte por la terminal de Linux, crear archivos y encadenar comandos sin borrar nada por error.",
- "mira": "¿Con qué comando sabes en qué carpeta estás y con cuál ves lo que hay dentro? Los necesitarás para seguir la sesión del caso.",
+ "mira": "¿Con qué comando sabes en qué carpeta estás y qué hace la barra | entre dos comandos? Usarás las dos cosas en el caso.",
  "caso": {
   "t": "¿Dónde están mis notas?",
   "intro": "Ana, tu compañera de prácticas, dice que Linux le ha borrado parte de sus notas. Te pasa lo que tecleó. Averigua qué pasó y cómo dejarlo bien.",

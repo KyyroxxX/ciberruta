@@ -1,0 +1,12 @@
+{
+ "lesson": "```flow\nAtacas tu web -> Queda en access.log -> Lo cargas en Splunk -> Buscas la IP -> Guardas la consulta\n```\n\n| Pregunta | Dónde mirar |\n|---|---|\n| ¿Quién destaca? | Peticiones por IP: `stats count by clientip` |\n| ¿Explora a ciegas? | Muchos `status=404` y rutas distintas |\n| ¿Con qué herramienta? | `useragent` |\n| ¿Consiguió algo? | `status=200` con muchos `bytes` |\n| ¿Ejecutó algo en el servidor? | Sysmon 1 cuyo padre es el servidor web |\n\n- El log web cuenta lo que se **pidió**; Sysmon, lo que se **ejecutó** en un servidor Windows.\n\n```bash\n# Solo contra TU servidor de laboratorio (red interna)\nfor i in $(seq 1 50); do\n  curl -s -o /dev/null \"http://10.20.0.30/prueba$i\"\ndone\n# En Apache de Debian o Ubuntu queda en /var/log/apache2/access.log\n\n# En Splunk, tras subirlo como access_combined:\nindex=lab sourcetype=access_combined\n| stats count dc(uri) as rutas count(eval(status=404)) as no_existe by clientip\n| sort - count\n```\n\n> [!warning] Error típico: parar al encontrar la IP. Muchos 404 prueban que alguien buscó; falta mirar sus respuestas 200 para saber si se llevó algo.",
+ "deep": [
+  "Apunta la hora exacta de inicio y fin de tu ataque antes de buscar. Así compruebas si la consulta lo encuentra entero y no solo una parte.",
+  "Detrás de un proxy o un balanceador, clientip será el suyo para todas las visitas. La IP real suele ir en X-Forwarded-For, que hay que registrar aparte y que el cliente puede falsear.",
+  "Los 200 pequeños e iguales pueden ser páginas de error que responden 200. Compara el tamaño con el de una página normal antes de anunciar una descarga.",
+  "Un servidor web que lanza cmd.exe, PowerShell o una shell de Linux es una de las señales más claras de webshell o de ejecución remota.",
+  "El cuerpo de un POST no aparece en el log de acceso estándar. Para ver qué se envió necesitas un WAF, captura de red o registro de la aplicación.",
+  "La técnica que mejor describe pedir rutas de un diccionario es T1595.003, Wordlist Scanning, dentro de reconocimiento."
+ ],
+ "nota": ""
+}

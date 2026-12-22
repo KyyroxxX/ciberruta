@@ -1,0 +1,42 @@
+{
+ "hilo": "Filtrarás una captura de Wireshark por protocolo y por IP para encontrar por qué una web no abre.",
+ "mira": "¿Qué escribes en la barra de filtros para ver solo DNS, y cómo distingues en la lista una consulta de su respuesta?",
+ "caso": {
+  "t": "Una web abre y la otra no",
+  "intro": "Trabajas en el soporte de Brisa, una empresa inventada. Un compañero (10.20.4.31) abre tienda.alba.example, pero pedidos.alba.example no le carga. Has capturado su tráfico y esta es la lista de paquetes de Wireshark.",
+  "files": [
+   {
+    "name": "captura.txt",
+    "text": "No.  Time      Source         Destination    Protocol  Info\n1    0.000000  10.20.4.31     10.20.0.2      DNS       Standard query 0x1a2b A intranet.brisa.example\n2    0.000812  10.20.0.2      10.20.4.31     DNS       Standard query response 0x1a2b A intranet.brisa.example A 10.20.0.40\n3    0.001420  10.20.4.31     10.20.0.40     TCP       50110 > 80 [SYN]\n4    0.001901  10.20.0.40     10.20.4.31     TCP       80 > 50110 [SYN, ACK]\n5    0.001950  10.20.4.31     10.20.0.40     TCP       50110 > 80 [ACK]\n6    0.002310  10.20.4.31     10.20.0.40     HTTP      GET /inicio HTTP/1.1\n7    0.010022  10.20.0.40     10.20.4.31     HTTP      HTTP/1.1 200 OK (text/html)\n8    2.100000  10.20.4.31     10.20.0.1      ICMP      Echo (ping) request\n9    2.100611  10.20.0.1      10.20.4.31     ICMP      Echo (ping) reply\n10   5.300010  10.20.4.31     10.20.0.2      DNS       Standard query 0x3c4d A pedidos.alba.example\n11   5.341207  10.20.0.2      10.20.4.31     DNS       Standard query response 0x3c4d No such name A pedidos.alba.example\n12   6.350118  10.20.4.31     10.20.0.2      DNS       Standard query 0x5e6f A pedidos.alba.example\n13   6.388450  10.20.0.2      10.20.4.31     DNS       Standard query response 0x5e6f No such name A pedidos.alba.example\n14   9.020033  10.20.4.31     10.20.0.2      DNS       Standard query 0x7a80 A tienda.alba.example\n15   9.058114  10.20.0.2      10.20.4.31     DNS       Standard query response 0x7a80 A tienda.alba.example A 203.0.113.70\n16   9.058900  10.20.4.31     203.0.113.70   TCP       50118 > 80 [SYN]\n17   9.090412  203.0.113.70   10.20.4.31     TCP       80 > 50118 [SYN, ACK]\n18   9.090466  10.20.4.31     203.0.113.70   TCP       50118 > 80 [ACK]\n19   9.090901  10.20.4.31     203.0.113.70   HTTP      GET /catalogo HTTP/1.1\n20   9.140077  203.0.113.70   10.20.4.31     HTTP      HTTP/1.1 200 OK (text/html)"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué filtro de una sola palabra deja ver solo las consultas de nombres y sus respuestas?",
+    "a": ["dns"],
+    "h": "Es el nombre del protocolo que sale en la columna Protocol, en minúsculas.",
+    "e": "Escribir el nombre de un protocolo deja solo sus paquetes."
+   },
+   {
+    "q": "¿Qué número de paquete contiene la IP de tienda.alba.example?",
+    "a": ["15", "paquete 15", "el 15"],
+    "h": "Busca la respuesta que tiene el mismo identificador que la consulta 0x7a80.",
+    "e": "La respuesta 0x7a80 trae la IP 203.0.113.70. El identificador empareja consulta y respuesta."
+   },
+   {
+    "q": "Escribe el filtro que deja solo los paquetes que van a 203.0.113.70 o vienen de ella.",
+    "a": ["ip.addr==203.0.113.70", "ip.addr == 203.0.113.70", "ip.addr eq 203.0.113.70"],
+    "h": "El campo que mira origen y destino a la vez empieza por ip.",
+    "e": "ip.addr compara con el origen y con el destino, así que ves la conversación entera."
+   },
+   {
+    "q": "¿Por qué no carga pedidos.alba.example?",
+    "o": ["El servidor DNS responde que ese nombre no existe", "El servidor web rechaza la conexión TCP al puerto 80", "El servidor DNS no contesta a ninguna de las consultas", "El servidor web responde con un error HTTP al navegador"],
+    "a": ["El servidor DNS responde que ese nombre no existe"],
+    "h": "Mira los paquetes 11 y 13. ¿Hay algún SYN después de ellos hacia esa web?",
+    "e": "«No such name» es una respuesta: el nombre no existe. Sin IP, el equipo ni siquiera intenta conectarse."
+   }
+  ]
+ },
+ "puente": "Ahora captura tu propio tráfico, usa esos mismos filtros y localiza la consulta DNS de una web que hayas visitado."
+}

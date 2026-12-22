@@ -1,0 +1,49 @@
+{
+ "hilo": "Encontrarás en el log de la VPN una sesión que no es de quien dice ser y sabrás qué hacer con ella.",
+ "mira": "¿Qué datos de una conexión (IP de origen, hora, destino) puede ver quien gestiona el servidor de la VPN?",
+ "caso": {
+  "t": "Una noche en la VPN",
+  "intro": "Entras de mañana en el SOC de Trébol, una empresa inventada. Te piden revisar los accesos por VPN de la noche. Todos los empleados tienen segundo factor (MFA); las cuentas de proveedores están «pendientes de activarlo».",
+  "files": [
+   {
+    "name": "vpn.log",
+    "text": "2026-05-12T17:40:12Z auth user=lcano src=198.51.100.34 result=success mfa=push_ok host=PT-LCANO assigned=10.200.5.17\n2026-05-12T19:02:55Z logout user=lcano assigned=10.200.5.17 duration=01:22:43\n2026-05-12T19:30:08Z auth user=mrivas src=198.51.100.61 result=fail reason=bad_password host=PT-MRIVAS\n2026-05-12T19:30:31Z auth user=mrivas src=198.51.100.61 result=success mfa=push_ok host=PT-MRIVAS assigned=10.200.5.17\n2026-05-12T21:15:44Z logout user=mrivas assigned=10.200.5.17 duration=01:45:13\n2026-05-13T02:10:03Z auth user=lcano src=203.0.113.140 result=fail reason=bad_password host=WIN-8F2K\n2026-05-13T02:14:09Z auth user=mrivas src=203.0.113.140 result=fail reason=bad_password host=WIN-8F2K\n2026-05-13T02:18:20Z auth user=bsoler src=203.0.113.140 result=fail reason=bad_password host=WIN-8F2K\n2026-05-13T02:22:31Z auth user=jpena src=203.0.113.140 result=fail reason=bad_password host=WIN-8F2K\n2026-05-13T02:26:37Z auth user=prov.clima src=203.0.113.140 result=success mfa=none host=WIN-8F2K assigned=10.200.5.63\n2026-05-13T02:30:42Z auth user=raquel.gil src=203.0.113.140 result=fail reason=bad_password host=WIN-8F2K\n2026-05-13T05:48:10Z logout user=prov.clima assigned=10.200.5.63 duration=03:21:33\n2026-05-13T06:55:19Z auth user=jpena src=198.51.100.90 result=success mfa=push_ok host=PT-JPENA assigned=10.200.5.63"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué IP pública prueba con varios usuarios?",
+    "a": ["203.0.113.140"],
+    "h": "Agrupa las líneas por src y mira cuántos usuarios distintos tiene cada una.",
+    "e": "Seis usuarios desde la misma IP y el mismo equipo, un intento cada cuatro minutos: es password spraying lento."
+   },
+   {
+    "q": "¿Con qué cuenta consiguió entrar?",
+    "a": ["prov.clima", "prov clima"],
+    "h": "Busca el success de esa IP.",
+    "e": "Es una cuenta de proveedor sin segundo factor: mfa=none. Con la contraseña bastó."
+   },
+   {
+    "q": "¿Qué IP interna tienes que buscar en los demás logs para saber qué hizo?",
+    "a": ["10.200.5.63"],
+    "h": "Es la que le asignó la VPN al entrar.",
+    "e": "Dentro de la red, el intruso aparece con esa IP. Es el hilo del que tirar en cortafuegos, proxy y servidores."
+   },
+   {
+    "q": "¿Qué franja horaria (UTC) debes revisar para esa IP interna?",
+    "o": ["De 02:10 a 02:30, mientras duraron los intentos", "Desde las 05:48, cuando se cerró su sesión", "Todo el día 13, porque la IP es siempre suya", "De 02:26 a 05:48, mientras la tuvo asignada"],
+    "a": ["De 02:26 a 05:48, mientras la tuvo asignada"],
+    "h": "Mira quién tiene esa misma IP a las 06:55.",
+    "e": "Las IP de la VPN se reutilizan: a las 06:55 ya es de jpena. Sin acotar la hora, le culparías a él."
+   },
+   {
+    "q": "La sesión ya está cerrada. ¿Qué haces?",
+    "o": ["Cerrar el caso, porque el intruso se desconectó él solo a las 05:48", "Desactivar prov.clima y revisar qué hizo en esa sesión", "Cambiar solo la contraseña de los usuarios que tuvieron un fallo", "Bloquear a jpena, porque tiene la misma IP interna que el intruso"],
+    "a": ["Desactivar prov.clima y revisar qué hizo en esa sesión"],
+    "h": "La contraseña robada sigue valiendo y estuvo dentro más de tres horas.",
+    "e": "Primero cierras la puerta y luego mides el daño. Después toca exigir MFA también a los proveedores."
+   }
+  ]
+ },
+ "puente": "Ahora crea un log de VPN con tres anomalías escondidas y escribe las búsquedas que las encuentran."
+}

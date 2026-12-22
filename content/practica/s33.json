@@ -1,0 +1,20 @@
+{
+ "hilo": "Ajustar tu currículum a una oferta sin mentir y resolver en voz alta el escenario de las 3 de la mañana.",
+ "mira": "¿Qué valora quien te hace la prueba técnica cuando no sabes la respuesta exacta?",
+ "caso": {
+  "t": "Oferta, currículum y simulacro",
+  "intro": "Tu amiga Irene se presenta a una plaza de SOC N1. Te enseña la oferta, un trozo de su currículum y la transcripción del simulacro que grabó ayer, y te pide una revisión sincera.",
+  "files": [
+   {"name": "oferta-y-cv.txt", "text": "OFERTA   Analista SOC N1 · Norvia Servicios\n         Triage de alertas en SIEM (Splunk), análisis de phishing, documentación de tickets\n\nCURRICULUM DE IRENE\n  Titular       Técnica informática en busca de nuevos retos\n  Proyecto      Laboratorio con Splunk y 5 detecciones documentadas (enlace)\n  Prácticas     Analicé 20 correos de phishing de ejemplo y escribí un ticket de cada uno\n  Herramientas  Splunk, QRadar\n\nNOTAS DE IRENE\n  QRadar: vi un vídeo, no lo he abierto nunca."},
+   {"name": "simulacro.txt", "text": "1  Entrevistador: Alguien entra en la cuenta del director a las 3 de la mañana\n                  desde otro país. ¿Qué haces?\n2  Irene:         Le cambio la contraseña inmediatamente.\n3  Entrevistador: ¿Y si está de viaje?\n4  Irene:         Pues le escribo un correo para preguntárselo.\n5  Entrevistador: ¿Qué datos mirarías?\n6  Irene:         Sus países e IP habituales, si se aprobó el segundo factor\n                  y qué hizo la sesión después de entrar.\n7  Entrevistador: ¿Cuándo escalas?\n8  Irene:         Si el origen es nuevo y la sesión hace algo raro, escalo con la cronología."}
+  ],
+  "q": [
+   {"q": "¿Qué herramienta debe quitar Irene del currículum?", "a": ["QRadar", "Q Radar"], "h": "Lee sus notas: ¿de qué no podría hablar ni dos minutos?", "e": "Todo lo que aparece en el currículum es una invitación a que te pregunten. Un vídeo no es experiencia."},
+   {"q": "¿Qué titular encaja mejor con esta oferta y es verdad?", "o": ["Experta en ciberseguridad y respuesta a incidentes", "Apasionada de la tecnología con muchas ganas de aprender", "Técnica informática polivalente y proactiva", "Analista SOC N1 · Splunk y análisis de phishing"], "a": ["Analista SOC N1 · Splunk y análisis de phishing"], "h": "El título exacto del puesto más lo que puede demostrar con enlaces.", "e": "Usa las palabras de la oferta y las dos cosas tienen prueba en su currículum. «Experta» no lo podría defender."},
+   {"q": "¿En qué número de intervención propone una acción antes de preguntar nada?", "a": ["2", "dos", "la 2"], "h": "Compara sus cuatro respuestas: una salta directa al final.", "e": "En la 2 decide sin contexto. Los datos que cita en la 6 son justo los que debía mirar antes."},
+   {"q": "¿Qué problema tiene la respuesta de la intervención 4?", "o": ["Que al director no se le debe molestar fuera de su horario de trabajo", "Que quien haya entrado puede leer y contestar ese correo", "Que un correo tarda demasiado en llegar a otro país", "Que solo un analista de N2 puede hablar con el usuario"], "a": ["Que quien haya entrado puede leer y contestar ese correo"], "h": "¿Qué cuenta está en duda?", "e": "Se confirma por otro canal, como una llamada a un número que ya conozcas."},
+   {"q": "¿Qué respuesta pondrías en la intervención 2?", "o": ["Comparo con sus accesos habituales, miro qué hizo la sesión y le llamo", "Bloqueo en el cortafuegos todas las conexiones que lleguen desde ese país", "Espero a las 9 para hablarlo con él sin despertarle", "Escalo a N2 en ese momento y paso a la siguiente alerta"], "a": ["Comparo con sus accesos habituales, miro qué hizo la sesión y le llamo"], "h": "Primero contexto y datos; la decisión sale de ahí.", "e": "Reúne lo necesario para decidir en minutos. Bloquear un país es desproporcionado, esperar da ventaja al intruso y escalar sin datos traslada el problema."}
+  ]
+ },
+ "puente": "Ahora haz lo mismo contigo: ajusta tu titular a una oferta real y practica este escenario en el Coach empezando por preguntar."
+}

@@ -1,0 +1,12 @@
+{
+ "lesson": "```flow\nTécnica -> Hipótesis -> Datos y cobertura -> Búsqueda -> Descartar lo normal -> Conclusión -> Detección\n```\n\n| Parte | Cómo se escribe |\n|---|---|\n| Hipótesis | «Si alguien hiciera X, vería Y en la fuente Z» |\n| Lo normal | Quién lo hace, desde dónde y a qué horas |\n| Cobertura | Qué equipos envían ese dato y cuáles no |\n| Resultado | Qué se sale de lo normal y por qué |\n| Conclusión | Qué afirmas, sobre cuántos equipos y qué falta |\n\n- No encontrar nada también es un resultado, limitado a lo que has podido mirar.\n- Para confirmar una rareza, mira qué se hizo **después**: procesos, conexiones, archivos.\n\n```text\nTécnica:    T1053.005 Scheduled Task\nHipótesis:  si alguien usara tareas para quedarse, vería un 4698\n            creado por una cuenta que no es de sistemas\nBúsqueda:   index=lab EventCode=4698 | stats count by host, user\nCobertura:  12 de 15 equipos tienen la auditoría activada\nResultado:  9 tareas, todas de la cuenta de despliegue\nConclusión: sin anomalías en 12 equipos; 3 sin comprobar\nDetección:  avisar de un 4698 de cualquier otra cuenta\n```\n\n> [!warning] Error típico: concluir «no hay intrusos». Di qué técnica buscaste, en qué periodo y en cuántos equipos; lo demás sigue sin comprobarse.",
+ "deep": [
+  "Una buena hipótesis se puede desmentir. «Puede haber malware» no dice qué buscar; «un puesto entra por RDP en varios servidores» sí.",
+  "La técnica del apilado consiste en contar y mirar la cola: lo que aparece en uno o dos equipos de cientos merece atención antes que lo más frecuente.",
+  "Fija un tiempo máximo antes de empezar. Sin límite, el hunting se convierte en perseguir curiosidades.",
+  "Si encuentras algo real, para de cazar y abre un incidente. Seguir buscando por tu cuenta puede alertar al atacante o alterar pruebas.",
+  "El valor que queda es la detección y los huecos de visibilidad encontrados. Una caza que descubre equipos sin logs ya ha servido.",
+  "Retira lo normal con criterio y anótalo: un atacante que use la cuenta de un administrador se esconde justo en lo que has descartado."
+ ],
+ "nota": ""
+}
