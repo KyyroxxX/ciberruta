@@ -11,7 +11,7 @@
   "`tstats` también sirve fuera de los modelos: `TERM()` y `PREFIX()` permiten contar por tokens indexados del evento crudo. Es una optimización avanzada que depende de cómo estén delimitados los datos.",
   "Para encadenar con `timechart` o `chart` se usa `prestats=t`, que entrega resultados parciales en el formato que esos comandos esperan; sin él, hay que agrupar por `_time` y pivotar después.",
   "Una cardinalidad muy alta en la cláusula `BY` (por ejemplo, URL completas o líneas de comando) anula buena parte de la ventaja: el resumen sigue siendo enorme. Agrupa por campos de pocas variantes y baja al detalle después.",
-  "`| datamodel` y `| from datamodel:...` devuelven eventos, no estadísticas, y no aprovechan la aceleración como `tstats`. Sirven para explorar qué hay en el modelo, no para detecciones programadas."
+  "`| datamodel` y `| from datamodel:...` devuelven eventos, no estadísticas: aunque el modelo esté acelerado, son la opción lenta frente a `tstats`. Sirven para explorar qué hay en el modelo, no para detecciones programadas."
  ],
  "res": ["splunk-courses", "splunk-dl"],
  "predict": "Una búsqueda cruda tarda 90 segundos en contar eventos por sourcetype de los últimos 7 días. ¿Cuánto crees que tardará `| tstats count WHERE index=* BY sourcetype`? ¿Por qué `tstats` puede responder sin leer los eventos?",

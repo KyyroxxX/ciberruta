@@ -30,7 +30,7 @@
   "Tu corrección resiste la entrada que antes ejecutaba y tu CSP bloquea scripts inline.",
   "Sabes explicar qué cambia para el atacante cuando la cookie tiene HttpOnly."
  ],
- "explain": "Explica la diferencia entre XSS reflejado, almacenado y DOM en función de dónde vive el dato y a quién afecta, y por qué la corcción correcta depende del contexto de salida y no de una lista de etiquetas prohibidas.",
+ "explain": "Explica la diferencia entre XSS reflejado, almacenado y DOM en función de dónde vive el dato y a quién afecta, y por qué la corrección correcta depende del contexto de salida y no de una lista de etiquetas prohibidas.",
  "cards": [
   ["¿Qué distingue al XSS almacenado del reflejado?", "El almacenado se guarda en el servidor y afecta a todos los visitantes; el reflejado requiere engañar a la víctima con un enlace."],
   ["¿Qué caracteriza al DOM XSS?", "El fallo está en el JavaScript del cliente, que lleva datos de una fuente como la URL a un sumidero como innerHTML."],

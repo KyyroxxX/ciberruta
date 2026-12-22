@@ -11,7 +11,7 @@
   "Cuidado con el sesgo retrospectivo: frases como \"debería haberse visto\" juzgan con información que entonces no existía. Sustitúyelas por qué señal había, dónde estaba y por qué no llegó a quien podía actuar.",
   "\"Dónde tuvimos suerte\" es la sección más valiosa y la que más se omite: la detección que saltó de casualidad o el técnico que justo estaba de guardia. Cada golpe de suerte es un control que falta.",
   "Para un SOC, el resultado principal es el análisis de huecos de detección: para cada paso del atacante (por técnica de ATT&CK), si había telemetría, si había regla y si alguien la vio. De ahí salen las nuevas detecciones.",
-  "Las guías de respuesta a incidentes, como la del NIST, incluyen la actividad posterior al incidente como fase propia. Un post-mortem cuyas acciones no se revisan a las pocas semanas es papel; el seguimiento es parte del proceso."
+  "La guía clásica del NIST (SP 800-61 rev. 2) tenía la actividad posterior al incidente como fase propia; la rev. 3, que la sustituyó en 2025, reparte las lecciones aprendidas como mejora continua. Un post-mortem cuyas acciones no se revisan a las pocas semanas es papel; el seguimiento es parte del proceso."
  ],
  "res": ["mitre", "nist-csf"],
  "predict": "En un incidente, un empleado abrió un adjunto malicioso. ¿Cuál dirías que es la causa raíz? Escríbela ahora y revísala al terminar la sesión.",

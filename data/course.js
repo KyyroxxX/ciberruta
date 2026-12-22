@@ -1,7 +1,9 @@
 /* Curso: de cero a analista SOC (N1) y rumbo a N2 + base de AWS Security.
    Cada paso sigue el mismo ciclo: calentar → aprender → predecir → hacer → explicar → guardar.
    La práctica se hace en recursos reales (enlazados); la app te guía, comprueba y fija. */
+import { BASICS } from './basics.js';
 export const MODULES = [
+  { id: 'm0', t: 'Informática desde cero', icon: '🧱', desc: 'Para quien no ha abierto nunca una terminal.' },
   { id: 'm1', t: 'Fundamentos del SOC', icon: '🧭', desc: 'Qué hace un SOC y cómo piensa un atacante.' },
   { id: 'm2', t: 'Logs de Windows y Sysmon', icon: '🪟', desc: 'Dónde queda el rastro de un ataque.' },
   { id: 'm3', t: 'Redes mínimas', icon: '🌐', desc: 'Lo justo para leer tráfico y logs.' },
@@ -22,6 +24,7 @@ const S = (id, mod, t, min, kind, why, res, doIt, check, predict, explain, cards
   ({ id, mod, t, min, kind, why, res, do: doIt, check, predict, explain, cards, ...extra });
 
 export const STEPS = [
+...BASICS,
 /* ---------- M1 ---------- */
 S('s01', 'm1', 'Qué hace un SOC y qué hace cada nivel', 30, 'aprender',
   'Sin este mapa mental todo lo demás son piezas sueltas. Vas a poder explicar quién hace qué y cuándo se escala.',

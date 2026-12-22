@@ -10,7 +10,11 @@ import { LEAP, ADVANCED } from '../../data/career.js';
 import { certPlan, resourceRow } from '../guide.js';
 import * as pl from '../placement.js';
 import * as hrs from '../hours.js';
-import { INVESTIGABLE, kindsOf, build, newSeed } from '../cases.js';
+import { kindsOf, build, newSeed } from '../cases.js';
+import { INVESTIGABLE } from '../open.js';
+import { labsOf } from '../labs.js';
+import { labDone } from './labs.js';
+import * as exam from '../exam.js';
 import { ask } from '../quiz.js';
 import { caseWidget } from '../caseui.js';
 import { levelOf, record } from '../casesrs.js';
@@ -53,7 +57,9 @@ export function render(root) {
 
   <div class="mod-h"><h2>Evidencia que puedes enseñar</h2></div>
   <div class="list">
-    ${caps.map(x => `<a class="item" href="#/investigacion/${x.m}"><span class="dot ${capDone(x.m) ? 'done' : ''}">${capDone(x.m) ? icon('check', 12) : ''}</span><span class="t"><b>Investigación completa: ${esc(x.t)}</b><span>Un incidente de principio a fin con informe. Se guarda como nota de portfolio.</span></span></a>`).join('')}
+    ${caps.map(x => `<a class="item" href="#/investigacion/${x.m}"><span class="dot ${capDone(x.m) ? 'done' : ''}">${capDone(x.m) ? icon('check', 12) : ''}</span><span class="t"><b>Investigación completa: ${esc(x.t)}</b><span>Un caso de principio a fin con informe. Se guarda como nota de portfolio.</span></span></a>`).join('')}
+    ${(() => { const l = need.flatMap(x => labsOf(x.m)), d = l.filter(x => labDone(x.id)).length; return l.length ? `<a class="item" href="#/labs"><span class="dot ${d === l.length ? 'done' : ''}">${d === l.length ? icon('check', 12) : ''}</span><span class="t"><b>Laboratorios comprobados</b><span>${d} de ${l.length} hechos en tu propio equipo.</span></span></a>` : ''; })()}
+    <a class="item" href="#/examen"><span class="dot ${exam.passed(goal) ? 'done' : ''}">${exam.passed(goal) ? icon('check', 12) : ''}</span><span class="t"><b>Examen final de la ruta</b><span>${exam.passed(goal) ? 'Superado.' : 'La prueba de que puedes sin ayuda.'}</span></span></a>
     <a class="item" href="#/portfolio"><span class="dot ${(store.get().notes || []).some(n => n.portfolio) ? 'done' : ''}">${(store.get().notes || []).some(n => n.portfolio) ? icon('check', 12) : ''}</span><span class="t"><b>Portfolio con write-ups</b><span>${(store.get().notes || []).filter(n => n.portfolio).length} notas públicas. Sin datos de ninguna empresa.</span></span></a>
     ${nextC ? `<a class="item" href="#/certs"><span class="dot"></span><span class="t"><b>Certificación: ${esc(nextC.name)}</b><span>${esc(nextC.ready ? 'Ya puedes prepararla.' : 'La siguiente de tu hoja de ruta.')} ${certs.filter(c => c.have).length} de ${certs.length} conseguidas.</span></span></a>` : ''}
   </div>
@@ -63,7 +69,7 @@ export function render(root) {
   <div class="mod-h" id="horas"><h2>Horas estudiadas</h2><span class="pill">${hrs.fmt(tot.all)}</span></div>
   <div class="card"><div class="row" style="gap:22px;flex-wrap:wrap"><div><span class="big" style="font-size:26px">${hrs.fmt(tot.all)}</span><div class="xs faint">en total</div></div><div><b>${hrs.fmt(tot.app)}</b><div class="xs faint">en CiberRuta</div></div><div><b>${hrs.fmt(tot.ext)}</b><div class="xs faint">fuera · ${hrs.fmt(hrs.verifiedExt())} verificadas</div></div></div>
     ${rows.length ? `<div style="margin-top:16px;display:grid;gap:10px">${rows.map(([m, x]) => `<div><div class="row sm"><span>${esc(m === 'otros' ? 'Sin tema concreto' : modById[m]?.t || m)}</span><span class="sp"></span><span class="faint">${hrs.fmt(x.app + x.ext)}${x.ext ? ` · ${hrs.fmt(x.ext)} fuera` : ''}</span></div><div class="bar" style="margin-top:5px"><i style="width:${Math.round(100 * (x.app + x.ext) / max)}%"></i></div></div>`).join('')}</div>` : '<p class="muted sm" style="margin:12px 0 0">Todavía no hay horas. Se suman solas al completar sesiones.</p>'}
-    <p class="xs faint" style="margin:14px 0 0">Cada sesión suma su duración prevista y cada investigación, hora y media. Lo que convalidas en la prueba de nivel no suma. Lo de fuera es una media orientativa que puedes corregir al apuntarlo.</p></div>
+    <p class="xs faint" style="margin:14px 0 0">Cada sesión y cada laboratorio suman su duración prevista, y cada investigación, hora y media. Lo que convalidas en la prueba de nivel no suma. Lo de fuera es una media orientativa que puedes corregir al apuntarlo.</p></div>
 
   <div class="card"><h2 style="margin-bottom:6px">Apunta lo que haces fuera</h2><p class="muted sm" style="margin:0 0 12px">Cursos, laboratorios y certificaciones a los que te manda la guía. Elige uno y ajusta las horas a lo que te llevó de verdad. Al apuntarlo pasas una comprobación corta del tema: así las horas quedan verificadas.</p>
     <div class="row" style="gap:10px;align-items:flex-end;flex-wrap:wrap">

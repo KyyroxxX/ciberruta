@@ -39,6 +39,11 @@ export function moduleLevel(mod) {
   const m = { m1: exp, m2: Math.round(((+l.windows || 0) + (+l.linux || 0)) / 2), m3: +l.redes || 0, m4: +l.siem || 0, m5: exp, m6: exp, m8: +l.scripting || 0, m9: +l.cloud || 0 };
   return mod in m ? m[mod] : null;
 }
+/* Módulo cero: se añade solo a quien declara no tener base; se puede forzar o quitar desde Mi ruta */
+export function needsZero() {
+  const p = store.get().profile, q = p.q; if (p.zero === true || p.zero === false) return p.zero; if (!q?.completado || !q.niveles) return false;
+  const l = levels(); return (+l.redes || 0) + (+l.windows || 0) + (+l.linux || 0) <= 1 && !(q.estudios || []).some(x => /FP|Grado|Máster/.test(x)) && (q.experiencia || 'ninguna') === 'ninguna' && !['it', 'ciber'].includes(q.situacion);
+}
 /* Se considera «ya sabido» un tema de nivel base si declaras nivel avanzado en esa materia */
 export const isKnown = (mod, lv) => { const r = moduleLevel(mod); return r !== null && lv === 1 && r >= 3; };
 

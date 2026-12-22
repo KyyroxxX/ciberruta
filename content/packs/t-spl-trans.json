@@ -9,7 +9,7 @@
   "Con varios campos (`transaction user src_ip`) la unión no es un AND estricto: los eventos se enlazan de forma transitiva. Uno con solo `user` y otro con solo `src_ip` pueden acabar juntos a través de un tercero que tenga ambos.",
   "En Windows, la pareja natural es 4624 (inicio) con 4634 o 4647 (cierre), unidos por el Logon ID y el equipo. El Logon ID solo es único en ese host y hasta su reinicio: sin el host en la clave mezclas sesiones de máquinas distintas.",
   "Muchos cierres no se registran nunca (corte de red, portátil suspendido, proceso matado). Una sesión sin fin no es sospechosa por sí sola; lo es combinada con hora, origen o duración anómalos.",
-  "`transaction` espera los eventos en orden temporal descendente, que es como los devuelve una búsqueda normal. Si antes ordenas de otra forma o usas comandos que reordenan, las condiciones de inicio y fin dejan de casar.",
+  "`transaction` espera los eventos en orden temporal descendente, que es como los devuelve una búsqueda normal. Si antes ordenas de otra forma o usas comandos que reordenan, la búsqueda da error o agrupa mal: pon `sort 0 -_time` justo antes.",
   "No se distribuye: todo el trabajo recae en el search head. Regla profesional: si existe un ID de sesión, usa `stats`; reserva `transaction` para cuando necesitas `startswith`/`endswith` o `maxpause` porque no hay ID.",
   "Por defecto una transacción admite como máximo 1.000 eventos (`maxevents`); una sesión larga y ruidosa se parte en varias. Es otra fuente habitual de duraciones que \"no cuadran\"."
  ],

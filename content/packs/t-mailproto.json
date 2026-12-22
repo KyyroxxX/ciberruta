@@ -18,7 +18,7 @@
  "do": [
   "Consulta los registros de un dominio público de pruebas con `dig +short TXT example.com`, `dig +short TXT _dmarc.example.com` y `dig +short MX example.com`, y explica cada etiqueta que aparezca, hasta poder leer una política SPF y una DMARC sin ayuda.",
   "Escribe a mano un registro SPF y uno DMARC para el dominio ficticio `ejemplo.test` que autorice un único servidor (203.0.113.25), rechace todo lo demás y pida cuarentena. Hecho cuando justifiques cada etiqueta.",
-  "Monta un servidor SMTP de pruebas en tu laboratorio (por ejemplo `python3 -m aiosmtpd -n -l 127.0.0.1:8025`) y envíale un correo con `swaks` o con el módulo smtplib de Python usando un `MAIL FROM` y un `From:` distintos, hasta ver ambos remitentes en la salida del servidor.",
+  "Monta un servidor SMTP de pruebas en tu laboratorio (instala aiosmtpd con `pip install aiosmtpd` y arráncalo con `python3 -m aiosmtpd -n -l 127.0.0.1:8025`) y envíale un correo con `swaks` o con el módulo smtplib de Python usando un `MAIL FROM` y un `From:` distintos, hasta ver ambos remitentes en la salida del servidor.",
   "Redacta las cabeceras de 3 correos de ejemplo con datos sintéticos: uno legítimo alineado, una suplantación con SPF correcto pero sin alineación, y un reenvío con SPF roto y DKIM válido. Hecho cuando cada uno tenga Return-Path, Received, Authentication-Results, From y Reply-To.",
   "Pega esas cabeceras sintéticas en el analizador de cabeceras de MXToolbox (nunca cabeceras reales) y compara su lectura con la tuya, hasta que coincidan los saltos y los resultados.",
   "Para cada uno de los 3 correos escribe el veredicto en dos líneas: dominio del sobre, dominio del From, alineación, resultado de DMARC y qué haría el receptor según la política.",

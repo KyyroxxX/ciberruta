@@ -9,7 +9,7 @@
   "Sin `--treat-missing-data notBreaching`, una métrica que casi nunca recibe datos deja la alarma en `INSUFFICIENT_DATA` de forma permanente. En detecciones de eventos raros es el ajuste que más se olvida y el que más confunde al revisar el panel.",
   "El inicio de sesión en la consola se registra en la región del punto de acceso usado, no necesariamente en la tuya. Si el trail y la alarma cubren una sola región, puedes no ver el login del usuario raíz: usa un trail multirregión.",
   "La alarma avisa de que algo pasó, no de qué: el correo de SNS no trae la IP ni el evento. Para enriquecer la alerta se usa una regla de EventBridge sobre el evento de CloudTrail, que entrega el JSON completo al destino.",
-  "Un atacante con permisos puede cegarte con `DeleteAlarms`, `DisableAlarmActions`, `DeleteMetricFilter`, `DeleteLogGroup` o reduciendo la retención con `PutRetentionPolicy`. Son eventos de CloudTrail que merecen su propia detección, en línea con ATT&CK T1562.",
+  "Un atacante con permisos puede cegarte con `DeleteAlarms`, `DisableAlarmActions`, `DeleteMetricFilter`, `DeleteLogGroup` o reduciendo la retención con `PutRetentionPolicy`. Son eventos de CloudTrail que merecen su propia detección, en línea con ATT&CK T1685 (antes T1562).",
   "Los grupos de logs no caducan por defecto y la ingesta y el almacenamiento se pagan por volumen: fija una retención acorde con tus requisitos de investigación y cumplimiento. Lo que necesite conservarse años suele archivarse en S3.",
   "El conjunto de alarmas que piden los benchmarks incluye, además del usuario raíz, llamadas no autorizadas, inicio de sesión en consola sin MFA, y cambios en IAM, CloudTrail, security groups, NACL, tablas de rutas y claves de KMS. En entrevistas se espera que cites varias."
  ],

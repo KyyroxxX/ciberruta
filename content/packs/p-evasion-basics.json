@@ -9,7 +9,7 @@
   "La relación padre-hijo delata: winword.exe lanzando powershell.exe, o un service.exe lanzando cmd.exe, son árboles de proceso que no ocurren en uso normal y disparan reglas.",
   "Sigma es el formato donde se escriben estas detecciones de forma portable; leer una regla Sigma te dice exactamente qué campo te delata y cómo reducir ese ruido.",
   "Evadir no es solo ofuscar: reducir volumen (menos escaneo, menos binarios en disco, vivir en memoria) baja la probabilidad de cruzar un umbral de alerta.",
-  "El evento 1102 (log de seguridad borrado) y la detención del servicio de eventos son indicadores de defense evasion (ATT&CK T1070, T1562) que casi todo SOC vigila.",
+  "El evento 1102 (log de seguridad borrado) y la detención del servicio de eventos son indicadores de defense evasion (ATT&CK T1070, T1685) que casi todo SOC vigila.",
   "Line-of-business ruido: en un entorno real hay miles de procesos legítimos; el defensor usa 'baseline' para distinguir lo anómalo, y el atacante intenta parecerse a ese baseline.",
   "Esta visión es doble ganancia: te hace más sigiloso y te permite redactar hallazgos accionables ('su Sysmon no registra ID 3, no verían una reverse shell'), que es lo que el cliente valora."
  ],

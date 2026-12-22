@@ -12,7 +12,7 @@ import { PLACEMENT } from '../data/placement.js';
 export const PASS = 0.8, PARTIAL = 0.6, N_Q = 8;
 
 /* Todas las tarjetas de los pasos guiados: de aquí salen las preguntas y las opciones falsas */
-export const allPool = () => [...STEPS.flatMap(s => (s.cards || []).map((c, i) => ({ id: `${s.id}:${i}`, q: c[0], a: c[1], mod: s.mod, from: 'Prueba de nivel' }))), ...Object.entries(PLACEMENT).flatMap(([mod, l]) => l.map((c, i) => ({ id: `pl-:`, q: c[0], a: c[1], mod, from: 'Prueba de nivel' })))];
+export const allPool = () => [...STEPS.flatMap(s => (s.cards || []).map((c, i) => ({ id: `${s.id}:${i}`, q: c[0], a: c[1], mod: s.mod, from: 'Prueba de nivel' }))), ...Object.entries(PLACEMENT).flatMap(([mod, l]) => l.map((c, i) => ({ id: `pl-${mod}:${i}`, q: c[0], a: c[1], mod, from: 'Prueba de nivel' })))];
 export const poolOf = mod => allPool().filter(c => c.mod === mod);
 export const canTest = mod => poolOf(mod).length >= 5 || kindsOf(mod).length > 0;
 

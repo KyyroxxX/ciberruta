@@ -7,7 +7,7 @@
  "deep": [
   "El CSRF explota que el navegador adjunta la cookie de sesión automáticamente a cualquier petición hacia ese dominio, venga de donde venga. Por eso no sirve para leer la respuesta (eso lo frena la política de mismo origen), solo para provocar acciones con efecto.",
   "El token anti-CSRF (patrón synchronizer token) debe ser impredecible, único por sesión y validado en el servidor; el atacante no puede leerlo desde otro origen, así que no puede falsificar la petición. Es la defensa principal.",
-  "`SameSite=Lax` (hoy el valor por defecto en navegadores modernos) impide que la cookie viaje en peticiones POST entre sitios, lo que corta el CSRF clásico; `Strict` es más estricto pero rompe algunos flujos de navegación legítimos. Conviene conocer el matiz.",
+  "`SameSite=Lax` (el valor por defecto en Chrome y otros navegadores basados en Chromium) impide que la cookie viaje en peticiones POST entre sitios, lo que corta el CSRF clásico; `Strict` es más estricto pero rompe algunos flujos de navegación legítimos. Conviene conocer el matiz.",
   "SameSite no basta por sí solo: no cubre ataques del mismo sitio (subdominios comprometidos) ni todos los métodos, y su comportamiento ha variado entre versiones de navegador. La recomendación profesional es tokens más SameSite, en capas.",
   "Las APIs que se autentican con un token en cabecera `Authorization` (por ejemplo JWT en un header) en vez de con cookies no son vulnerables a CSRF clásico, porque el navegador no añade esa cabecera sola. Cambiar a cookies lo reintroduce.",
   "Un XSS anula cualquier defensa anti-CSRF, porque el atacante ejecuta código en el propio origen y puede leer el token. Por eso el CSRF se analiza junto al XSS: resolver uno sin el otro deja la acción expuesta.",

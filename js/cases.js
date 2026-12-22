@@ -29,14 +29,18 @@ function auth(seed, o = {}) {
   ev.push(line(t + 1, `pam_unix(sshd:session): session opened for user ${victim}(uid=${k.int(1001, 1020)}) by (uid=0)`));
   for (let n = 0; n < 4; n++) { let ip; do { ip = k.pub(); } while (ip === attacker); const c = k.int(2, 7); let s = k.int(0, 6) * 3600 + k.int(0, 3500); for (let i = 0; i < c; i++) { s += k.int(20, 400); ev.push(line(s, `Failed password for ${k.pick(users)} from ${ip} port ${k.int(40000, 60999)} ssh2`)); } }
   for (let n = 0; n < 5; n++) { const s = k.int(0, 7) * 3600 + k.int(0, 3500); ev.push(line(s, `Accepted publickey for ${k.pick(['deploy', 'git'])} from ${k.priv()} port ${k.int(40000, 60999)} ssh2: ED25519 SHA256:${Math.floor(k.r() * 1e12).toString(36)}`)); }
+  const d = o.d || 1; let decoy = '';
+  for (let i = 0; i < 30 * (d - 1); i++) { const s = k.int(0, 7) * 3600 + k.int(0, 3500); ev.push(line(s, `Accepted publickey for ${k.pick(['deploy', 'git'])} from ${k.priv()} port ${k.int(40000, 60999)} ssh2: ED25519 SHA256:${Math.floor(k.r() * 1e12).toString(36)}`)); }
+  if (d >= 3) { do { decoy = k.pub(); } while (decoy === attacker); let s = k.int(5, 6) * 3600; for (let i = 0; i < fails - 12; i++) { s += k.int(1, 5); ev.push(line(s, `Failed password for invalid user ${k.pick(['pi', 'ftpuser', 'guest', 'user1'])} from ${decoy} port ${k.int(40000, 60999)} ssh2`)); } }
   ev.sort((a, b) => a.s - b.s);
-  return { kind: 'auth', facts: { attacker, victim, fails, time: k.hms(okAt), host }, title: 'Alguien ha entrado por SSH', intro: `Salta una alerta de inicio de sesión inusual en ${host}. Tienes su auth.log de la madrugada.`,
+  return { kind: 'auth', facts: { decoy, attacker, victim, fails, time: k.hms(okAt), host }, title: 'Alguien ha entrado por SSH', intro: `Salta una alerta de inicio de sesión inusual en ${host}. Tienes su auth.log de la madrugada.`,
     files: [{ name: 'auth.log', text: ev.map(e => e.l).join('\n') }],
     questions: [
       { q: '¿Desde qué IP se hizo el ataque de fuerza bruta?', ok: same(attacker), hint: 'Cuenta los «Failed password» por IP: una destaca mucho sobre las demás.' },
       { q: '¿Cuántos intentos fallidos hizo esa IP?', ok: num(fails), hint: 'Filtra por esa IP y por «Failed password», y cuenta las líneas.' },
       { q: '¿Con qué usuario consiguió entrar?', ok: same(victim), hint: 'Busca «Accepted password» desde esa misma IP.' },
-      { q: '¿A qué hora entró? (HH:MM:SS)', ok: same(k.hms(okAt)), hint: 'Es la hora de la línea «Accepted password» del atacante.' }
+      { q: '¿A qué hora entró? (HH:MM:SS)', ok: same(k.hms(okAt)), hint: 'Es la hora de la línea «Accepted password» del atacante.' },
+      ...(d >= 4 ? [{ q: '¿Qué otra IP hizo fuerza bruta, pero sin conseguir entrar?', ok: same(decoy), hint: 'Muchos fallos y ningún «Accepted password».' }] : [])
     ] };
 }
 
@@ -54,14 +58,18 @@ function winlogon(seed, o = {}) {
   t += k.int(3, 9); ev.push(row(t, 4624, victim, 3, src, 'WKS-UNKNOWN', 'An account was successfully logged on'));
   t += k.int(60, 400); ev.push(row(t, 4720, newAcc, '-', src, 'DC01', `A user account was created by ${dom}\\${victim}`));
   t += k.int(5, 40); ev.push(row(t, 4732, newAcc, '-', src, 'DC01', `A member was added to a security-enabled local group: ${group}`));
+  const d = o.d || 1; let noisy = '', noisyIp = '';
+  for (let i = 0; i < 40 * (d - 1); i++) { const s = k.int(7, 17) * 3600 + k.int(0, 3599), u = k.pick(people); ev.push(row(s, 4624, u, k.pick([2, 3, 3, 10]), k.priv(), `PC-${k.int(100, 399)}`, 'An account was successfully logged on')); }
+  if (d >= 3) { noisy = k.pick(people.filter(p => p !== victim)); do { noisyIp = k.priv(); } while (noisyIp === src); let s = k.int(11, 13) * 3600; for (let i = 0; i < 26; i++) { s += 300; ev.push(row(s, 4625, noisy, 3, noisyIp, 'SRV-TAREAS', 'An account failed to log on (password expired)')); } }
   ev.sort((a, b) => a.s - b.s);
-  return { kind: 'winlogon', facts: { src, victim, newAcc, group }, title: 'Muchos fallos de inicio de sesión', intro: 'El SIEM marca un pico de eventos 4625 en el dominio. Esta es la exportación del registro de seguridad de ese día.',
+  return { kind: 'winlogon', facts: { noisy, noisyIp, src, victim, newAcc, group }, title: 'Muchos fallos de inicio de sesión', intro: 'El SIEM marca un pico de eventos 4625 en el dominio. Esta es la exportación del registro de seguridad de ese día.',
     files: [{ name: 'security.csv', text: 'TimeCreated,EventID,Account,LogonType,SourceIP,Workstation,Detail\n' + ev.map(e => e.l).join('\n') }],
     questions: [
       { q: '¿Desde qué IP se probaron contraseñas contra muchas cuentas?', ok: same(src), hint: 'Agrupa los 4625 por SourceIP: las normales tienen uno o dos, una tiene muchos.' },
       { q: '¿Qué cuenta acabó comprometida? (sin el dominio)', ok: v => norm(v).replace(/^.*\\/, '') === victim, hint: 'Busca un 4624 desde esa misma IP.' },
       { q: '¿Qué cuenta nueva se creó después?', ok: v => norm(v).replace(/^.*\\/, '') === newAcc, hint: 'El evento 4720 registra la creación de cuentas.' },
-      { q: '¿A qué grupo se añadió esa cuenta?', ok: same(group), hint: 'El evento 4732 indica el grupo.' }
+      { q: '¿A qué grupo se añadió esa cuenta?', ok: same(group), hint: 'El evento 4732 indica el grupo.' },
+      ...(d >= 4 ? [{ q: '¿Qué cuenta genera muchos fallos sin ser un ataque? (sin el dominio)', ok: v => norm(v).replace(/^.*\\/, '') === noisy, hint: 'Siempre la misma cuenta, el mismo equipo y un ritmo fijo: una tarea con la contraseña caducada.' }] : [])
     ] };
 }
 
@@ -80,6 +88,9 @@ function sysmon(seed, o = {}) {
   t += k.int(1, 4); ev.push(row(t, 3, user, '-', 'powershell.exe', `Network connection: ${c2}:${k.pick([443, 8080, 8443])}`));
   t += k.int(1, 6); ev.push(row(t, 11, user, '-', 'powershell.exe', `File created: C:\\Users\\Public\\AppData\\Roaming\\${drop}`));
   t += k.int(1, 6); ev.push(row(t, 13, user, '-', drop, `Registry value set: HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\Updater`));
+  const d = o.d || 1;
+  for (let i = 0; i < 26 * (d - 1); i++) { const n = k.pick(noise), s = k.int(8, 17) * 3600 + k.int(0, 3599); ev.push(row(s, 1, k.pick([user, 'CORP\\svc_inventario', 'NT AUTHORITY\\SYSTEM']), n[0], n[1], n[2])); }
+  if (d >= 3) for (let i = 0; i < 4; i++) ev.push(row(k.int(8, 17) * 3600 + k.int(0, 3599), 1, 'CORP\\svc_despliegue', 'CcmExec.exe', 'powershell.exe', `powershell.exe -NoProfile -enc ${btoa([...`Get-HotFix | Export-Csv C:\\Inv\\parches${i}.csv`].map(c => c + '\0').join(''))}`));
   ev.sort((a, b) => a.s - b.s);
   return { kind: 'sysmon', facts: { user: short, office, domain, drop, c2 }, title: 'PowerShell que no debería estar ahí', intro: 'El EDR avisa de un PowerShell oculto en un puesto de usuario. Estos son los eventos de Sysmon de ese equipo.',
     files: [{ name: 'sysmon.txt', text: 'UtcTime | EventID | User | ParentImage | Image | Detalle\n' + ev.map(e => e.l).join('\n') }],
@@ -87,7 +98,8 @@ function sysmon(seed, o = {}) {
       { q: '¿Qué programa lanzó el PowerShell sospechoso?', ok: same(office), hint: 'Mira ParentImage en la línea con «-enc». No todos los PowerShell del log son maliciosos.' },
       { q: '¿A qué dominio pide el script? (decodifica el comando)', ok: v => norm(v).replace(/^https?:\/\//, '').replace(/\/.*$/, '') === domain, hint: 'Lo que sigue a «-enc» es Base64 de texto UTF-16LE.' },
       { q: '¿Qué archivo ejecutable dejó en disco?', ok: same(drop), hint: 'El evento 11 registra la creación de archivos.' },
-      { q: '¿Con qué IP se comunicó?', ok: same(c2), hint: 'El evento 3 registra las conexiones de red.' }
+      { q: '¿Con qué IP se comunicó?', ok: same(c2), hint: 'El evento 3 registra las conexiones de red.' },
+      ...(d >= 4 ? [{ q: '¿Qué cuenta ejecuta PowerShell codificado de forma legítima? (sin el dominio)', ok: v => norm(v).replace(/^.*\\/, '') === 'svc_despliegue', hint: 'Decodifica también los otros «-enc» y mira qué proceso los lanza.' }] : [])
     ] };
 }
 
@@ -104,13 +116,16 @@ function phish(seed, o = {}) {
     `Subject: ${k.pick(['Acción requerida: verifique su cuenta', 'Su cuenta será suspendida en 24 horas', 'Tiene un paquete pendiente de entrega', 'Devolución pendiente: confirme sus datos'])}`,
     `Message-ID: <${id}@${sender}>`, 'MIME-Version: 1.0', 'Content-Type: text/html; charset=UTF-8', '',
     `<p>Estimado cliente, hemos detectado actividad inusual.</p>`, `<p><a href="https://${link}/${k.pick(['verify', 'auth', 'sesion'])}?id=${id}">https://www.${b[1]}/seguridad</a></p>`].join('\n');
-  return { kind: 'phish', facts: { ip, spf, link, reply, brand: b[0] }, title: '¿Es phishing?', intro: 'Un usuario reenvía este correo al SOC preguntando si es legítimo. Tienes el mensaje con sus cabeceras.',
-    files: [{ name: 'correo.eml', text }],
+  const d = o.d || 1; let fake = '', body = text;
+  if (d >= 3) { do { fake = k.pub(); } while (fake === ip); body = text.replace('\nAuthentication-Results:', `\nReceived: from mail-out.${b[1]} (mail-out.${b[1]} [${fake}]) by ${sender} with ESMTPS id ${id}x; ${k.hms(k.int(20000, 29999))} +0100\nAuthentication-Results:`); }
+  return { kind: 'phish', facts: { fake, ip, spf, link, reply, brand: b[0] }, title: '¿Es phishing?', intro: 'Un usuario reenvía este correo al SOC preguntando si es legítimo. Tienes el mensaje con sus cabeceras.',
+    files: [{ name: 'correo.eml', text: body }],
     questions: [
       { q: '¿Desde qué IP se entregó el correo a tu servidor?', ok: same(ip), hint: 'Las cabeceras Received se leen de abajo arriba; busca la que viene de fuera.' },
       { q: '¿Qué resultado dio SPF?', ok: same(spf), hint: 'Está en Authentication-Results.' },
       { q: '¿A qué dominio lleva de verdad el enlace?', ok: v => { const n = norm(v).replace(/^https?:\/\//, '').replace(/\/.*$/, ''); return n === link || n === b[2]; }, hint: 'Compara el texto visible del enlace con su href.' },
-      { q: '¿A qué dirección irían las respuestas del usuario?', ok: same(reply), hint: 'Reply-To manda sobre From al responder.' }
+      { q: '¿A qué dirección irían las respuestas del usuario?', ok: same(reply), hint: 'Reply-To manda sobre From al responder.' },
+      ...(d >= 3 ? [{ q: '¿Qué IP aparece en una cabecera Received que no puedes dar por buena?', ok: same(fake), hint: 'Solo son fiables las cabeceras que añadió tu propio servidor; las de abajo las escribe quien envía.' }] : [])
     ] };
 }
 
@@ -126,6 +141,9 @@ function web(seed, o = {}) {
   let t = k.int(1, 5) * 3600 + k.int(0, 3000); const reqs = k.int(48, 74);
   for (let i = 0; i < reqs; i++) { t += k.int(1, 3); const hit = k.r() < .12; row(t, scanner, 'GET', k.pick(probes) + (k.r() < .4 ? `?id=${k.int(1, 99)}` : ''), hit ? k.pick([301, 403]) : 404, k.int(150, 900), agent); }
   t += k.int(5, 30); const big = k.int(18_000_000, 96_000_000); row(t, scanner, 'GET', loot, 200, big, agent);
+  const d = o.d || 1;
+  for (let i = 0; i < 85 * (d - 1); i++) { const s = k.int(8, 20) * 3600 + k.int(0, 3599), miss = k.r() < .06; row(s, k.pick(clients), k.pick(['GET', 'GET', 'GET', 'POST']), miss ? `/img/${k.int(1, 99)}.png` : k.pick(pages), miss ? 404 : 200, k.int(300, 48000), k.pick(normalUA)); }
+  const n403 = ev.filter(e => e.l.includes(`,${scanner},`) && /,403,\d+,"/.test(e.l)).length;
   ev.sort((a, b) => a.s - b.s);
   return { kind: 'web', facts: { scanner, agent, loot, n404 }, title: 'Tráfico raro contra la web', intro: 'Este es el log de acceso del servidor web de un día. Analízalo como quieras: a mano, con grep o cargándolo en tu SIEM.',
     files: [{ name: 'access.csv', text: 'time,src_ip,method,uri,status,bytes,user_agent\n' + ev.map(e => e.l).join('\n') }],
@@ -133,12 +151,13 @@ function web(seed, o = {}) {
       { q: '¿Qué IP hizo más peticiones?', ok: same(scanner), hint: 'En SPL: stats count by src_ip | sort -count. Con la terminal: cut, sort y uniq -c.' },
       { q: '¿Cuántas respuestas 404 hay en total?', ok: num(n404), hint: 'Filtra status=404 y cuenta.' },
       { q: '¿Qué herramienta usó? (una palabra de su user agent)', ok: v => { const n = norm(v); return n.length >= 4 && agent.toLowerCase().includes(n); }, hint: 'Mira el user_agent de esa IP.' },
-      { q: '¿Qué archivo consiguió descargar?', ok: v => { const n = norm(v); return n === loot || n === loot.split('/').pop(); }, hint: 'Busca sus respuestas 200 y ordena por bytes.' }
+      { q: '¿Qué archivo consiguió descargar?', ok: v => { const n = norm(v); return n === loot || n === loot.split('/').pop(); }, hint: 'Busca sus respuestas 200 y ordena por bytes.' },
+      ...(d >= 3 ? [{ q: '¿Cuántas respuestas 403 recibió esa IP?', ok: num(n403), hint: 'Filtra por su IP y por status=403.' }] : [])
     ] };
 }
 
 const GEN = { auth, winlogon, sysmon, phish, web, ...GEN2 };
-const BY_STEP = { s05: 'winlogon', s06: 'winlogon', s07: 'sysmon', s08: 'sysmon', s09: 'sysmon', s19: 'auth', s20: 'phish', s21: 'phish', s22: 'auth',
+const BY_STEP = { z09: 'auth', s05: 'winlogon', s06: 'winlogon', s07: 'sysmon', s08: 'sysmon', s09: 'sysmon', s19: 'auth', s20: 'phish', s21: 'phish', s22: 'auth',
   't-linux-logs': 'auth', 't-auditd': 'auth', 't-win-auth': 'winlogon', 't-ad-events': 'winlogon', 't-ps-logging': 'sysmon', 't-lolbins': 'sysmon', 't-persist-reg': 'sysmon',
   't-mailproto': 'phish', 't-phish-adv': 'phish', 't-bec': 'phish', 't-url-analysis': 'phish', 't-det-brute': 'winlogon', 't-acct-comp': 'winlogon' };
 const BY_MOD = { m2: ['winlogon', 'sysmon', 'auth'], m4: ['web'], m5: ['phish', 'auth'], ...BY_MOD2 };
@@ -146,36 +165,14 @@ const BY_MOD = { m2: ['winlogon', 'sysmon', 'auth'], m4: ['web'], m5: ['phish', 
 /* Qué tipo de caso le toca a un paso (null si su módulo aún no tiene casos) */
 export function kindFor(id, mod) {
   if (BY_STEP[id]) return BY_STEP[id];
+  if (mod === 'm0') return id === 'z05' ? 'zero' : null; /* el resto del módulo cero aún no ha dado lo que pide el caso */
   const l = BY_MOD[mod]; if (!l) return null;
   let h = 0; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   return l[h % l.length];
 }
 /* d: dificultad 1-4. Los casos nuevos cambian de volumen y de preguntas; en todos, a partir de 3 no hay pistas. */
-export const build = (kind, seed, d = 1) => { if (!GEN[kind]) return null; const c = GEN[kind](seed, { d }); if (c) c.d = Math.max(1, Math.min(4, d)); return c; };
+export const build = (kind, seed, d = 1, o = {}) => { if (!GEN[kind]) return null; const c = GEN[kind](seed, { ...o, d }); if (c) c.d = Math.max(1, Math.min(4, d)); return c; };
 export const KINDS = Object.keys(GEN);
 export const newSeed = () => Math.floor(Math.random() * 2 ** 31);
 
-/* ---------- Investigación final de un módulo: varios archivos de un mismo incidente ---------- */
-export const INVESTIGABLE = ['m2', 'm4', 'm5'];
-export function investigation(mod, seed) {
-  if (mod === 'm4') {
-    const w = web(seed), a = auth(seed + 101, { attacker: w.facts.scanner });
-    return { mod, title: 'Del escaneo al acceso', intro: `El servidor ${a.facts.host} publica una web y tiene SSH abierto. Hay actividad rara en los dos registros del mismo día.`,
-      files: [w.files[0], a.files[0]], questions: [w.questions[0], w.questions[3], a.questions[1], a.questions[2], a.questions[3]],
-      facts: `IP atacante ${w.facts.scanner} (herramienta: ${w.facts.agent}). Escaneó la web y descargó ${w.facts.loot}. Después hizo ${a.facts.fails} intentos fallidos de SSH desde la misma IP y entró como ${a.facts.victim} a las ${a.facts.time}.` };
-  }
-  if (mod === 'm2') {
-    const s = sysmon(seed), w = winlogon(seed + 101, { victim: s.facts.user });
-    return { mod, title: 'De un documento a administrador', intro: 'Un puesto de usuario dispara una alerta y, poco después, el controlador de dominio registra cambios de cuentas. Tienes los dos registros.',
-      files: [s.files[0], w.files[0]], questions: [s.questions[0], s.questions[1], s.questions[2], w.questions[0], w.questions[2], w.questions[3]],
-      facts: `El usuario ${s.facts.user} abrió un documento; ${s.facts.office} lanzó PowerShell codificado que descargó de ${s.facts.domain}, conectó con ${s.facts.c2}, dejó ${s.facts.drop} y creó persistencia en la clave Run. Desde ${w.facts.src} se probaron contraseñas contra muchas cuentas, se comprometió ${w.facts.victim}, se creó la cuenta ${w.facts.newAcc} y se añadió al grupo ${w.facts.group}.` };
-  }
-  if (mod === 'm5') {
-    const p = phish(seed), s = sysmon(seed + 101, { domain: p.facts.link });
-    return { mod, title: 'Un correo que alguien abrió', intro: 'Un usuario avisa de un correo sospechoso… después de haberlo abierto. Tienes el correo y los eventos de su equipo.',
-      files: [p.files[0], s.files[0]], questions: [p.questions[0], p.questions[1], p.questions[2], { q: '¿Qué usuario abrió el documento? (sin el dominio)', ok: v => norm(v).replace(/^.*\\/, '') === s.facts.user, hint: 'Mira la columna User de la línea donde Office lanza PowerShell.' }, s.questions[3], s.questions[2]],
-      facts: `Correo que suplanta a ${p.facts.brand}, entregado desde ${p.facts.ip} con SPF ${p.facts.spf}; el enlace lleva a ${p.facts.link} y las respuestas a ${p.facts.reply}. El usuario ${s.facts.user} abrió el documento: ${s.facts.office} lanzó PowerShell que descargó de ${s.facts.domain}, conectó con ${s.facts.c2} y dejó ${s.facts.drop} con persistencia en Run.` };
-  }
-  return null;
-}
 export const kindsOf = mod => BY_MOD[mod] || [];

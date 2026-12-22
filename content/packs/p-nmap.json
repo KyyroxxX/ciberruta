@@ -9,7 +9,7 @@
   "Un puerto 'filtered' significa que un firewall descarta los paquetes sin responder; distinto de 'closed', que responde RST. Interpretar esto bien ahorra tiempo.",
   "`--min-rate` fuerza paquetes por segundo y acelera muchísimo frente a `-T`, pero sube el ruido; en un encargo sigiloso bajas la tasa aunque tardes horas.",
   "Los scripts NSE van de inofensivos (banner) a intrusivos o de exploit; `--script vuln` puede tumbar servicios frágiles, así que en producción se usa con cuidado.",
-  "UDP (-sU) es lento y poco fiable pero imprescindible para SNMP (161), DNS (53) y SNMP; muchos pentests flojos se olvidan de UDP y pierden hallazgos.",
+  "UDP (-sU) es lento y poco fiable pero imprescindible para SNMP (161), DNS (53) y NTP (123); muchos pentests flojos se olvidan de UDP y pierden hallazgos.",
   "En ATT&CK esto es Network Service Discovery (T1046); desde el lado defensor, una ráfaga de SYN a muchos puertos desde una IP es la firma clásica de un escaneo.",
   "Guarda siempre la salida con -oA (los tres formatos): el .gnmap y el .xml se parsean luego para alimentar informes y otras herramientas."
  ],

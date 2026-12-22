@@ -11,7 +11,7 @@
   "El control que de verdad frena el BEC es organizativo: verificar todo cambio de datos bancarios y toda transferencia urgente por un segundo canal, llamando a un número ya conocido y nunca al que aparece en el correo, con doble aprobación para pagos por encima de un umbral.",
   "Las posibilidades de recuperar el dinero caen muy rápido con el tiempo, porque los fondos se mueven a otras cuentas. Por eso el playbook empieza por el banco y la denuncia, en paralelo a la investigación, y no al terminar el informe.",
   "Si el atacante accedió a un buzón, ha podido leer datos personales de clientes o empleados. Eso puede constituir una brecha de datos personales que hay que valorar con el delegado de protección de datos: el RGPD fija 72 horas desde que se conoce para notificar a la autoridad cuando proceda.",
-  "En ATT&CK encaja en T1566 (phishing) o T1534 (Internal Spearphishing) si se usa una cuenta interna, T1656 (Impersonation) y T1078 (Valid Accounts). El impacto es fraude financiero, no cifrado ni robo masivo, y por eso suele quedar fuera de las detecciones clásicas."
+  "En ATT&CK encaja en T1566 (phishing) o T1534 (Internal Spearphishing) si se usa una cuenta interna, T1684.001 (Impersonation, antes T1656) y T1078 (Valid Accounts). El impacto es fraude financiero, no cifrado ni robo masivo, y por eso suele quedar fuera de las detecciones clásicas."
  ],
  "res": ["mitre", "mxtoolbox"],
  "predict": "Contabilidad te avisa a las 12:00 de que pagó a las 10:30 una factura cuyo IBAN había cambiado por correo. Escribe en orden las 3 primeras cosas que harías, antes de leer el playbook.",

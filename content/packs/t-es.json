@@ -17,7 +17,7 @@
  "predict": "Un usuario acumula 4 señales de 30 puntos de 4 reglas distintas; un servidor acumula 50 señales de 5 puntos de la misma regla. ¿Cuál tiene más puntuación? ¿Cuál investigarías primero y por qué?",
  "do": [
   "Enterprise Security es de pago, así que simula su modelo en tu Splunk gratuito: crea un índice `riesgo_lab` y define en una nota el esquema que usarás (`risk_object`, `risk_object_type`, `risk_score`, `source`, `tactica`).",
-  "Convierte tres detecciones tuyas de sesiones anteriores en generadoras de riesgo: añade al final `| eval risk_object=user, risk_object_type=\"user\", risk_score=30, tactica=\"credential-access\" | collect index=riesgo_lab`, hasta ver los eventos en el índice.",
+  "Convierte tres detecciones tuyas de sesiones anteriores en generadoras de riesgo: añade al final `| eval risk_object=user, risk_object_type=\"user\", risk_score=30, tactica=\"credential-access\" | collect index=riesgo_lab source=\"nombre_de_la_regla\"`, con un `source` distinto por regla, hasta ver los eventos en el índice.",
   "Genera actividad sintética para que un usuario dispare las tres reglas y un equipo dispare 40 veces una sola regla de 5 puntos.",
   "Escribe la regla de umbral: suma de riesgo por objeto en 24 horas con mínimo de detecciones distintas, hasta que señale al usuario y no al equipo ruidoso.",
   "Escribe la regla por tácticas: objetos con 3 o más valores distintos de `tactica` en 7 días, y comprueba qué casos ve que la anterior no ve.",

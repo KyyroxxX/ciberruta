@@ -39,7 +39,7 @@
   ["¿Qué es la deriva de configuración?", "La diferencia entre lo que declara el código y el estado real tras un cambio manual."],
   ["¿Para qué sirve `.terraform.lock.hcl`?", "Fija las versiones y sumas de verificación de los proveedores para que todos usen exactamente los mismos."],
   ["¿Qué aporta un escáner estático de infraestructura como código?", "Detecta configuraciones inseguras en los archivos antes del despliegue, cuando corregir cuesta menos."],
-  ["¿Qué hace `prevent_destroy` en un bloque `lifecycle`?", "Hace fallar cualquier plan que implique destruir ese recurso, protegiéndolo de borrados accidentales."]
+  ["¿Qué hace `prevent_destroy` en un bloque `lifecycle`?", "Hace fallar los planes que destruirían ese recurso, mientras su bloque siga presente en el código."]
  ],
  "tpl": "13-laboratorio-write-up"
 }

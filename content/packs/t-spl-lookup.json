@@ -21,7 +21,7 @@
   "Añade a tu búsqueda `stats count AS fallos dc(user) AS usuarios BY src_ip` y después el `lookup` con `OUTPUT etiqueta propietario`, hasta que solo la IP no listada aparezca con `etiqueta` vacía; rellénala con `fillnull`.",
   "Sustituye las dos filas 10.20.x.x por una sola `10.20.0.0/16` y configura la coincidencia `CIDR(ip)` en las opciones avanzadas de la definición, hasta que ambas IP internas reciban etiqueta con una única fila del CSV.",
   "Provoca el fallo de mayúsculas: crea un segundo lookup `usuarios_vip.csv` con `user,rol` escribiendo `User3` con mayúscula, comprueba que `user3` no casa, y arréglalo de dos formas (con `lower()` y cambiando la definición) hasta que case en ambas.",
-  "Construye un rastreador de primera vez visto: `stats min(_time) AS primera max(_time) AS ultima BY user src_ip | outputlookup vistos.csv`; genera luego un par nuevo y encuéntralo con `lookup vistos ... OUTPUT primera | where isnull(primera)`, hasta que solo salga el par nuevo.",
+  "Construye un rastreador de primera vez visto: `stats min(_time) AS primera max(_time) AS ultima BY user src_ip | outputlookup vistos.csv`; genera luego un par nuevo y encuéntralo con `lookup vistos.csv user src_ip OUTPUT primera | where isnull(primera)`, hasta que solo salga el par nuevo.",
   "Escribe una nota de media página: qué lookups tendría un SOC real (activos, VIP, IP corporativas, exclusiones), quién debe poder editarlos y qué riesgo tiene una lista de exclusión sin caducidad."
  ],
  "check": [

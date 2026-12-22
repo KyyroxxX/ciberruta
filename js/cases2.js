@@ -3,7 +3,7 @@
    Dificultad d: 1 base · 2 medio · 3 difícil · 4 experto (más volumen, pistas falsas, rastros borrados y preguntas extra). */
 
 function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-function kit(seed) {
+export function kit(seed) {
   const r = rng(seed), int = (a, b) => a + Math.floor(r() * (b - a + 1)), pick = a => a[int(0, a.length - 1)];
   const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = int(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const used = new Set();
@@ -56,7 +56,7 @@ function cloudtrail(seed, o = {}) {
     { q: '¿Cuántos objetos descargó desde esa IP?', ok: num(n), hint: 'Cuenta los GetObject con esa sourceIPAddress. Desde la oficina también se lee ese bucket: no los mezcles.' }];
   if (d >= 3) q.push({ q: '¿Qué trail dejó de registrar para borrar su rastro?', ok: same(trail), hint: 'Busca un evento de cloudtrail.amazonaws.com hecho por el atacante.' });
   if (d >= 4) q.push({ q: '¿Desde qué otra IP se usó después la puerta trasera?', ok: ipIs(attacker2), hint: 'Filtra por userName igual al usuario creado por el atacante.' });
-  return { kind: 'cloudtrail', d, facts: { victim, attacker, backdoor, bucket, n, trail, attacker2, time: k.hms(t0) }, title: 'Alerta de actividad inusual en IAM', intro: `GuardDuty avisa de llamadas a IAM desde una IP nueva. Tienes los eventos de CloudTrail del día. La oficina sale siempre por ${office}.`,
+  return { kind: 'cloudtrail', d, facts: { travel, office, victim, attacker, backdoor, bucket, n, trail, attacker2, time: k.hms(t0) }, title: 'Alerta de actividad inusual en IAM', intro: `GuardDuty avisa de llamadas a IAM desde una IP nueva. Tienes los eventos de CloudTrail del día. La oficina sale siempre por ${office}.`,
     files: [{ name: 'cloudtrail.jsonl', text: ev.map(e => e.l).join('\n') }], questions: q };
 }
 
@@ -82,7 +82,7 @@ function flow(seed, o = {}) {
     { q: '¿Cuántas conexiones de más de 10 MB hubo hacia esa IP?', ok: num(big), hint: 'Filtra por esa IP de destino y cuenta las que superan 10000000 bytes.' }];
   if (d >= 3) q.push({ q: '¿Qué IP externa recibe conexiones a intervalos regulares (baliza)?', ok: ipIs(c2), hint: 'Agrupa por destino: una IP externa recibe muchas conexiones pequeñas y casi iguales desde un solo equipo.' }, { q: '¿Cada cuántos segundos se repite?', ok: num(interval), hint: 'Resta la hora de dos conexiones consecutivas de la baliza.' });
   if (d >= 4) q.push({ q: '¿Qué puertos del objetivo respondieron al escaneo? (de menor a mayor, separados por comas)', ok: list(open), hint: 'Son los puertos del escaneo con acción ALLOW.' });
-  return { kind: 'flow', d, facts: { scanner, target, P, exfil, big, c2, interval, open }, title: 'Tráfico anómalo de madrugada', intro: `El cortafuegos interno marca un pico de conexiones denegadas. Tienes su log del día (red de usuarios ${net}.0/24). Las copias de seguridad internas son tráfico esperado.`,
+  return { kind: 'flow', d, facts: { beaconHost, scanner, target, P, exfil, big, c2, interval, open }, title: 'Tráfico anómalo de madrugada', intro: `El cortafuegos interno marca un pico de conexiones denegadas. Tienes su log del día (red de usuarios ${net}.0/24). Las copias de seguridad internas son tráfico esperado.`,
     files: [{ name: 'firewall.log', text: ev.map(e => e.l).join('\n') }], questions: q };
 }
 
@@ -199,7 +199,7 @@ function detect(seed, o = {}) {
     { q: '¿Qué proceso padre lanza el PowerShell malicioso?', ok: v => norm(v).replace(/\.exe$/, '') === parent.toLowerCase().replace('.exe', ''), hint: 'Una aplicación de ofimática no debería lanzar PowerShell.' }];
   if (d >= 3) q.push({ q: '¿Cuántas ejecuciones maliciosas en ese equipo se le escapan a la regla?', ok: num(m), hint: 'Mira qué más ejecuta ese usuario después: un binario renombrado y otra forma de escribir el parámetro.' });
   if (d >= 4) q.push({ q: '¿Qué campo del evento permitiría cazarlas aunque renombren el binario?', ok: v => /original/.test(norm(v)), hint: 'Uno de los campos conserva el nombre con el que se compiló el ejecutable.' });
-  return { kind: 'detect', d, facts: { victim, parent, fires: a + b, fp: b, missed: m }, title: 'Afinar una detección antes de activarla', intro: 'Quieres poner en producción esta regla Sigma. La pruebas contra un día de eventos de creación de procesos. El equipo de sistemas despliega software con SCCM, cuyo proceso es CcmExec.exe.',
+  return { kind: 'detect', d, facts: { vUser, victim, parent, fires: a + b, fp: b, missed: m }, title: 'Afinar una detección antes de activarla', intro: 'Quieres poner en producción esta regla Sigma. La pruebas contra un día de eventos de creación de procesos. El equipo de sistemas despliega software con SCCM, cuyo proceso es CcmExec.exe.',
     files: [{ name: 'regla.yml', text: rule }, { name: 'process-creation.log', text: ev.map(x => x.l).join('\n') }], questions: q };
 }
 
@@ -243,7 +243,7 @@ function timeline(seed, o = {}) {
     { q: '¿A qué hora UTC se ejecutó el PowerShell? (HH:MM)', ok: same(hm(exec.utc)), hint: 'El EDR está en UTC+1: réstale una hora.' },
     { q: '¿Cuántos minutos pasan entre el primer evento y el aislamiento?', ok: num(last.utc - first.utc), hint: 'Con las dos horas ya en UTC, resta.' }];
   if (d >= 3) q.push({ q: '¿A qué hora UTC real ocurrió la descarga del documento? (HH:MM)', ok: same(hm(evs[1].utc)), hint: 'Corrige primero el desfase del reloj del proxy y después su zona horaria.' });
-  return { kind: 'timeline', d, facts: { order: evs.map(e => e.id).join(','), exec: hm(exec.utc), mins: last.utc - first.utc }, title: 'Reconstruir la línea de tiempo', intro: 'Tienes las evidencias de un incidente, cada una con la hora de su fuente. Antes de escribir el informe hay que ponerlas todas en UTC y en orden.',
+  return { kind: 'timeline', d, facts: { host, usr, c2, srv, dl: hm(evs[1].utc), order: evs.map(e => e.id).join(','), exec: hm(exec.utc), mins: last.utc - first.utc }, title: 'Reconstruir la línea de tiempo', intro: 'Tienes las evidencias de un incidente, cada una con la hora de su fuente. Antes de escribir el informe hay que ponerlas todas en UTC y en orden.',
     files: [{ name: 'evidencias.txt', text }], questions: q };
 }
 
@@ -274,6 +274,19 @@ function audit(seed, o = {}) {
   return null;
 }
 
-export const GEN2 = { cloudtrail, flow, nmap, kerb, risk, detect, sla, timeline, audit };
-export const NAMES2 = { cloudtrail: 'Clave comprometida en CloudTrail', flow: 'Escaneo y exfiltración en el cortafuegos', nmap: 'Lectura de un escaneo nmap', kerb: 'Kerberoasting en eventos 4769', risk: 'Registro de riesgos', detect: 'Afinar una regla de detección', sla: 'Métricas del SOC', timeline: 'Línea de tiempo en UTC', audit: 'Revisión de accesos' };
-export const BY_MOD2 = { m1: ['sla'], m3: ['flow'], m6: ['timeline'], m8: ['detect'], m9: ['cloudtrail'], m10: ['nmap'], m11: ['web'], m12: ['kerb'], m13: ['risk'], m14: ['audit'] };
+/* ---------- Informática básica: leer la salida de tres comandos ---------- */
+function zero(seed, o = {}) {
+  const k = kit(seed), d = D(o), net = `192.168.${k.int(0, 60)}`, ip = `${net}.${k.int(20, 200)}`, gw = `${net}.${k.pick([1, 254])}`, me = k.pick(['ana', 'marc', 'nora', 'leo']), all = ['firefox', 'code', 'mysqld', 'nginx', 'python3', 'sshd', 'cron', 'bash', 'gnome-shell', 'dockerd'];
+  const ps = k.shuffle(all).slice(0, 5 + d).map((n, i) => ({ n, pid: k.int(300, 9000) + i, u: /mysqld|nginx/.test(n) ? n.replace('d', '') : /sshd|cron|dockerd/.test(n) ? 'root' : me, mem: k.int(5, 90) / 10 })); const top = k.pick(ps); top.mem = k.int(120, 380) / 10;
+  const fs = k.shuffle(['notas.txt', 'copia.sh', 'clientes.csv', 'foto.png', 'claves.txt', 'informe.pdf', 'backup.tar', 'lista.md']).slice(0, 4 + d), openI = k.int(0, fs.length - 1), scr = fs.findIndex((f, i) => i !== openI), rows = fs.map((f, i) => ({ f, p: i === openI ? '-rw-rw-rw-' : i === scr ? '-rwxr-x---' : k.pick(['-rw-r-----', '-rw-------', '-rw-r--r--']), o: k.pick([me, me, 'root']), s: k.int(200, 90000) }));
+  const srv = k.pick([['22', 'sshd'], ['3306', 'mysqld'], ['8080', 'python3']]), docker = `172.17.0.1`;
+  const text = `$ ip -4 -br addr\nlo               UNKNOWN        127.0.0.1/8\neth0             UP             ${ip}/24\n${d >= 2 ? `docker0          DOWN           ${docker}/16\n` : ''}$ ip route show default\ndefault via ${gw} dev eth0\n\n$ ps -eo pid,user,%mem,comm\n  PID USER     %MEM COMMAND\n${ps.map(p => `${String(p.pid).padStart(5)} ${p.u.padEnd(8)} ${p.mem.toFixed(1).padStart(4)} ${p.n}`).join('\n')}\n\n$ ls -l\n${rows.map(r => `${r.p} 1 ${r.o.padEnd(5)} equipo ${String(r.s).padStart(6)} ${r.f}`).join('\n')}${d >= 3 ? `\n\n$ sudo ss -tlnp\nState  Local Address:Port  Process\nLISTEN 127.0.0.1:631       cupsd\nLISTEN 0.0.0.0:${srv[0].padEnd(12)} ${srv[1]}` : ''}`;
+  const q = [{ q: '¿Qué IP tiene este equipo en su red?', ok: ipIs(ip), hint: '127.0.0.1 es el propio equipo hablando consigo mismo. Busca la interfaz que está UP.' }, { q: '¿Cuál es su puerta de enlace?', ok: ipIs(gw), hint: 'Es la dirección que sigue a «default via».' }, { q: '¿Qué programa usa más memoria?', ok: same(top.n), hint: 'Compara la columna %MEM.' }, { q: '¿Qué archivo puede modificar cualquier usuario?', ok: same(fs[openI]), hint: 'Mira el último grupo de tres letras: busca una w.' }];
+  if (d >= 3) q.push({ q: '¿Qué puerto está abierto a toda la red?', ok: num(+srv[0]), hint: '127.0.0.1 solo atiende al propio equipo; 0.0.0.0 atiende a cualquiera.' });
+  if (d >= 4) q.push({ q: 'Escribe en números los permisos de -rwxr-x---', ok: num(750), hint: 'r vale 4, w vale 2 y x vale 1. Suma cada grupo.' });
+  return { kind: 'zero', d, facts: { ip, gw, top: top.n, open: fs[openI] }, title: 'Conoce este equipo', intro: 'Alguien te pasa la salida de unos comandos básicos y te pregunta por su equipo.', files: [{ name: 'salida.txt', text }], questions: q };
+}
+
+export const GEN2 = { zero, cloudtrail, flow, nmap, kerb, risk, detect, sla, timeline, audit };
+export const NAMES2 = { zero: 'Leer la salida de un equipo', cloudtrail: 'Clave comprometida en CloudTrail', flow: 'Escaneo y exfiltración en el cortafuegos', nmap: 'Lectura de un escaneo nmap', kerb: 'Kerberoasting en eventos 4769', risk: 'Registro de riesgos', detect: 'Afinar una regla de detección', sla: 'Métricas del SOC', timeline: 'Línea de tiempo en UTC', audit: 'Revisión de accesos' };
+export const BY_MOD2 = { m0: ['zero'], m1: ['sla'], m3: ['flow'], m6: ['timeline'], m8: ['detect'], m9: ['cloudtrail'], m10: ['nmap'], m11: ['web'], m12: ['kerb'], m13: ['risk'], m14: ['audit'] };

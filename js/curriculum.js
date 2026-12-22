@@ -3,7 +3,7 @@ import * as ai from './ai.js';
 import { STEPS, MODULES, stepById, stepsOf, modById } from '../data/course.js';
 import { TOPICS, topicById, topicsOf } from '../data/syllabus.js';
 import { SPECIALTIES } from '../data/specialties.js';
-import { isKnown } from './profile.js';
+import { isKnown, needsZero } from './profile.js';
 import { buildPrompt, GEN_SYSTEM, validate, parseJSON, fallbackStep } from './genprompt.js';
 import * as shared from './shared.js';
 
@@ -15,7 +15,8 @@ export const topicMin = t => 30 + t.lv * 15;
 export function routeModules() {
   const goal = SPECIALTIES[store.get().profile.goal] || SPECIALTIES.soc, seen = new Set(), out = [];
   goal.stages.forEach(st => st.steps.forEach(m => { if (!seen.has(m)) { seen.add(m); out.push(m); } }));
-  return out.length ? out : MODULES.map(m => m.id);
+  const l = out.length ? out : MODULES.map(m => m.id).filter(m => m !== 'm0');
+  return needsZero() ? ['m0', ...l] : l;
 }
 export function queue() {
   return routeModules().flatMap(m => {

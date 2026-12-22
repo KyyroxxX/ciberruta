@@ -8,6 +8,7 @@ import { modById } from '../data/course.js';
 import { MODULE_GUIDE, CERT_PATH } from '../data/guide.js';
 import { ADVANCED, KIND_H, CERT_H } from '../data/career.js';
 import { today } from './util.js';
+import { labById } from './labs.js';
 
 const CAP_MIN = 90;
 const meta = id => { const st = cachedStep(id), tp = topicById[id]; return st?.mod ? { mod: st.mod, min: st.min || (tp ? topicMin(tp) : 30) } : tp ? { mod: tp.mod, min: topicMin(tp) } : null; };
@@ -17,6 +18,7 @@ export function inApp() {
   const s = store.get(), by = {};
   Object.entries(s.progress || {}).forEach(([id, p]) => { if (!p.done || p.placed || p.skipped) return; const m = meta(id); if (m) by[m.mod] = (by[m.mod] || 0) + m.min; });
   Object.entries(s.capstone || {}).forEach(([mod, c]) => { if (c.n) by[mod] = (by[mod] || 0) + c.n * CAP_MIN; });
+  Object.entries(s.labs || {}).forEach(([id, l]) => { const d = labById[id]; if (d && l.n) by[d.mod] = (by[d.mod] || 0) + d.min; });
   return by;
 }
 export const externals = () => store.get().ext || [];

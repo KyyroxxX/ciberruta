@@ -9,7 +9,7 @@
   "`streamstats` depende del orden de llegada de las filas. Tras un `stats BY _time` el orden es ascendente, pero sobre eventos crudos es descendente: un `sort 0 _time` previo cambia por completo el resultado.",
   "Media y desviación típica se rompen con datos sesgados o con pocos puntos: con una `desv` cercana a 0 cualquier variación mínima dispara. Añade siempre un suelo absoluto (`fallos>=10`) y valora mediana y percentiles (`perc95`).",
   "Un atacante paciente contamina la línea base: si sube el volumen poco a poco, la media móvil lo acepta como normal. Por eso se combinan ventanas cortas con una línea base larga y congelada (por ejemplo, guardada en un lookup).",
-  "`streamstats current=f last(_time) AS previo BY user` da el evento anterior de cada usuario; restando obtienes el tiempo entre dos logins, base de detecciones como el viaje imposible entre dos ubicaciones.",
+  "`streamstats current=f last(_time) AS previo BY user`, con las filas en orden ascendente (`sort 0 _time`), da el evento anterior de cada usuario; restando obtienes el tiempo entre dos logins, base de detecciones como el viaje imposible entre dos ubicaciones.",
   "`eventstats` debe retener todas las filas en memoria y tiene un límite configurable; con millones de eventos se degrada o trunca. Redúcelo antes con `stats` o `fields` y aplícalo sobre el resultado agregado.",
   "Ninguno de los dos se distribuye a los indexers: se ejecutan en el search head. En una búsqueda programada cada 5 minutos, ese coste se nota; calcula la línea base una vez al día y guárdala."
  ],
