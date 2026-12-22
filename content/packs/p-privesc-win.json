@@ -17,7 +17,7 @@
  "predict": "Ves `SeImpersonatePrivilege` habilitado en tu sesión de servicio. ¿Crees que eso ayuda a llegar a SYSTEM? ¿A qué familia de técnica te suena?",
  "do": [
   "En tu VM Windows de laboratorio, ejecuta `whoami /priv` y anota qué privilegios tienes, hasta identificar los relevantes para escalar.",
-  "Enumera los servicios con `sc qc` y busca uno con ruta sin comillas y espacios o permisos débiles, hasta localizar un candidato.",
+  "Revisa las tareas programadas como en el vídeo y mira si alguna ejecuta un archivo que tu usuario puede cambiar. Enumera también los servicios con `sc qc` y busca uno con ruta sin comillas y espacios o permisos débiles, hasta localizar un candidato.",
   "Explota un servicio mal configurado: reemplaza o reconfigura su binario, reinícialo y comprueba que corres como SYSTEM.",
   "Comprueba la clave AlwaysInstallElevated en el registro (HKLM y HKCU) y explica qué permitiría si estuviera a 1.",
   "Busca credenciales en texto en ubicaciones típicas (ficheros de config, registro) y anota si encuentras alguna reutilizable.",

@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás ordenar los indicadores de un ataque por lo que le cuesta al atacante cambiarlos y elegir qué detectar.",
+ "mira": "¿Por qué bloquear un hash apenas molesta al atacante y detectar su forma de actuar le duele tanto?",
+ "caso": {
+  "t": "El mismo atacante, dos meses después",
+  "intro": "En marzo bloqueasteis todos los indicadores de una campaña contra vuestra empresa de transportes. En mayo el mismo grupo ha vuelto a entrar. Comparas los datos de las dos campañas para saber por qué no sirvió.",
+  "files": [
+   {"name": "campanas.csv", "text": "fila;tipo;marzo;mayo\nF1;dominio;envios-ruta.example;pagos-ruta.example\nF2;herramienta;TunelNorte (acceso remoto);PuertaFina (acceso remoto)\nF3;IP;203.0.113.40;198.51.100.72\nF4;comportamiento;Word lanza una consola que crea una tarea programada cada 10 minutos;Word lanza una consola que crea una tarea programada cada 10 minutos\nF5;hash del adjunto;9f2c71ab…;c07e55d1…\nF6;archivo que deja en el equipo;C:\\ProgramData\\upd1.tmp;C:\\ProgramData\\sync.log"},
+   {"name": "bloqueos-de-marzo.txt", "text": "10/03 Antivirus: bloqueado el hash 9f2c71ab…\n10/03 Cortafuegos: bloqueada la IP 203.0.113.40\n11/03 Proxy: bloqueado el dominio envios-ruta.example\n11/03 EDR: bloqueada la herramienta TunelNorte\n12/03 Caso cerrado: «todos los indicadores bloqueados»"}
+  ],
+  "q": [
+   {"q": "¿Cuántas de las seis filas ha cambiado el atacante entre marzo y mayo?", "a": ["5", "cinco"], "h": "Compara la tercera y la cuarta columna en cada fila.", "e": "Ha cambiado cinco. Los bloqueos de marzo funcionan, pero apuntan a cosas que ya no usa."},
+   {"q": "¿Qué fila no ha cambiado? Escribe su id.", "a": ["F4"], "h": "Es la única con el mismo texto en las dos columnas.", "e": "F4, el comportamiento. Cambiar la forma de trabajar cuesta mucho más que alquilar otra IP."},
+   {"q": "¿Qué fila está en la base de la pirámide, la más fácil de cambiar?", "a": ["F5"], "h": "Basta con tocar un solo byte del archivo para que este valor sea otro.", "e": "F5, el hash. Se cambia al volver a guardar el archivo, sin gastar dinero ni tiempo."},
+   {"q": "¿Qué es la IP 198.51.100.72 en este caso?", "o": ["Un TTP, porque explica cómo actúa el atacante", "Un IOC, porque es un dato concreto observado", "Un TTP, porque ha cambiado de una campaña a otra", "Un IOC, porque es lo más caro de cambiar"], "a": ["Un IOC, porque es un dato concreto observado"], "h": "Uno de los dos términos nombra un dato y el otro una manera de hacer las cosas.", "e": "Una IP, un dominio o un hash son indicadores: datos sueltos que se pueden buscar. Y la IP está en la parte baja de la pirámide."},
+   {"q": "Solo tienes tiempo para crear una detección hoy. ¿Cuál tiene más opciones de servir en la próxima campaña?", "o": ["Avisar si algún equipo contacta con pagos-ruta.example", "Avisar si aparece un archivo llamado sync.log en ProgramData", "Avisar si se ejecuta en algún equipo la herramienta PuertaFina", "Avisar si Word lanza una consola que crea tareas programadas"], "a": ["Avisar si Word lanza una consola que crea tareas programadas"], "h": "Mira qué parte de la tabla ha sobrevivido a dos meses y a cuatro bloqueos.", "e": "Detecta la conducta, que es lo que no ha cambiado. Las otras tres repiten el error de marzo con los valores de mayo."}
+  ]
+ },
+ "puente": "Ahora haz tu propia lista: dos IOC, dos TTP y los cinco escalones ordenados según lo que cuesta cambiarlos."
+}

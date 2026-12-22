@@ -1,0 +1,5 @@
+{
+   "hilo" : "Usar Metasploit entendiendo qué hace cada opción, no solo escribiendo comandos.",
+   "mira" : "¿Qué parte es el exploit, cuál el payload y qué opción falla casi siempre al principio?",
+   "puente" : "Repite el recorrido en tu máquina vulnerable y explica qué hizo la herramienta en cada paso."
+}

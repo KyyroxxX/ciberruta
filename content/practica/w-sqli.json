@@ -1,0 +1,5 @@
+{
+   "hilo" : "Reconocer una inyección SQL, demostrarla en un laboratorio y corregirla en el código.",
+   "mira" : "¿Qué diferencia la inyección clásica de la ciega?",
+   "puente" : "Practica cada tipo en un laboratorio autorizado y termina por lo importante: la consulta parametrizada."
+}

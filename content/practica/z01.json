@@ -1,0 +1,18 @@
+{
+ "hilo": "Sabrás leer la lista de procesos de un equipo y decir quién lanzó cada uno, con qué usuario y si es normal.",
+ "mira": "¿Qué se guarda en la memoria y qué en el disco? ¿Cuál de los dos se pierde si alguien apaga el equipo?",
+ "caso": {
+  "t": "El ordenador de recepción va lento",
+  "intro": "Haces prácticas en el equipo de soporte. Marta, de recepción, abrió un documento que le llegó por correo y desde entonces su ordenador va lento. Te pasan la lista de procesos y te piden que la leas antes de tocar nada.",
+  "files": [
+   {"name": "procesos.txt", "text": "Equipo: PC-RECEP-02   Fecha: 12/05/2026 09:41\n\nPID   PPID  USUARIO  MEM_MB  PROCESO\n620   512   SYSTEM   9       services.exe\n1104  620   SYSTEM   38      svchost.exe\n1788  620   SYSTEM   64      spoolsv.exe\n2240  2196  marta    142     explorer.exe\n3012  2240  marta    310     chrome.exe\n3056  3012  marta    865     chrome.exe\n3120  3012  marta    204     chrome.exe\n3344  2240  marta    188     winword.exe\n4180  3344  marta    12      cmd.exe\n4196  4180  marta    91      visor_tmp.exe\n4402  2240  marta    24      notepad.exe"}
+  ],
+  "q": [
+   {"q": "¿Qué PID tiene el proceso que más memoria usa?", "a": ["3056"], "h": "Hay varios procesos con el mismo nombre. Compara la columna MEM_MB fila a fila.", "e": "El 3056 usa 865 MB. Es una pestaña del navegador: gasta mucho, pero gastar memoria no es una señal de ataque."},
+   {"q": "¿Qué programa lanzó cmd.exe? Escribe su nombre.", "a": ["winword.exe", "winword", "word"], "h": "Mira el PPID de cmd.exe y busca qué proceso tiene ese número como PID.", "e": "El PPID de cmd.exe es 3344, que es winword.exe. Un documento que abre una consola no es normal."},
+   {"q": "¿Con los permisos de qué usuario se ejecuta visor_tmp.exe?", "a": ["marta"], "h": "Un proceso hereda los permisos de quien lo lanza. Está en su misma fila.", "e": "Corre como marta: puede leer y cambiar lo mismo que ella. Por eso no se trabaja a diario como administrador."},
+   {"q": "Todavía no sabes qué hace visor_tmp.exe. ¿Qué propones?", "o": ["Apagar el equipo ya para que el programa deje de funcionar", "Reiniciarlo y mirar si visor_tmp.exe vuelve a aparecer", "Dejarlo encendido, separarlo de la red y avisar a seguridad", "Cerrar el navegador, que es el proceso que más memoria gasta"], "a": ["Dejarlo encendido, separarlo de la red y avisar a seguridad"], "h": "Piensa en qué pruebas están ahora mismo en la memoria y qué les pasa sin corriente.", "e": "La memoria se borra al apagar o reiniciar, y con ella las pruebas. Sin red, el programa no puede comunicarse y las pruebas siguen ahí."}
+  ]
+ },
+ "puente": "Ahora harás esta misma lectura en tu equipo: localizar procesos, ver su PID y su usuario, y explicar para qué sirve cada uno."
+}

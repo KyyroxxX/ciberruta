@@ -641,3 +641,7 @@ a.item>svg:last-child,.task>svg:last-child{transition:transform .18s}
 details.item[open]>div,details.more[open]>*:not(summary){animation:fxRise .3s ease both}
 .case,.certstep{transition:border-color .2s,box-shadow .2s}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Hilo de la sesión: el objetivo, siempre a la vista */
+.hilo{display:flex;gap:10px;align-items:flex-start;margin:-6px 0 16px;padding:10px 14px;border-left:3px solid var(--acc);background:var(--sub);border-radius:0 var(--r2) var(--r2) 0;font-size:14.5px;line-height:1.5}
+.hilo .ic,.hilo svg{flex:none;margin-top:3px;color:var(--acc)}
+.case-q fieldset .choice{max-width:640px}

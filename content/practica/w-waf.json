@@ -1,0 +1,5 @@
+{
+   "hilo" : "Poner cabeceras de seguridad y un WAF sabiendo qué para cada uno y qué no.",
+   "mira" : "¿Qué ataque pararía una CSP y cuál un WAF?",
+   "puente" : "Configura las cabeceras en tu servidor: el laboratorio comprueba que están bien."
+}

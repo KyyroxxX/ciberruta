@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás pedir a PowerShell procesos y servicios, filtrar lo que te interesa y leer un script antes de lanzarlo.",
+ "mira": "¿Cómo le pides a PowerShell la ayuda de un comando que no conoces, para saber qué hace antes de ejecutarlo?",
+ "caso": {
+  "t": "El equipo de Nora no hace copias",
+  "intro": "Trabajas en soporte. Nora dice que su equipo va lento y que hace días que no recibe el aviso de la copia de seguridad. Has sacado dos listas con PowerShell y ella te enseña un consejo que ha encontrado en un foro.",
+  "files": [
+   {"name": "consola.txt", "text": "PS C:\\Users\\nora> Get-Process | Select-Object Name, Id, @{n='MB';e={$_.WorkingSet/1MB}}\n\nName        Id   MB\n----        --   --\nchrome      5120 702\nCopiaNube   6032 96\nexplorer    3904 181\nmsedge      4416 398\nsqlservr    2208 254\nsvchost     1180 47\n\nPS C:\\Users\\nora> Get-Service\n\nStatus   Name         DisplayName\n------   ----         -----------\nStopped  CopiaDiaria  Copia de seguridad diaria\nRunning  Dhcp         Cliente DHCP\nRunning  EventLog     Registro de eventos de Windows\nStopped  Fax          Fax\nRunning  Spooler      Cola de impresión"},
+   {"name": "consejo-del-foro.txt", "text": "Para acelerar tu PC descarga optimiza.ps1 y lánzalo así:\npowershell -ExecutionPolicy Bypass -File optimiza.ps1\nSi Windows avisa, no pasa nada: es normal."}
+  ],
+  "q": [
+   {"q": "¿Qué Id tiene el proceso que más memoria usa?", "a": ["5120"], "h": "Compara la columna MB y anota el número de la columna Id de esa fila.", "e": "chrome usa 702 MB y su Id es 5120. El Id es el número con el que Windows lo identifica."},
+   {"q": "¿Cuántos procesos de la lista quedarían si añades | Where-Object WorkingSet -gt 200MB ?", "a": ["3", "tres"], "h": "-gt significa «mayor que». Cuenta las filas que superan 200 en la columna MB.", "e": "Quedan chrome (702), msedge (398) y sqlservr (254). explorer, con 181, no llega."},
+   {"q": "¿Qué servicio está parado y explica que no haya copias? Escribe el valor de la columna Name.", "a": ["CopiaDiaria"], "h": "Hay dos servicios en Stopped. Solo uno tiene que ver con lo que cuenta Nora.", "e": "CopiaDiaria está en Stopped. CopiaNube es otra cosa: un proceso en marcha que no hace esa copia."},
+   {"q": "¿Qué comando te muestra solo los servicios parados?", "o": ["Get-Service | Select-Object Status, Name", "Get-Process | Where-Object Status -eq Stopped", "Get-Service | Where-Object Status -eq Stopped", "Get-Service | Sort-Object Status -Descending"], "a": ["Get-Service | Where-Object Status -eq Stopped"], "h": "Necesitas filtrar filas, no elegir columnas ni cambiar el orden.", "e": "Where-Object deja pasar solo lo que cumple la condición. Select-Object elige columnas y Sort-Object ordena, pero los dos enseñan todo."},
+   {"q": "Nora quiere lanzar el script del foro. ¿Qué le dices?", "o": ["Que no lo lance: Bypass quita un aviso y nadie ha leído el script", "Que lo lance: Bypass hace que Windows revise antes el script", "Que lo lance sin Bypass, porque entonces ya es un script seguro", "Que lo lance como administradora para que pueda acelerar más"], "a": ["Que no lo lance: Bypass quita un aviso y nadie ha leído el script"], "h": "Piensa qué hace esa opción con la política de ejecución y qué sabes del contenido del archivo.", "e": "Bypass no protege: elimina un freno. Y quitarlo o ponerlo no dice nada de lo que hace el script; eso solo se sabe leyéndolo."}
+  ]
+ },
+ "puente": "Ahora lo repites en tu Windows: los procesos que más memoria usan, los servicios en marcha y la ayuda de un comando nuevo."
+}

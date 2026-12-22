@@ -9,7 +9,7 @@
   "Las condiciones de carrera (race conditions) explotan la ventana entre comprobar y actuar: enviar muchas peticiones casi simultáneas para, por ejemplo, canjear un saldo o un cupón más veces de las permitidas. Se mitigan con bloqueos o transacciones atómicas e idempotencia.",
   "Los valores límite revelan asunciones: cantidades negativas que generan abono, un cero que divide, números enormes que desbordan. El profesional prueba sistemáticamente los bordes de cada campo numérico y cada cantidad.",
   "Saltar pasos de un flujo multi-etapa (forced browsing del proceso) descubre validaciones que solo existen en la interfaz: ir directo al endpoint final sin pasar por las comprobaciones intermedias que el servidor da por hechas.",
-  "Estos fallos no tienen una CWE única; se documentan según el abuso concreto (por ejemplo control de acceso, validación insuficiente o condición de carrera). En el OWASP Top 10 2021 se relacionan con A04 Insecure Design.",
+  "Estos fallos no tienen una CWE única; se documentan según el abuso concreto (por ejemplo control de acceso, validación insuficiente o condición de carrera). En el OWASP Top 10 de 2025 se relacionan con A06 Insecure Design.",
   "En entrevistas se valora describir un fallo de lógica real y cómo se razonó, porque demuestra pensamiento de atacante. La pregunta clave que se repite es: ¿qué asumió el desarrollador que el usuario nunca haría?",
   "Detección: difícil por firmas; se vigilan anomalías de negocio (pedidos con total anómalo, muchos canjes del mismo cupón, cantidades negativas, ráfagas de la misma acción en milisegundos). Son alertas de lógica que define el equipo de fraude o el propio negocio, no un IDS genérico."
  ],
@@ -37,7 +37,7 @@
   ["¿Qué es una condición de carrera en lógica de negocio?", "Explotar la ventana entre comprobar y actuar con peticiones simultáneas para repetir una acción de un solo uso."],
   ["¿Por qué probar valores límite como cantidades negativas?", "Porque revelan asunciones del programador, como que una cantidad siempre es positiva, y pueden generar abonos o errores."],
   ["¿Qué descubre saltar pasos de un flujo multi-etapa?", "Validaciones que solo existen en la interfaz y que el servidor da por hechas al no recorrer las etapas intermedias."],
-  ["¿Con qué categoría del OWASP Top 10 2021 se relacionan?", "Con A04 Insecure Design, porque suelen nacer de cómo se diseñó la función, no de un error de implementación puntual."],
+  ["¿Con qué categoría del OWASP Top 10 de 2025 se relacionan?", "Con A06 Insecure Design, porque suelen nacer de cómo se diseñó la función, no de un error de implementación puntual."],
   ["¿Qué pregunta guía la búsqueda de fallos de lógica?", "Qué asumió el desarrollador que el usuario nunca haría, para luego hacer exactamente eso."],
   ["¿Cómo se detectan estos abusos en producción?", "Con alertas de anomalía de negocio: totales anómalos, canjes repetidos de un cupón o ráfagas de una acción en milisegundos."]
  ],

@@ -1,0 +1,5 @@
+{
+   "hilo" : "Ordenar una lista de vulnerabilidades por lo que de verdad urge arreglar.",
+   "mira" : "¿Por qué dos fallos con la misma nota CVSS pueden tener prioridad distinta?",
+   "puente" : "Escanea tu laboratorio y ordena el resultado con ese criterio, no solo por la nota."
+}

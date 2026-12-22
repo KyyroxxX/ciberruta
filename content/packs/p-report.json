@@ -41,5 +41,5 @@
   ["¿Cómo debe ser una buena solución en el informe?", "Concreta y verificable, como 'habilitar MFA', no vaga como 'mejorar la seguridad'."],
   ["¿Por qué proteger el propio informe?", "Contiene vulnerabilidades y datos valiosos; se ofusca, se cifra y se pacta su destrucción."]
  ],
- "tpl": "02-informe-de-incidente"
+ "tpl": "13-laboratorio-write-up"
 }

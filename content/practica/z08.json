@@ -1,0 +1,19 @@
+{
+ "hilo": "Sabrás montar un laboratorio con máquinas virtuales aisladas y volver atrás cuando rompas algo.",
+ "mira": "¿Qué recursos de tu ordenador reparte una máquina virtual y en qué momento de su creación decides cuánto le das?",
+ "caso": {
+  "t": "Revisar un laboratorio antes de usarlo",
+  "intro": "Un compañero de clase va a practicar ataques en su propio laboratorio esta tarde. Te pide que revises su ficha antes de encender nada. Su portátil tiene 16 GB de RAM y quiere dejar 6 GB libres para el propio portátil.",
+  "files": [
+   {"name": "laboratorio.txt", "text": "FICHA DEL LABORATORIO · 09/05/2026\n\nMáquina      Sistema                   RAM   Disco  Red          Instantánea\natacante     Linux de prácticas        4 GB  40 GB  Red interna  limpia (02/05)\nvictima-web  Linux vulnerable          2 GB  20 GB  Puente       limpia (02/05)\nvictima-win  Windows de evaluación     4 GB  60 GB  Red interna  ninguna\nutiles       Linux sin escritorio      2 GB  20 GB  NAT          limpia (03/05)\n\nNotas\n- Todas las imágenes son de su web oficial y la huella SHA-256 coincide.\n- La máquina utiles solo se enciende para descargar cosas.\n- En casa hay otros equipos: el ordenador de mis padres y una impresora."}
+  ],
+  "q": [
+   {"q": "¿Qué máquina pone en riesgo a los demás equipos de la casa?", "a": ["victima-web", "victima web"], "h": "Busca el modo de red que conecta la máquina virtual con toda la red de casa.", "e": "victima-web es vulnerable y está en modo puente: cualquiera en la red de casa puede llegar a ella, y ella a los demás."},
+   {"q": "¿Qué máquina no podría volver a su estado inicial si se rompe?", "a": ["victima-win", "victima win"], "h": "Revisa la última columna.", "e": "Sin instantánea no hay un estado guardado al que volver. Habría que instalarla de nuevo."},
+   {"q": "¿Cuántos GB de RAM ocupan a la vez la atacante y las dos víctimas?", "a": ["10", "10 GB", "diez"], "h": "Suma tres filas y deja fuera la máquina que solo sirve para descargar.", "e": "4 + 2 + 4 = 10 GB. Con 16 GB en el portátil quedan los 6 que quería reservar: cabe justo."},
+   {"q": "¿En qué modo de red debe estar victima-web para practicar?", "o": ["Puente", "NAT", "Red interna"], "a": ["Red interna"], "h": "La atacante tiene que verla, pero ni internet ni la casa deben hacerlo.", "e": "En red interna las máquinas solo se ven entre ellas. En NAT la atacante no la vería y en puente la vería toda la casa."},
+   {"q": "La máquina atacante necesita instalar una actualización de internet. ¿Qué le propones?", "o": ["Pasarla a puente y dejarla así, que ya tiene instantánea", "Pasarla a NAT, actualizar y devolverla a red interna", "Dejarla en red interna y pasar las víctimas a NAT", "Encender todas en NAT mientras dure la práctica"], "a": ["Pasarla a NAT, actualizar y devolverla a red interna"], "h": "Un modo sirve para instalar y otro para atacar. No hace falta usar los dos a la vez.", "e": "NAT da salida a internet sin exponerla a la casa, y al volver a red interna el ataque queda encerrado en el laboratorio."}
+  ]
+ },
+ "puente": "Ahora montas el tuyo con estas mismas decisiones: modo NAT para instalar, instantánea «limpia» y un dibujo con cada modo de red."
+}

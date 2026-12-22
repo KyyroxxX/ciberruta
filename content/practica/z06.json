@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás decir en qué paso falla una web que no carga: el nombre, la conexión, el permiso o el servidor.",
+ "mira": "¿Qué necesita averiguar el navegador antes de poder conectar con una web, y quién le da ese dato?",
+ "caso": {
+  "t": "«La intranet no funciona»",
+  "intro": "Atiendes el teléfono de soporte. Tres personas dicen lo mismo, «la intranet no va», pero cada una ve algo distinto. Has pedido a cada una que ejecute dos comandos.",
+  "files": [
+   {"name": "pruebas.txt", "text": "=== Puesto A · Rosa ===\n$ nslookup intranet.norsur.example\nServer:   10.0.0.53\nName:     intranet.norsur.example\nAddress:  10.0.4.20\n$ curl -I https://intranet.norsur.example/nominas\nHTTP/1.1 403 Forbidden\nContent-Type: text/html\n\n=== Puesto B · Iván ===\n$ nslookup intranet.norsur.example\nServer:   192.168.1.1\n** server can't find intranet.norsur.example: NXDOMAIN\n$ curl -I https://intranet.norsur.example/\ncurl: (6) Could not resolve host: intranet.norsur.example\n\n=== Puesto C · Julia ===\n$ nslookup intranet.norsur.example\nServer:   10.0.0.53\nName:     intranet.norsur.example\nAddress:  10.0.4.20\n$ curl -I https://intranet.norsur.example/vacaciones\nHTTP/1.1 500 Internal Server Error"},
+   {"name": "mensaje-de-julia.txt", "text": "He buscado «intranet norsur» y he encontrado intranet-norsur.example.\nEsa sí carga, es igual que la nuestra y tiene candado.\n¿Entro ahí con mi usuario y mi contraseña?"}
+  ],
+  "q": [
+   {"q": "¿Qué dirección IP tiene el servidor de la intranet?", "a": ["10.0.4.20"], "h": "En la respuesta de nslookup hay dos direcciones: la de quien contesta y la del nombre que preguntas.", "e": "10.0.4.20 es la IP del nombre buscado. 10.0.0.53 es el servidor DNS que ha dado la respuesta."},
+   {"q": "¿Qué puesto falla antes de llegar a conectar con el servidor? Escribe la letra.", "a": ["B", "Puesto B", "Iván", "Puesto B Iván"], "h": "Busca a quien no consigue traducir el nombre a una dirección.", "e": "A Iván le falla el DNS: sin IP no hay conexión posible. Además pregunta a otro servidor DNS, el 192.168.1.1, que no conoce ese nombre."},
+   {"q": "¿Qué le pasa a Rosa?", "o": ["La página que pide no existe en el servidor", "El servidor responde, pero no le deja ver esa página", "El servidor está caído y no contesta a nadie", "Su conexión no va cifrada y el servidor la corta"], "a": ["El servidor responde, pero no le deja ver esa página"], "h": "Mira la familia del código y recuerda en qué se diferencian el 401, el 403 y el 404.", "e": "Un 403 es una respuesta del servidor: ha entendido la petición y niega el acceso. Es un problema de permisos, no de red."},
+   {"q": "¿A quién le pasas el problema de Julia?", "o": ["A quien lleva la aplicación en el servidor", "A quien gestiona los permisos de Julia", "A quien configura el DNS de la empresa", "A quien le instala el navegador a Julia"], "a": ["A quien lleva la aplicación en el servidor"], "h": "Los códigos 5xx hablan de quien responde, no de quien pide.", "e": "Un 500 es un fallo dentro del servidor. Julia no puede arreglarlo desde su puesto y el DNS le funciona."},
+   {"q": "¿Qué contestas al mensaje de Julia?", "o": ["Que entre: el candado prueba que es la web de la empresa", "Que entre, pero solo si la web le pide el usuario primero", "Que no entre: es otro nombre y el candado solo indica cifrado", "Que no entre: las webs con candado no sirven para una intranet"], "a": ["Que no entre: es otro nombre y el candado solo indica cifrado"], "h": "Compara los dos nombres carácter a carácter y recuerda qué garantiza el candado.", "e": "Un guion en lugar de un punto es otro sitio, que puede ser de cualquiera. Una web falsa también puede tener candado."}
+  ]
+ },
+ "puente": "Ahora usarás los mismos comandos, nslookup y curl -I, contra example.com, y provocarás tú un 404 para leerlo."
+}

@@ -1,0 +1,45 @@
+{
+ "t": "Leer el log de un cortafuegos: escaneos, fugas y balizas",
+ "why": "El cortafuegos suele ser el primer log que te dan cuando algo huele raro. Saber sacar de él quién escanea, qué sale y qué se repite te permite acotar un incidente en minutos.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nLog -> Muchos DENY seguidos -> Escaneo -> Equipo objetivo\nEquipo objetivo -> Bytes de salida -> IP externa -> Posible fuga\nLog -> Mismo par repetido -> Restar horas -> Posible baliza\n```\n\n| Patrón | Qué lo delata | Cómo se mide |\n|---|---|---|\n| Escaneo de puertos | Un origen, un destino, muchos puertos en segundos | Puertos de destino distintos, `ALLOW` y `DENY` |\n| Fuga de datos | Pocas conexiones enormes hacia una IP externa | Filtrar por `bytes` |\n| Baliza | Mismo par, tamaño casi igual, ritmo fijo | Restar horas consecutivas |\n| Ruido legítimo | DNS interno, copias entre redes propias | Destino privado y uso conocido |\n\n```text\n2026-05-08T02:40:00Z ALLOW TCP 10.2.5.31:50112 -> 10.12.3.60:22 bytes=512004118\n2026-05-08T03:14:07Z DENY  TCP 10.2.5.77:51844 -> 10.12.3.20:23 bytes=0\n2026-05-08T03:14:08Z ALLOW TCP 10.2.5.77:52310 -> 10.12.3.20:8080 bytes=212\n2026-05-08T03:14:08Z DENY  TCP 10.2.5.77:60021 -> 10.12.3.20:5900 bytes=0\n2026-05-08T03:52:41Z ALLOW TCP 10.12.3.20:49990 -> 203.0.113.61:443 bytes=48211934\n2026-05-08T04:10:00Z ALLOW TCP 10.2.5.18:50790 -> 198.51.100.140:443 bytes=733\n2026-05-08T04:10:45Z ALLOW TCP 10.2.5.18:50802 -> 198.51.100.140:443 bytes=729\n```\n\nLínea 1: copia interna. Líneas 2-4: escaneo de 3 puertos. Línea 5: el equipo escaneado saca 48 MB. Líneas 6-7: mismo destino cada 45 s.\n\n```bash\n# Quién acumula más DENY contra un mismo destino\nawk '$2==\"DENY\"{split($4,o,\":\");split($6,d,\":\");print o[1],d[1]}' firewall.log | sort | uniq -c | sort -rn | head\n# Puertos distintos que probó\nawk -v o=10.2.5.77 -v d=10.12.3.20 '{split($4,a,\":\");split($6,b,\":\")} a[1]==o && b[1]==d {print b[2]}' firewall.log | sort -un | wc -l\n# Conexiones de más de 10 MB\nawk '{split($7,b,\"=\")} b[2]>10000000 {print $1,$4,$6,b[2]}' firewall.log\n# Pares que más se repiten: aquí asoma la baliza\nawk '$2==\"ALLOW\"{split($4,o,\":\");split($6,d,\":\");print o[1],d[1]}' firewall.log | sort | uniq -c | sort -rn | head\n```\n\n> [!warning] Error típico: contar solo los `DENY`. Los puertos que el atacante encontró abiertos están en las líneas `ALLOW` del mismo origen y son los que más importan.",
+ "deep": [
+  "`ALLOW` significa que una regla dejó pasar la conexión, no que hubiera un servicio escuchando. La pista de que hubo respuesta son los bytes. En un entorno real confírmalo en el servidor o con el motivo de cierre de sesión, si tu cortafuegos lo registra.",
+  "Antes de hablar de fuga, averigua qué cuenta el campo de bytes. En Palo Alto, `bytes` es el total de la sesión y hay otros dos campos para enviados y recibidos; FortiGate separa `sentbyte` y `rcvdbyte`. Un total alto puede ser una simple descarga.",
+  "No busques siempre al mismo equipo. En una intrusión, un puesto escanea, compromete un servidor y es el servidor quien saca los datos. Cuando identifiques el objetivo del escaneo, conviértelo en origen y mira todo lo que hizo después.",
+  "Un cortafuegos solo ve lo que lo cruza. El escaneo entre dos equipos de la misma VLAN no aparece, y un log limpio no demuestra que no pasara nada. Para ese hueco están los flujos internos y Zeek, que tienes en la sesión de NetFlow.",
+  "Un escaneo lento reparte los puertos en horas o entre varios orígenes y queda por debajo de cualquier umbral por minuto. Contar puertos distintos por par y por día, en vez de `DENY` por minuto, lo saca a la luz. En ATT&CK es T1046, Network Service Discovery.",
+  "Muchos cortafuegos registran al cerrar la sesión, no al abrirla. Una transferencia larga aparece con la hora del final, así que comprueba qué momento marca tu log antes de montar la cronología, y si la hora va en UTC (la `Z` final) o en local.",
+  "Sacar datos por el 443 no llama la atención por el puerto, solo por volumen, hora y destino. Según el canal, ATT&CK lo separa en T1041 (por el propio C2), T1048 (protocolo alternativo) y T1567 (servicio web): con el cortafuegos solo no podrás decidir cuál."
+ ],
+ "res": ["nmap-doc"],
+ "predict": "En el log del cortafuegos, un equipo interno tiene decenas de DENY contra un servidor y tres ALLOW entre medias. ¿Qué mirarías justo después: el equipo, el servidor o los puertos denegados? Escríbelo con tu motivo.",
+ "do": [
+  "Crea un archivo `firewall.log` con las siete líneas de la lección y pasa por él los cuatro comandos (terminal de Linux, WSL o Git Bash), hasta que cada uno te dé el mismo dato que explica la lección.",
+  "En una máquina virtual Ubuntu tuya activa el cortafuegos con registro: `sudo ufw allow 22/tcp`, `sudo ufw logging high` y `sudo ufw enable`. Hecho cuando `sudo ufw status verbose` muestre el estado activo y el nivel de registro.",
+  "Desde otra máquina virtual de tu laboratorio lanza `nmap -Pn -p 1-200` contra la primera. Busca las líneas `[UFW BLOCK]` en `/var/log/ufw.log` (o con `journalctl -k`) hasta localizar en ellas origen (`SRC=`), destino (`DST=`) y puerto (`DPT=`).",
+  "Cuenta en ese log las líneas bloqueadas y los puertos `DPT=` distintos. Explica por escrito por qué no coinciden: nmap reintenta los puertos que no contestan, y parte del registro puede ir limitado por frecuencia.",
+  "Amplía el archivo de la primera tarea hasta 60 líneas con navegación normal, DNS interno y una copia nocturna. Esconde un escaneo de 15 puertos, 5 envíos de más de 10 MB y una baliza cada 90 segundos, hasta que a simple vista no se distingan.",
+  "Resuelve tu log solo con comandos: origen del escaneo, puertos distintos, IP externa de la fuga, número de envíos grandes, destino e intervalo de la baliza. Terminada cuando los seis datos coincidan con lo que escondiste.",
+  "Escribe el triage en media página: cronología en UTC, equipos implicados, qué has descartado por legítimo y con qué motivo, qué no puede demostrar el cortafuegos y qué log pedirías a continuación."
+ ],
+ "check": [
+  "Obtengo el número de puertos distintos de un escaneo contando tanto ALLOW como DENY.",
+  "Separo una copia interna de una fuga y lo justifico con destino, volumen y uso conocido.",
+  "Calculo el intervalo de una baliza restando al menos tres pares de horas consecutivas.",
+  "Mi triage nombra una cosa que el log del cortafuegos no permite demostrar."
+ ],
+ "explain": "Explica a un compañero de sistemas por qué una conexión permitida por el cortafuegos puede ser más preocupante que cien denegadas, usando como ejemplo un escaneo seguido de una salida de datos.",
+ "cards": [
+  ["¿Qué patrón del log delata un escaneo de puertos?", "Un mismo origen que prueba en pocos segundos muchos puertos distintos del mismo destino, casi todos denegados."],
+  ["¿Por qué hay que incluir los ALLOW al contar un escaneo?", "Porque también son puertos probados, y además señalan los que el atacante encontró accesibles en el objetivo."],
+  ["¿Qué demuestra por sí solo un ALLOW en el cortafuegos?", "Que una regla dejó pasar la conexión; que hubiera un servicio respondiendo hay que confirmarlo aparte."],
+  ["¿Qué distingue una copia de seguridad de una fuga?", "La copia va a un destino interno conocido y esperado; la fuga acaba en una IP externa sin justificación."],
+  ["¿Cómo se calcula el intervalo de una baliza?", "Restando las horas de conexiones consecutivas entre el mismo origen y destino, y comprobando que se repite."],
+  ["¿Qué haces tras identificar el objetivo de un escaneo?", "Buscarlo como origen en las horas siguientes, porque puede ser él quien saque los datos."],
+  ["¿Qué debes saber del campo bytes antes de hablar de fuga?", "Si cuenta el total de la sesión o solo lo enviado, porque una descarga también da valores altos."],
+  ["¿Qué movimiento no aparece en el log del cortafuegos?", "El tráfico entre equipos de la misma VLAN, porque no llega a cruzar el cortafuegos que lo registraría."]
+ ],
+ "tpl": "01-triage-de-alerta"
+}

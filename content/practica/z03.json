@@ -1,0 +1,19 @@
+{
+ "hilo": "Sabrás moverte por la terminal de Linux, crear archivos y encadenar comandos sin borrar nada por error.",
+ "mira": "¿Con qué comando sabes en qué carpeta estás y con cuál ves lo que hay dentro? Los necesitarás para seguir la sesión del caso.",
+ "caso": {
+  "t": "¿Dónde están mis notas?",
+  "intro": "Ana, tu compañera de prácticas, dice que Linux le ha borrado parte de sus notas. Te pasa lo que tecleó. Averigua qué pasó y cómo dejarlo bien.",
+  "files": [
+   {"name": "sesion.txt", "text": "ana@srv-lab:~$ pwd\n/home/ana\nana@srv-lab:~$ mkdir practica\nana@srv-lab:~$ cd practica\nana@srv-lab:~/practica$ echo \"alta: equipo 1\" > notas.txt\nana@srv-lab:~/practica$ echo \"alta: equipo 2\" >> notas.txt\nana@srv-lab:~/practica$ echo \"baja: equipo 3\" >> notas.txt\nana@srv-lab:~/practica$ wc -l notas.txt\n3 notas.txt\nana@srv-lab:~/practica$ cp notas.txt copia.txt\nana@srv-lab:~/practica$ ls\ncopia.txt  notas.txt\nana@srv-lab:~/practica$ echo \"alta: equipo 4\" > notas.txt\nana@srv-lab:~/practica$ echo \"baja: equipo 5\" >> notas.txt"}
+  ],
+  "q": [
+   {"q": "¿Cuál es la ruta completa de la carpeta donde está notas.txt?", "a": ["/home/ana/practica", "/home/ana/practica/"], "h": "pwd dio la carpeta inicial. Después Ana creó otra y entró en ella con cd.", "e": "Partía de /home/ana y entró en practica. El símbolo ~ del aviso es una forma corta de escribir /home/ana."},
+   {"q": "¿Cuántas líneas tiene notas.txt al final de la sesión? Escribe el número.", "a": ["2", "dos"], "h": "Repasa los dos últimos echo y fíjate en si llevan > o >>.", "e": "El penúltimo echo dejó el archivo con una sola línea y el último añadió otra. Quedan 2."},
+   {"q": "¿Qué comando borró las tres primeras notas?", "o": ["cp notas.txt copia.txt", "echo \"baja: equipo 5\" >> notas.txt", "wc -l notas.txt", "echo \"alta: equipo 4\" > notas.txt"], "a": ["echo \"alta: equipo 4\" > notas.txt"], "h": "Uno de los dos símbolos añade al final y el otro sustituye todo el contenido.", "e": "Un solo > machaca el archivo. Linux hizo justo lo que se le pidió, sin preguntar."},
+   {"q": "¿Qué número mostrará: grep \"alta\" copia.txt | wc -l ?", "a": ["2", "dos"], "h": "copia.txt se hizo antes del error. grep deja pasar las líneas que contienen el texto y wc las cuenta.", "e": "copia.txt conserva las tres primeras notas y dos de ellas contienen «alta»."},
+   {"q": "Ana quiere un archivo con las cinco notas, sin volver a teclearlas. ¿Qué comando le das?", "o": ["cat notas.txt > copia.txt", "cat notas.txt >> copia.txt", "cp notas.txt copia.txt", "mv notas.txt copia.txt"], "a": ["cat notas.txt >> copia.txt"], "h": "copia.txt tiene las tres antiguas. Hay que sumarle las nuevas sin perder ninguna.", "e": "Con >> las dos notas nuevas se añaden tras las tres antiguas. Las otras tres opciones sustituyen copia.txt y pierden justo lo que se quería salvar."}
+  ]
+ },
+ "puente": "Ahora harás tú lo mismo que Ana, pero bien: crear la carpeta, escribir notas con >>, buscar con grep y contar con wc -l."
+}

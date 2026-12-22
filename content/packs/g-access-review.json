@@ -1,0 +1,45 @@
+{
+ "t": "Revisión de accesos: la prueba que siempre pide el auditor",
+ "why": "Las cuentas que sobran son una vía de entrada barata y un hallazgo clásico de auditoría. Saber revisar un listado contra la política te sirve para auditar y para que no te pillen.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nPolítica -> Listado de cuentas -> Cruce con RR. HH. -> Un filtro por norma -> Excepciones -> Hallazgos -> Corrección con fecha\n```\n\n| Norma de la política | Filtro sobre el listado |\n|---|---|\n| Las bajas pierden la cuenta | `estado_rrhh` = baja **y** `cuenta` = activa |\n| Revisión cada 90 días | `cuenta` = activa **y** `ultima_revision` anterior a la fecha de corte |\n| MFA en administradores | `rol` = admin **y** `cuenta` = activa **y** `mfa` = no |\n| Segregación de funciones | Un mismo usuario con los dos permisos incompatibles |\n| Cuentas de servicio con dueño | `tipo` = servicio **y** `responsable` vacío |\n\n**Fecha de corte** = fecha de auditoría menos 90 días. Con auditoría el 2026-06-30, el corte es el 2026-04-01: quien se revisó ese mismo día cumple; el 2026-03-31, ya no.\n\n```text\nusuario;departamento;estado_rrhh;cuenta;ultima_revision;mfa;rol;permisos;tipo;responsable\nn.ferrer;Ventas;baja;activa;2026-05-20;si;usuario;ver_informes;persona;\nh.calvo;Sistemas;activo;activa;2026-03-31;no;admin;crear_usuario|aprobar_acceso;persona;\nz.prado;RRHH;activo;activa;2026-04-01;si;usuario;ver_informes;persona;\ny.duran;Sistemas;baja;desactivada;2026-01-12;no;admin;ver_informes;persona;\nsvc_copias;Sistemas;n/a;activa;2026-06-02;n/a;usuario;ver_informes;servicio;\n```\n\nn.ferrer es una baja con cuenta. h.calvo acumula tres fallos: revisión caducada, admin sin MFA y puede pedir y aprobar accesos. z.prado e y.duran cumplen. svc_copias no tiene dueño.\n\n```powershell\n$a = Import-Csv .\\accesos.csv -Delimiter ';'\n$corte = ([datetime]'2026-06-30').AddDays(-90)\n# Bajas con cuenta activa\n@($a | Where-Object { $_.estado_rrhh -eq 'baja' -and $_.cuenta -eq 'activa' }).Count\n# Revisión caducada\n@($a | Where-Object { $_.cuenta -eq 'activa' -and [datetime]$_.ultima_revision -lt $corte }).Count\n# Permisos incompatibles\n$a | Where-Object { $_.permisos -match 'crear_usuario' -and $_.permisos -match 'aprobar_acceso' }\n```\n\nEn una hoja de cálculo te basta con ordenar y filtrar por columnas.\n\n> [!warning] Error típico: contar cuentas ya desactivadas. Una baja con la cuenta desactivada es justo lo que pide la política, no un hallazgo, aunque su última revisión sea de hace un año.",
+ "deep": [
+  "Una misma persona puede incumplir varias normas y cuenta en cada una: una baja con la cuenta activa y sin revisar suma en los dos recuentos. En el informe, da el número por norma y aparte el de personas distintas, o tus cifras parecerán contradecirse.",
+  "El listado de cuentas no demuestra nada si no sabes de dónde sale. Pide la exportación del sistema con su fecha y crúzala con la lista de bajas que saques tú de RR. HH. La columna de estado ya rellenada por TI es justo el dato que hay que comprobar.",
+  "Que una cuenta tenga fecha de revisión reciente prueba que alguien puso una fecha. La revisión eficaz deja rastro: quién decidió, qué quitó y cuándo se aplicó. Un responsable que aprueba todos los accesos en minutos, sin retirar ninguno, es otro hallazgo.",
+  "En ISO 27001:2022 esto toca varios controles del Anexo A: 5.3 (segregación de tareas), 5.18 (derechos de acceso), 8.2 (accesos privilegiados), 8.5 (autenticación segura) y 6.5 (responsabilidades tras el cese). Cita el control junto a la norma interna incumplida.",
+  "La norma ISO no fija los 90 días: ese plazo lo pone la política de tu organización, y se audita contra él. El ENS pide en op.acc.4 que los permisos se revisen de forma periódica, y en op.acc.1 que se inhabilite la cuenta cuando el usuario deja la organización.",
+  "La segregación de funciones falla sin mala fe: alguien cambia de puesto y conserva los permisos antiguos. Por eso los cambios internos son más traicioneros que las bajas. Si la plantilla es pequeña y no se puede separar, documenta un control compensatorio, como una segunda revisión de los pagos.",
+  "Las cuentas de servicio no son personas: no usan MFA interactivo y no aparecen en RR. HH., así que ningún proceso de bajas las caza. Sin responsable, nadie sabe si se pueden apagar. Una cuenta olvidada y válida es lo que ATT&CK recoge en T1078, Valid Accounts."
+ ],
+ "res": ["ens", "cis-controls"],
+ "predict": "Un administrador es baja en RR. HH., su cuenta está desactivada, no tenía MFA y nadie lo revisa desde hace un año. ¿Cuántos incumplimientos anotas? Escribe tu número y el motivo antes de seguir.",
+ "do": [
+  "Guarda las cinco cuentas de la lección en `accesos.csv` y aplica las cinco normas, con filtros en una hoja de cálculo o con PowerShell, hasta obtener un incumplimiento por norma y saber de quién es.",
+  "Calcula la fecha de corte de 90 días para tres auditorías distintas y comprueba el resultado con `([datetime]'2026-06-30').AddDays(-90)`. Terminada cuando sepas decir si una revisión hecha justo en la fecha de corte cumple.",
+  "Crea un listado de 30 cuentas inventadas con las mismas columnas. Mete tú 3 bajas activas, 5 revisiones caducadas, 2 administradores sin MFA, 1 conflicto de funciones y 2 cuentas de servicio sin dueño, más algunas bajas bien desactivadas como distractor.",
+  "Déjalo reposar y audítalo aplicando un filtro por norma, hasta que los cinco recuentos coincidan con lo que escondiste. Si alguno falla, anota qué condición olvidaste poner.",
+  "En una máquina virtual Windows de tu laboratorio, saca las cuentas locales con `Get-LocalUser | Select-Object Name, Enabled, LastLogon` y los miembros del grupo de administradores. Marca cuáles tienen dueño conocido y cuáles desactivarías, con su motivo.",
+  "Dibuja una matriz de segregación para compras: crear proveedor, hacer pedido, recibir mercancía y aprobar pago. Señala las parejas que nadie debería reunir y propón un control compensatorio para una empresa de 6 personas.",
+  "Redacta los hallazgos de tu listado: norma incumplida, hecho con número y usuarios, evidencia con su fecha, riesgo, responsable y plazo de corrección. Terminada cuando otra persona pueda repetir cada recuento sin preguntarte."
+ ],
+ "check": [
+  "Aplico cada norma con todas sus condiciones y dejo fuera las cuentas ya desactivadas.",
+  "Calculo la fecha de corte y resuelvo bien el caso de la revisión hecha justo ese día.",
+  "Detecto al usuario con dos permisos incompatibles aunque cada uno por separado sea normal.",
+  "Mis hallazgos citan norma, número de casos, evidencia fechada, responsable y plazo."
+ ],
+ "explain": "Explica a la dirección por qué una revisión de accesos firmada cada trimestre puede no servir de nada, y qué le pedirías al responsable para demostrar que la suya funciona.",
+ "cards": [
+  ["¿Qué dos datos cruzas para hallar bajas con acceso?", "El estado en RR. HH. y el estado de la cuenta: baja en el primero y activa en el segundo."],
+  ["¿Cómo se calcula la fecha de corte de una revisión?", "Restando a la fecha de auditoría el plazo de la política; lo revisado antes de ese día incumple."],
+  ["¿Una baja con la cuenta desactivada es un hallazgo?", "No: es justo lo que exige la política, aunque su última revisión sea ya muy antigua."],
+  ["¿Qué busca evitar la segregación de funciones?", "Que una sola persona pueda iniciar y aprobar la misma operación sin que nadie más intervenga."],
+  ["¿Por qué una cuenta de servicio necesita responsable?", "Porque no aparece en RR. HH. y, sin dueño, nadie decide cuándo revisarla o apagarla."],
+  ["¿De dónde sale el plazo de 90 días que se audita?", "De la política interna de la organización; el auditor comprueba que se cumple lo que ella fijó."],
+  ["¿Qué prueba que una revisión de accesos fue eficaz?", "El rastro de quién decidió, qué permisos retiró y en qué fecha se aplicó cada cambio."],
+  ["¿Qué riesgo dejan los cambios de puesto internos?", "Que la persona acumule permisos antiguos y nuevos hasta reunir funciones que deberían estar separadas."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

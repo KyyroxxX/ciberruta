@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás decidir qué cierra un N1, qué escala y a quién le toca cada cosa dentro de un SOC.",
+ "mira": "Ante el mismo caso, ¿qué hace el N1 y qué hace el N2? ¿En qué momento pasa de uno a otro?",
+ "caso": {
+  "t": "La cola de las nueve menos cuarto",
+  "intro": "Es tu primer día como analista N1. Son las 08:45 y tienes cinco tickets que ha empezado a mirar tu compañera. Con las normas del SOC delante, decide qué hacer con cada uno.",
+  "files": [
+   {"name": "cola.txt", "text": "T-201 · 08:05 · baja · Tres fallos de inicio de sesión de p.nieto\n  Visto: p.nieto confirma que cambió ayer la contraseña. Después entra bien desde su puesto.\nT-202 · 08:12 · media · El servidor de correo no envía registros al SIEM desde las 07:40\n  Visto: el correo funciona. Lo que falla es el envío de registros.\nT-203 · 08:20 · alta · El EDR avisa: Word ha abierto una consola en PC-VENTAS-11\n  Visto: el usuario confirma que abrió un adjunto que no esperaba.\nT-204 · 08:31 · media · Escaneo de puertos desde 10.4.0.9\n  Visto: es el escáner de vulnerabilidades de la empresa, en su horario autorizado.\nT-205 · 08:40 · baja · Buscar en todos los equipos una técnica descrita en un informe reciente\n  Visto: petición interna. No ha saltado ninguna alerta."},
+   {"name": "normas-del-soc.txt", "text": "N1: vigila, hace el triaje, cierra falsos positivos con su motivo y escala el resto.\nN2: investiga los incidentes confirmados o probables y propone la contención.\nN3: caza amenazas sin alerta previa y crea detecciones.\nIngeniería del SOC: mantiene el SIEM y sus fuentes de registros.\nPlazo: una alerta de severidad alta se escala en 30 minutos como máximo desde que salta."}
+  ],
+  "q": [
+   {"q": "¿Qué ticket va a Ingeniería del SOC? Escribe su id.", "a": ["T-202", "202", "T202"], "h": "Busca un problema de la herramienta, no de un posible atacante.", "e": "En T-202 falla una fuente de registros. Mientras no se arregle, el SOC está ciego en el correo."},
+   {"q": "¿Cuántos tickets puedes cerrar tú como falso positivo?", "a": ["2", "dos"], "h": "Un falso positivo es una alerta que ya tiene una explicación legítima comprobada.", "e": "T-201, por el cambio de contraseña, y T-204, por el escáner autorizado. Los dos tienen motivo comprobado que apuntar."},
+   {"q": "¿A qué hora vence el plazo para escalar T-203? (HH:MM)", "a": ["08:50", "8:50"], "h": "Suma el plazo de las normas a la hora en que saltó la alerta.", "e": "08:20 más 30 minutos son las 08:50. Te quedan cinco minutos: es lo primero que atiendes."},
+   {"q": "¿Quién debería hacer el trabajo de T-205?", "o": ["El N1, porque la prioridad es baja", "El N2, porque hay un incidente probable", "El N3, porque es una búsqueda sin alerta", "Ingeniería, porque afecta a todos los equipos"], "a": ["El N3, porque es una búsqueda sin alerta"], "h": "Fíjate en que no ha saltado nada: alguien quiere salir a buscar.", "e": "Buscar amenazas que nadie ha detectado es caza de amenazas, y en este SOC la hace el N3."},
+   {"q": "El usuario de PC-VENTAS-11 te pide que borres el adjunto y cierres el ticket, que tiene prisa. ¿Qué haces?", "o": ["Lo borras y cierras: ya se sabe qué lo causó", "Lo borras y lo dejas abierto por si vuelve a pasar", "Esperas a que el EDR avise otra vez para confirmarlo", "No borras nada y escalas a N2 con lo que has visto"], "a": ["No borras nada y escalas a N2 con lo que has visto"], "h": "¿Tienes una explicación legítima para esa consola? Relee qué hace cada nivel.", "e": "Un adjunto inesperado que abre una consola es un incidente probable. El N1 no lo da por resuelto: lo pasa con la información reunida."}
+  ]
+ },
+ "puente": "Acabas de recorrer el camino de cinco tickets. Ahora dibújalo tú, de la fuente de logs al cierre, y escribe qué decide un N1 y qué no."
+}

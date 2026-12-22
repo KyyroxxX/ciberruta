@@ -1,0 +1,5 @@
+{
+   "hilo" : "Redactar un fallo web que otra persona pueda reproducir a la primera.",
+   "mira" : "¿Qué le faltaría a un reporte que solo dijera «hay un XSS en el buscador»?",
+   "puente" : "Coge un fallo que hayas encontrado en un laboratorio y escríbelo con pasos, prueba, impacto y corrección."
+}

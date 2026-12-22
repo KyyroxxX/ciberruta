@@ -5,7 +5,7 @@ import { isDue } from './srs.js';
 import { today, addDays } from './util.js';
 import { queue, routeModules, cachedStep, topicMin } from './curriculum.js';
 import { dueCases } from './casesrs.js';
-import { labsOf } from './labs.js';
+import { labFor } from './labs.js';
 import { INVESTIGABLE } from './open.js';
 
 export const spec = () => SPECIALTIES[store.get().profile.goal] || SPECIALTIES.soc;
@@ -39,14 +39,13 @@ export function weakModule() {
   return top && top[1] >= 3 ? { mod: top[0], lapses: top[1] } : null;
 }
 
-/* La práctica que toca ya: laboratorio a mitad de módulo, investigación al acabarlo y examen al final.
+/* La práctica que toca ya: el laboratorio de una sesión justo después de hacerla, la investigación al acabar el módulo y el examen al final.
    Así quien sigue el plan diario pasa por todo lo que se comprueba, no solo por las sesiones. */
 export function pendingPractice() {
   const s = store.get(), q = queue();
   for (const m of routeModules()) {
-    const it = q.filter(x => x.mod === m && !x.known), guided = it.filter(x => x.kind === 'paso'), d = it.filter(x => isDone(x.id)).length;
-    const labs = labsOf(m), half = guided.length ? guided.every(x => isDone(x.id)) : d >= it.length / 2;
-    if (it.length && half && labs.length && !labs.some(l => s.labs?.[l.id]?.done)) return { id: 'lab:' + labs[0].id, t: 'Laboratorio: ' + labs[0].t, min: labs[0].min, href: '#/labs/' + labs[0].id, why: `Ya tienes la base de «${modById[m].t}»: ahora hazlo de verdad y la app lo comprueba.` };
+    const it = q.filter(x => x.mod === m && !x.known), d = it.filter(x => isDone(x.id)).length;
+    for (const x of it) { const l = isDone(x.id) && !s.progress[x.id].placed && labFor(x.id).find(y => !s.labs?.[y.id]?.done && !s.labs?.[y.id]?.later); if (l) return { id: 'lab:' + l.id, t: 'Laboratorio: ' + l.t, min: l.min, href: '#/labs/' + l.id, why: `Acabas de ver «${x.t}»: ahora hazlo de verdad y la app lo comprueba.` }; }
     if (it.length && d === it.length && INVESTIGABLE.includes(m) && !s.capstone?.[m]?.done) return { id: 'inv:' + m, t: 'Investigación: ' + modById[m].t, min: 60, href: '#/investigacion/' + m, why: 'Has terminado las sesiones del módulo. Lo cierras resolviendo un caso sin preguntas guía.' };
     if (d < it.length) return null; /* el módulo sigue en curso */
   }

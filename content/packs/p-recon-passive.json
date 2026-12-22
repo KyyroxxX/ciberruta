@@ -16,7 +16,7 @@
  "res": [],
  "predict": "¿Cuál de estas acciones NO es reconocimiento pasivo: mirar certificados en CT logs, hacer whois, o lanzar un escaneo de subdominios por fuerza bruta contra el servidor?",
  "do": [
-  "Elige un dominio .test ficticio (o tu propio dominio) y recoge sus registros DNS A, MX y TXT con `dig`, hasta tener la tabla de registros.",
+  "Usa tu propio dominio o `example.com`, reservado para ejemplos (un dominio .test no existe en el DNS público), y recoge sus registros DNS A, MX y TXT con `dig`, hasta tener la tabla de registros.",
   "Consulta el WHOIS/RDAP y anota qué datos están disponibles y cuáles aparecen redactados.",
   "Busca subdominios en logs de transparencia de certificados y lista los que encuentres, marcando los que parezcan internos (dev, staging).",
   "Practica 3 Google dorks distintos (site:, ext:, inurl:) sobre un dominio y anota qué tipo de información expondrían.",

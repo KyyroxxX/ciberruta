@@ -1,0 +1,19 @@
+{
+ "hilo": "Sabrás leer una línea de ls -l, decir quién puede leer, cambiar o ejecutar un archivo y corregir un permiso.",
+ "mira": "¿De qué carpeta cuelgan todas las demás en Linux y cómo se escribe la ruta completa de un archivo desde ella?",
+ "caso": {
+  "t": "La carpeta compartida de la oficina",
+  "intro": "Una gestoría te pide revisar los permisos de su carpeta compartida. Marta y Luis son del grupo contabilidad, Ana es del grupo recepcion y hay un becario que no está en ninguno de los dos.",
+  "files": [
+   {"name": "carpeta.txt", "text": "$ pwd\n/srv/oficina\n\n$ ls -l\n-rw-rw-r-- 1 ana   recepcion     2210 may  4 09:12 agenda.txt\n-rwxr-x--- 1 luis  contabilidad  1450 abr 28 18:03 cierre.sh\n-rw------- 1 ana   recepcion      305 mar 17 11:40 claves-wifi.txt\n-rwxrwxrwx 1 luis  contabilidad   640 may  6 13:55 copia.sh\ndrwxr-x--- 2 marta contabilidad  4096 may  8 10:21 facturas\n-rw-r--r-- 1 ana   recepcion      912 ene 12 08:30 horario.txt\n-rw-r----- 1 marta contabilidad 18220 abr 30 17:48 nominas.csv"}
+  ],
+  "q": [
+   {"q": "¿Qué archivo puede modificar cualquier usuario, incluido el becario?", "a": ["copia.sh", "/srv/oficina/copia.sh"], "h": "Mira solo el último grupo de tres letras de cada línea y busca una w.", "e": "copia.sh tiene rwx también para el resto. Cualquiera puede cambiar lo que hace ese programa."},
+   {"q": "Escribe la ruta absoluta de nominas.csv.", "a": ["/srv/oficina/nominas.csv"], "h": "La ruta absoluta empieza en la raíz. El comando pwd te dice en qué carpeta estás.", "e": "Se une la carpeta actual, /srv/oficina, con el nombre del archivo. Así sirve desde cualquier sitio."},
+   {"q": "¿Qué puede hacer Luis con nominas.csv?", "o": ["Leerlo, pero no cambiarlo", "Leerlo y también cambiarlo", "Nada, porque no es el dueño", "Ejecutarlo como un programa"], "a": ["Leerlo, pero no cambiarlo"], "h": "Luis no es la dueña, pero sí está en el grupo del archivo. Mira el segundo grupo de tres letras.", "e": "El grupo contabilidad tiene r--: solo lectura. La w es únicamente de Marta, la dueña."},
+   {"q": "Escribe en números los permisos actuales de nominas.csv.", "a": ["640", "0640"], "h": "r vale 4, w vale 2 y x vale 1. Suma cada grupo por separado.", "e": "rw- suma 6, r-- suma 4 y --- suma 0. Es un permiso razonable para unas nóminas."},
+   {"q": "copia.sh lo edita y lo ejecuta Luis, su grupo solo debe poder leerlo y ejecutarlo, y nadie más debe tocarlo. ¿Qué permiso le pones?", "o": ["770", "755", "640", "750"], "a": ["750"], "h": "Traduce cada frase a letras: dueño, grupo y resto. Después suma.", "e": "7 para Luis, 5 (r y x) para su grupo y 0 para el resto. 755 dejaría leerlo a todos y 770 dejaría cambiarlo al grupo."}
+  ]
+ },
+ "puente": "Ahora repetirás esto con tus archivos: escribir su ruta absoluta, mirar sus permisos y quitar uno que sobra."
+}

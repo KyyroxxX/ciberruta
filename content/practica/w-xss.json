@@ -1,0 +1,5 @@
+{
+   "hilo" : "Distinguir los tres tipos de XSS y elegir la defensa que toca en cada uno.",
+   "mira" : "¿Dónde acaba ejecutándose el código en un XSS y de quién es esa sesión?",
+   "puente" : "Localiza los tres tipos en un laboratorio y corrige cada uno según el lugar donde sale el dato."
+}

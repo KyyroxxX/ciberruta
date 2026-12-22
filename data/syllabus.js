@@ -40,6 +40,7 @@ T('t-vpn', 'm3', 'VPN y accesos remotos: logs y abusos', 2, '', 'Define 3 señal
 T('t-mailproto', 'm3', 'Correo: SMTP, SPF, DKIM, DMARC en profundidad', 2, 'mxtoolbox', 'Interpreta las cabeceras de 3 correos de ejemplo.'),
 T('t-beacon', 'm3', 'Beaconing: detectar comunicación periódica de malware (C2)', 3, 'wireshark', 'Detecta intervalos regulares en un pcap o log de ejemplo.'),
 T('t-netflow', 'm3', 'NetFlow y Zeek: visibilidad de red sin capturar todo', 3, '', 'Explica qué pregunta responde un flujo frente a un pcap.'),
+T('t-firewall', 'm3', 'Leer el log de un cortafuegos: escaneos, fugas y balizas', 2, '', 'Con el log de un cortafuegos de laboratorio, encuentra un escaneo de puertos, una salida de datos anómala y una conexión periódica, y separa lo legítimo.'),
 /* m4 · SIEM */
 T('t-spl-lookup', 'm4', 'SPL: lookups y enriquecimiento', 2, 'splunk-courses', 'Crea un lookup de IPs conocidas y úsalo en una búsqueda.'),
 T('t-spl-sub', 'm4', 'SPL: subsearch, join y append', 2, 'splunk-courses', 'Resuelve la misma consulta con join y con stats, y compara.'),
@@ -53,6 +54,7 @@ T('t-dash', 'm4', 'Dashboards que usa un analista de verdad', 2, 'splunk-dl', 'C
 T('t-kql', 'm4', 'KQL y Microsoft Sentinel: lo básico', 1, '', 'Traduce 3 de tus consultas SPL a KQL.'),
 T('t-kql-adv', 'm4', 'KQL: join, summarize y series temporales', 3, '', 'Detecta password spraying con KQL.'),
 T('t-correlation', 'm4', 'Correlación multi-fuente: unir endpoint, red e identidad', 3, 'splunk-dl', 'Une un 4625 con tráfico VPN y una alerta EDR del mismo usuario.'),
+T('t-weblog', 'm4', 'Investigar un log de acceso web', 2, 'splunk-dl', 'Carga un access.log de laboratorio y averigua quién escanea, con qué herramienta y qué consiguió descargar.'),
 T('t-det-brute', 'm4', 'Detectar fuerza bruta y password spraying', 2, 'mitre', 'Escribe dos detecciones distintas y compara falsos positivos.'),
 T('t-det-lateral', 'm4', 'Detectar movimiento lateral (T1021)', 3, 'mitre', 'Diseña una detección con 4624 tipo 3 + SMB + hora inusual.'),
 T('t-perf', 'm4', 'Rendimiento: escribir búsquedas eficientes', 3, '', 'Optimiza una búsqueda lenta y mide la diferencia.'),
@@ -94,6 +96,7 @@ T('t-bash', 'm8', 'Bash para análisis de logs (grep, awk, sort, uniq)', 1, '', 
 T('t-ps-adv', 'm8', 'PowerShell avanzado para respuesta a incidentes', 2, '', 'Escribe un script que liste procesos, conexiones y tareas programadas de un equipo.'),
 T('t-soar', 'm8', 'SOAR y automatización de respuestas (Shuffle gratuito)', 3, '', 'Diseña en papel un flujo que enriquece una IP y abre un ticket.'),
 T('t-sigma-conv', 'm8', 'Convertir reglas Sigma a tu SIEM', 3, 'sigma', 'Convierte 3 reglas Sigma a SPL a mano y verifica.'),
+T('t-rule-test', 'm8', 'Probar y afinar una regla antes de activarla', 3, 'sigma', 'Pasa una regla por un día de datos, cuenta aciertos, falsos positivos y lo que se le escapa, y mejórala.'),
 T('t-hunt-hyp', 'm8', 'Hipótesis de hunting a partir de ATT&CK', 3, 'mitre', 'Escribe 5 hipótesis con datos necesarios y consulta de prueba.'),
 T('t-volatility', 'm8', 'Forense de memoria: introducción a Volatility', 3, '', 'Analiza una imagen de memoria de práctica pública y lista procesos.'),
 T('t-misp', 'm8', 'MISP y compartir indicadores', 3, '', 'Explica cómo cargarías y compartirías un IOC de forma responsable.'),
@@ -207,6 +210,7 @@ T('g-dora', 'm14', 'DORA y el sector financiero: lo esencial', 3, '', 'Resume lo
 T('g-nist-csf', 'm14', 'NIST CSF 2.0: funciones y perfiles', 2, 'nist-csf', 'Evalúa una empresa ficticia en las 6 funciones y marca su perfil objetivo.'),
 T('g-pci', 'm14', 'PCI DSS: cuándo aplica y qué pide', 3, '', 'Explica a un comercio qué debe hacer si guarda datos de tarjeta.'),
 T('g-evidence', 'm14', 'Recoger y guardar evidencias de cumplimiento', 2, '', 'Define qué evidencia demuestra 10 controles y cada cuánto se recoge.'),
+T('g-access-review', 'm14', 'Revisión de accesos: la prueba que siempre pide el auditor', 2, '', 'Revisa un listado de cuentas de una empresa inventada contra su política y redacta los hallazgos.'),
 T('g-audit-soft', 'm14', 'Entrevistar y redactar como auditor', 2, '', 'Convierte 5 observaciones vagas en hallazgos claros y verificables.'),
 T('g-career', 'm14', 'Certificaciones y carrera en GRC', 1, '', 'Compara en las webs oficiales ISO 27001 Lead Auditor, CISA y CISM y haz tu plan.')
 ];

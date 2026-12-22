@@ -1,0 +1,5 @@
+{
+ "hilo": "Sabrás desmontar una línea de log en cuándo, dónde, quién, qué y resultado, y reconocer un ataque de contraseñas.",
+ "mira": "¿En qué se diferencian un evento y una alerta, y qué campos te dicen quién lo hizo y desde dónde? Los usarás en el auth.log del caso.",
+ "puente": "Has contado fallos por IP y encontrado el acceso correcto del atacante. Ahora desmonta tres líneas de los registros de tu propio equipo."
+}

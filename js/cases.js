@@ -157,19 +157,14 @@ function web(seed, o = {}) {
 }
 
 const GEN = { auth, winlogon, sysmon, phish, web, ...GEN2 };
-const BY_STEP = { z09: 'auth', s05: 'winlogon', s06: 'winlogon', s07: 'sysmon', s08: 'sysmon', s09: 'sysmon', s19: 'auth', s20: 'phish', s21: 'phish', s22: 'auth',
-  't-linux-logs': 'auth', 't-auditd': 'auth', 't-win-auth': 'winlogon', 't-ad-events': 'winlogon', 't-ps-logging': 'sysmon', 't-lolbins': 'sysmon', 't-persist-reg': 'sysmon',
-  't-mailproto': 'phish', 't-phish-adv': 'phish', 't-bec': 'phish', 't-url-analysis': 'phish', 't-det-brute': 'winlogon', 't-acct-comp': 'winlogon' };
+const BY_STEP = {
+  z05: 'zero', z09: 'auth', 't-sla': 'sla', s05: 'winlogon', 't-det-brute': 'winlogon', 't-acct-comp': 'winlogon', s07: 'sysmon', s09: 'sysmon', s12: 'auth', 't-linux-logs': 'auth', 't-bash': 'auth',
+  's14': 'web', s16: 'web', 'w-recon': 'web', s20: 'phish', s21: 'phish', 't-mailproto': 'phish', 't-timeline': 'timeline', 't-rule-test': 'detect', 't-firewall': 'flow', 't-weblog': 'web', s36: 'cloudtrail', 't-aws-ct': 'cloudtrail', 't-aws-ir': 'cloudtrail',
+  'p-nmap': 'nmap', 'ad-kerberoast': 'kerb', 't-ad-events': 'kerb', 't-lab-kerb': 'kerb', 'g-risk-basics': 'risk', 'g-risk-method': 'risk', 'g-access-review': 'audit' };
 const BY_MOD = { m2: ['winlogon', 'sysmon', 'auth'], m4: ['web'], m5: ['phish', 'auth'], ...BY_MOD2 };
 
-/* Qué tipo de caso le toca a un paso (null si su módulo aún no tiene casos) */
-export function kindFor(id, mod) {
-  if (BY_STEP[id]) return BY_STEP[id];
-  if (mod === 'm0') return id === 'z05' ? 'zero' : null; /* el resto del módulo cero aún no ha dado lo que pide el caso */
-  const l = BY_MOD[mod]; if (!l) return null;
-  let h = 0; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  return l[h % l.length];
-}
+/* Caso generado que trata exactamente del tema de esa sesión. El resto tiene su práctica propia en content/practica */
+export const kindFor = id => BY_STEP[id] || null;
 /* d: dificultad 1-4. Los casos nuevos cambian de volumen y de preguntas; en todos, a partir de 3 no hay pistas. */
 export const build = (kind, seed, d = 1, o = {}) => { if (!GEN[kind]) return null; const c = GEN[kind](seed, { ...o, d }); if (c) c.d = Math.max(1, Math.min(4, d)); return c; };
 export const KINDS = Object.keys(GEN);

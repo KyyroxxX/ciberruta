@@ -1,0 +1,14 @@
+/* El hilo de cada sesión: qué sabrás hacer, qué mirar en el vídeo, su caso propio y cómo enlaza con las tareas.
+   Vive en content/practica/<id>.json. Si falta, la sesión funciona igual, solo sin ese hilo. */
+const cache = {};
+export async function practica(id) { if (!(id in cache)) cache[id] = await fetch(`content/practica/${id}.json`).then(r => r.ok ? r.json() : null).catch(() => null); return cache[id]; }
+
+/* Compara respuestas sin fijarse en mayúsculas, tildes, comillas ni espacios de más */
+export const plain = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[«»“”"'`´]/g, '').replace(/\s+/g, ' ').replace(/\s*([,;:=()])\s*/g, '$1').trim().replace(/[.;,]+$/, '');
+export const right = (q, v) => { const n = plain(v); return !!n && q.a.some(a => plain(a) === n || (/^-?\d+([.,]\d+)?$/.test(n) && /^-?\d+([.,]\d+)?$/.test(plain(a)) && +n.replace(',', '.') === +plain(a).replace(',', '.'))); };
+
+/* Convierte el caso del archivo al formato común de los casos. Las opciones se barajan en cada visita. */
+export function ownCase(p) {
+  const c = p?.caso; if (!c?.q?.length) return null;
+  return { own: true, title: c.t, intro: c.intro, files: c.files || [], questions: c.q.map(q => ({ q: q.q, hint: q.h || '', why: q.e || '', opts: q.o ? [...q.o].sort(() => Math.random() - .5) : null, ok: v => right(q, v) })) };
+}

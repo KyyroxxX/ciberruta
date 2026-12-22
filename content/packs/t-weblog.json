@@ -1,0 +1,45 @@
+{
+ "t": "Investigar un log de acceso web",
+ "why": "Cuando alguien ataca una web, el log de acceso es lo que queda. Saber interrogarlo te dice quién fue, con qué herramienta y, sobre todo, si se llevó algo.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nContar por IP -> Aislar la sospechosa -> Ver sus códigos -> Buscar sus 200 -> Ordenar por bytes -> Qué se llevó\n```\n\n| Pregunta | Campo | Qué buscas |\n|---|---|---|\n| ¿Quién? | `src_ip` | Una IP con muchas más peticiones que el resto |\n| ¿Con qué? | `user_agent` | Nombre de una herramienta en vez de un navegador |\n| ¿Qué probó? | `uri`, `status` | Ráfaga de 404: rutas que no existen |\n| ¿Qué encontró? | `status` | 403 existe pero prohibido, 301 redirige |\n| ¿Qué consiguió? | `status`, `bytes` | Un 200 con un tamaño enorme |\n\n```text\ntime,src_ip,method,uri,status,bytes,user_agent\n2026-05-08T02:17:03,198.51.100.23,GET,/intranet,404,310,\"Fuzz Faster U Fool v2.1.0\"\n2026-05-08T02:17:04,198.51.100.23,GET,/panel?id=4,403,287,\"Fuzz Faster U Fool v2.1.0\"\n2026-05-08T02:17:31,198.51.100.23,GET,/copias/clientes-2025.7z,200,41873220,\"Fuzz Faster U Fool v2.1.0\"\n2026-05-08T09:05:12,203.0.113.88,GET,/img/12.png,404,512,\"Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/126.0\"\n```\n\nLa primera IP usa ffuf, que se anuncia como «Fuzz Faster U Fool», y descarga 41 MB. La última es un visitante con una imagen rota: también suma un 404.\n\n```bash\n# Peticiones por IP\ntail -n +2 access.csv | cut -d, -f2 | sort | uniq -c | sort -rn | head\n# 404 de todo el log, no solo de una IP\nawk -F, '$5==404' access.csv | wc -l\n# Reparto de códigos de la IP sospechosa\nawk -F, -v ip=198.51.100.23 '$2==ip{print $5}' access.csv | sort | uniq -c\n# Sus 200, de mayor a menor tamaño\nawk -F, -v ip=198.51.100.23 '$2==ip && $5==200' access.csv | sort -t, -k6,6nr | head\n```\n\nEn Splunk, lo mismo con `stats` y `sort`:\n\n```spl\nsource=\"access.csv\" src_ip=\"198.51.100.23\" status=200 | sort - bytes | table _time uri bytes user_agent\n```\n\n> [!warning] Error típico: quedarte en «hubo un escaneo» porque impresiona el número de 404. El incidente no está en los fallos: está en el único 200 que vino detrás.",
+ "deep": [
+  "La IP con más peticiones no siempre es la atacante. Un buscador, tu monitorización o una oficina entera detrás de una sola IP pueden encabezar la lista. Cruza volumen con porcentaje de 404, variedad de rutas y user agent antes de acusar.",
+  "El user agent lo escribe el cliente. Que ponga sqlmap o Nikto es una suerte: basta una opción para disfrazarlo de Chrome. Si te preguntan cómo detectarías el escaneo sin él, responde con ritmo, proporción de errores y ausencia de CSS e imágenes.",
+  "Cuidado con los bytes. En Apache, `%b` mide la respuesta sin cabeceras y no garantiza que el cliente la recibiera entera, por ejemplo si se cortó la conexión; `%O`, del módulo mod_logio, cuenta lo enviado de verdad. En el informe, di «el servidor respondió con» si no puedes probar la descarga.",
+  "Una descarga grande puede llegar troceada: respuestas 206 (contenido parcial) en lugar de un solo 200. Si filtras solo `status=200` se te escapa. Busca también 206 y suma los bytes por IP y ruta.",
+  "Separar por comas con `cut` o `awk` funciona hasta que un campo lleva una coma dentro, y muchos user agents reales la llevan (`KHTML, like Gecko`). Si ese campo va al final, los anteriores no se mueven; si no, usa un lector de CSV o tu SIEM.",
+  "Un 403 también informa al atacante: la ruta existe. Apunta los 403 y 301 del escaneo, porque es ahí donde volverá con otra técnica u otra IP. Revisa los días siguientes sobre esas mismas rutas, sin filtrar por la IP original.",
+  "En ATT&CK, probar rutas con un diccionario es T1595.003 (Wordlist Scanning) y buscar fallos conocidos con un escáner, T1595.002 (Vulnerability Scanning). Son fase de reconocimiento: por sí solas no son una intrusión, y así debe decirlo tu informe."
+ ],
+ "res": ["splunk-dl"],
+ "predict": "Una IP hace cientos de peticiones y casi todas dan 404. ¿Qué dato concreto te haría pasar de «ruido de Internet» a «tenemos un incidente»? Escríbelo antes de abrir el log.",
+ "do": [
+  "Copia las cinco líneas de la lección en `access.csv` y pasa los cuatro comandos (Linux, WSL o Git Bash). Hecho cuando obtengas 2 respuestas 404 en total y sepas cuál de ellas no es del atacante.",
+  "En una máquina virtual tuya crea una carpeta con una página, tres archivos pequeños y uno de 20 MB (`head -c 20000000 /dev/urandom > copia.bin`), y sírvela con `python3 -m http.server 8000 2> acceso.log`. Navega un poco para generar tráfico normal.",
+  "Desde otra máquina de tu laboratorio, prueba 40 rutas inventadas con un bucle de `curl -s -o /dev/null -A \"mi-escaner/1.0\"` y termina descargando `copia.bin`, hasta que `acceso.log` recoja los 404 y el 200 final.",
+  "Observa qué falta en ese log: el servidor de Python no guarda ni user agent ni tamaño. Escribe qué dos preguntas de la lección no podrías responder con él y qué campos exigirías a un servidor en producción.",
+  "Genera un `access.csv` de 100 líneas con el formato de la lección (a mano, con una hoja de cálculo o un script): 8 visitantes con algún 404 suelto y un escáner nocturno que acaba descargando un archivo grande. Cárgalo en Splunk o trabaja en la terminal.",
+  "Responde con una sola consulta por pregunta: IP con más peticiones, 404 totales, 403 de esa IP, herramienta y archivo descargado. Terminada cuando los cinco resultados coincidan con lo que metiste en el archivo.",
+  "Redacta un informe breve: qué pasó, entre qué horas, desde qué IP, qué archivo salió y cuánto ocupaba, qué no puedes asegurar y tres medidas (retirar el archivo, revisar qué contenía y buscar otras IP sobre las mismas rutas)."
+ ],
+ "check": [
+  "Distingo los 404 totales del log de los 404 de una IP concreta y sé cuándo me piden cada uno.",
+  "Encuentro el archivo descargado filtrando por IP y código y ordenando por bytes, sin leer línea a línea.",
+  "Identifico la herramienta por el user agent y explico cómo detectaría el escaneo si mintiera.",
+  "Mi informe separa lo que el log demuestra de lo que solo sugiere."
+ ],
+ "explain": "Explica por qué en la investigación de un log web una sola respuesta 200 puede pesar más que cientos de 404, y qué comprobarías antes de afirmar que se han robado datos.",
+ "cards": [
+  ["¿Cuál es el primer recuento útil en un log web?", "El número de peticiones por IP de origen, para ver quién se sale de lo normal."],
+  ["¿Qué indica una ráfaga de 404 desde una misma IP?", "Que está probando rutas a ciegas, normalmente con un diccionario, para descubrir contenido oculto."],
+  ["¿Qué aprende el atacante de una respuesta 403?", "Que la ruta existe aunque no pueda entrar, y por eso merece otro intento más adelante."],
+  ["¿Cómo encuentras lo que consiguió descargar?", "Filtrando las respuestas 200 de su IP y ordenándolas por bytes de mayor a menor."],
+  ["¿Por qué no basta el user agent para acusar?", "Porque lo escribe el propio cliente y puede imitar a cualquier navegador con una simple opción."],
+  ["¿Qué código aparece si la descarga llega troceada?", "El 206, contenido parcial; hay que sumar los bytes de todas las partes por IP y ruta."],
+  ["¿Por qué el total de 404 no equivale al escaneo?", "Porque los visitantes normales también generan 404 con enlaces rotos o imágenes que ya no existen."],
+  ["¿Qué miras tras bloquear la IP que escaneaba?", "Si otras IP visitan las mismas rutas en los días siguientes, sobre todo las que dieron 403."]
+ ],
+ "tpl": "02-informe-de-incidente"
+}

@@ -10,7 +10,7 @@
   "En entornos cloud el objetivo típico es el servicio de metadatos de la instancia, que puede entregar credenciales temporales. La mitigación moderna exige una versión del servicio de metadatos que requiere un token obtenido con una petición previa (IMDSv2), lo que rompe el SSRF simple.",
   "La SSRF ciega no devuelve la respuesta al atacante; se confirma con una herramienta de interacción fuera de banda (out-of-band) que registre la petición DNS o HTTP del servidor. Saber distinguir ciega de no ciega cambia toda la estrategia.",
   "Según el cliente HTTP del servidor, esquemas como `file://` permiten leer ficheros locales y `gopher://` fabricar peticiones a otros protocolos (por ejemplo a bases de datos internas). El abanico de impacto depende de qué soporta esa librería.",
-  "En ATT&CK se asocia a movimiento hacia servicios internos y acceso a recursos cloud; es la base de brechas sonadas por robo de credenciales de metadatos. Entra en A10 del OWASP Top 10 2021 como categoría propia.",
+  "En ATT&CK se asocia a movimiento hacia servicios internos y acceso a recursos cloud; es la base de brechas sonadas por robo de credenciales de metadatos. En el OWASP Top 10 de 2021 era categoría propia (A10); en el de 2025 está dentro de A01, control de acceso roto.",
   "Detección en defensa: peticiones salientes del servidor hacia IP privadas, al endpoint de metadatos o a puertos internos inusuales; segmentar la red y bloquear el acceso del servidor web a los metadatos y a rangos internos limita el daño aunque exista el fallo."
  ],
  "res": ["portswigger"],

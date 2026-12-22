@@ -34,10 +34,11 @@ export function render(root, [id]) {
     <div class="card"><h2>Hazlo</h2><ol class="md" style="padding-left:1.2em;margin:12px 0">${l.steps(st.tok).map(s => `<li style="margin:10px 0">${inline(s)}</li>`).join('')}</ol>
       ${l.url ? `<a class="btn sm" href="${esc(l.url)}" target="_blank" rel="noopener">Abrir la web oficial ${icon('ext', 14)}</a>` : ''}${filesHTML(files)}</div>
     <div class="card"><h2>Demuéstralo</h2><label class="f" for="out">${esc(l.ask)}</label>${l.short ? `<input type="text" id="out" autocomplete="off" spellcheck="false" style="font-family:var(--mono)" value="${esc(st.out || '')}">` : `<textarea id="out" spellcheck="false" style="min-height:190px;font-family:var(--mono);font-size:13px">${esc(st.out || '')}</textarea>`}
-      <div class="row" style="margin-top:12px"><button class="btn primary" id="go">${icon('check', 16)} Comprobar</button><span class="sp"></span><button class="btn ghost sm" id="new">Repetir con otro código</button></div>
+      <div class="row" style="margin-top:12px"><button class="btn primary" id="go">${icon('check', 16)} Comprobar</button><span class="sp"></span>${st.done ? '' : `<button class="btn ghost sm" id="later">${st.later ? 'Volver a proponérmelo' : 'No puedo hacerlo ahora'}</button>`}<button class="btn ghost sm" id="new">Repetir con otro código</button></div>
       <div id="res" role="status" style="margin-top:14px"></div></div>`;
   bindFiles(root, files);
   $('#out', root).addEventListener('input', e => put(id, { out: e.target.value.slice(0, 60000) }));
+  $('#later', root)?.addEventListener('click', () => { const v = !get(id).later; put(id, { later: v }); toast(v ? 'Fuera de tu plan de hoy. Sigue aquí cuando quieras' : 'Volverá a tu plan'); render(root, [id]); });
   $('#new', root).addEventListener('click', () => { if ((get(id).out || '').trim() && !confirm('Se borrará lo que has pegado y tendrás un código nuevo. ¿Seguir?')) return; put(id, { tok: newTok(), out: '' }); render(root, [id]); window.scrollTo(0, 0); });
   $('#go', root).addEventListener('click', async () => {
     const x = $('#out', root).value; if (!x.trim()) return toast('Pega primero el resultado');

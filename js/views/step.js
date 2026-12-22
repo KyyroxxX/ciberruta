@@ -14,6 +14,13 @@ import { modById } from '../../data/course.js';
 import { ensureContent, regenerate } from '../curriculum.js';
 import { allCards, nextStep } from '../core.js';
 import { ask, addXP, confetti } from '../quiz.js';
+import { practica, ownCase } from '../practica.js';
+import { labFor } from '../labs.js';
+import { filesHTML, bindFiles } from '../openui.js';
+
+/* Hilo y caso propio de la sesión abierta */
+let HILO = null, OWN = null;
+const hasCase = id => !!(OWN || kindFor(id));
 
 const PH = ['Calentar', 'Aprender', 'Predecir', 'Hacer', 'Explicar', 'Guardar'];
 let LIB = null;
@@ -28,11 +35,13 @@ export async function render(root, [id]) {
   ensure(id);
   const mod = modById[st.mod];
   const index = await lib();
+  HILO = await practica(id); OWN = kindFor(id) ? null : ownCase(HILO);
   const draw = () => {
     const p = store.get().progress[id], ph = p.phase;
     root.innerHTML = `
     <a class="btn ghost sm" href="#/ruta" style="margin:-8px 0 14px -10px">${icon('back', 15)} Ruta</a>
     ${pageH(st.t, esc(st.why), `${mod.t} · ${st.min} min`)}
+    ${HILO?.hilo ? `<div class="hilo">${icon('target', 16)}<span><b>Al acabar:</b> ${esc(HILO.hilo)}</span></div>` : ''}
     ${p.done ? '' : '<div class="row" style="margin:-8px 0 14px"><button class="btn ghost sm" id="skip">Ya lo domino</button></div>'}
     <nav class="phases">${PH.map((n, i) => `<a data-p="${i}" class="${i === ph ? 'on' : i < ph || p.done ? 'done' : ''}"><i>${i < ph || p.done ? icon('check', 14) : i + 1}</i><span>${n}</span></a>`).join('')}</nav>
     <div class="card" id="phase"></div>
@@ -40,7 +49,7 @@ export async function render(root, [id]) {
       <button class="btn" id="prev" ${ph === 0 ? 'disabled' : ''}>${icon('back', 16)} Anterior</button><span class="sp"></span>
       ${ph < 5 ? `<button class="btn primary" id="next">Siguiente ${icon('arrow', 16)}</button>` : ''}
     </div>`;
-    $('#skip', root)?.addEventListener('click', () => { if (kindFor(id, st.mod) && !store.get().progress[id].caseOk) { toast('Demuéstralo: resuelve el caso práctico y podrás marcarlo'); save(id, { phase: 3 }); draw(); return; } if (confirm('¿Seguro que ya lo dominas? Se marcará como hecho y sus tarjetas pasarán a tu repaso para comprobarlo.')) { store.update(s => { Object.assign(s.progress[id], { done: true, skipped: true, at: new Date().toISOString() }); }); toast('Marcado como dominado'); location.hash = '#/'; } });
+    $('#skip', root)?.addEventListener('click', () => { if (hasCase(id) && !store.get().progress[id].caseOk) { toast('Demuéstralo: resuelve el caso práctico y podrás marcarlo'); save(id, { phase: 3 }); draw(); return; } if (confirm('¿Seguro que ya lo dominas? Se marcará como hecho y sus tarjetas pasarán a tu repaso para comprobarlo.')) { store.update(s => { Object.assign(s.progress[id], { done: true, skipped: true, at: new Date().toISOString() }); }); toast('Marcado como dominado'); location.hash = '#/'; } });
     const box = $('#phase', root);
     const go = n => { play('tick'); store.update(s => { s.progress[id].phase = Math.max(0, Math.min(5, n)); }); draw(); window.scrollTo(0, 0); };
     $$('.phases a', root).forEach(a => a.addEventListener('click', () => go(+a.dataset.p)));
@@ -74,7 +83,7 @@ const PHASES = [
     const libs = (st.lib || []).map(l => index.find(x => x.id === l)).filter(Boolean);
     const vids = videosFor(id);
     box.innerHTML = `<h2>${vids.length ? 'Míralo' : 'Lo justo'}</h2>
-    ${vids.length ? `<div class="vids">${vids.map(videoCard).join('')}</div>` : ''}
+    ${vids.length ? `${HILO?.mira ? `<div class="callout sm" style="margin:10px 0 14px">${icon('spark', 15)} <b>Mientras lo ves, busca la respuesta:</b> ${esc(HILO.mira)}</div>` : ''}<div class="vids">${vids.map(videoCard).join('')}</div>` : ''}
     ${st.lesson ? `<div style="margin:14px 0">${md(st.lesson)}</div>` : ''}
     ${(st.deep || []).length ? `<details class="more"><summary>Nivel profesional (${st.deep.length})</summary><ul style="margin:10px 0 0;padding-left:1.2em">${st.deep.map(d => `<li style="margin:7px 0">${md(d).replace(/^<div class="md">|<\/div>$/g, '').replace(/^<p>|<\/p>$/g, '')}</li>`).join('')}</ul></details>` : ''}
     ${st.fallback ? `<div class="callout warn sm" style="margin:14px 0">Versión básica, sin IA. ${ai.hasAI() ? '<button class="btn sm primary" id="regen" style="margin-left:8px">Generar con IA</button>' : '<a href="#/ajustes">Conectar una IA</a>'}</div>` : ''}
@@ -93,9 +102,11 @@ const PHASES = [
   },
   /* 3 Hacer */
   (box, st, p, id) => {
-    box.innerHTML = `<div id="case"></div><h2>Hazlo tú</h2>
+    const labs = labFor(id);
+    box.innerHTML = `${HILO?.mira && hasCase(id) ? `<p class="muted sm" style="margin:0 0 12px">${icon('spark', 14)} Usa lo que buscabas antes: <b>${esc(HILO.mira)}</b></p>` : ''}<div id="case"></div><h2>Ahora hazlo tú</h2>${HILO?.puente ? `<p class="muted" style="margin:6px 0 0">${esc(HILO.puente)}</p>` : ''}
     <ol style="padding-left:1.2em;margin:12px 0">${st.do.map(d => `<li style="margin:6px 0">${md(d).replace(/^<div class="md">|<\/div>$/g, '').replace(/^<p>|<\/p>$/g, '')}</li>`).join('')}</ol>
     ${st.res.map(resLinkSafe).join('')}
+    ${labs.map(l => `<a class="card flat row" href="#/labs/${l.id}" style="margin:14px 0 0;color:inherit;text-decoration:none"><div style="flex:1"><span class="xs faint">Laboratorio de este tema</span><div><b>${esc(l.t)}</b></div><div class="muted sm">Lo haces en tu equipo y la app comprueba el resultado · ${l.min} min</div></div>${icon('arrow', 15)}</a>`).join('')}
     <h3 style="margin:22px 0 4px">Compruébalo</h3>
     ${st.check.map((c, i) => `<label class="check"><input type="checkbox" data-i="${i}" ${p.checks[i] ? 'checked' : ''}><span>${esc(c)}</span></label>`).join('')}
     <div style="margin-top:18px"><button class="btn" id="hint">${icon('spark', 16)} Pista</button> ${aiStatus()}</div><div id="hintOut" style="margin-top:12px"></div>
@@ -183,7 +194,7 @@ const PHASES = [
       location.hash = '#/notas/' + nid;
     });
     $('#fin', box)?.addEventListener('click', () => {
-      if (kindFor(id, st.mod) && !store.get().progress[id].caseOk) { toast('Antes resuelve el caso práctico de «Hacer»'); save(id, { phase: 3 }); draw(); window.scrollTo(0, 0); return; }
+      if (hasCase(id) && !store.get().progress[id].caseOk) { toast('Antes resuelve el caso práctico de «Hacer»'); save(id, { phase: 3 }); draw(); window.scrollTo(0, 0); return; }
       save(id, { done: true, at: new Date().toISOString() }); store.markToday();
       addXP(30); confetti(); toast('¡Paso completado! +30 XP'); const n = nextStep(); setTimeout(() => { location.hash = n ? '#/' : '#/ruta'; }, 400);
     });
@@ -192,8 +203,28 @@ const PHASES = [
 
 function resLinkSafe(id) { return resLink(id); }
 /* Caso práctico: datos generados, respuestas que se comprueban solas */
+/* Caso propio de la sesión: escrito a medida de su lección. Al resolverlo se ve el porqué de cada respuesta. */
+function drawOwn(el, id) {
+  const p = store.get().progress[id], ans = p.ownAns || [], n = OWN.questions.length;
+  el.innerHTML = `<div class="case ${p.caseOk ? 'ok' : ''}"><div class="row"><span class="eyebrow" style="margin:0">Caso práctico</span><span class="sp"></span>${p.caseOk ? '<span class="pill ok">Resuelto</span>' : '<span class="pill warn">Necesario para completar el paso</span>'}</div>
+    <h2 style="margin:8px 0 4px">${esc(OWN.title)}</h2><p class="muted" style="margin:0 0 12px">${esc(OWN.intro)}</p>${filesHTML(OWN.files)}
+    ${OWN.questions.map((q, i) => `<div class="case-q">${q.opts ? `<fieldset style="border:0;padding:0;margin:0"><legend class="f" style="padding:0">${i + 1}. ${esc(q.q)} <span class="case-r" id="cr${i}"></span></legend>${q.opts.map(o => `<label class="choice ${ans[i] === o ? 'on' : ''}" style="margin-bottom:6px"><input type="radio" name="ow${i}" data-i="${i}" value="${esc(o)}" ${ans[i] === o ? 'checked' : ''} style="margin-top:4px"><span>${esc(o)}</span></label>`).join('')}</fieldset>` : `<label class="f" for="cq${i}">${i + 1}. ${esc(q.q)}</label><div class="row"><input type="text" id="cq${i}" data-i="${i}" autocomplete="off" spellcheck="false" value="${esc(ans[i] || '')}"><span class="case-r" id="cr${i}"></span></div>`}<div class="xs faint" id="ch${i}" hidden>${esc(q.hint)}</div>${p.caseOk && q.why ? `<div class="sm muted" style="margin-top:4px">${esc(q.why)}</div>` : ''}</div>`).join('')}
+    <div class="row" style="margin-top:14px"><button class="btn primary" id="caseGo">Comprobar</button><button class="btn" id="caseHint">Pista</button></div></div>`;
+  bindFiles(el, OWN.files);
+  const val = i => (store.get().progress[id].ownAns || [])[i] || '';
+  $$('[data-i]', el).forEach(x => x.addEventListener(x.type === 'radio' ? 'change' : 'input', () => { const a = [...(store.get().progress[id].ownAns || [])]; a[+x.dataset.i] = x.value; save(id, { ownAns: a }); if (x.type === 'radio') $$(`input[name="${x.name}"]`, el).forEach(y => y.closest('.choice').classList.toggle('on', y.checked)); }));
+  const mark = () => OWN.questions.map((q, i) => { const v = val(i), ok = !!v.trim() && q.ok(v), r = $('#cr' + i, el); r.textContent = v.trim() ? (ok ? '✓' : '✗') : ''; r.className = 'case-r ' + (ok ? 'ok' : 'bad'); return ok; });
+  $('#caseGo', el).addEventListener('click', () => {
+    const good = mark().filter(Boolean).length;
+    if (good < n) { play('bad'); return toast(`${good} de ${n}. Revisa las marcadas con ✗`); }
+    const was = store.get().progress[id].caseOk; save(id, { caseOk: true, caseN: Math.max(1, store.get().progress[id].caseN || 0) });
+    if (!was) { addXP(25); confetti(40); toast('Caso resuelto · +25 XP'); } drawOwn(el, id); mark();
+  });
+  $('#caseHint', el).addEventListener('click', () => { const i = mark().findIndex(x => !x); if (i < 0) return toast('Ya las tienes todas'); $('#ch' + i, el).hidden = false; });
+  if (p.caseOk) mark();
+}
 function drawCase(box, st, id) {
-  const kind = kindFor(id, st.mod), el = $('#case', box); if (!kind || !el) return;
+  const kind = kindFor(id), el = $('#case', box); if (el && OWN) return drawOwn(el, id); if (!kind || !el) return;
   if (!store.get().progress[id].caseSeed) save(id, { caseSeed: newSeed(), caseD: caseLevel(kind), caseAns: [], caseTries: 0, caseHint: false });
   const p = store.get().progress[id], c = build(kind, p.caseSeed, p.caseD || 1), ans = p.caseAns || [];
   el.innerHTML = `<div class="case ${p.caseOk ? 'ok' : ''}"><div class="row"><span class="eyebrow" style="margin:0">Caso práctico</span><span class="pill">${DIFF[c.d]}${c.d >= 3 ? ' · sin pistas' : ''}</span><span class="sp"></span>${p.caseOk ? `<span class="pill ok">Resuelto${p.caseN > 1 ? ' · ' + p.caseN + ' casos' : ''}</span>` : '<span class="pill warn">Necesario para completar el paso</span>'}</div>

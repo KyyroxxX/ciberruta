@@ -16,7 +16,7 @@
  "res": ["sysmon"],
  "predict": "Vas a lanzar una reverse shell desde una VM Windows con Sysmon activo. ¿Qué dos IDs de Sysmon crees que delatarán la acción?",
  "do": [
-  "Instala Sysmon con una configuración conocida en tu VM Windows de laboratorio, hasta que registre eventos.",
+  "Repite lo del vídeo contra tu propia VM: un escaneo rápido y otro lento con un IDS delante, y compara las alertas. Después instala Sysmon en tu VM Windows para ver el otro lado: el equipo.",
   "Repite un ataque que ya hayas practicado (p. ej. una reverse shell o una escalada) con Sysmon activo, hasta completarlo.",
   "Revisa el visor de eventos y lista cada evento que dejaste con su ID y lo que revela, hasta tener la tabla acción-evento.",
   "Lanza un PowerShell con comando codificado y confirma que Sysmon ID 1 muestra la línea de comandos entera.",

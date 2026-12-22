@@ -1,0 +1,5 @@
+{
+ "hilo": "Sabrás encontrar la IP, la máscara y la puerta de enlace de un equipo y decir qué servicio hay tras un puerto.",
+ "mira": "¿Qué dirección tiene tu equipo dentro de casa y cuál es la del router por el que sale a internet? En el caso buscarás las dos.",
+ "puente": "Has leído la IP y la puerta de enlace de un equipo ajeno. Ahora saca las del tuyo con ipconfig o ip a, y mira qué conexiones van al 443."
+}

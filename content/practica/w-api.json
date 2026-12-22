@@ -1,0 +1,5 @@
+{
+   "hilo" : "Revisar una API: quién pide, qué puede ver y cómo se comprueba su token.",
+   "mira" : "¿Qué parte del JWT puede leer cualquiera y cuál demuestra que no se ha tocado?",
+   "puente" : "Empieza por firmar y comprobar tu propio token en el laboratorio, y revisa después permisos y datos de una API de práctica."
+}

@@ -1,0 +1,5 @@
+{
+   "hilo" : "Sacar de cada servicio abierto la información que decide el siguiente paso.",
+   "mira" : "¿Qué puede enseñar un SMB o un FTP sin pedirte contraseña?",
+   "puente" : "Aplica a SSH, SNMP y NFS de tu laboratorio las mismas preguntas que el vídeo hace a SMB y FTP."
+}

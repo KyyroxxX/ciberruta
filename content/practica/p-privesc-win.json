@@ -1,0 +1,5 @@
+{
+   "hilo" : "Encontrar en Windows la mala configuración que permite subir a SYSTEM, y corregirla.",
+   "mira" : "¿Qué condición hace peligrosa una tarea programada?",
+   "puente" : "Esa misma condición, algo que se ejecuta con privilegios y que tú puedes cambiar, es la que vas a buscar también en los servicios."
+}

@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás distinguir cifrado, hash y codificación en datos reales y juzgar si una web guarda bien las contraseñas.",
+ "mira": "¿Por qué una web puede comprobar tu contraseña sin tenerla guardada, y qué guarda en su lugar?",
+ "caso": {
+  "t": "La tabla de usuarios de la academia",
+  "intro": "Una academia te pide opinión antes de renovar su web. Te pasa un trozo de la tabla de usuarios, con las huellas recortadas, y la comprobación de dos archivos que acaba de descargar.",
+  "files": [
+   {"name": "usuarios.csv", "text": "id;usuario;clave_sha256;respuesta_secreta_base64\n1;carla;2964b3b883f90123…;VG9sZWRv\n2;diego;723ef9676e102a61…;THVuYQ==\n3;fran;65980605550f86b5…;YXp1bA==\n4;elisa;2964b3b883f90123…;Q2FicmFsZXM=\n5;gema;e4c6dfcd45a88a64…;Tmljbw==\n6;hugo;61f5dd3de6aa2c20…;THVuYQ=="},
+   {"name": "descargas.txt", "text": "SHA-256 publicado por el fabricante\n  instalador.zip  eeb050966d17db76beef52a51a4ecbc684944535f093010c005d6b8f5d9e620d\n  manual.pdf      1a5aca1606e6ee4e40dddf62b3da479507b7a6de32484b687b8f00f72b23697e\n\nSHA-256 calculado en la academia\n  instalador.zip  6ac8af5f111190814d4e36f52f4ed4827d7e64063fad1dc040e5e364be377442\n  manual.pdf      1a5aca1606e6ee4e40dddf62b3da479507b7a6de32484b687b8f00f72b23697e"}
+  ],
+  "q": [
+   {"q": "¿Qué otra persona usa la misma contraseña que carla?", "a": ["elisa"], "h": "La misma entrada produce siempre la misma huella. Compara la tercera columna.", "e": "Las huellas de carla y elisa son iguales, así que su contraseña también. Se ve sin conocer la contraseña."},
+   {"q": "¿Qué dato aleatorio se añade a cada contraseña para que eso no ocurra?", "a": ["la sal", "sal", "una sal", "salt"], "h": "Es una palabra muy corta, también está en la cocina.", "e": "Con una sal distinta por usuario, dos contraseñas iguales dan huellas distintas y ya no se pueden comparar a simple vista."},
+   {"q": "¿Qué archivo descargado NO es el que publicó el fabricante?", "a": ["instalador.zip", "instalador"], "h": "Basta con comparar los primeros caracteres de cada pareja de huellas.", "e": "La huella de instalador.zip no coincide: el contenido ha cambiado, por error o a propósito. No se debe abrir."},
+   {"q": "¿Cómo están protegidas las respuestas secretas?", "o": ["Con cifrado: hace falta la clave de la academia", "Con hash: solo se puede probar una respuesta tras otra", "Con sal: dos respuestas iguales se ven diferentes", "De ninguna forma: cualquiera las lee sin clave"], "a": ["De ninguna forma: cualquiera las lee sin clave"], "h": "Fíjate en el final del nombre de la columna y en que diego y hugo tienen el mismo valor.", "e": "Base64 es una codificación. Se deshace sin clave, así que esa columna está a la vista de quien tenga la tabla."},
+   {"q": "¿Qué recomiendas para guardar las contraseñas en la web nueva?", "o": ["Cifrarlas con AES y guardar la clave junto a la tabla", "Una huella lenta como Argon2, con una sal por usuario", "La huella SHA-256 de antes, pero calculada dos veces", "Pasarlas a Base64 antes de calcular la huella SHA-256"], "a": ["Una huella lenta como Argon2, con una sal por usuario"], "h": "Busca algo que no tenga vuelta atrás, que sea lento a propósito y que separe a quienes repiten contraseña.", "e": "La lentitud frena a quien prueba millones de contraseñas y la sal evita huellas repetidas. Lo cifrado se recupera si roban la clave."}
+  ]
+ },
+ "puente": "Ahora calcularás tú dos huellas que cambian por una letra y descodificarás Base64 sin clave, como en la tabla de la academia."
+}

@@ -1,0 +1,45 @@
+{
+ "t": "Probar y afinar una regla antes de activarla",
+ "why": "Una regla sin probar inunda al equipo de avisos falsos o se queda callada ante el ataque. Pasarla antes por datos reales te dice cuál de las dos cosas va a ocurrir.",
+ "min": 75,
+ "kind": "practicar",
+ "lesson": "```flow\nRegla -> Un día de datos -> Contar disparos -> Separar aciertos y falsos -> Buscar lo que se escapa -> Ajustar -> Repetir\n```\n\n| Resultado | Significa | Dónde se busca |\n|---|---|---|\n| Verdadero positivo (VP) | Dispara y es malicioso | Entre los disparos |\n| Falso positivo (FP) | Dispara y es legítimo | Entre los disparos, agrupando por proceso padre |\n| Falso negativo (FN) | Es malicioso y no dispara | Fuera: mismo equipo y usuario, antes y después |\n\nPrecisión = VP / (VP + FP). Cobertura (recall) = VP / (VP + FN).\n\nRegla de ejemplo: `Image|endswith: '\\certutil.exe'` **y** `CommandLine|contains: ' -urlcache '`.\n\n```text\n2026-05-08T03:12:40Z EventID=1 host=WS-904 user=SYSTEM parent=agente-inv.exe image=C:\\Windows\\System32\\certutil.exe original=CertUtil.exe cmd=\"certutil.exe -urlcache -f http://10.0.2.20/inv.dat inv.dat\"\n2026-05-08T11:31:07Z EventID=1 host=WS-917 user=t.vera parent=mshta.exe image=C:\\Windows\\System32\\certutil.exe original=CertUtil.exe cmd=\"certutil.exe -urlcache -f http://ejemplo.test/a.txt a.txt\"\n2026-05-08T11:33:52Z EventID=1 host=WS-917 user=t.vera parent=cmd.exe image=C:\\Users\\Public\\cu.exe original=CertUtil.exe cmd=\"cu.exe -urlcache -f http://ejemplo.test/b.txt b.txt\"\n2026-05-08T11:36:10Z EventID=1 host=WS-917 user=t.vera parent=cmd.exe image=C:\\Windows\\System32\\certutil.exe original=CertUtil.exe cmd=\"certutil.exe /urlcache /f http://ejemplo.test/c.txt c.txt\"\n```\n\nDispara 2 veces: un FP (el agente de inventario) y un VP. Se le escapan 2: binario renombrado y parámetro escrito con `/`. Precisión 50 %, cobertura 33 %.\n\n```bash\n# Disparos: las dos condiciones a la vez\ngrep -iE 'image=[^ ]*\\\\certutil\\.exe ' process-creation.log | grep -i ' -urlcache ' > disparos.log\nwc -l < disparos.log\ngrep -o 'parent=[^ ]*' disparos.log | sort | uniq -c\n# Candidatos a falso negativo: mismo programa real, sin disparo\ngrep -i 'original=certutil.exe' process-creation.log | grep -vxFf disparos.log\n```\n\n```yaml\ndetection:\n  selection_img:\n    - Image|endswith: '\\certutil.exe'\n    - OriginalFileName: 'CertUtil.exe'\n  selection_cli:\n    CommandLine|contains|windash: ' -urlcache '\n  filter_inventario:\n    ParentImage|endswith: '\\agente-inv.exe'\n    CommandLine|contains: 'inv.dat'\n  condition: all of selection_* and not filter_inventario\n```\n\n> [!warning] Error típico: afinar solo quitando ruido. Si no buscas también lo que se escapa, acabas con una regla muy silenciosa que no detecta nada.",
+ "deep": [
+  "La precisión sale de revisar los disparos; la cobertura, no. Nunca conoces todos los falsos negativos, solo los que has buscado o provocado tú. Por eso la prueba seria combina un día de datos normales con ataques simulados en laboratorio, cuyo número sí conoces.",
+  "`OriginalFileName` sale de la información de versión del ejecutable y sobrevive a un cambio de nombre (T1036.003 en ATT&CK). No es infalible: quien compile o edite el binario puede cambiarlo, y la fuente debe recogerlo. Sysmon lo registra; el evento 4688 de Windows no.",
+  "En Sigma, los elementos de una lista van unidos por «o», y los campos de un mismo bloque, por «y». Escribir `Image` y `OriginalFileName` como mapa en vez de como lista exige que se cumplan los dos, y el binario renombrado vuelve a escaparse sin ningún error.",
+  "Cada exclusión es una puerta. Excluir todo lo que cuelgue de un proceso padre de confianza regala el escondite a quien consiga ejecutar algo desde él. Átala a dos o más condiciones: ruta completa del padre, línea de comandos esperada y cuenta que lo lanza.",
+  "Un día de datos tiene sesgo. No verás el parcheo mensual, el cierre contable ni los servidores que solo trabajan en fin de semana. Prueba primero con un día para iterar deprisa y, antes de activar, con varias semanas.",
+  "Cuando se excluye el mismo programa en diez reglas, copiar el filtro en todas acaba en versiones distintas. La especificación de Sigma incluye reglas de filtro (Sigma Filters), pensadas para aplicar un mismo ajuste de tu entorno a varias reglas sin tocar las originales.",
+  "Pregunta de entrevista: ¿prefieres precisión o cobertura? Depende del coste. Una regla que despierta a la guardia necesita precisión alta; una que alimenta búsquedas de hunting puede permitirse ruido. Lo profesional es decir para qué es la regla antes de ajustarla."
+ ],
+ "res": ["sigma", "sysmon", "atomic"],
+ "predict": "Tu regla dispara 20 veces en un día y 18 son de una herramienta de tu propia empresa. ¿La excluyes entera, subes el umbral o cambias la lógica? Escribe qué podrías dejar de ver con lo que elijas.",
+ "do": [
+  "Guarda las cuatro líneas de la lección en `process-creation.log` y pasa los comandos (Linux, WSL o Git Bash), hasta obtener 2 disparos, 2 procesos padre y 2 eventos que se escapan.",
+  "Aplica a mano la regla corregida a esas cuatro líneas y rellena una tabla de evento, resultado esperado y resultado obtenido. Terminada cuando dispare en los tres eventos maliciosos y en ninguno legítimo.",
+  "En una máquina virtual Windows de tu laboratorio con Sysmon, abre `powershell.exe`, cópialo a otra carpeta con otro nombre y ejecuta la copia. Localiza los dos eventos con ID 1 y compara `Image` y `OriginalFileName`, hasta ver cuál cambia y cuál no.",
+  "Escribe una regla Sigma para un comportamiento inofensivo que puedas repetir, por ejemplo `whoami /all`. Valídala con `sigma check regla.yml` y provócala de tres maneras: normal, con el binario renombrado y con el parámetro escrito de otra forma.",
+  "Exporta un día de eventos de creación de procesos de tu laboratorio y pasa la regla por ellos. Clasifica todos los disparos en VP o FP y calcula precisión y cobertura, contando como total malicioso solo lo que lanzaste tú.",
+  "Haz dos ajustes, de uno en uno: el primero para recuperar lo que se escapa y el segundo para quitar un falso positivo con al menos dos condiciones. Repite la medida tras cada cambio, hasta tener una tabla con las tres versiones.",
+  "Documenta la detección final: lógica, datos con los que la probaste, disparos, VP, FP y FN antes y después, exclusiones con su riesgo, evasiones que siguen abiertas y tu decisión de activarla o no."
+ ],
+ "check": [
+  "Cuento los disparos aplicando todas las condiciones de la regla a la vez, no solo una.",
+  "Calculo precisión y cobertura de mi regla y explico de dónde sale cada número.",
+  "He encontrado al menos un falso negativo mirando fuera de los disparos.",
+  "Cada exclusión de mi regla usa dos condiciones o más y tiene escrito su riesgo."
+ ],
+ "explain": "Explica a tu responsable por qué una regla con cero falsos positivos puede ser una mala regla, y qué pruebas le enseñarías para convencerle de que la tuya está lista para activarse.",
+ "cards": [
+  ["¿Qué mide la precisión de una regla?", "Qué parte de los avisos que genera corresponde a actividad maliciosa de verdad y no a ruido."],
+  ["¿Qué mide la cobertura o recall de una regla?", "Qué parte de toda la actividad maliciosa existente consigue detectar la regla con sus avisos."],
+  ["¿Dónde se buscan los falsos negativos?", "Fuera de los avisos: en lo que hizo el mismo equipo y usuario antes y después."],
+  ["¿Por qué usar OriginalFileName además de Image?", "Porque conserva el nombre con el que se compiló el programa aunque alguien renombre el archivo."],
+  ["¿Qué hace el modificador windash de Sigma?", "Genera las variantes del parámetro con guion, barra y otros guiones que Windows puede aceptar."],
+  ["¿Qué riesgo tiene excluir un proceso padre completo?", "Que un atacante lance su código desde ese proceso y quede oculto para siempre a la regla."],
+  ["¿Cómo se unen en Sigma los elementos de una lista?", "Con un «o» lógico, mientras que los campos de un mismo bloque se unen con «y»."],
+  ["¿Por qué un solo día de datos no basta para activar?", "Porque no recoge tareas semanales o mensuales que también pueden disparar la regla sin ser ataques."]
+ ],
+ "tpl": "09-documentar-deteccion"
+}

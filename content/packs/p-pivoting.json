@@ -19,7 +19,7 @@
   "Monta en tu laboratorio dos redes: una VM 'pivote' con dos interfaces (una en la red a la que llegas, otra en la red interna) y una VM 'objetivo' solo en la interna.",
   "Compromete o accede al pivote y descubre la segunda red mirando sus interfaces y rutas, hasta identificar el rango interno.",
   "Monta un port forwarding local (`ssh -L`) para exponer un servicio concreto del objetivo en tu Kali, hasta poder conectarte a él.",
-  "Monta un túnel SOCKS dinámico (`ssh -D`) y configura proxychains, hasta enrutar tráfico por el pivote.",
+  "Monta un túnel SOCKS dinámico (`ssh -D`) y configura proxychains, o haz lo mismo con Ligolo-ng como en el vídeo, hasta enrutar tráfico por el pivote.",
   "Escanea la VM objetivo a través del túnel con `proxychains nmap -sT -Pn`, hasta ver sus puertos desde la red externa.",
   "Alcanza un servicio del objetivo (web o SSH) atravesando el pivote, hasta demostrar que llegas a la segunda red.",
   "Escribe un write-up con el diagrama de las dos redes, el túnel montado y cómo se detectaría y contendría este pivoting."
