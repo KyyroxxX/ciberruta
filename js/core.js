@@ -23,7 +23,7 @@ export function currentStage() {
 export function allCards() {
   const s = store.get(); const out = [];
   /* Las tarjetas de un paso entran al repaso cuando lo completas, y no antes del día siguiente */
-  Object.keys(s.progress).forEach(id => { const p = s.progress[id]; if (!p.done) return; const st = cachedStep(id); const avail = p.skipped || !p.at ? '' : addDays(String(p.at).slice(0, 10), 1); if (st) (st.cards || []).forEach((c, i) => out.push({ id: `${id}:${i}`, q: c[0], a: c[1], from: st.t, mod: st.mod, avail })); });
+  Object.keys(s.progress).forEach(id => { const p = s.progress[id]; if (!p.done || p.placed) return; const st = cachedStep(id); const avail = p.skipped || !p.at ? '' : addDays(String(p.at).slice(0, 10), 1); if (st) (st.cards || []).forEach((c, i) => out.push({ id: `${id}:${i}`, q: c[0], a: c[1], from: st.t, mod: st.mod, avail })); });
   (s.userCards || []).forEach(c => out.push({ id: c.id, q: c.q, a: c.a, from: 'Mis tarjetas' }));
   return out;
 }

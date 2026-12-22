@@ -175,3 +175,4 @@ export function investigation(mod, seed) {
   }
   return null;
 }
+export const kindsOf = mod => BY_MOD[mod] || (mod === 'm11' ? ['web'] : []);

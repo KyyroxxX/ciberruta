@@ -23,6 +23,9 @@ import * as capstone from './views/capstone.js';
 import * as cloud from './cloud.js';
 import * as community from './community.js';
 import * as communityView from './views/community.js';
+import * as placementView from './views/placement.js';
+import * as careerView from './views/career.js';
+import { suggested } from './placement.js';
 
 /* Datos de ejemplo para quien solo quiere mirar (no toca tus datos reales) */
 store.registerDemo(() => {
@@ -41,10 +44,10 @@ store.registerDemo(() => {
 
 const SPEC_ICON = { soc: 'shield', detection: 'target', cloud: 'chart', ir: 'flame', pentest: 'lock', grc: 'file' };
 const ROUTES = {
-  '': home.render, ruta: route.render, paso: step.render, notas: notes.notes, biblioteca: notes.library, repaso: review.render, investigacion: capstone.render, comunidad: communityView.render, certs: certs.render,
+  '': home.render, ruta: route.render, paso: step.render, notas: notes.notes, biblioteca: notes.library, repaso: review.render, investigacion: capstone.render, comunidad: communityView.render, nivel: placementView.render, carrera: careerView.render, certs: certs.render,
   mercado: market.render, guia: guide.render, perfil: (root) => wizard.run(root, { onDone: () => { location.hash = '#/'; } }), entrenador: coach.render, portfolio: portfolio.render, ajustes: settings.render
 };
-const NAV = [['', 'Hoy', 'home'], ['ruta', 'Mi ruta', 'route'], ['repaso', 'Repaso', 'repeat'], ['certs', 'Certificaciones', 'award'], ['notas', 'Mis notas', 'file'], ['biblioteca', 'Biblioteca', 'book'], ['entrenador', 'Entrenador', 'chat'], ['mercado', 'Mercado', 'chart'], ['portfolio', 'Portfolio', 'user'], ['comunidad', 'Comunidad', 'award'], ['guia', 'Guía', 'spark']];
+const NAV = [['', 'Hoy', 'home'], ['ruta', 'Mi ruta', 'route'], ['repaso', 'Repaso', 'repeat'], ['certs', 'Certificaciones', 'award'], ['carrera', 'Carrera', 'target'], ['notas', 'Mis notas', 'file'], ['biblioteca', 'Biblioteca', 'book'], ['entrenador', 'Entrenador', 'chat'], ['mercado', 'Mercado', 'chart'], ['portfolio', 'Portfolio', 'user'], ['comunidad', 'Comunidad', 'award'], ['guia', 'Guía', 'spark']];
 
 function shell() {
   const due = dueCards().length;
@@ -69,7 +72,7 @@ async function router() {
   if (!$('#view')) shell();
   const [name = '', ...args] = location.hash.replace(/^#\/?/, '').split('/');
   const view = $('#view'); $('#sb').classList.remove('open');
-  $$('.nav-item').forEach(a => a.classList.toggle('on', a.dataset.h === name));
+  $$('.nav-item').forEach(a => a.classList.toggle('on', a.dataset.h === (name === 'nivel' ? 'carrera' : name)));
   const fn = ROUTES[name] || ROUTES[''];
   if (store.isDemo() && !$('.banner')) { }
   view.innerHTML = '';
@@ -82,7 +85,7 @@ async function router() {
 }
 
 function onboarding() {
-  const finish = () => { store.update(s => { s.profile.start = s.profile.start || today(); }); location.hash = '#/'; router().then(maybeTour); };
+  const finish = () => { store.update(s => { s.profile.start = s.profile.start || today(); }); location.hash = suggested().length ? '#/nivel' : '#/'; router().then(maybeTour); };
   $('#app').innerHTML = `<div style="max-width:640px;margin:0 auto;padding:64px 22px 80px">
     <div class="logo" style="padding-left:0"><i>${icon('shield', 16)}</i>CiberRuta</div>
     <h1 style="font-size:36px;margin:26px 0 12px">Tu mentor de ciberseguridad, hecho a tu medida</h1>

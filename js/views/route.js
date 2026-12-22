@@ -9,6 +9,8 @@ import { INVESTIGABLE } from '../cases.js';
 import { capstoneDone } from './capstone.js';
 import { bxfProgress, MOD_CATS } from '../community.js';
 import { SITE } from '../cloud.js';
+import * as store from '../store.js';
+import { suggested } from '../placement.js';
 
 const LV = ['', 'base', 'intermedio', 'avanzado'];
 
@@ -18,12 +20,13 @@ export function render(root) {
   root.innerHTML = pageH('Tu ruta', esc(spec().blurb), spec().t) + `
   <div class="card flat row" style="margin-bottom:8px"><div style="flex:1"><b>${percent()}% completado</b> <span class="muted sm">· ${q.filter(x => isDone(x.id)).length} de ${q.length} sesiones</span><div class="bar" style="margin-top:8px"><i style="width:${percent()}%"></i></div></div>${nxt ? `<a class="btn primary" href="#/paso/${nxt.id}">Seguir: ${esc(nxt.t.length > 28 ? nxt.t.slice(0, 27) + '…' : nxt.t)} ${icon('arrow', 16)}</a>` : ''}</div>
   ${nc ? `<a class="card flat row" href="#/certs" style="margin-bottom:8px;color:inherit;text-decoration:none"><div style="flex:1"><span class="xs faint">${nc.ready ? 'Ya puedes preparar' : 'Tu siguiente certificación'}</span><div><b>${esc(nc.name)}</b></div></div><span class="pill ${nc.ready ? 'acc' : ''}">${nc.ready ? 'Lista para preparar' : Math.round(Math.min(1, nc.ratio / nc.need) * 100) + ' % del camino'}</span>${icon('arrow', 15)}</a>` : ''}
+  ${suggested().length ? `<a class="card flat row" href="#/nivel" style="margin-bottom:8px;color:inherit;text-decoration:none"><div style="flex:1"><span class="xs faint">No empieces de cero</span><div><b>Demuestra lo que ya sabes y sáltatelo</b></div><div class="muted sm">Por tu perfil, probablemente dominas ${suggested().length} módulo${suggested().length > 1 ? 's' : ''} de esta ruta.</div></div><span class="btn sm">Prueba de nivel</span></a>` : `<div class="xs faint" style="margin:0 0 8px">¿Ya sabes parte? <a href="#/nivel">Haz la prueba de nivel</a> · <a href="#/carrera">Tu carrera y tus horas</a></div>`}
   ${routeModules().map(mid => {
     const m = modById[mid], items = q.filter(x => x.mod === mid), d = items.filter(s => isDone(s.id)).length;
     return `<div class="mod-h"><h2>${esc(m.t)}</h2><span class="pill ${d === items.length ? 'ok' : ''}">${d}/${items.length}</span><span class="sp"></span><span class="xs faint">${esc(m.desc)}</span></div>
     <div class="list">${items.map(s => {
       const done = isDone(s.id), now = nxt && nxt.id === s.id;
-      const meta = s.known ? 'Ya lo dominas según tu perfil · sáltalo o hazlo de repaso' : s.kind === 'paso' ? 'Paso guiado' : `Tema${LV[s.lv] || ''}${hasContent(s.id) ? ' · sesión lista' : ''}`;
+      const meta = store.get().progress[s.id]?.placed ? 'Convalidado en la prueba de nivel' : s.known ? 'Ya lo dominas según tu perfil · sáltalo o hazlo de repaso' : s.kind === 'paso' ? 'Paso guiado' : `Tema${LV[s.lv] || ''}${hasContent(s.id) ? ' · sesión lista' : ''}`;
       return `<a class="item" href="#/paso/${s.id}"><span class="dot ${done ? 'done' : now ? 'now' : ''}">${done ? icon('check', 12) : ''}</span><span class="t"><b>${esc(s.t)}</b><span>${meta} · ${s.min} min${isStarted(s.id) && !done ? ' · en curso' : ''}</span></span>${icon('arrow', 15)}</a>`;
     }).join('')}${MOD_CATS[mid] ? `<a class="item" href="${SITE}ctf.html" target="_blank" rel="noopener"><span class="dot"></span><span class="t"><b>Retos en Breaker x Fixer</b><span data-bxf="${mid}">${MOD_CATS[mid].join(' · ')}</span></span>${icon('ext', 15)}</a>` : ''}${INVESTIGABLE.includes(mid) ? `<a class="item" href="#/investigacion/${mid}"><span class="dot ${capstoneDone(mid) ? 'done' : ''}">${capstoneDone(mid) ? icon('check', 12) : ''}</span><span class="t"><b>Investigación final</b><span>Un incidente completo con varios registros y un informe · unos 60 min</span></span>${icon('arrow', 15)}</a>` : ''}</div>${resourcesOf(mid).length ? `<details class="more" style="margin-top:10px"><summary>Dónde aprenderlo a fondo (${resourcesOf(mid).length})</summary>${resourcesOf(mid).map(resourceRow).join('')}</details>` : ''}`;
   }).join('')}`;

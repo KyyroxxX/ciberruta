@@ -71,6 +71,8 @@ export function profileContext() {
     if ((q.aprende || []).length) lines.push(`Aprende mejor con: ${q.aprende.join(', ')}.`);
     if ((q.dificultades || []).length) lines.push(`Le cuesta: ${q.dificultades.join(', ')}.`);
     if (q.notas) lines.push(`Notas suyas: ${q.notas}`);
+    const pd = Object.entries(s.placed || {}).filter(([, v]) => v.pass).map(([m]) => m); if (pd.length) lines.push(`Módulos que ya ha demostrado dominar en la prueba de nivel (no se los expliques desde cero): ${pd.join(', ')}.`);
+    if (p.rung && p.rung.goal === p.goal && p.rung.i >= 0) lines.push(`Ya trabaja en la etapa «${SPECIALTIES[p.goal]?.stages[p.rung.i]?.t || ''}» de su ruta: oriéntale al siguiente escalón, no a lo básico.`);
   }
   const mem = (s.memory || []).slice(-40).map(m => `- ${m.t}`).join('\n');
   return (lines.length ? `\nPERFIL DEL USUARIO (declarado por él, trátalo como información privada y úsalo para personalizar):\n${lines.join('\n')}` : '') + (mem ? `\nMEMORIA (cosas que el usuario te ha contado):\n${mem}` : '');

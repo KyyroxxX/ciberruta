@@ -5,6 +5,8 @@ import { icon } from '../icons.js';
 import { md } from '../md.js';
 import { pageH, runAI, copyPromptBtn, aiStatus } from '../ui.js';
 import { nextCert, certAdvice, certContext, certNotice } from '../guide.js';
+import { suggested } from '../placement.js';
+import * as hrs from '../hours.js';
 import { toast } from '../util.js';
 import { todayPlan, percent, nextStep, currentStage, spec, dueCards, weekStats, routeSteps, isDone, progressSummary, marketContext } from '../core.js';
 
@@ -26,6 +28,7 @@ export function render(root) {
   ${s.profile.q?.completado ? '' : `<div class="card flat row" style="margin-bottom:18px"><div style="flex:1"><b>Personaliza tu ruta</b><div class="muted sm">2 minutos de preguntas.</div></div><a class="btn primary" href="#/perfil">Personalizar ${icon('arrow', 16)}</a></div>`}
   ${(() => { const d = s.profile.q?.inicio ? daysBetween(today(), s.profile.q.inicio) : null; return d > 0 ? `<div class="card flat row" style="margin-bottom:18px"><span class="big" style="font-size:26px">${d}</span><div style="flex:1"><b>días para empezar${s.profile.q.destino ? ' en ' + esc(s.profile.q.destino) : ''}</b><div class="muted sm">Prioriza lo que usarás la primera semana: triage, logs y SIEM.</div></div></div>` : ''; })()}
   ${(() => { const c = nextCert(); return c ? `<a class="card flat row" href="#/certs" style="margin-bottom:18px;color:inherit;text-decoration:none"><div style="flex:1"><span class="xs faint">Certificación</span><div><b>${esc(c.exam ? 'Reserva el examen de ' + c.name : c.ready ? 'Ya puedes preparar ' + c.name : c.name)}</b></div><div class="muted sm">${esc(certAdvice(c))}</div>${c.ready ? '' : `<div class="bar" style="margin-top:8px"><i style="width:${Math.round(Math.min(1, c.ratio / c.need) * 100)}%"></i></div>`}</div><span class="btn ${c.ready ? 'primary' : ''}">${c.ready ? 'Ver plan' : 'Hoja de ruta'} ${icon('arrow', 16)}</span></a>` : ''; })()}
+  ${suggested().length ? `<a class="card flat row" href="#/nivel" style="margin-bottom:18px;color:inherit;text-decoration:none"><div style="flex:1"><span class="xs faint">No empieces de cero</span><div><b>Demuestra lo que ya sabes y sáltatelo</b></div><div class="muted sm">Por tu perfil, probablemente dominas ${suggested().length} módulo${suggested().length > 1 ? 's' : ''}. 15 minutos por prueba.</div></div><span class="btn sm">Prueba de nivel</span></a>` : ''}
   <div class="home-grid"><div class="main-col">
   <section class="today">
     <div class="row"><div class="eyebrow" style="margin:0">Tu plan de hoy</div><span class="sp"></span><span class="pill">${icon('clock', 13)} ~${total} min</span></div>
@@ -48,6 +51,7 @@ export function render(root) {
     <div class="kpi"><div class="big">${store.streak()}</div><div class="lbl">${icon('flame', 14)} días seguidos</div></div>
     <div class="kpi"><div class="big">${due}</div><div class="lbl">tarjetas por repasar</div></div>
     <div class="kpi"><div class="big">${wk.days}<span class="faint" style="font-size:18px">/7</span></div><div class="lbl">días activos esta semana</div></div>
+    <a class="kpi" href="#/carrera" style="color:inherit;text-decoration:none"><div class="big">${hrs.fmt(hrs.totals().all)}</div><div class="lbl">${icon('clock', 14)} estudiadas</div></a>
   </div>
   ${profileCard(s)}
   </aside></div>
