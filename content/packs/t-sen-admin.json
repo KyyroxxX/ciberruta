@@ -1,0 +1,48 @@
+{
+ "t": "Sentinel por dentro: roles, retención, data lake y workbooks",
+ "why": "Un Sentinel mal administrado sale caro y se queda ciego: gente con permisos de más, tablas que nadie consulta pagadas a precio de oro y reglas apuntando a datos que ya no están donde deben.",
+ "min": 60,
+ "kind": "aprender",
+ "lesson": "```flow\nQuién entra (roles) -> Qué se guarda (niveles) -> Cuánto dura (retención) -> Qué se ve (workbooks) -> Qué mejorar (SOC optimization)\n```\n\nSentinel se maneja ya desde el portal de Defender: el soporte en el portal de Azure termina el 31 de marzo de 2027.\n\n**Roles (Azure RBAC). Asígnalos en el grupo de recursos del workspace**\n\n| Rol | Puede | No puede |\n|---|---|---|\n| Microsoft Sentinel Reader | Ver datos, incidentes y workbooks | Cambiar nada |\n| Microsoft Sentinel Responder | Lo anterior y gestionar incidentes | Crear reglas |\n| Microsoft Sentinel Contributor | Lo anterior y crear reglas, workbooks y soluciones | Ejecutar o editar playbooks |\n| Microsoft Sentinel Playbook Operator | Ver y lanzar playbooks a mano | Editarlos |\n| Logic App Contributor | Crear, editar y lanzar playbooks | Gestionar incidentes |\n\n**Dónde vive cada tabla**\n\n| Nivel | Para qué | Plazo | Coste |\n|---|---|---|---|\n| Analytics | Reglas, caza, workbooks | 90 días incluidos en tablas de Sentinel; hasta 2 años pagando | Ingesta cara, consulta incluida |\n| Data lake | Histórico, auditoría, forense | Hasta 12 años | Ingesta barata, se paga por consultar |\n| XDR (por defecto) | Caza en Defender | 30 días; hasta 90 con algunas licencias E5 | Incluido en la licencia |\n\n- **Retención total** = analítica + lo que sigue solo en el lake. Con 90 y 365, los 275 días últimos están en el lake.\n- Una tabla solo en data lake **no alimenta reglas analíticas ni caza en tiempo real**. Se consulta con KQL del lake o con trabajos.\n- Ampliar una tabla XDR por encima de 30 días la copia en Sentinel y empieza a pagar ingesta.\n- Se cambia en `Data & connectors` > pestaña `Tables` > `Retention`.\n\n**Workbook: consulta con parámetros**\n\n```kql\nSigninLogs\n| where TimeGenerated {TimeRange}\n| where '{Usuario}' == '' or UserPrincipalName has '{Usuario}'\n| where ResultType != \"0\"\n| summarize Fallos = count() by bin(TimeGenerated, 1h), AppDisplayName\n| render timechart\n```\n\n`{TimeRange}` es un parámetro de tiempo; `{Usuario}`, uno de texto. Parte de una plantilla de `Content hub`, guárdala y edita tu copia.\n\n**SOC optimization**: recomendaciones que se recalculan cada 24 horas.\n\n| Tipo | Ejemplo | Qué haces |\n|---|---|---|\n| Valor del dato | Tabla de pago sin uso en 30 días | Activar reglas o cambiarla de nivel |\n| Cobertura | Hay datos, faltan detecciones | Activar plantillas de regla |\n\nCada una se marca en curso, completada o descartada.\n\n> [!warning] Error típico: pasar una tabla a data lake para ahorrar sin mirar qué reglas la usan. La factura baja y la detección se apaga en silencio.",
+ "deep": [
+  "Los roles se suman. Quien ya tiene Contributor o Log Analytics Contributor en la suscripción puede tocar el workspace aunque le asignes solo Sentinel Reader. Antes de dar un rol, revisa lo que hereda desde arriba.",
+  "Si asignas el rol en el workspace en vez de en el grupo de recursos, tienes que repetirlo en el recurso de la solución SecurityInsights. Por eso Microsoft recomienda el grupo de recursos: cubre también los playbooks y los workbooks.",
+  "Para crear o borrar workbooks no hace falta Sentinel Contributor: basta un rol menor de Sentinel junto a Workbook Contributor. Es un ejemplo clásico de mínimo privilegio y de pregunta de examen.",
+  "El data lake usa otros permisos: roles de Entra ID. Security Reader lee todos los workspaces del lake; para crear trabajos hace falta Security Operator, Security Administrator o Global Administrator. Los roles de Azure sobre un workspace concreto solo dan acceso a ese workspace.",
+  "Al acortar la retención total, Microsoft espera 30 días antes de borrar, así que un error se puede deshacer. Al acortar solo la analítica, el efecto es inmediato, pero los datos siguen en el lake si la retención total no cambia.",
+  "Las consultas interactivas al lake tienen topes: 500.000 filas o 64 MB por resultado, un tiempo máximo de minutos y un límite de consultas simultáneas por tenant. Un rango de varios años se hace con un trabajo KQL, no con el editor.",
+  "Table insights avisa de tablas que dejan de recibir datos, pero es solo visual y no genera alertas. Para enterarte de un conector caído crea una regla programada sobre `SentinelHealth` o `Usage`.",
+  "Las recomendaciones de valor del dato no saben de leyes: una tabla sin uso puede ser obligatoria por auditoría. En ese caso no se deja de recoger; se manda al nivel data lake y se anota por qué. También hay recomendaciones para no pagar en Sentinel tablas XDR que ya tienes en Defender."
+ ],
+ "res": [],
+ "predict": "Tu jefa quiere ahorrar y propone mandar al data lake la tabla de inicios de sesión, que usan nueve reglas. ¿Qué pasará con esas reglas y cuándo te enterarás? Escríbelo antes de seguir.",
+ "do": [
+  "Abre el entorno de demostración de Log Analytics de Microsoft (busca «Log Analytics demo environment»; pide iniciar sesión con una cuenta de Microsoft, no una suscripción). Ejecuta `Usage | where TimeGenerated > ago(7d) | summarize GB = sum(Quantity)/1000 by DataType | sort by GB desc` hasta tener las cinco tablas que más ocupan.",
+  "Para esas cinco tablas, escribe en una hoja: quién la consultaría, si alimentaría reglas en tiempo real, nivel que le pondrías, retención analítica y total. Terminas cuando cada decisión tenga una razón de una línea.",
+  "Diseña los permisos de un SOC inventado de seis personas: dos N1, dos N2, una ingeniera y un auditor. Asigna a cada una el rol mínimo y el ámbito. Comprueba con la tabla de la lección que nadie puede hacer algo que no necesita.",
+  "En el mismo entorno de demostración, escribe la consulta base de un panel con `summarize ... by bin(TimeGenerated, 1h)` y `render timechart`. Marca qué dos valores convertirías en parámetros de un workbook y reescribe la consulta con `{TimeRange}` y otro parámetro.",
+  "Opcional, con una suscripción de Azure (la cuenta gratuita pide tarjeta): crea un workspace nuevo con Sentinel. Los primeros 31 días no cobran hasta 10 GB al día, pero el data lake y las automatizaciones sí se cobran. Instala una solución desde `Content hub`, guarda su workbook y añádele tu parámetro. Al acabar, borra el grupo de recursos entero.",
+  "Sin suscripción, haz esa parte sobre papel: dibuja el workbook con sus parámetros, tres visualizaciones, la consulta de cada una y para quién es.",
+  "Escribe una nota de una página para la dirección: tres tablas que cambiarías, qué se ahorra, qué se deja de detectar y qué comprobarías antes."
+ ],
+ "check": [
+  "Puedes decir, sin mirar, qué rol necesita alguien que gestiona incidentes y además lanza playbooks.",
+  "Tu plan de retención separa días en Analytics y días solo en data lake, y las sumas cuadran.",
+  "Ninguna tabla que alimente una regla en tiempo real queda solo en data lake.",
+  "Tu consulta de workbook usa al menos dos parámetros y sabrías explicar qué sustituye cada uno."
+ ],
+ "explain": "Explica a alguien de finanzas por qué no se guarda todo en el nivel Analytics durante dos años, qué se pierde al moverlo al data lake y cómo decides qué tabla va a cada sitio.",
+ "cards": [
+  ["¿Qué rol mínimo permite gestionar incidentes de Sentinel?", "Microsoft Sentinel Responder, que añade a la lectura la gestión de incidentes pero no crea reglas."],
+  ["¿Qué rol permite lanzar playbooks a mano sin editarlos?", "Microsoft Sentinel Playbook Operator, asignado en el grupo de recursos donde están los playbooks."],
+  ["¿Qué rol se necesita para crear o editar playbooks?", "Logic App Contributor, porque cada playbook es un recurso de Azure Logic Apps independiente."],
+  ["¿Qué deja de funcionar si una tabla pasa solo a data lake?", "Las reglas analíticas y la caza en tiempo real que dependían de los datos de esa tabla."],
+  ["¿Cuánto puede durar como máximo un dato en cada nivel?", "Hasta dos años en el nivel Analytics y hasta doce años de retención total en el lake."],
+  ["¿Qué implica ampliar una tabla XDR más allá de 30 días?", "Que se copia en el workspace de Sentinel y empieza a pagar costes de ingesta."],
+  ["¿Dónde conviene asignar los roles de Sentinel?", "En el grupo de recursos del workspace, para que cubran también sus playbooks y workbooks."],
+  ["¿Qué hace un parámetro en un workbook?", "Recoge un valor de quien lo mira y lo sustituye dentro de las consultas del panel."],
+  ["¿Qué señala una recomendación de valor del dato?", "Una tabla de pago que apenas se usa, para darle detecciones o cambiarla de nivel."],
+  ["¿Cómo se consulta un periodo de varios años en el lake?", "Con un trabajo KQL, porque las consultas interactivas tienen límites de filas, tamaño y tiempo."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

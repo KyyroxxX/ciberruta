@@ -1,0 +1,29 @@
+{
+   "cards" : [
+      [
+         "¿Qué hace un protector contra sobretensiones?",
+         "Desvía picos breves de tensión para que no lleguen al equipo; no da energía durante un corte."
+      ],
+      [
+         "¿Qué fallo cubre una fuente de alimentación redundante?",
+         "La avería de una de las fuentes del equipo, y también la de un circuito si cada una usa el suyo."
+      ]
+   ],
+   "exam" : [
+      {
+         "a" : 2,
+         "cert" : "comptia-security-plus",
+         "d" : "security-architecture",
+         "lvl" : 2,
+         "o" : [
+            "Un generador de gasóleo",
+            "Una fuente redundante",
+            "Un protector contra sobretensiones",
+            "Una batería de más capacidad"
+         ],
+         "q" : "Tras una tormenta, un armario sin corte de luz aparece con dos placas quemadas por un pico de tensión. ¿Qué pieza faltaba para ese riesgo concreto?",
+         "why" : "No hubo corte, sino un pico, y eso lo desvía el protector. El generador y la batería aportan energía cuando falta, y una segunda fuente recibe el mismo pico si no hay protección delante."
+      }
+   ],
+   "mas" : "**La cadena de energía, pieza a pieza.** Cada una resuelve un problema distinto y ninguna sustituye a otra:\n\n```flow\nRed eléctrica -> Protector -> SAI -> Dos fuentes -> Servidor\n```\n\n| Pieza | Problema que cubre | Cuánto aguanta | Qué no hace |\n|---|---|---|---|\n| Protector contra sobretensiones | Pico breve: rayo, maniobra en la red | Instantes | No da energía si se va la luz |\n| SAI | Corte o bajada de tensión | Minutos | No sostiene la sala toda la noche |\n| Fuente redundante | Se avería una fuente del equipo | Mientras funcione la otra | No ayuda si ambas cuelgan del mismo circuito |\n| Generador | Corte largo | Horas, según el combustible | No arranca al instante: el SAI cubre el hueco |\n\nEl protector **se gasta** con los picos que absorbe. Muchos llevan un piloto que indica si aún protegen: anótalo en la ronda. Necesita además una buena toma de tierra. Muchos SAI incluyen cierta protección, pero conviene que otra en el cuadro eléctrico reciba el golpe antes. Una regleta corriente no protege de nada.\n\n```text\nSuceso                              Qué respondió       Qué faltó\nTormenta, sin corte, placa quemada  nada                protector\nCorte de 4 min                      SAI                 -\nCorte de 3 h, caída a los 20 min    SAI                 generador\nFuente A averiada, servidor sigue   fuente B            cambiar la A\n```\n\nLee la tabla al revés en una auditoría: elige un suceso y pregunta qué pieza respondería y cuándo se probó."
+}

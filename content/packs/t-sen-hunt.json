@@ -1,0 +1,48 @@
+{
+ "t": "Cazar en Sentinel: hunts, trabajos KQL, reglas de resumen y notebooks",
+ "why": "Una alerta mira unas horas. Muchos ataques duran meses y dejan pistas en registros enormes y baratos que nadie consulta. Aquí aprendes a buscar en ellos, dejar constancia y convertir el hallazgo en vigilancia.",
+ "min": 75,
+ "kind": "practicar",
+ "lesson": "```flow\nHipótesis -> Consultas -> Marcadores -> ¿Confirmada? -> Incidente o regla\n```\n\n**La caza en el portal** (`Microsoft Sentinel` > `Threat management` > `Hunting`)\n\n| Pestaña | Para qué |\n|---|---|\n| **Queries** | Consultas por táctica ATT&CK. Ejecútalas todas y ordena por **Results delta**: qué cambió frente al día anterior |\n| **Hunts** | Expediente de una caza: hipótesis y su estado, consultas propias, marcadores, entidades y comentarios |\n| **Bookmarks** | Filas guardadas con su consulta, entidades, técnica y notas. Se crean en el portal de Azure; en el de Defender solo se consultan |\n\nUna caza es una frase que se puede desmentir: «Si alguien exfiltra por DNS, veré un equipo con muchísimos subdominios distintos de un mismo dominio».\n\nCuando encuentras algo:\n- **Hay víctima** → crea un incidente desde el marcador, o añádelo a uno abierto (también desde el portal de Azure).\n- **El patrón puede repetirse** → crea una regla desde la consulta.\n- **Nada** → cierra la hipótesis como no validada. También es un resultado.\n\n**¿Qué herramienta para qué volumen?**\n\n| Necesitas | Usa | Deja el resultado en |\n|---|---|---|\n| Mirar algo ahora | Consulta normal | Nada: se pierde al cerrar |\n| Vigilar a diario un registro ruidoso | **Regla de resumen** | Tabla `_CL`, nivel analítico |\n| Repasar meses del data lake | **Trabajo KQL**, una vez o programado | Tabla `_KQL_CL` |\n| Estadística, gráficos o aprendizaje automático | **Notebook** | Tabla del lake o analítica |\n\n**Regla de resumen**: agrupa los datos recientes cada cierto tiempo.\n\n```kql\nCommonSecurityLog\n| summarize Conexiones = count(), Bytes = sum(SentBytes)\n    by SourceIP, DestinationIP, DestinationPort\n```\n\nSin filtro de tiempo: lo pone el intervalo. Compensa si reduce muchísimo las filas. No mira al pasado: procesa como mucho las últimas 24 horas.\n\n**Trabajo KQL**: sube al nivel analítico solo lo que interesa de datos antiguos.\n\n```kql\nCommonSecurityLog\n| where TimeGenerated between (ago(180d) .. ago(1d))\n| where DestinationIP == \"203.0.113.77\"\n| project HoraOriginal = TimeGenerated, SourceIP, DestinationPort, SentBytes\n```\n\nSe crea en `Microsoft Sentinel` > `Data lake exploration` > `Jobs`.\n\n**Notebook**: Python en VS Code con la extensión Microsoft Sentinel.\n\n```python\nfrom sentinel_lake.providers import MicrosoftSentinelProvider\nlake = MicrosoftSentinelProvider(spark)\ndf = lake.read_table(\"SigninLogs\", \"mi-workspace\")\ndf.groupBy(\"UserPrincipalName\").count().show()\n```\n\n> [!warning] Error típico: guardar meses de datos con un trabajo KQL sin copiar la hora. `TimeGenerated` se sobrescribe si tiene más de dos días: guarda la original en otra columna.",
+ "deep": [
+  "Los marcadores se crean en la página de caza de Sentinel del portal de Azure. En el portal de Defender ves los que ya existen, pero no añades nuevos, y Advanced hunting no los tiene. Si cazas ahí, conserva el contexto con consultas guardadas, etiquetas en el incidente o una tabla propia.",
+  "Al crear una caza, las consultas se copian. Puedes cambiarlas sin tocar las originales ni las de otra persona. Las reglas e incidentes que salen de ella quedan enlazados y alimentan las métricas del programa de caza.",
+  "Para crear trabajos KQL hace falta un rol de Entra ID admitido, como Security Operator o Security Administrator. Para estrenar una tabla en el nivel analítico, la identidad administrada del data lake necesita además Log Analytics Contributor en el workspace.",
+  "Los datos tardan hasta 15 minutos en estar disponibles en el lake. En un trabajo frecuente, termina la ventana en `now() - 15m`. Si no, pierdes los eventos del final y nadie se entera.",
+  "Hay límites de trabajos simultáneos y de duración por ejecución. Si uno supera la hora, puede guardar resultados parciales. Revisa `View history` antes de afirmar que en seis meses no hubo nada.",
+  "Dinero: lo que guardas en el nivel analítico se cobra como tal, y consultar el lake se cobra por datos leídos. Filtra por fecha y proyecta pocas columnas. Un `search *` sobre un año es una factura.",
+  "En los notebooks del lake no puedes instalar bibliotecas con pip: usas las que trae el entorno. Eliges el tamaño (pequeño para probar, mayor para cruces pesados) y se programan como trabajos desde VS Code, no desde el portal.",
+  "El servidor MCP de Sentinel deja que un asistente de IA consulte el lake en lenguaje natural desde VS Code, Security Copilot y otros clientes. Requiere el lake activado y el rol Security Reader. Pídele siempre la consulta que usó y compruébala: puede elegir mal la tabla o el periodo."
+ ],
+ "res": ["mitre"],
+ "predict": "Te dan hoy una IP maliciosa usada hace cinco meses. ¿Dónde estarán esos registros, con qué los buscas y qué guardarías para no repetir la búsqueda?",
+ "do": [
+  "Escribe tres hipótesis de caza que se puedan desmentir. Cada una con técnica ATT&CK, tabla, qué verías si fuera cierta y qué te haría descartarla.",
+  "En el entorno de demostración de Log Analytics o en un clúster gratuito de Azure Data Explorer, convierte una en consulta. Compara las últimas 24 horas con las anteriores, como hace Results delta.",
+  "Lleva un registro de caza con cinco filas como si fueran marcadores: hallazgo, consulta, entidad, técnica y nota. Termina con un veredicto: validada, no validada o faltan datos.",
+  "Simula una regla de resumen en Azure Data Explorer: crea con `range` una tabla de 100.000 conexiones inventadas, agrúpala por hora, origen y destino y mide cuánto se reduce. Decide si compensa.",
+  "Con esa misma tabla, simula un trabajo KQL: extrae una sola IP a otra tabla con `.set-or-append` y guarda la hora original con otro nombre.",
+  "Abre un cuaderno de Python en VS Code, carga un CSV inventado de accesos con pandas y encuentra las cuentas que se salen de su media. Es la misma idea que en el lake, sin tenant ni coste.",
+  "Escribe el informe de tu caza: hipótesis, datos y periodo revisados, resultado, limitaciones y qué se convierte en regla, resumen o trabajo programado."
+ ],
+ "check": [
+  "Tus hipótesis se pueden desmentir y nombran la tabla que las comprueba.",
+  "Ante un volumen y un periodo, eliges entre consulta, resumen, trabajo KQL y notebook sin dudar.",
+  "Tu tabla de resultados conserva la hora original del evento.",
+  "Tu informe dice también lo que no pudiste mirar."
+ ],
+ "explain": "Explica la diferencia entre una regla de resumen y un trabajo KQL con un ejemplo de cada una. Tiene que quedar claro cuál mira hacia delante y cuál hacia atrás.",
+ "cards": [
+  ["¿Qué guarda un marcador de caza?", "Las filas elegidas, la consulta que las produjo y tus notas, entidades y técnicas asociadas."],
+  ["¿Para qué ordenar las consultas por Results delta?", "Para ver primero las que han cambiado más respecto al día anterior y empezar por ellas."],
+  ["¿Qué hace una regla de resumen?", "Agrupa datos recientes de forma periódica y guarda el resultado en una tabla del nivel analítico."],
+  ["¿Cuándo compensa una regla de resumen?", "Cuando el registro es muy ruidoso y agruparlo reduce muchísimo el número de filas guardadas."],
+  ["¿Qué hace un trabajo KQL?", "Consulta el data lake, una vez o de forma programada, y guarda el resultado en una tabla."],
+  ["¿Cómo se reconoce una tabla nueva creada por un trabajo KQL?", "Por el sufijo _KQL_CL cuando su destino es el nivel analítico del workspace elegido."],
+  ["¿Qué pasa con TimeGenerated al promocionar datos antiguos?", "Se sobrescribe si supera los dos días, así que guarda la hora original en otra columna."],
+  ["¿Con qué se trabaja en los notebooks del lake?", "Con Python en VS Code, la extensión de Microsoft Sentinel y su clase MicrosoftSentinelProvider."],
+  ["¿Qué permite el servidor MCP de Sentinel?", "Que asistentes de IA compatibles consulten los datos de seguridad en lenguaje natural con tus permisos."],
+  ["¿Qué haces con una caza que no encuentra nada?", "Marcarla como no validada y anotar los datos, el periodo revisado y las limitaciones que tuvo."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

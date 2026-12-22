@@ -1,0 +1,47 @@
+{
+ "t": "Security Lake, OCSF y OpenSearch: un solo idioma para todos los registros",
+ "why": "Cada servicio llama de una forma distinta a la IP de origen o al usuario, y así no se puede correlacionar deprisa. Un lago normalizado permite hacer una pregunta a la vez sobre API, red, DNS y aplicación, y entregar los datos a cualquier herramienta.",
+ "min": 75,
+ "kind": "practicar",
+ "lesson": "```flow\nFuentes de AWS y propias -> Convertir a OCSF y Parquet -> S3 en tu cuenta -> Suscriptores\nRegiones contribuyentes -> Región de consolidación -> Consulta única\n```\n\n**Security Lake por piezas**\n\n| Pieza | Qué hace |\n|---|---|\n| Fuentes nativas | CloudTrail, flujos de VPC, Route 53 Resolver, Security Hub CSPM, auditoría de EKS y WAF |\n| Fuente propia | Cualquier producto que entregue OCSF en Parquet |\n| Región de consolidación | Reúne los datos de varias regiones |\n| Suscriptor de datos | Recibe aviso de objetos nuevos y los lee de S3 (SIEM externo) |\n| Suscriptor de consulta | Consulta tablas de Lake Formation con Athena |\n| Administrador delegado | Activa fuentes y cuentas nuevas en la organización |\n\nLee las fuentes por un flujo propio: no hace falta activar antes los flujos de VPC. La excepción son los eventos de gestión de CloudTrail, que exigen un trail de organización.\n\n**OCSF: el mismo dato, el mismo nombre**\n\n| Dato | CloudTrail | Flujo de VPC | OCSF |\n|---|---|---|---|\n| IP de origen | `sourceIPAddress` | `srcaddr` | `src_endpoint.ip` |\n| Acción | `eventName` | — | `api.operation` |\n| Resultado | `errorCode` | `action` | API: `status`, `api.response.error`; red: `disposition` |\n| Tipo de evento | — | — | `class_uid` (6003 API, 4001 red, 4003 DNS) |\n\n**Una investigación, dos fuentes**\n\n```\nSELECT time_dt, 'API' AS capa, api.operation AS que\nFROM amazon_security_lake_table_eu_west_1_cloud_trail_mgmt_2_0\nWHERE src_endpoint.ip = '203.0.113.77'\n  AND time_dt > current_timestamp - interval '1' day\nUNION ALL\nSELECT time_dt, 'RED', dst_endpoint.ip\nFROM amazon_security_lake_table_eu_west_1_vpc_flow_2_0\nWHERE src_endpoint.ip = '203.0.113.77'\n  AND time_dt > current_timestamp - interval '1' day\nORDER BY 1;\n\ntime_dt   capa  que\n09:14:02  RED   10.0.1.20\n09:16:40  API   GetCallerIdentity\n09:17:05  API   ListBuckets\n```\n\n**Qué herramienta uso encima**\n\n| Necesidad | Elección |\n|---|---|\n| Preguntas sueltas sobre meses | Athena |\n| Buscar en segundos, reglas y alertas continuas | OpenSearch Service con Security Analytics |\n| Un panel con varias fuentes | Managed Grafana |\n| Transformar antes de guardar | Lambda en Firehose u OpenSearch Ingestion |\n\n> [!warning] Error típico: creer que Security Lake detecta ataques. Guarda y normaliza; las reglas y las alertas las pone quien consulta los datos.",
+ "deep": [
+  "Una fuente propia (un cortafuegos, una CDN o un WAF de otro fabricante) debe entregar Parquet con una sola clase OCSF por fuente y particiones `region`, `accountId` y `eventDay`. Security Lake crea el rol de escritura, el prefijo y la tabla. Si el registro mezcla clases distintas, se separa en varias fuentes.",
+  "Lambda como transformador de Firehose recibe registros en base64 y debe devolver cada `recordId` con `result` igual a `Ok`, `Dropped` o `ProcessingFailed`. Omitir un `recordId` hace que se trate como fallo. Los rechazados deben ir a un prefijo de errores vigilado: si no, pierdes pruebas sin enterarte.",
+  "CloudTrail Lake guarda eventos en almacenes inmutables consultables con SQL, con retención de años. Sigue en los temarios, pero desde el 31 de mayo de 2026 no admite clientes nuevos y AWS dirige a CloudWatch. En un diseño nuevo usa Security Lake o S3 con Athena; reconoce CloudTrail Lake si lo heredas.",
+  "OpenSearch puede consultar Security Lake sin copiar los datos, útil para investigaciones puntuales, o ingerir solo lo que alimenta reglas continuas. Ingerirlo todo es caro: lo habitual es dejar los flujos de VPC en el lago y llevar a OpenSearch CloudTrail, autenticación y hallazgos.",
+  "Seguridad del propio OpenSearch: dominio dentro de la VPC, cifrado en reposo y entre nodos, HTTPS obligatorio y control de acceso detallado por índice, documento y campo. Un dominio público con política abierta expone todos tus registros, que incluyen nombres, IP y a veces credenciales mal registradas.",
+  "Managed Grafana no guarda registros: consulta CloudWatch, OpenSearch o Athena y los pinta juntos. Entra con IAM Identity Center o SAML. Sirve para ver en una línea de tiempo los errores de la aplicación, los bloqueos del WAF y las llamadas denegadas; no sustituye al motor que evalúa reglas.",
+  "Para correlacionar necesitas una clave común y relojes en UTC. Entre aplicación y balanceador, el identificador de traza `X-Amzn-Trace-Id`; entre red y API, IP y ventana de tiempo; entre llamadas, la clave temporal o el nombre de sesión. Una IP compartida por un NAT no identifica a una persona ni a un equipo.",
+  "El coste se controla antes de guardar: qué fuentes, en qué regiones y cuánto tiempo. Los data events de S3 y los flujos suelen ser la mayor parte. La condición de tiempo en cada consulta reduce los datos leídos, y un suscriptor debe ver solo las fuentes que necesita, no el lago entero."
+ ],
+ "res": ["aws-free", "cyberdefenders"],
+ "predict": "Un proveedor externo necesita recibir los hallazgos y los registros de WAF en su SIEM, y tu equipo quiere hacer preguntas sueltas con SQL. ¿Darías el mismo tipo de acceso a los dos? Escribe cuál a cada uno y por qué.",
+ "do": [
+  "Genera con un script o a mano tres archivos sintéticos: diez eventos de CloudTrail, diez flujos de VPC y diez líneas de un ALB, con una misma IP de 203.0.113.0/24 en los tres. Guárdalos en local y comprueba que cada uno llama de forma distinta a la IP y a la hora.",
+  "Escribe una tabla de correspondencia con al menos ocho campos: origen en cada fuente y destino en OCSF. Consulta el esquema público de OCSF para elegir la clase de cada registro, hasta que no quede ningún campo importante sin destino.",
+  "Programa en Python una función con la forma de una Lambda de Firehose: decodifica base64, convierte el flujo de VPC a campos OCSF y devuelve `recordId`, `result` y `data`. Pruébala en local con un registro correcto, uno que descartas y uno roto, hasta obtener los tres resultados posibles.",
+  "Carga los datos normalizados en una base local (SQLite, DuckDB o un OpenSearch en Docker) y escribe una sola consulta que ordene por tiempo lo que hizo la IP en red, web y API. Termina cuando puedas contar la secuencia en tres frases.",
+  "Ejercicio de diseño, sin desplegar porque Security Lake y OpenSearch cobran por uso: dibuja el lago de una organización con dos regiones. Marca administrador delegado, región de consolidación, fuentes, retención, un suscriptor de datos y uno de consulta, y justifica cada uno.",
+  "Escribe un informe de una página con la línea de tiempo de tu investigación sintética, la clave que usaste para unir cada par de fuentes y una limitación de la correlación (por ejemplo, un NAT delante)."
+ ],
+ "check": [
+  "Tu función devuelve siempre el mismo `recordId` que recibió y distingue los tres resultados.",
+  "La consulta final une al menos tres fuentes con un único nombre de campo para la IP.",
+  "Sabes decir qué suscriptor elegirías para un SIEM externo y para Athena sin mirar la tabla.",
+  "Tu diseño indica qué fuentes no guardas y por qué."
+ ],
+ "explain": "Explica a un responsable que ya paga un SIEM por qué normalizar en OCSF y guardar en un lago propio, qué seguiría haciendo el SIEM y qué riesgos tendría enviar todos los registros sin filtrar.",
+ "cards": [
+  ["¿En qué formato guarda los datos Security Lake?", "En archivos Apache Parquet con el esquema abierto OCSF, dentro de buckets de S3 de tu propia cuenta."],
+  ["¿Qué suscriptor necesita un SIEM externo que descarga los registros?", "Uno de acceso a datos, que recibe avisos de objetos nuevos y los lee directamente de S3."],
+  ["¿Qué suscriptor necesita un analista que trabaja con SQL en Athena?", "Uno de acceso de consulta, que lee las tablas de Lake Formation sin copiar los archivos."],
+  ["¿Para qué sirve una región de consolidación?", "Para reunir en una sola región los datos de varias, por comodidad de consulta o por residencia de datos."],
+  ["¿Qué fuente nativa exige configuración previa en su servicio?", "Los eventos de gestión de CloudTrail, que necesitan un trail de organización multirregión ya creado."],
+  ["¿Qué indica `class_uid` en un evento OCSF?", "La clase del evento, como actividad de API o de red, que determina qué campos puedes esperar en él."],
+  ["¿Puede empezar hoy un cliente nuevo con CloudTrail Lake?", "No, está cerrado a clientes nuevos desde mayo de 2026, aunque quien ya lo usaba puede continuar."],
+  ["¿Qué debe devolver una Lambda transformadora de Firehose?", "Cada `recordId` recibido, con su resultado y los datos codificados de nuevo en base64 cuando proceda."],
+  ["¿Cuándo compensa OpenSearch frente a Athena?", "Cuando necesitas búsquedas en segundos y reglas que se evalúan sin parar, no preguntas sueltas sobre archivos antiguos."],
+  ["¿Con qué unes un log de aplicación y uno del balanceador?", "Con el identificador de traza que el balanceador añade en una cabecera y que la aplicación debe registrar."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

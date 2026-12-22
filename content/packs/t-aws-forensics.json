@@ -1,0 +1,48 @@
+{
+ "t": "Forense en AWS: conservar pruebas, contener, encontrar la causa y recuperar",
+ "why": "En la nube puedes copiar un disco en segundos y también destruir la única prueba con un clic. Saber en qué orden actuar, según sea una instancia, un bucket, un contenedor o una Lambda, decide si podrás explicar qué pasó.",
+ "min": 75,
+ "kind": "practicar",
+ "lesson": "```flow\nHallazgo -> Proteger registros -> Memoria -> Disco -> Contener -> Causa raíz -> Recuperar limpio\nCuenta afectada -> Copia cifrada -> Cuenta forense -> Bucket con Object Lock\n```\n\n**Recoger, de lo más frágil a lo más estable**\n\n| Prueba | Cómo | Se pierde si |\n|---|---|---|\n| Memoria | Run Command con AVML o LiME (Linux), WinPmem (Windows) hacia S3 | Paras o reinicias |\n| Disco efímero | Copia de archivos antes de parar | Paras la instancia |\n| Volumen de EBS | `create-snapshot` | Alguien borra volumen e instantánea |\n| Registros | Copia con hash a un bucket con Object Lock | Vence la retención |\n| Metadatos | `describe-instances`, etiquetas, grupos, rol | Cambias el recurso |\n\n**Llevar un disco cifrado a la cuenta forense**\n\n- Cifrado con clave propia: comparte la instantánea **y** la clave KMS.\n- Cifrado con `aws/ebs`: esa clave no se comparte. Copia antes la instantánea con una clave propia.\n- En destino, vuelve a copiarla con la clave forense: así ya no depende de la cuenta afectada.\n\n```\naws ec2 copy-snapshot --source-region eu-west-1 \\\n  --source-snapshot-id snap-0a1b2c3d4e5f60789 \\\n  --encrypted --kms-key-id alias/ir-compartida\naws ec2 modify-snapshot-attribute \\\n  --snapshot-id snap-0fedcba9876543210 \\\n  --attribute createVolumePermission \\\n  --operation-type add --user-ids 999988887777\n```\n\n**Contener según el recurso**\n\n| Recurso | Contención | No hagas |\n|---|---|---|\n| EC2 | Grupo de cuarentena y NACL para cortar lo ya abierto | Terminar |\n| S3 | Denegar todo salvo al rol de respuesta; anular la credencial | Borrar versiones |\n| Lambda | Guardar código y configuración; concurrencia reservada a 0 | Borrar la función |\n| EKS | Marcar el nodo sin nuevas cargas y aislar el pod con una política de red | Borrar el pod |\n| ECS en Fargate | Extraer datos si puedes; cortar por subred | Parar la tarea sin copiar nada |\n\n```\n# Corte inmediato en la subred, en los dos sentidos\nfor s in --ingress --egress; do\n  aws ec2 create-network-acl-entry $s \\\n    --network-acl-id acl-0123456789abcdef0 \\\n    --rule-number 1 --protocol -1 \\\n    --rule-action deny --cidr-block 203.0.113.50/32\ndone\n```\n\n**Causa raíz con Amazon Detective**: une CloudTrail, flujos de VPC y hallazgos de GuardDuty en un grafo de hasta un año.\n\n> [!warning] Error típico: compartir la instantánea y olvidar la clave KMS. La cuenta forense la ve en la lista, pero no puede crear el volumen.",
+ "deep": [
+  "Recorrido en Detective: abre el grupo de hallazgos (hallazgos unidos por compartir recursos, IP o sesiones), mira la línea temporal, entra en el perfil del rol, compara su volumen de llamadas con lo habitual y despliega IP y claves usadas. La causa es el primer suceso anómalo, no el hallazgo más grave.",
+  "Detective necesita tiempo de datos: activarlo durante el incidente ayuda poco, porque compara con una base que aún no tiene. Lee flujos de VPC por una copia independiente y solo de instancias EC2, no de NAT ni Fargate. Una investigación automática sobre un rol resume tácticas, viajes imposibles e IP señaladas.",
+  "Una NACL no tiene estado, así que corta también conexiones ya establecidas, cosa que un grupo de seguridad con seguimiento no hace al instante. A cambio afecta a toda la subred, solo filtra lo que cruza su borde (no dos máquinas de la misma subred) y la regla 1 debe ir antes que cualquier permiso.",
+  "La captura de memoria altera la máquina: ejecutar una herramienta deja huella. Se acepta y se documenta: hora, comando, versión y hash. Comprueba que la imagen se puede analizar antes de seguir, porque una captura puede salir vacía. En Linux el análisis exige símbolos del núcleo exacto.",
+  "Cadena de custodia en la nube: quién creó la copia (CloudTrail), hash al subir, bucket con Object Lock en modo cumplimiento, clave de la cuenta forense y acceso de solo lectura para analistas. El volumen se monta en una estación aislada como solo lectura. El modo cumplimiento no se acorta: elige el plazo con legal.",
+  "Recuperar no es restaurar la última copia, sino la última copia limpia. Usa la línea temporal para elegir un punto anterior a la entrada, restaura en una red aislada, analiza con GuardDuty Malware Protection, corrige el fallo que permitió entrar y cambia los secretos. Solo entonces vuelve el tráfico.",
+  "En S3 se recupera con el versionado: borrar un marcador de borrado devuelve el objeto, y copiar una versión anterior deshace una sobrescritura. Con miles de objetos se usa S3 Batch Operations o una restauración a un punto en el tiempo de AWS Backup. Sin versionado previo no hay vuelta atrás.",
+  "Anular un rol usado por una Lambda o un contenedor corta también la aplicación legítima. Primero deniega las sesiones anteriores a una hora (`aws:TokenIssueTime`), arregla la vía de entrada y vigila si reaparece. Las URL prefirmadas creadas con esas credenciales dejan de servir al denegarlas."
+ ],
+ "res": ["aws-gd", "cyberdefenders", "cloudgoat"],
+ "predict": "Un servidor web comprometido tiene abierta una conexión con el atacante. Cambias su grupo de seguridad por uno sin reglas. ¿Se corta esa conexión al momento? ¿Y si añades una denegación en la NACL? Escribe tu respuesta y el motivo.",
+ "do": [
+  "En tu cuenta de pruebas lanza dos instancias pequeñas en subredes distintas y abre entre ellas una conexión que envíe datos cada segundo (por ejemplo con `ncat`). Cambia el grupo de una por uno sin reglas y observa; después añade la denegación en la NACL. Anota qué cortó la conexión y cuándo.",
+  "Crea un archivo con un texto reconocible en una de ellas, ejecuta `sync`, haz una instantánea (céntimos al mes), crea un volumen a partir de ella en la zona de la otra y móntalo allí como solo lectura: `mount -o ro,nouuid` si es XFS, como en Amazon Linux, porque dos discos de la misma AMI comparten UUID. Encuentra el archivo y calcula su hash SHA-256 en los dos sitios hasta que coincidan.",
+  "Copia la instantánea cifrándola con una clave KMS propia (la clave cuesta alrededor de un dólar al mes: programa su borrado al terminar). Escribe los permisos exactos que necesitaría la cuenta forense sobre la clave y sobre la instantánea.",
+  "Crea una Lambda de prueba, descarga su código con `get-function`, ponle concurrencia reservada 0 e invócala. Comprueba que se rechaza y que el código y la configuración siguen disponibles para analizarlos.",
+  "En un bucket con versionado, sube un archivo, sobrescríbelo y bórralo. Recupera la versión original usando `list-object-versions` y explica qué habría pasado sin versionado.",
+  "Practica una investigación con un reto de nube de CyberDefenders o con los registros de tu laboratorio: escribe la línea temporal y señala el primer suceso anómalo con dos fuentes que lo confirmen.",
+  "Borra instancias, volúmenes, instantáneas, función, bucket y clave. Redacta un informe con pruebas recogidas, hash, quién las tocó, causa raíz, contención y punto de restauración elegido."
+ ],
+ "check": [
+  "Demostraste con tu propia conexión la diferencia entre grupo de seguridad y NACL.",
+  "Los dos hash coinciden y constan en el informe con hora y autor.",
+  "Sabes explicar qué hay que compartir cuando el disco está cifrado con una clave propia y qué hacer con `aws/ebs`.",
+  "Tu punto de restauración es anterior al primer suceso anómalo, no al hallazgo."
+ ],
+ "explain": "Explica el orden en que actuarías ante una instancia comprometida con un disco cifrado con la clave predeterminada, qué harías distinto si fuera una Lambda y cómo demostrarías después que las pruebas no se han alterado.",
+ "cards": [
+  ["¿Por qué se captura la memoria antes de parar una instancia?", "Porque al pararla se pierde, junto con el contenido de los discos efímeros que tuviera conectados."],
+  ["¿Qué falta si la cuenta forense ve la instantánea y no puede usarla?", "Permiso sobre la clave KMS con la que está cifrada, que se comparte aparte de la instantánea."],
+  ["¿Cómo compartes una instantánea cifrada con `aws/ebs`?", "Copiándola antes con una clave gestionada por el cliente, porque la predeterminada no se puede compartir."],
+  ["¿Qué ventaja tiene una NACL para contener?", "Corta también conexiones ya establecidas al no tener estado, aunque afecta a toda la subred."],
+  ["¿Cómo detienes una Lambda comprometida sin borrarla?", "Poniendo su concurrencia reservada a cero, tras guardar una copia del código y de la configuración."],
+  ["¿Qué agrupa un grupo de hallazgos de Detective?", "Hallazgos y entidades que comparten recursos, direcciones o sesiones y que probablemente forman parte del mismo incidente."],
+  ["¿Qué suceso señala la causa raíz en la línea temporal?", "El primero que se sale de lo normal, que suele ser anterior al hallazgo de mayor gravedad."],
+  ["¿Qué copia de seguridad restauras tras una intrusión?", "La última anterior a la entrada del atacante, probada en una red aislada antes de volver a producción."],
+  ["¿Cómo recuperas un objeto de S3 borrado con versionado activo?", "Eliminando el marcador de borrado, con lo que la versión anterior vuelve a ser la visible."],
+  ["¿Para qué se usa Object Lock en un bucket de pruebas?", "Para impedir que alguien borre o cambie las versiones guardadas durante el plazo de conservación fijado."]
+ ],
+ "tpl": "02-informe-de-incidente"
+}

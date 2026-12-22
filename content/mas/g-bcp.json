@@ -1,0 +1,61 @@
+{
+   "cards" : [
+      [
+         "¿Qué ocurre en una prueba en paralelo?",
+         "El entorno alternativo procesa la misma carga que el principal, que sigue funcionando, y se comparan los resultados."
+      ],
+      [
+         "¿Qué diferencia hay entre MTTR y RTO?",
+         "El MTTR es el promedio de lo que se tarda en reparar; el RTO es el máximo que te has fijado."
+      ],
+      [
+         "¿Qué debe definir el apartado de activación del plan?",
+         "Un umbral objetivo, quién lo declara y quién le sustituye si no está disponible."
+      ]
+   ],
+   "exam" : [
+      {
+         "a" : 1,
+         "cert" : "comptia-security-plus",
+         "d" : "security-architecture",
+         "lvl" : 2,
+         "o" : [
+            "Simulacro de mesa con dirección",
+            "Procesamiento en paralelo",
+            "Interrupción completa",
+            "Revisión documental"
+         ],
+         "q" : "Se quiere comprobar que el centro alternativo procesa bien la carga real sin parar el principal. ¿Qué prueba corresponde?",
+         "why" : "Ambos entornos trabajan a la vez y se comparan sus resultados. El simulacro y la revisión no procesan carga, y la interrupción completa sí detiene el principal."
+      },
+      {
+         "a" : 3,
+         "cert" : "isaca-cism",
+         "d" : "incident-management",
+         "lvl" : 2,
+         "o" : [
+            "No incluye el inventario detallado de los servidores",
+            "No se ha contratado todavía un centro alternativo",
+            "No recoge el tiempo medio entre fallos de cada sistema",
+            "No fija un criterio de activación ni quién la declara"
+         ],
+         "q" : "Durante una caída, tres directores discuten hora y media si hay que activar el plan de continuidad. ¿Qué carencia del plan lo explica?",
+         "why" : "Con umbral y persona designada la decisión lleva minutos. El inventario, el centro y el MTBF ayudan a recuperar o a planificar, pero no resuelven quién decide ni cuándo."
+      },
+      {
+         "a" : 2,
+         "cert" : "isaca-cisa",
+         "d" : "operations-resilience",
+         "lvl" : 2,
+         "o" : [
+            "Que el documento no siga la plantilla corporativa vigente",
+            "Que lo aprobara una persona que ya no ocupa ese cargo",
+            "Que sus procedimientos y contactos ya no reflejen la realidad",
+            "Que se guarde una copia impresa fuera de la sede principal"
+         ],
+         "q" : "Un plan de continuidad se aprobó hace tres años. Desde entonces la empresa cambió de sede y de ERP. ¿Qué debe preocupar más al auditor?",
+         "why" : "Un plan que describe otra sede y otro sistema no permite recuperar nada. La plantilla y la firma son defectos menores, y la copia impresa externa es una buena práctica."
+      }
+   ],
+   "mas" : "**Qué contiene un plan que se puede usar.**\n\n| Apartado | Responde a |\n|---|---|\n| Alcance y objetivos | Qué procesos cubre y con qué RTO y RPO |\n| Activación | Quién lo declara, con qué criterio, quién le sustituye |\n| Equipos | Crisis, recuperación técnica, negocio, comunicación, logística |\n| Procedimientos | Pasos por proceso, alternativa manual, orden de recuperación |\n| Contactos y recursos | Teléfonos, proveedores, claves de emergencia, sede alternativa |\n| Vuelta a la normalidad | Cómo volver, conciliar lo hecho a mano y cerrar |\n\n**Cuándo se activa.** Con un umbral escrito, no con sensaciones:\n\n```text\nActivar si: parada estimada > 50 % del RTO de un proceso crítico,\n            o sede inaccesible, o pérdida confirmada de datos\nDeclara:    Dir. Operaciones · Suplente: Dir. Sistemas\nEjemplo:    SGA caído, RTO 8 h. A la 1ª hora se estiman 6 h -> ACTIVAR\n```\n\n**Mantenerlo vivo.** Se revisa al menos una vez al año, y también tras una prueba, un incidente o un cambio de sede, proveedor o sistema. Cada versión tiene dueño, fecha y lista de distribución.\n\n**Prueba en paralelo.** El entorno alternativo procesa la misma carga mientras el principal sigue trabajando, y se comparan resultados. Exige más que un simulacro de mesa y arriesga menos que la interrupción completa, en la que sí se apaga el principal.\n\n**MTBF y MTTR.** El primero es el tiempo medio entre fallos; el segundo, el tiempo medio de reparación. Son promedios de lo que ocurre. El RTO, en cambio, es un objetivo.\n\n```text\nDisponibilidad = MTBF / (MTBF + MTTR) = 990 h / (990 h + 10 h) = 99 %\nMTTR medio 10 h con RTO de 8 h -> en un fallo típico no llegas\n```"
+}

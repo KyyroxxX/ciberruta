@@ -1,0 +1,47 @@
+{
+ "t": "Soporte, Artifact, Trusted Advisor y Marketplace",
+ "why": "Cuando algo falla, un auditor pregunta o te falta una herramienta, gana quien sabe dónde mirar. Esta sesión es el mapa de ayuda de AWS: qué consultar gratis, qué se paga y a quién se avisa.",
+ "min": 45,
+ "kind": "aprender",
+ "lesson": "```flow\nDuda o problema -> Documentación y re:Post -> Panel de salud -> Trusted Advisor -> Caso de soporte\n```\n\n**¿Quién me ayuda?**\n\n| Necesito | Voy a |\n|---|---|\n| Informes ISO, SOC o PCI de AWS | AWS Artifact |\n| Saber si AWS tiene una avería que me afecta | AWS Health Dashboard |\n| Que revisen mi cuenta y me avisen de fallos | AWS Trusted Advisor |\n| Respuesta a un problema habitual | Knowledge Center o re:Post |\n| Guías y patrones para diseñar o migrar | Prescriptive Guidance, documentos técnicos |\n| Novedades y avisos de seguridad | Blog, boletines y centro de seguridad |\n| Comprar un cortafuegos o escáner de otra marca | AWS Marketplace |\n| Denunciar un ataque que sale de AWS | Equipo de Trust and Safety |\n\n**Trusted Advisor** revisa seis áreas: coste, rendimiento, seguridad, tolerancia a fallos, excelencia operativa y límites de servicio. Con el plan básico ves los límites y algunas comprobaciones de seguridad y tolerancia; el resto exige un plan de pago.\n\n**Planes de soporte vigentes**\n\n| Plan | Añade | Aviso más grave |\n|---|---|---|\n| Basic (gratis) | Dudas de cuenta y factura, foros, panel de salud | Sin casos técnicos |\n| Business Support+ | Técnicos 24/7, Trusted Advisor completo, API de Health | Menos de 30 min |\n| Enterprise | Gestor técnico asignado (TAM) | Menos de 15 min |\n| Unified Operations | Vigilancia y especialistas asignados | Menos de 5 min |\n\nEn material antiguo verás Developer, Business y Enterprise On-Ramp: su fecha de retirada es el 1 de enero de 2027.\n\n```\nTrusted Advisor - Seguridad\n[ROJO]     Puertos sin restricción: sg-0a1 permite 3389 desde 0.0.0.0/0\n[AMARILLO] Clave de acceso con 214 días sin rotar\n[VERDE]    MFA activado en el usuario raíz\n```\n\n**Cumplimiento**: cambia según país, sector y servicio. Salud, pagos o administración pública piden normas distintas, y no todos los servicios de AWS están dentro de cada una.\n\n> [!warning] Error típico: enseñar el informe SOC de AWS como prueba de que tu aplicación cumple. Solo cubre la parte de AWS.",
+ "deep": [
+  "Artifact tiene dos partes: informes (los auditores de AWS: ISO, SOC, PCI) y acuerdos, como el que piden los datos sanitarios de Estados Unidos (BAA). Puedes aceptar acuerdos para toda la organización. También ofrece informes de algunos fabricantes de Marketplace. Mira las condiciones antes de reenviarlos.",
+  "Que AWS tenga una certificación no certifica tu sistema. AWS publica qué servicios entran en cada programa de cumplimiento. Antes de guardar datos regulados, comprueba que el servicio está en la lista, que la región te vale y qué controles quedan de tu lado.",
+  "El Health Dashboard tiene una vista pública de todos los servicios y otra de tu cuenta, con los recursos tuyos que están afectados y los mantenimientos previstos. Es gratis y sus eventos llegan a EventBridge. La API de Health, para integrarlo en tus herramientas, exige Business Support+ o superior.",
+  "Trusted Advisor compara tu cuenta con buenas prácticas; no busca ataques ni vulnerabilidades de software. Un verde solo significa que esa comprobación pasa. En el plan básico hay que refrescar a mano las comprobaciones de seguridad, así que mira la fecha antes de fiarte.",
+  "El TAM es la persona de AWS que conoce tu entorno y se adelanta a los problemas; llega con Enterprise. Los servicios profesionales de AWS son consultoría de pago para proyectos. Los arquitectos de soluciones ayudan a diseñar. Soporte resuelve casos: no escribe tu aplicación.",
+  "La red de socios (AWS Partner Network) incluye fabricantes de software (ISV) e integradores que implantan soluciones. Ser socio da formación y certificación, eventos, apoyo comercial y descuentos por volumen. Como cliente, te sirve para encontrar a alguien con experiencia acreditada.",
+  "Marketplace es un catálogo de software, datos y servicios de terceros. Se paga en la factura de AWS y admite prueba, pago por hora, contrato anual o licencia propia. Ayuda además a controlar costes y permisos de uso. Revisa quién publica una imagen: vas a ejecutarla con acceso a tu red.",
+  "Trust and Safety recibe denuncias de abuso: correo basura, escaneos o ataques que salen de direcciones de AWS. Si te escriben a ti, un recurso tuyo puede estar comprometido: contesta y abre un incidente. Pide horas con zona horaria, direcciones IP y registros."
+ ],
+ "res": ["aws-sb", "aws-free"],
+ "predict": "Un auditor te pide «la prueba de que vuestro centro de datos tiene control de acceso físico». Usáis solo AWS. ¿Qué le entregas y qué te seguirá pidiendo a ti? Escríbelo antes de leer.",
+ "do": [
+  "Abre el panel público de estado de AWS, sin iniciar sesión. Busca tu región y anota tres servicios y su estado. Después entra en tu cuenta y mira la vista propia: comprueba qué información añade.",
+  "En la consola, entra en Trusted Advisor (el plan básico no cuesta) y refresca las comprobaciones de seguridad. Apunta cada resultado, qué significa y quién lo arreglaría. Si no tienes cuenta, trabaja con la salida de la lección.",
+  "Entra en AWS Artifact y localiza dónde están los informes y dónde los acuerdos. Lee las condiciones de uno antes de descargarlo. No firmes ningún acuerdo: basta con saber qué hay.",
+  "Busca la misma duda («no puedo conectarme a mi instancia por SSH») en la documentación, en Knowledge Center y en re:Post. Escribe cuál te lo resolvió antes y en cuál confiarías más, y por qué.",
+  "Busca en Marketplace un producto de seguridad y apunta fabricante, modelo de pago y forma de entrega. No te suscribas: algunos productos cobran desde el primer minuto, además de la máquina que usan.",
+  "Escribe tu ficha de emergencia de una página: diez situaciones (avería, factura rara, auditoría, abuso, límite alcanzado…), a dónde vas en cada una y qué plan de soporte hace falta. Añade qué parte del cumplimiento es tuya y cuál de AWS."
+ ],
+ "check": [
+  "Ante diez necesidades mezcladas, eliges el recurso correcto en al menos nueve.",
+  "Distingues los cuatro planes de soporte por lo que añade cada uno.",
+  "Explicas qué demuestra un informe de Artifact y qué no demuestra.",
+  "Tu ficha de emergencia dice qué hacer si te denuncian por abuso."
+ ],
+ "explain": "Explica a un directivo que acaba de recibir una auditoría qué puede obtener de AWS Artifact, qué debe demostrar la propia empresa y en qué se diferencian Trusted Advisor, el panel de salud y un caso de soporte.",
+ "cards": [
+  ["¿Dónde descargas los informes SOC e ISO de AWS?", "En AWS Artifact, que ofrece bajo demanda informes de auditoría y permite gestionar acuerdos con AWS."],
+  ["¿Qué te dice AWS Health Dashboard?", "Qué averías o mantenimientos de AWS afectan a tus servicios y recursos concretos."],
+  ["¿Qué revisa Trusted Advisor?", "Si tu cuenta sigue buenas prácticas de coste, rendimiento, seguridad, fiabilidad y límites de servicio."],
+  ["¿Qué plan incluye un gestor técnico asignado?", "Enterprise Support, que añade un TAM; Unified Operations también lo incluye, con más especialistas."],
+  ["¿Qué exige la API de AWS Health?", "Un plan Business Support+ o superior; el panel web, en cambio, es gratis para todos."],
+  ["¿Qué compras en AWS Marketplace?", "Software, datos y servicios de otros fabricantes, con el cargo incluido en tu factura de AWS."],
+  ["¿A quién denuncias un ataque desde una IP de AWS?", "Al equipo de Trust and Safety, con direcciones, horas con zona horaria y registros."],
+  ["¿Qué es AWS Prescriptive Guidance?", "Una colección de guías, estrategias y patrones de AWS para migrar, modernizar y diseñar."],
+  ["¿Qué demuestra la certificación ISO de AWS?", "Que los controles de AWS están auditados; no que tu aplicación o tu configuración cumplan."],
+  ["¿Qué hace un integrador de la red de socios?", "Implanta y adapta soluciones en AWS para clientes, con experiencia acreditada por el programa."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

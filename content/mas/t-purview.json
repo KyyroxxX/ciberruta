@@ -1,0 +1,43 @@
+{
+ "cards": [
+  [
+   "¿Qué hace Unshare en una alerta DLP de SharePoint?",
+   "Retira el uso compartido del archivo para cortar el acceso, sin borrarlo ni perder la prueba."
+  ],
+  [
+   "¿Qué ocurre al escalar un caso de riesgo interno?",
+   "Se abre un caso de eDiscovery (Premium), donde se conserva, revisa y exporta el contenido relacionado."
+  ]
+ ],
+ "exam": [
+  {
+   "a": 3,
+   "cert": "microsoft-sc-200",
+   "d": "respond-to-security-incidents",
+   "lvl": 2,
+   "o": [
+    "`Delete` sobre el archivo",
+    "`Apply retention label` sobre el archivo",
+    "Aislar el equipo del propietario",
+    "`Unshare` sobre el archivo"
+   ],
+   "q": "Una alerta DLP en Defender señala un archivo de OneDrive con datos sanitarios compartido mediante un enlace público. Debes cortar el acceso ya y conservar el archivo como prueba. ¿Qué acción eliges?",
+   "why": "`Unshare` retira el enlace y deja el archivo. Borrarlo pierde la prueba, la etiqueta de retención lo conserva pero no corta el acceso, y aislar el equipo no afecta a un enlace en la nube."
+  },
+  {
+   "a": 1,
+   "cert": "microsoft-sc-200",
+   "d": "respond-to-security-incidents",
+   "lvl": 3,
+   "o": [
+    "Enviarle un aviso por correo desde el propio caso",
+    "Escalar el caso para abrir una investigación en eDiscovery",
+    "Resolver el caso como `Confirmed policy violation`",
+    "Descartar la alerta y vigilar su actividad una semana"
+   ],
+   "q": "Un caso de riesgo interno muestra descargas masivas de alguien que ya ha presentado su renuncia. El área jurídica pide conservar y revisar su contenido sin alertarle. ¿Qué haces?",
+   "why": "Escalar crea el caso de eDiscovery (Premium), donde se conserva y revisa. El aviso le pone sobre alerta, resolver cierra sin conservar y descartar pierde tiempo mientras puede borrar."
+  }
+ ],
+ "mas": "**De la alerta a la remediación**\n\n**Caso A. DLP: un archivo con 60 DNI compartido con cualquiera que tenga el enlace**\n\n1. **Confirma.** Si la alerta no llega a la cola de Defender, mira si sigue activa la regla de ajuste integrada de DLP. En `Events`, mira tipo de dato, coincidencias y contexto. Verlo exige el rol de visor de contenido.\n2. **Corta el acceso.** Desde el evento, en Defender:\n\n| Dónde está | Acción |\n|---|---|\n| SharePoint u OneDrive | `Unshare`: retira el uso compartido. `Apply sensitivity label`: lo protege. `Delete`, solo si no hace falta conservarlo |\n| Correo | Descarga el mensaje como prueba. Ya salió: pide el borrado al destinatario y valora la brecha |\n| Equipo | Abre su ficha y, si hay robo en curso, aísla |\n\n3. **Mide.** ¿Lo abrió alguien antes de cortarlo?\n\n```kql\nCloudAppEvents\n| where Timestamp > ago(30d)\n| where tostring(RawEventData) has \"nominas_mayo.xlsx\"\n| project Timestamp, ActionType, AccountDisplayName, IPAddress\n| order by Timestamp asc\n```\n\n4. **La persona.** ¿Despiste o cuenta robada? Si hay un inicio de sesión extraño, abre su ficha: deshabilita la cuenta y revoca sesiones.\n5. **Cierra** como `Resolved`, con comentario. Si fue un despiste, corrige también el enlace por defecto del sitio.\n\n**Caso B. Riesgo interno: quien se va el viernes descarga 900 archivos y los renombra**\n\n| Paso | Dónde | Resultado |\n|---|---|---|\n| Valorar | Factores de riesgo y `User activity` | Secuencia: descargar, renombrar, copiar a USB |\n| Confirmar | `Confirm alerts & create case` | Caso con colaboradores y notas |\n| Actuar | Barra del caso | `Send email notice` si fue un descuido |\n| Escalar | `Escalate for investigation` | Se abre un caso de **eDiscovery (Premium)** para conservar y revisar |\n| Cerrar | `Resolve case` | `Benign` o `Confirmed policy violation` |\n\nCrean el caso los roles Insider Risk Management o Insider Risk Management Investigators; un analista valora, pero no lo abre.\n\n**El orden importa.** Con mala fe probable, no avises a la persona: primero escala y pon un `Hold` sobre su buzón y OneDrive; después, con Recursos Humanos y el área jurídica, limita la cuenta. Al revés, le das tiempo de borrar.\n\n```text\n11:02 Alerta alta, usuario seudonimizado       11:20 Caso RI-31 creado\n11:35 Escalado a eDiscovery; Hold activo       12:10 Jurídico aprueba\n12:15 Cuenta deshabilitada, sesiones revocadas\n```\n\nAvisar no cierra el caso, y escalar tampoco: ambos siguen abiertos hasta `Resolve case`."
+}

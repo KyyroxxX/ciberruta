@@ -1,0 +1,48 @@
+{
+ "t": "Seguridad en el desarrollo: STRIDE, SAST, DAST, SCA, SBOM y CI/CD",
+ "why": "Corregir un fallo en el diseño cuesta una conversación; en producción, un incidente. Aquí aprendes qué se comprueba en cada fase, qué ve cada herramienta y cómo frenar un despliegue inseguro.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nDiseño: STRIDE -> Código: SAST y secretos -> Dependencias: SCA y SBOM -> Pruebas: DAST -> Firma y despliegue -> Producción: vigilar\n```\n\n**STRIDE** se aplica sobre un diagrama de flujo de datos: actores, procesos, almacenes, flujos y **límites de confianza** (donde el dato cambia de dueño).\n\n| Amenaza | Rompe | Pregunta sobre un formulario de pago |\n|---|---|---|\n| **S**uplantación | Autenticidad | ¿Puedo hacerme pasar por otro? |\n| **T** Manipulación | Integridad | ¿Puedo cambiar el importe? |\n| **R**epudio | No repudio | ¿Puede negar que pagó? |\n| **I** Revelación de información | Confidencialidad | ¿Veo tarjetas ajenas? |\n| **D**enegación de servicio | Disponibilidad | ¿Lo tumbo con mil peticiones? |\n| **E**levación de privilegios | Autorización | ¿Llego a administrador? |\n\nDespués se **mapea**: cada amenaza con su control, su prueba y, si existe, la técnica de ATT&CK que la ejecuta. Una amenaza sin control es un riesgo que alguien debe aceptar por escrito.\n\n**Qué ve cada herramienta**\n\n| Prueba | Mira | Encuentra | No ve |\n|---|---|---|---|\n| SAST | Código sin ejecutar | Inyección, funciones inseguras | Configuración real, lógica |\n| DAST | Aplicación en marcha | Cabeceras, XSS, sesión | Línea exacta, rutas ocultas |\n| IAST | Desde dentro, al probarla | Fallo y línea | Lo que no se ejecuta |\n| SCA | Bibliotecas de terceros | CVE y licencias | Tu propio código |\n| Secretos | Archivos e historial Git | Claves olvidadas | Claves con formato raro |\n\n**SBOM**: el inventario de componentes de un programa. Formatos: **CycloneDX** y **SPDX**. Con él, el día que sale un CVE sabes en minutos qué aplicaciones lo llevan.\n\n```\n{\"bomFormat\": \"CycloneDX\", \"specVersion\": \"1.6\",\n \"components\": [\n  {\"type\": \"library\", \"name\": \"log4j-core\", \"version\": \"2.14.1\",\n   \"purl\": \"pkg:maven/org.apache.logging.log4j/log4j-core@2.14.1\"}]}\n```\n\nEl `purl` identifica paquete y versión sin ambigüedad: esta es vulnerable a CVE-2021-44228.\n\n**CI/CD**: cada cambio se construye, se prueba y se despliega solo. Las puertas de seguridad viven ahí:\n\n```\nsast     AVISO  CWE-89 consulta concatenada  pagos.py:42\nsecretos FALLO  clave privada                deploy/id_rsa:1\nsca      FALLO  log4j-core 2.14.1  crítica   arreglo: actualizar\nResultado: despliegue detenido (2 bloqueos)\n```\n\nLa clave se **revoca y rota**: borrarla en el siguiente commit la deja en el historial.\n\n> [!warning] Error típico: poner diez escáneres que bloquean por todo. El equipo aprenderá a saltárselos. Empieza por bloquear secretos y críticas con arreglo, y sube el listón poco a poco.",
+ "deep": [
+  "OWASP SAMM mide la madurez del programa, no de una aplicación: cinco funciones (gobierno, diseño, implementación, verificación y operaciones) con tres prácticas cada una. Se usa para puntuar dónde estás, elegir un objetivo realista y mejorar por fases. No hay que buscar el máximo en todo.",
+  "Una CVE en una dependencia no significa que sea explotable: puede que nunca llames a la función afectada. Un documento VEX lo declara (no afectado, afectado, corregido, en investigación). Aun así, comprueba dependencias transitivas: la vulnerable suele llegar arrastrada por otra que sí elegiste.",
+  "El pipeline tiene las llaves de producción, así que es objetivo. Permisos mínimos por tarea, credenciales temporales, ramas protegidas con revisión y acciones de terceros fijadas por hash de commit, no por etiqueta: una etiqueta se puede mover a código malicioso sin que cambie tu archivo.",
+  "Firmar el código demuestra quién lo publicó y que no ha cambiado; no que sea seguro. Si roban la clave o entran en la compilación, saldrá una actualización maliciosa con firma válida. La procedencia de la compilación, como propone SLSA, responde a otra pregunta: de qué código y en qué sistema salió.",
+  "TOCTOU es comprobar y usar en dos momentos: entre validar el saldo y descontarlo cabe otra petición, o entre revisar un archivo y abrirlo alguien lo cambia por un enlace. SAST lo ve mal. Se corrige haciendo ambas cosas en una operación atómica o con bloqueo.",
+  "Las excepciones mal tratadas fallan de dos formas: enseñan de más (traza con rutas y consultas) o fallan abiertas, como un `catch` vacío tras el control de acceso que deja seguir. La regla: ante error, denegar, mensaje genérico al usuario y detalle en el registro interno.",
+  "Fallos criptográficos habituales en revisión de código: MD5 o SHA-1 para contraseñas en lugar de Argon2id o bcrypt, AES en modo ECB, vector de inicialización repetido, clave escrita en el código, números aleatorios no criptográficos para tokens y validación de certificados desactivada «para pruebas».",
+  "Automatizar tiene coste: mantenimiento, falsos positivos, deuda técnica y un punto único de fallo si todo pasa por el pipeline. Compensa en tareas frecuentes y repetibles. Decide además qué ocurre si el escáner se cae: dejar pasar o parar es una decisión de riesgo que se escribe antes."
+ ],
+ "res": ["owasp-top10", "owasp-wstg", "portswigger"],
+ "predict": "Una aplicación tiene una contraseña en el código, una biblioteca antigua con CVE, una cookie sin `Secure` y un usuario que ve pedidos ajenos cambiando un número. ¿Qué herramienta encontrará cada fallo? ¿Cuál se le escapará a todas?",
+ "do": [
+  "Dibuja el diagrama de flujo de datos de una tienda inventada: navegador, web, base de datos y pasarela de pago. Marca al menos dos límites de confianza.",
+  "Aplica STRIDE a un solo flujo del dibujo, el pago. Escribe una amenaza y un control por letra, y ordénalas por riesgo.",
+  "Descarga en tu máquina virtual una aplicación vulnerable a propósito, como OWASP Juice Shop, y pasa un analizador estático gratuito (Semgrep en su edición comunitaria). Elige tres avisos y decide con el código delante si son verdaderos o falsos.",
+  "Genera su SBOM con Syft en formato CycloneDX (`syft dir:. -o cyclonedx-json`). Encuentra una biblioteca cualquiera, su versión y su `purl`, y pásale un analizador de dependencias para ver qué CVE tiene y si hay arreglo.",
+  "En un repositorio de prueba, haz commit de una clave inventada, bórrala en el siguiente commit y pasa un buscador de secretos (`gitleaks git .`) hasta comprobar que sigue en el historial. Escribe qué harías si fuera real.",
+  "Arranca la aplicación solo en local y lánzale el escaneo pasivo de ZAP. Compara con el analizador estático: apunta un fallo que solo vio cada uno.",
+  "Escribe la política de puertas de tu pipeline: qué bloquea, qué solo avisa, quién concede una excepción, cuánto dura y qué pasa si el escáner no responde."
+ ],
+ "check": [
+  "Tu tabla STRIDE tiene seis amenazas con un control comprobable cada una.",
+  "Puedes señalar un verdadero y un falso positivo del SAST y defenderlos con la línea de código.",
+  "Encuentras en tu SBOM una biblioteca transitiva y dices quién la trae.",
+  "Tu política aclara qué ocurre con una crítica que no tiene arreglo."
+ ],
+ "explain": "Explica a un equipo de desarrollo qué comprobarías en cada fase, por qué ninguna herramienta sustituye a otra y qué harías si mañana sale una vulnerabilidad crítica en una biblioteca que quizá uséis.",
+ "cards": [
+  ["¿Qué significa cada letra de STRIDE?", "Suplantación, manipulación, repudio, revelación de información, denegación de servicio y elevación de privilegios."],
+  ["¿Qué fallo encuentra DAST y suele escapar a SAST?", "Una configuración insegura de la aplicación en marcha, como cabeceras ausentes o cookies sin protección."],
+  ["¿Qué analiza SCA?", "Las bibliotecas de terceros, directas y transitivas, en busca de vulnerabilidades conocidas y licencias problemáticas."],
+  ["¿Para qué sirve un SBOM cuando sale un CVE?", "Para saber en minutos qué aplicaciones incluyen el componente y la versión afectados, sin buscar a ciegas."],
+  ["Se sube una clave a un repositorio. ¿Cuál es la primera acción?", "Revocarla y rotarla; borrarla después no basta, porque sigue en el historial y pudo copiarse."],
+  ["¿Qué es un límite de confianza?", "El punto del diagrama donde el dato pasa a una zona con otro control y debe validarse de nuevo."],
+  ["¿Qué demuestra la firma de código?", "Quién publicó el programa y que no se ha modificado; no garantiza que esté libre de fallos."],
+  ["¿Qué mide OWASP SAMM?", "La madurez de las prácticas de seguridad del software en una organización, para planificar mejoras por fases."],
+  ["¿Qué es un fallo TOCTOU?", "Un cambio entre el momento de comprobar y el de usar; se evita con una operación atómica o un bloqueo."],
+  ["¿Por qué fijar acciones de CI por hash y no por etiqueta?", "Porque una etiqueta puede apuntar mañana a otro código, mientras que el hash identifica uno concreto."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

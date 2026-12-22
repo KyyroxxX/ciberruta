@@ -1,0 +1,47 @@
+{
+ "t": "Estrategia y programa de seguridad: de la situación actual a la hoja de ruta",
+ "why": "Sin estrategia, seguridad compra lo que está de moda y apaga fuegos. Con ella, cada euro y cada persona responden a un objetivo del negocio y puedes explicar por qué algo va antes y algo se queda fuera.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nMisión y objetivos -> Estado deseado -> Estado actual -> Brechas -> Iniciativas -> Hoja de ruta -> Medir y ajustar\n```\n\nLa **estrategia** dice adónde vas y por qué. El **programa** es el conjunto de personas, procesos y proyectos que te lleva.\n\n| Pieza | Pregunta que responde | Resultado |\n|---|---|---|\n| Objetivos de negocio | ¿Qué quiere lograr la empresa? | 3-5 objetivos con fecha |\n| Estado deseado | ¿Qué nivel necesitamos para eso? | Nivel por área, no el máximo en todo |\n| Estado actual | ¿Dónde estamos, con pruebas? | Madurez, auditorías, incidentes, riesgos |\n| Brecha | ¿Qué falta? | Diferencia por área |\n| Restricciones | ¿Qué nos limita? | Ley, dinero, plantilla, cultura, tecnología, plazo |\n| Hoja de ruta | ¿En qué orden? | Iniciativas con dueño, coste y dependencias |\n| Mandato | ¿Con qué autoridad? | Carta del programa firmada por dirección |\n\n**Cómo ordenar las iniciativas**\n\n- Primero las obligaciones con fecha y los riesgos fuera de apetito.\n- Después, lo que desbloquea a lo demás: sin inventario no hay acceso único fiable.\n- Mezcla alguna mejora rápida (menos de 90 días) con los proyectos largos.\n- Si una iniciativa no apunta a un objetivo de negocio, a un riesgo o a una ley, sobra.\n\nEjemplo: hoja de ruta de Norvia Logística (ficticia).\n\n```text\nObjetivo de negocio: abrir venta en línea en dos países (2027)\n\nÁrea          Actual  Deseado  Brecha   Prueba del estado actual\nIdentidad        1       3       2      38 % de cuentas sin MFA\nProveedores      2       3       1      12 de 30 contratos sin cláusulas\nRecuperación     3       3       0      restauración probada en marzo\n\nAño   Iniciativa               Depende de   Dueño           Coste\n2026  Inventario y dueños      -            Dir. Sistemas   20 000 EUR\n2026  Acceso único con MFA     Inventario   Dir. Sistemas   60 000 EUR\n2027  Revisión de proveedores  Inventario   Compras         25 000 EUR\n```\n\nRecuperación no recibe dinero nuevo: ya está donde el negocio la necesita.\n\n**Integrar, no vigilar desde fuera.** La estrategia se cumple cuando seguridad tiene un punto de control en lo que ya existe:\n\n| Proceso | Punto de control |\n|---|---|\n| Proyectos | Análisis de riesgos antes de aprobar el presupuesto |\n| Compras | Requisitos de seguridad en la petición de ofertas |\n| Recursos humanos | Verificación previa, formación, baja el mismo día |\n| Cambios | Evaluación del riesgo en cada solicitud |\n\n> [!warning] Error típico: empezar por la herramienta. Un plan que es una lista de productos no dice qué riesgo baja ni qué objetivo apoya, y cae en el primer recorte.",
+ "deep": [
+  "La cultura decide cuánto se cumple. Una empresa familiar que resuelve todo de palabra no adopta un procedimiento de 40 páginas. Se cambia desde arriba y con hechos: el director usa MFA, los jefes responden de las excepciones de su área y reportar un error no se castiga. Mira cómo se decide de verdad, no el organigrama.",
+  "Las obligaciones van en un registro vivo: norma o contrato, qué exige, a qué proceso afecta, responsable, evidencia y fecha de revisión. Alguien vigila los cambios (boletines, clientes nuevos, países nuevos). Incluye la retención legal: ante un litigio se suspende el borrado de lo relacionado, aunque su plazo haya vencido.",
+  "El presupuesto del programa es plurianual y separa mantener de cambiar. Suma personal, licencias, servicios, formación, proyectos y una reserva. Lo que se olvida es el coste recurrente: un proyecto de un año deja operación para cinco. Si no hay quien opere el control, no lo pongas en la hoja de ruta.",
+  "Para dimensionar el equipo, parte de servicios y no de puestos: horas al mes de cada tarea, cobertura necesaria y competencias. Vigilancia 24x7 con gente propia exige varios turnos completos, por eso suele externalizarse. No externalices la aceptación del riesgo ni el conocimiento de tu negocio: la responsabilidad sigue dentro.",
+  "Dueño del riesgo y dueño del control no son lo mismo. El primero responde de la pérdida y decide si la acepta (dirección comercial). El segundo responde de que el control funcione y presenta la prueba (sistemas). Un control sin dueño se degrada en silencio; un riesgo cuyo dueño es seguridad significa que negocio se ha desentendido.",
+  "Llevar un control a producción es un proyecto pequeño: requisito y dueño, diseño, piloto con un grupo que se queje, ajuste, cambio aprobado, formación, traspaso a operación con procedimiento y métrica. Se da por implantado cuando operación lo mantiene sin el equipo del proyecto, no el día que se instala.",
+  "Una deficiencia se valora por su efecto, no por su existencia: qué objetivo de control no se cumple, qué riesgo queda expuesto, si hay un control compensatorio y cuánto tiempo lleva así. Dos carencias leves sobre el mismo proceso pueden sumar una grave. Ese análisis es lo que convierte una lista de brechas en prioridades.",
+  "Errores que hunden estrategias: exceso de confianza en estimaciones optimistas, anclarse al plan del año pasado, copiar el nivel de madurez de otra empresa y perseguir el 5 en todo. El nivel correcto es el que el negocio necesita y puede sostener. Revisa el plan cada año y siempre que cambie el negocio."
+ ],
+ "res": ["nist-csf", "incibe"],
+ "predict": "Tienes dinero para tres de estas cinco iniciativas: inventario, acceso único con MFA, vigilancia 24x7, registro centralizado e inteligencia de amenazas. Escribe cuáles eliges, en qué orden y qué dato te haría cambiar de opinión.",
+ "do": [
+  "Inventa una empresa de 150 personas y escribe tres objetivos de negocio con fecha. Añade cuatro restricciones reales (ley, dinero, plantilla, cultura) hasta que cada una limite de verdad alguna decisión.",
+  "Valora de 0 a 5 el estado actual de seis áreas y escribe al lado la prueba de cada nota. Si no puedes nombrar una prueba, la nota baja un punto.",
+  "Fija el estado deseado de cada área y justifícalo con uno de tus objetivos. Al menos un área debe quedarse como está: explica por qué no merece más dinero.",
+  "Convierte las brechas en 6-8 iniciativas con dueño, coste aproximado, dependencia y riesgo que reducen. Ordénalas en dos años hasta que ninguna empiece antes que aquella de la que depende.",
+  "Suma el coste por año, incluida la operación de lo ya implantado, y recorta un 25 %. Anota qué quitas, qué riesgo queda abierto y quién tendría que aceptarlo.",
+  "Escribe la carta del programa en una página: propósito, alcance, autoridad del responsable, relación con sistemas, legal, compras y recursos humanos, y cómo se rinden cuentas. Debe poder firmarla dirección sin una reunión previa."
+ ],
+ "check": [
+  "Cada iniciativa apunta a un objetivo, un riesgo o una obligación con nombre.",
+  "Ninguna iniciativa empieza antes que su dependencia y el coste anual cabe en el presupuesto.",
+  "Todas las notas del estado actual tienen una prueba escrita al lado.",
+  "La carta dice qué puede decidir el responsable de seguridad y qué no."
+ ],
+ "explain": "Explica a un director general, sin tecnicismos, por qué tu plan no pone la nota máxima en todas las áreas y qué riesgo deja abierto a propósito.",
+ "cards": [
+  ["¿Qué diferencia hay entre estrategia y programa de seguridad?", "La estrategia fija el destino y el motivo; el programa reúne personas, procesos y proyectos para llegar."],
+  ["¿De dónde sale el estado deseado de seguridad?", "De los objetivos de negocio y del apetito de riesgo, no del nivel máximo de un modelo."],
+  ["¿Qué hace creíble un diagnóstico del estado actual?", "Que cada valoración venga con una prueba comprobable: auditorías, métricas, incidentes o registros de operación."],
+  ["¿Qué iniciativa va antes si dos reducen un riesgo parecido?", "La que desbloquea a otras o responde a una obligación con fecha, aunque luzca menos."],
+  ["¿Qué contiene la carta del programa de seguridad?", "Propósito, alcance, autoridad, responsabilidades y rendición de cuentas, con la firma de la alta dirección."],
+  ["¿En qué se distinguen el dueño del riesgo y el del control?", "El primero responde de la pérdida y decide; el segundo mantiene el control y demuestra que funciona."],
+  ["¿Qué coste se olvida en una hoja de ruta plurianual?", "La operación recurrente de cada control, que continúa muchos años después de cerrar su proyecto."],
+  ["¿Qué es una retención legal?", "La orden de conservar información ligada a un litigio, aunque su plazo normal de borrado haya vencido."],
+  ["¿Cuándo está de verdad implantado un control?", "Cuando operación lo mantiene y lo mide con su procedimiento, sin depender del equipo del proyecto."],
+  ["¿Qué parte no se puede externalizar al contratar seguridad?", "La responsabilidad y la aceptación del riesgo, que siguen siendo de la dirección de la empresa."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

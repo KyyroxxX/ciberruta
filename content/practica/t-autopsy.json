@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás llevar una imagen de disco desde el hash hasta un informe, recuperando lo borrado y lo disfrazado.",
+ "mira": "",
+ "caso": {
+  "t": "El USB del almacén",
+  "intro": "En Muebles Sauce, una empresa inventada, apareció un USB junto a la salida del almacén. Preguntan si contiene planos internos. Un compañero hizo la imagen y pasó Autopsy; tú revisas los resultados y firmas el informe.",
+  "files": [
+   {"name": "adquisicion-y-modulos.txt", "text": "ADQUISICIÓN\n  Bloqueador de escritura: sí       Formato: raw (usb01.dd)\n  SHA-256 del USB:       9f2c61…e07a\n  SHA-256 de usb01.dd:   9f2c61…e07a\n\nEXTENSION MISMATCH DETECTED\n  /fotos/playa3.jpg        tipo real: application/x-dosexec\n  /fotos/IMG_0044.jpg      tipo real: image/jpeg (sin aviso)\n\nARCHIVOS BORRADOS (índice FAT)\n  /planos/_LANO_B7.PDF     borrado   2026-05-11 18:20\n$CARVEDFILES\n  f0012345.jpg   312 KB    se abre: plano acotado con el logo de la empresa\n  f0020480.jpg   88 KB     no se abre: imagen incompleta"},
+   {"name": "busqueda-y-fotos.txt", "text": "KEYWORD SEARCH: \"clave\"\n  /notas.txt   \"foto del perro, clave: olivo77\"\n\nFOTOS\n  archivo             tamaño    SHA-256\n  /fotos/perro.jpg    204 KB    41ab…9c\n  /fotos/perro2.jpg   219 KB    d07e…15   (a la vista, idéntica a perro.jpg)\n\nPROGRAMAS\n  /tools/steghide.exe\n\nETIQUETAS PUESTAS\n  Bookmark: playa3.jpg      Follow Up: (ninguna)\n  Notable:  f0012345.jpg"}
+  ],
+  "q": [
+   {"q": "¿Demuestran los datos que la imagen es una copia fiel del USB?", "o": ["Sí, porque se usó un bloqueador de escritura", "Sí, porque los dos SHA-256 son iguales", "No, porque el formato raw no guarda el hash", "No, porque falta abrirla con Autopsy"], "a": ["Sí, porque los dos SHA-256 son iguales"], "h": "Una cosa protege el original y otra prueba que la copia es igual.", "e": "La igualdad de los hashes prueba que son idénticos. El bloqueador evita cambios en el original, y el raw obliga a apuntar el hash aparte, como han hecho."},
+   {"q": "¿Qué archivo es en realidad un ejecutable de Windows?", "a": ["playa3.jpg", "/fotos/playa3.jpg", "playa3"], "h": "Busca la diferencia entre extensión y tipo real.", "e": "x-dosexec es el tipo de un ejecutable de Windows. Una foto que es un programa merece análisis aparte, sin abrirla."},
+   {"q": "¿Qué puedes afirmar sobre f0012345.jpg?", "o": ["Se borró el 11 de mayo a las 18:20 de la carpeta planos", "Estuvo en este USB, sin saber su nombre ni su fecha", "Es el archivo _LANO_B7.PDF recuperado con otro nombre", "Alguien lo ocultó dentro de otra foto con Steghide"], "a": ["Estuvo en este USB, sin saber su nombre ni su fecha"], "h": "¿Qué información pierde un archivo recuperado por carving?", "e": "Se ha localizado por su firma, así que solo tienes contenido y posición. La fecha es del PDF borrado, que es otro archivo."},
+   {"q": "¿Qué archivo examinarías con Steghide y la clave olivo77?", "a": ["perro2.jpg", "/fotos/perro2.jpg", "perro2"], "h": "Dos fotos parecen iguales, pero no lo son.", "e": "Se ve igual que perro.jpg, pero pesa 15 KB más y su hash es distinto. Con la nota y la herramienta en el mismo USB, es la mejor candidata."},
+   {"q": "¿Qué conclusión firmas hoy?", "o": ["Un empleado sacó planos con el USB y los ocultó en fotos", "No hay planos en el USB, porque todos se habían borrado", "El USB contuvo un plano interno; falta revisar perro2 y playa3", "No se puede concluir nada hasta saber de quién es el USB"], "a": ["El USB contuvo un plano interno; falta revisar perro2 y playa3"], "h": "La pregunta era si contiene planos internos, no quién fue.", "e": "El plano recuperado responde a la pregunta. El autor no consta, y lo pendiente se declara y se etiqueta como Follow Up."}
+  ]
+ },
+ "puente": "Ahora fabrica tu propio USB en imagen, esconde cuatro cosas y encuéntralas con Autopsy, Scalpel y Steghide."
+}

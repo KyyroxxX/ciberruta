@@ -1,0 +1,47 @@
+{
+ "t": "Bases de datos en AWS: cuál elegir",
+ "why": "Los datos son lo que un atacante busca y lo que más cuesta mover después. Elegir bien la base de datos decide cuánto mantienes tú, cómo se recupera de un fallo y qué hay que proteger.",
+ "min": 45,
+ "kind": "aprender",
+ "lesson": "```flow\n¿Qué forma tiene el dato? -> ¿Cómo se consulta? -> ¿Quién la mantiene? -> Servicio\n```\n\n**Dos grandes familias**\n\n- **Relacional**: tablas con filas y columnas que se cruzan entre sí con SQL. Pedidos, clientes, facturas.\n- **NoSQL**: otras formas, sin tablas cruzadas. Muy rápida y fácil de ampliar si sabes de antemano qué vas a preguntar.\n\n| Servicio | Tipo | Elígelo cuando |\n|---|---|---|\n| Amazon RDS | Relacional | Ya usas MySQL, PostgreSQL, MariaDB, Oracle, SQL Server o Db2 |\n| Amazon Aurora | Relacional | Quieres MySQL o PostgreSQL con más rendimiento y resistencia |\n| Amazon DynamoDB | Clave-valor (NoSQL) | Millones de accesos por clave en milisegundos, sin servidores |\n| Amazon ElastiCache | En memoria | Repites la misma consulta y la quieres al instante |\n| Amazon DocumentDB | Documentos (NoSQL) | Tu aplicación usa MongoDB |\n| Amazon Neptune | Grafos | Importan las relaciones: fraude, redes sociales |\n| Amazon Redshift | Almacén de datos | Analizas años de datos, no das servicio a una web |\n\n**¿Gestionada o instalada en EC2?**\n\n| Tarea | En EC2 | En RDS |\n|---|---|---|\n| Parchear sistema y motor | Tú | AWS, en la ventana que elijas |\n| Copias y réplica en otra zona | Tú | Las activas y AWS las hace |\n| Entrar en el sistema operativo | Sí | No |\n| Usuarios, permisos y datos | Tú | Tú |\n\nPor defecto, gestionada. EC2 solo si necesitas un motor, versión o ajuste que RDS no permite.\n\n**Migrar**: AWS DMS copia los datos y mantiene la réplica mientras sigues trabajando. Si cambias de motor, SCT o DMS Schema Conversion adaptan antes las tablas y el código.\n\n```\nOracle -> Oracle en RDS       mismo motor: DMS\nOracle -> Aurora PostgreSQL   otro motor: convertir esquema + DMS\n```\n\n> [!warning] Error típico: usar ElastiCache como única copia. Es una caché: si se vacía, el dato debe seguir en otra base.",
+ "deep": [
+  "Multi-AZ y réplica de lectura resuelven cosas distintas. Multi-AZ mantiene una copia en otra zona y cambia a ella si falla la principal: disponibilidad. La réplica de lectura reparte consultas: rendimiento. En el Multi-AZ clásico, la copia en espera no atiende lecturas.",
+  "Aurora separa cómputo y almacenamiento y guarda copias de los datos en tres zonas. Su almacenamiento crece solo y tiene una modalidad sin servidor que ajusta la capacidad. Suele costar más que RDS en cargas pequeñas, así que no es la respuesta automática.",
+  "DynamoDB obliga a pensar primero en las preguntas. Buscar por clave es inmediato; pedir «todos los clientes de más de 40 años» recorre la tabla entera, es lento y se cobra. Si las consultas cambian cada semana o cruzan muchas tablas, una relacional da menos disgustos.",
+  "Una caché delante de la base de datos reduce lecturas repetidas, como la portada de una tienda. El precio es servir a veces un dato algo antiguo. ElastiCache funciona con Valkey, Redis OSS y Memcached. Guardar sesiones ahí permite además que las instancias se creen y destruyan sin perderlas.",
+  "Operacional frente a analítica: RDS y DynamoDB atienden miles de operaciones pequeñas; Redshift, pocas consultas enormes. Lanzar un informe anual contra la base de la tienda la frena en plena venta. Por eso se copian los datos a un almacén aparte.",
+  "Reparto de responsabilidad en RDS: AWS cuida hardware, sistema y parches del motor; tú decides red, cifrado, usuarios, copias y quién lee. La mayoría de las fugas no vienen del motor, sino de una base accesible desde Internet, una contraseña en el código o una instantánea pública.",
+  "El cifrado de una base RDS se elige al crearla. No se activa después sobre la misma: hay que crear otra cifrada a partir de ella (restaurar una instantánea, réplica o despliegue azul/verde) y cambiar. Actívalo desde el principio, guarda la contraseña en Secrets Manager y ponla en subred privada.",
+  "Que la migración termine no significa que esté bien: compara número de filas, totales y fechas entre origen y destino. DMS puede validar datos. Mantén el origen intacto unos días como vuelta atrás y borra después las credenciales de migración, que suelen tener permisos enormes."
+ ],
+ "res": ["aws-sb", "aws-free"],
+ "predict": "Una tienda guarda pedidos, clientes y facturas relacionados entre sí, y además el carrito de cada visitante, que se lee mil veces por segundo. ¿Una base de datos o dos? Escribe cuál usarías para cada cosa.",
+ "do": [
+  "Asigna un servicio a ocho casos inventados: nóminas, carrito, red de amistades, catálogo en MongoDB, portada que se repite, informe de cinco años, programa que exige acceso al sistema operativo y juego con millones de partidas. Justifica en una línea.",
+  "Para un caso que hayas puesto en DynamoDB, escribe las tres preguntas que hará la aplicación y elige la clave. Si alguna pregunta no se resuelve con la clave, explica cómo lo arreglarías o cambia de servicio.",
+  "En tu cuenta de pruebas, crea una tabla de DynamoDB pequeña con capacidad bajo demanda, mete cinco elementos inventados, busca uno por clave y borra la tabla. Con ese volumen el coste es prácticamente nulo; comprueba que la has borrado.",
+  "Abre el asistente de creación de RDS y recórrelo sin pulsar «Crear»: localiza motor, Multi-AZ, cifrado, acceso público, copias y ventana de mantenimiento. Una base encendida cobra por hora, por eso solo miramos. Anota qué valor pondrías en cada uno.",
+  "Haz una tabla con doce tareas de mantenimiento y quién las hace en EC2, RDS y DynamoDB. Marca las que siguen siendo tuyas en los tres casos: son tu lista de seguridad mínima.",
+  "Escribe un plan de migración de una página de Oracle a Aurora PostgreSQL para una empresa inventada: conversión del esquema, copia, réplica, corte, comprobación y vuelta atrás. Indica cuánto tiempo estará parado el servicio y por qué."
+ ],
+ "check": [
+  "Eliges servicio para un caso nuevo y descartas otro con una razón técnica.",
+  "Explicas la diferencia entre Multi-AZ y réplica de lectura.",
+  "Dices qué tareas te quita una base gestionada y cuáles siguen siendo tuyas.",
+  "Tu plan de migración incluye comprobación de datos y vuelta atrás."
+ ],
+ "explain": "Explica a una desarrolladora que siempre ha instalado MySQL en un servidor qué gana y qué pierde al pasar a RDS, cuándo le propondrías DynamoDB y qué papel tendrían DMS y la conversión de esquema si además cambiara de motor.",
+ "cards": [
+  ["¿Cuándo eliges Amazon RDS?", "Cuando tus datos son relacionales y quieres un motor conocido sin ocuparte de parches ni copias."],
+  ["¿Qué distingue a Amazon Aurora?", "Es compatible con MySQL y PostgreSQL, con almacenamiento repartido en tres zonas y mayor rendimiento."],
+  ["¿Cuándo encaja DynamoDB?", "Con accesos por clave muy rápidos y a gran escala, sin servidores que administrar."],
+  ["¿Para qué usas ElastiCache?", "Para servir desde memoria datos que se leen mucho y aliviar la base de datos principal."],
+  ["¿Qué base eliges para detectar redes de fraude?", "Amazon Neptune, porque guarda grafos y recorre con rapidez relaciones entre personas y cuentas."],
+  ["¿Qué servicio es compatible con MongoDB?", "Amazon DocumentDB, una base gestionada de documentos que admite sus controladores y herramientas."],
+  ["¿Qué hace AWS DMS?", "Copia datos entre bases y replica los cambios, para migrar con una parada muy corta."],
+  ["¿Cuándo necesitas AWS SCT?", "Cuando cambias de motor y hay que convertir el esquema y el código de la base."],
+  ["¿Qué aporta Multi-AZ en RDS?", "Una copia en otra zona que toma el relevo si falla la base de datos principal."],
+  ["¿Cuándo instalas la base en EC2?", "Cuando necesitas acceso al sistema operativo o un motor y ajustes que RDS no ofrece."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

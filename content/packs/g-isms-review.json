@@ -1,0 +1,47 @@
+{
+ "t": "Revisión por la dirección y mejora continua",
+ "why": "Es la reunión en la que un SGSI vive o se convierte en papel. Preparada bien, saca dinero, decisiones y prioridades de la dirección en una hora; preparada mal, deja un acta que el auditor desmonta.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nDatos del año -> Revisión por la dirección -> Decisiones -> Plan de mejora -> Hacer -> Comprobar -> Datos del año\n```\n\n**Qué tiene que llegar a la mesa (9.3)**\n\n| Entrada | Pregunta que contesta |\n|---|---|\n| Acciones de la revisión anterior | ¿Hicimos lo que dijimos? |\n| Cambios internos y externos | ¿Seguimos protegiendo lo correcto? |\n| Cambios en lo que esperan las partes interesadas | ¿Hay un cliente o una ley nueva? |\n| Desempeño: no conformidades, mediciones, auditorías y objetivos, con su tendencia | ¿Funciona? |\n| Opiniones de partes interesadas | ¿Qué dicen clientes y empleados? |\n| Riesgos y estado del tratamiento | ¿Qué sigue abierto? |\n| Oportunidades de mejora | ¿Qué podemos hacer mejor? |\n\n**Qué tiene que salir**: decisiones sobre mejora y sobre cambios en el SGSI, por escrito. «Se da por enterada» no es una decisión.\n\n**Cuatro palabras para juzgarlo**\n\n| Criterio | Pregunta | Señal de alarma |\n|---|---|---|\n| Idoneidad | ¿Encaja con lo que somos hoy? | Abrimos otra sede y no está en el alcance |\n| Adecuación | ¿Basta para lo que se nos exige? | El cliente pide algo que no cubrimos |\n| Eficacia | ¿Logra los resultados? | Objetivo del 95 %, resultado del 70 % |\n| Eficiencia | ¿A qué coste? | 20 horas para un informe que nadie lee |\n\nLa norma exige las tres primeras; la eficiencia la añade cualquier director.\n\n**De dónde salen las mejoras**: no solo de no conformidades. También de incidentes, ideas de empleados, quejas, métricas, cambios técnicos y cosas que salieron bien.\n\n**Herramientas: cada una para su momento**\n\n| Necesitas | Usa |\n|---|---|\n| Ideas sin juzgar | Tormenta de ideas |\n| Ordenar causas posibles | Ishikawa (espina de pescado) |\n| Llegar al fondo de una causa | 5 porqués |\n| Saber qué pesa más | Pareto |\n| Mejorar en vueltas cortas | PDCA |\n\nEjemplo: Pareto de incidencias de Norvia Logística (ficticia).\n\n```text\nCausa                       Casos    %    Acumulado\nBajas avisadas tarde          46    46 %     46 %\nPermisos heredados            32    32 %     78 %\nCuenta de servicio sin dueño  12    12 %     90 %\nOtras                         10    10 %    100 %\n```\n\nDos causas suman el 78 %. Empieza por ahí y no por la más fácil.\n\n> [!warning] Error típico: llevar a la reunión 40 diapositivas de datos y ninguna decisión que tomar. Dirección asiente, no pasa nada y el año siguiente se repite.",
+ "deep": [
+  "Concluir sobre un objetivo exige tres cosas: meta fijada antes, dato obtenido con el mismo método y una frase clara: alcanzado, no alcanzado o no se puede saber. Si no se alcanzó, explica la causa y propón: más recursos, otro plan o cambiar la meta con motivo. Bajar la meta para que salga verde es engañar.",
+  "Preparar la revisión: un mes antes pides datos; dos semanas antes escribes un resumen de dos páginas con las decisiones que pides y sus opciones; una semana antes lo hablas con quien decide. En la reunión dedicas el tiempo a decidir. Después, acta con decisión, responsable, fecha y recursos, y seguimiento mensual.",
+  "La frecuencia la fija la empresa: la norma habla de intervalos planificados. Una vez al año suele ser poco si hay muchos cambios; puede repartirse en varias sesiones o ir dentro del comité, siempre que quede constancia de que se trataron todas las entradas. Debe asistir quien puede decidir, no un delegado sin autoridad.",
+  "Registro de mejoras: origen, descripción, beneficio esperado, esfuerzo, riesgo que reduce, prioridad, dueño, fecha y resultado. Puntúa con una regla sencilla (impacto por facilidad) y revisa las descartadas con su motivo. El plan anual reúne las elegidas; si hay cincuenta abiertas, no hay plan, hay una lista de deseos.",
+  "PDCA de verdad: planificar es escribir qué esperas que cambie y cuánto; hacer, probarlo en pequeño; verificar, comparar con lo esperado; actuar, extenderlo o descartarlo. La vuelta que más se salta es la tercera. Una mejora sin medida de antes y después es una opinión.",
+  "Mejora continua, corrección y acción correctiva no son lo mismo. La acción correctiva nace de un incumplimiento y elimina su causa. La mejora no necesita que algo falle: sube el nivel. La edición actual de la norma no usa «acción preventiva»: ese papel lo cubre el tratamiento de riesgos y oportunidades de la cláusula 6.",
+  "Elegir herramienta depende del dato que tienes. Pareto necesita recuentos y engaña si cuentas casos sin mirar gravedad: diez avisos leves pesan menos que una fuga. Ishikawa ordena hipótesis, no las prueba; cada espina se verifica. Los 5 porqués siguen una sola línea y se quedan cortos si hay varias causas a la vez.",
+  "El auditor de certificación lee el acta buscando el hilo: una medición en rojo, su discusión, una decisión con dinero y el resultado meses después. También cruza la fecha con la auditoría interna: la revisión va detrás, porque necesita sus resultados. Un acta idéntica a la del año anterior con otra fecha es un hallazgo clásico."
+ ],
+ "res": ["incibe"],
+ "predict": "Tienes 45 minutos al año con el director general para hablar del SGSI. ¿Qué tres decisiones le pedirías? Escríbelas antes de leer cómo se prepara la reunión.",
+ "do": [
+  "Reúne los datos de una empresa inventada para cada entrada de la tabla: dos o tres líneas por entrada, con números y tendencia respecto al año anterior.",
+  "Evalúa tres objetivos: meta, resultado, conclusión y causa. Uno debe haberse alcanzado, otro no y otro no se puede saber; propón qué hacer con cada uno.",
+  "Inventa 60 incidencias repartidas en seis causas, ordénalas y dibuja el Pareto en una hoja con su línea acumulada. Repite dando más peso a las graves y compara si cambia la primera.",
+  "Coge la causa principal y dibuja su Ishikawa con personas, proceso, tecnología, información y entorno. Verifica dos espinas con un dato y sigue una de ellas con 5 porqués hasta llegar a algo que se pueda cambiar.",
+  "Escribe el resumen de dos páginas para dirección, con tres decisiones, cada una con opciones, coste y recomendación. Preséntalo en voz alta en diez minutos y cronometra.",
+  "Redacta el acta y el plan de mejora anual con cinco acciones: beneficio esperado, medida de antes, dueño, fecha y cuándo comprobarás el resultado."
+ ],
+ "check": [
+  "Tu acta trata todas las entradas y termina en decisiones con dueño y fecha.",
+  "Cada objetivo tiene una conclusión que no admite interpretación.",
+  "Sabes qué herramienta usar según tengas ideas, recuentos o una causa.",
+  "Toda mejora tiene un valor de antes con el que comparar."
+ ],
+ "explain": "Explica la diferencia entre idoneidad, adecuación y eficacia con un único ejemplo, por ejemplo la alarma de una tienda.",
+ "cards": [
+  ["¿Qué debe producir una revisión por la dirección?", "Decisiones documentadas sobre oportunidades de mejora y sobre los cambios que necesite el sistema de gestión."],
+  ["¿Qué significa que el SGSI sea idóneo?", "Que sigue encajando con la actividad, el tamaño, la cultura y la situación actual de la organización."],
+  ["¿Qué significa que el SGSI sea eficaz?", "Que consigue los resultados previstos, demostrado con mediciones comparadas con las metas fijadas."],
+  ["¿Por qué la auditoría interna va antes que la revisión?", "Porque sus resultados son una de las entradas que la dirección necesita para poder decidir."],
+  ["¿Para qué sirve un diagrama de Pareto?", "Para ordenar causas por su peso y encontrar las pocas que explican la mayoría de los casos."],
+  ["¿Para qué sirve un diagrama de Ishikawa?", "Para organizar por categorías las causas posibles de un problema antes de comprobarlas con datos."],
+  ["¿En qué se diferencian mejora continua y acción correctiva?", "La correctiva elimina la causa de un incumplimiento; la mejora sube el nivel aunque nada haya fallado."],
+  ["¿Qué paso del PDCA se olvida más a menudo?", "Verificar: comparar el resultado con lo que se esperaba antes de extender el cambio."],
+  ["¿Cómo se concluye sobre un objetivo de seguridad?", "Comparando la meta fijada con el dato medido y declarando si se alcanzó, no o no se sabe."],
+  ["¿Qué fuentes de mejora existen además de las no conformidades?", "Incidentes, métricas, quejas, ideas de empleados, cambios tecnológicos y prácticas que han dado buen resultado."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

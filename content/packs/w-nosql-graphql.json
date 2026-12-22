@@ -1,0 +1,55 @@
+{
+ "t": "NoSQL y GraphQL: otras consultas, los mismos fallos",
+ "why": "Cambia la base de datos y cambia la forma de pedir, pero el error es el de siempre: confiar en lo que envía el cliente. Aquí se revisa qué tipo de dato llega, qué campos acepta y quién puede pedirlos.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nLlega un JSON -> ¿Es del tipo esperado? -> ¿Campo permitido? -> ¿Tiene permiso? -> ¿Cuánto cuesta? -> Consulta\n```\n\n**NoSQL (por ejemplo, MongoDB)**. La consulta es un objeto, no un texto. Hay dos fallos:\n\n| Fallo | Qué ocurre | Corrección |\n|---|---|---|\n| De operador | Donde se esperaba texto llega un objeto con una condición | Exigir que sea texto |\n| De sintaxis | El valor se pega en una expresión de JavaScript | No usar `$where`; desactivar JavaScript en el servidor |\n\n```\n# Inseguro: acepta cualquier tipo\nu = db.usuarios.find_one({\"usuario\": d[\"usuario\"], \"clave\": d[\"clave\"]})\n\n# Corregido\nif not isinstance(d.get(\"usuario\"), str) or not isinstance(d.get(\"clave\"), str):\n    return error(400)\nu = db.usuarios.find_one({\"usuario\": d[\"usuario\"]})\nif not u or not verificar_hash(u[\"hash\"], d[\"clave\"]):\n    return error(401)\n```\n\n**GraphQL**. Una sola dirección y el cliente elige qué campos quiere.\n\n| Qué se revisa | Pregunta |\n|---|---|\n| Introspección | ¿Publica el esquema completo en producción? |\n| Autorización | ¿Se comprueba en **cada objeto y campo**? |\n| Límites | ¿Hay tope de profundidad, coste y alias? |\n| CSRF | ¿Acepta GET o formularios, o solo JSON? |\n\nLos **alias** permiten repetir una operación muchas veces en una petición: un límite por petición no frena cien intentos de acceso.\n\n**API en general**\n\n- **Asignación masiva**: el cliente añade `\"rol\":\"admin\"` y el servidor lo guarda. Lista de campos permitidos.\n- **Contaminación de parámetros**: un valor altera la petición interna que hace el servidor. Codificarlo y validarlo.\n- **Documentación olvidada**: rutas antiguas o de pruebas aún activas. Inventario y retirada.\n\n> [!warning] Error típico: desactivar la introspección y dar la API por segura. Los campos se pueden deducir; lo que protege es la autorización.",
+ "deep": [
+  "Algunos marcos web convierten parámetros con corchetes en objetos, aunque el formulario sea clásico. Por eso el fallo de operador no exige que la API hable JSON: el tipo se comprueba en el servidor, siempre.",
+  "Validar con un esquema (tipos, longitudes y campos permitidos) corta a la vez la inyección de operador y la asignación masiva. Se rechaza lo desconocido en vez de ignorarlo en silencio, y así además queda registro.",
+  "Si la contraseña se compara dentro de la consulta, probablemente se guarda en claro o con un hash rápido. El arreglo correcto trae el usuario y verifica el hash en la aplicación.",
+  "Las sugerencias de error de GraphQL («¿querías decir…?») revelan nombres de campos aunque la introspección esté apagada. Se desactivan en producción junto a los mensajes detallados.",
+  "El mismo objeto puede alcanzarse por varios caminos del grafo. Poner el permiso en una consulta y no en el objeto deja otra puerta abierta; la comprobación va en la capa de datos, común a todos.",
+  "Una consulta muy anidada puede tumbar el servicio con una sola petición. Se combinan límite de profundidad, coste estimado, tiempo máximo y paginación obligatoria.",
+  "En los registros de GraphQL todo parece igual: la misma ruta y código 200, incluso con errores. Hay que guardar el nombre de la operación, los errores y el coste para poder detectar abusos.",
+  "La API de seguridad de referencia es el OWASP API Security Top 10: autorización por objeto (API1), por propiedad (API3) y consumo sin límite (API4) describen casi todo lo de esta sesión."
+ ],
+ "res": ["portswigger", "owasp-wstg"],
+ "predict": "Un acceso compara usuario y contraseña con lo que llega en un JSON. ¿Qué pasaría si en vez de un texto llega un objeto? Escribe tu hipótesis.",
+ "do": [
+  "Crea una API mínima con MongoDB en Docker y un acceso inseguro como el de la lección. Escribe pruebas con texto, número y objeto, y corrige hasta que solo se acepte texto.",
+  "Resuelve en PortSwigger Academy los laboratorios de NoSQL de nivel aprendiz y uno intermedio. Anota si el fallo fue de operador o de sintaxis.",
+  "Resuelve dos laboratorios de GraphQL y clasifica cada uno con la tabla: introspección, autorización, límites o CSRF.",
+  "Resuelve los laboratorios de API sobre asignación masiva y documentación oculta, y escribe la lista de campos que debería aceptar cada ruta.",
+  "Añade a tu API una lista de campos permitidos y demuestra que un campo `rol` enviado por el cliente se rechaza y se registra.",
+  "Diseña los límites de una API GraphQL inventada: profundidad, alias, coste y tiempo. Justifica cada número con el uso real.",
+  "Redacta un informe con dos hallazgos, código antes y después y la prueba que evita que vuelvan."
+ ],
+ "check": ["Tu acceso rechaza un objeto donde espera texto.", "Un campo no permitido devuelve error y deja registro.", "Explicas por qué los alias rompen un límite por petición.", "Cada corrección tiene una prueba automática."],
+ "explain": "Explica por qué comprobar el tipo de dato evita una inyección en NoSQL y por qué ocultar el esquema de GraphQL no protege los datos.",
+ "cards": [
+  ["¿Qué es una inyección de operador en NoSQL?", "Enviar un objeto con una condición donde la aplicación esperaba un simple texto."],
+  ["¿Cuál es el freno más simple a esa inyección?", "Comprobar en el servidor que el valor es texto antes de construir la consulta."],
+  ["¿Por qué conviene evitar $where?", "Porque evalúa JavaScript en el servidor y un valor pegado en la expresión puede cambiarla."],
+  [
+   "¿Qué es la introspección en GraphQL?",
+   "Una consulta que devuelve el esquema completo: tipos, campos y operaciones disponibles en la API."
+  ],
+  [
+   "¿Apagar la introspección protege los datos?",
+   "No, solo dificulta el reconocimiento; los datos se protegen comprobando permisos en cada objeto."
+  ],
+  [
+   "¿Qué problema crean los alias?",
+   "Permiten repetir una operación muchas veces dentro de una petición y burlar límites por petición."
+  ],
+  [
+   "¿Qué es la asignación masiva?",
+   "Guardar campos que el cliente añadió, como un rol, porque el servidor copia todo lo recibido."
+  ],
+  ["¿Dónde debe ir el permiso en GraphQL?", "En la capa de datos, para que se aplique sea cual sea el camino usado para llegar."],
+  ["¿Por qué engaña un código 200 en GraphQL?", "Porque muchas API devuelven 200 aunque la operación falle y el error vaya en el cuerpo."],
+  ["¿Qué limita una consulta demasiado anidada?", "Un tope de profundidad y de coste, junto con tiempo máximo y paginación obligatoria."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

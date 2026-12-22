@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás elegir el enlace entre una sede y AWS, calcular su ancho de banda y comprobar si de verdad va cifrado.",
+ "mira": "",
+ "caso": {
+  "t": "El enlace privado que no iba cifrado",
+  "intro": "Trabajas en la red de una clínica inventada con centro de datos propio. Auditoría pide pruebas de que el enlace con AWS va cifrado, y otras dos sedes necesitan conexión. Tienes el estado de los enlaces y las peticiones.",
+  "files": [
+   {"name": "direct-connect.txt", "text": "$ aws directconnect describe-connections   (campos elegidos)\n\nnombre       estado      velocidad  macSecCapable  encryptionMode   portEncryptionStatus\ndx-norte-1   available   10Gbps     true           must_encrypt     Encryption Up\ndx-norte-2   available   10Gbps     true           should_encrypt   Encryption Down\ndx-sur-1     down        10Gbps     true           must_encrypt     Encryption Down\n\nTráfico de la última hora\ndx-norte-1   412 GB\ndx-norte-2   398 GB\ndx-sur-1       0 GB\n\nNota: el informe del trimestre dice «los tres enlaces tienen\nMACsec activado, todo el tráfico va cifrado»."},
+   {"name": "peticiones.txt", "text": "Sede Laboratorio\n  Copia nocturna de 18 TB entre las 22:00 y las 06:00.\n  Todas las noches. Plazo: seis meses. Latencia estable.\n\nSede Consulta\n  12 puestos, 5 GB al día. Tiene que funcionar el lunes.\n\nDNS\n  Los servidores de la sede central no resuelven\n  historia.interno.example, que está en una zona privada\n  de Route 53 asociada a la VPC."}
+  ],
+  "q": [
+   {"q": "¿Qué enlace está pasando tráfico sin MACsec?", "a": ["dx-norte-2", "dx norte 2", "norte-2"], "h": "Cruza el estado del cifrado con el tráfico de la última hora.", "e": "dx-norte-2 mueve 398 GB con MACsec caído: should_encrypt permite seguir en claro. dx-sur-1 está caído y no pasa nada."},
+   {"q": "¿Qué valor de encryptionMode impide que vuelva a ocurrir?", "a": ["must_encrypt", "must encrypt"], "h": "Es el que ya usan los otros dos enlaces.", "e": "Con must_encrypt el enlace corta el tráfico si MACsec no se establece. Antes hay que arreglar la negociación, o se quedará sin servicio."},
+   {"q": "¿Cuántos Gbps sostenidos necesita la copia de Laboratorio? (1 TB = 8.000 Gb)", "a": ["5", "5 Gbps", "5,0", "5.0"], "h": "Pasa los TB a gigabits y las 8 horas a segundos.", "e": "18 × 8.000 = 144.000 Gb. Entre 28.800 segundos son 5 Gbps, sin margen alguno para otros usos."},
+   {"q": "¿Qué enlaces propones para cada sede?", "o": ["VPN de un túnel para Laboratorio y Direct Connect para Consulta", "Direct Connect de 10 Gbps para Laboratorio y VPN para Consulta", "Direct Connect de 10 Gbps para las dos sedes, por uniformidad", "VPN acelerada de un túnel normal para cada una de las dos sedes"], "a": ["Direct Connect de 10 Gbps para Laboratorio y VPN para Consulta"], "h": "Compara volumen y plazo de cada una con lo que da un túnel normal.", "e": "Laboratorio tiene volumen alto y diario, pide latencia estable y tiene plazo. Consulta mueve muy poco y lo necesita el lunes: Direct Connect no llegaría a tiempo."},
+   {"q": "¿Qué pieza falta para que la sede central resuelva el nombre?", "o": ["Un endpoint de salida con una regla para interno.example", "Un registro público con la IP privada del servidor", "Reenviar las consultas a la dirección VPC+2 por el enlace", "Un endpoint de entrada al que la sede reenvíe ese dominio"], "a": ["Un endpoint de entrada al que la sede reenvíe ese dominio"], "h": "¿Quién hace la pregunta y en qué sentido viaja?", "e": "La consulta entra en AWS desde fuera, así que hace falta el endpoint de entrada. La dirección VPC+2 no admite consultas desde la sede."}
+  ]
+ },
+ "puente": "Ahora calcula tus tres sedes y captura el tráfico de una VPN de laboratorio para ver con tus ojos qué cambia al cifrar."
+}

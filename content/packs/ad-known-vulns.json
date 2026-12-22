@@ -1,0 +1,70 @@
+{
+ "t": "Fallos conocidos de Active Directory: comprobar sin tumbar",
+ "why": "Un puñado de fallos con nombre propio sigue apareciendo en redes reales. En un controlador de dominio, probarlos mal puede dejar a la empresa sin poder iniciar sesión, así que lo profesional es comprobar sin explotar.",
+ "min": 75,
+ "kind": "aprender",
+ "lesson": "```flow\nInventario -> Versión y parche -> Comprobación segura -> Riesgo de caída -> Parche o mitigación -> Vigilar -> Repetir\n```\n\n| Fallo | Qué es | Comprobación segura | Riesgo si se explota |\n|---|---|---|---|\n| **ZeroLogon** CVE-2020-1472 | Error criptográfico de Netlogon | Parche y eventos 5827-5831 | Rompe la cuenta del controlador |\n| **PrintNightmare** CVE-2021-34527 | Instalación de controladores de impresión | Spooler activo y directiva | Código como SYSTEM; caída del servicio |\n| **noPac** CVE-2021-42278 y 42287 | Confusión de nombres de equipo | Parche y cuota de equipos | Crea cuentas en el dominio |\n| **MS17-010** | Ejecución por SMBv1 | Parche y SMBv1 activo | Pantallazo azul |\n| **MS14-025** (GPP) | Contraseñas en SYSVOL | Leer SYSVOL | Ninguno: es lectura |\n\n**Comprobar de tres maneras, de menos a más riesgo**\n\n1. Inventario: compilación de Windows y actualización instalada.\n2. Configuración: servicio, directiva o valor de registro.\n3. Prueba activa que no modifica nada, solo si las reglas lo permiten.\n\nLectura de un controlador:\n\n```\nDC-02   Spooler: Running\n        RestrictDriverInstallationToAdministrators: 0\n        SMBv1: Disabled\n        ms-DS-MachineAccountQuota: 10\n        Evento 5829: 3 veces, equipo ESCANER-7\n```\n\nTres tareas: parar el Spooler (un controlador no imprime), devolver la directiva a 1 y poner la cuota a 0. El 5829 dice que un equipo usa Netlogon inseguro y que este controlador aún lo **permite**: le faltan actualizaciones.\n\n**Además de los fallos con nombre**, revisa cuatro costumbres que dan el mismo resultado: respuestas DNS por IPv6 sin filtrar, impresoras con la clave de fábrica, carpetas compartidas donde cualquiera escribe y administradores que entran en equipos corrientes.\n\n> [!warning] Error típico: ejecutar la prueba de concepto «para confirmar» en un controlador en producción. La versión y el parche ya confirman; lo demás es arriesgar el dominio.",
+ "deep": [
+  "Explotar ZeroLogon deja vacía la contraseña de máquina del controlador en el directorio, pero no en el propio equipo. Se rompe la replicación y hay que restaurarla: por eso los avisos serios separan «comprobar» de «explotar».",
+  "En Netlogon, 5827 y 5828 son conexiones inseguras **denegadas**; 5829, permitida durante la fase inicial; 5830 y 5831, permitidas por una excepción de directiva. Las excepciones son deuda: necesitan dueño y fecha de retirada.",
+  "Con las actualizaciones desde agosto de 2021, instalar controladores de impresión con Point and Print exige ser administrador. Poner el valor a 0 por comodidad reabre el fallo, y Microsoft avisa de que ninguna otra mitigación lo iguala.",
+  "MS14-025 impidió crear contraseñas nuevas en las preferencias de directiva, pero no borró las que había. Se revisa SYSVOL en busca de `cpassword`, se elimina el archivo y se **cambia** la contraseña: cualquier usuario pudo leerla durante años.",
+  "DNS sobre IPv6: Windows prefiere IPv6 y pide configuración aunque nadie lo use, y un equipo ajeno puede responder. Se mitiga con DHCPv6 Guard en los conmutadores, firma LDAP y enlace de canal; desactivar IPv6 a ciegas no es lo recomendado por Microsoft.",
+  "Las impresoras guardan credenciales LDAP o SMB. Con la clave de fábrica, alguien puede cambiar el servidor y recibirlas. Corrección: clave de administración propia, cuenta de solo lectura y LDAPS.",
+  "Un acceso directo (LNK) en una carpeta compartida puede hacer que Windows se autentique contra otro equipo al mostrar su icono. Se frena limitando quién escribe, exigiendo firma SMB y bloqueando el 445 de salida.",
+  "La cuota de equipos vale 10 por defecto. Ponerla a 0 dificulta noPac, pero lo corrige el parche, y no limita a administradores ni a quien tenga delegado crear equipos. PingCastle y un volcado LDAP dan una foto del dominio: cuentas viejas, delegaciones, cuotas. Los tokens de administradores en equipos comunes se corrigen con niveles de administración y el grupo *Protected Users*."
+ ],
+ "res": ["mitre", "win-events"],
+ "predict": "Para demostrar ZeroLogon hay herramientas que cambian la contraseña del propio controlador. ¿Qué dejaría de funcionar en el dominio si lo haces? Escribe tu hipótesis.",
+ "do": [
+  "En tu dominio de laboratorio, con instantánea, rellena la tabla de la lección para cada controlador usando solo inventario y configuración.",
+  "Para el Spooler en un controlador, comprueba que sigue funcionando el inicio de sesión y documenta quién podría echarlo de menos.",
+  "Consulta `ms-DS-MachineAccountQuota`, ponla a 0 y verifica con un usuario normal que ya no puede unir equipos al dominio.",
+  "Busca `cpassword` en el SYSVOL de tu laboratorio. Escribe qué harías si apareciera, incluida la rotación.",
+  "Ejecuta un informe de estado del dominio con PingCastle en tu laboratorio, elige los tres puntos con más riesgo, corrígelos y repite el informe.",
+  "Practica la explotación solo en salas dedicadas de TryHackMe o HTB, donde la máquina se puede reiniciar. Anota qué se rompió después.",
+  "Entrega una ficha por fallo: prueba, por qué no se explotó, arreglo, mitigación temporal y evento que hay que vigilar."
+ ],
+ "check": ["Cada fallo se comprueba sin modificar el controlador.", "Distingues qué eventos de Netlogon son bloqueos y cuáles permisos.", "La segunda pasada del informe muestra los tres riesgos cerrados.", "Tu ficha de GPP incluye cambiar la contraseña, no solo borrarla."],
+ "explain": "Explica a un cliente por qué has marcado un controlador como vulnerable sin explotarlo, qué prueba tienes y qué debe hacer hoy y qué esta semana.",
+ "cards": [
+  [
+   "¿Por qué no se explota ZeroLogon en producción?",
+   "Porque altera la contraseña de máquina del controlador y puede romper la replicación y el dominio."
+  ],
+  [
+   "¿Qué significa el evento 5829?",
+   "Que el controlador permitió una conexión Netlogon insegura, señal de que le faltan actualizaciones posteriores."
+  ],
+  [
+   "¿Qué diferencia hay entre 5827 y 5830?",
+   "El 5827 es una conexión denegada; el 5830, una permitida por una excepción de la directiva."
+  ],
+  [
+   "¿Qué servicio sobra casi siempre en un controlador de dominio?",
+   "El de cola de impresión, porque un controlador no imprime y ese servicio amplía su exposición."
+  ],
+  [
+   "¿Qué controla RestrictDriverInstallationToAdministrators?",
+   "Que solo los administradores puedan instalar controladores de impresión mediante Point and Print."
+  ],
+  [
+   "¿Por qué se pone a 0 la cuota de cuentas de equipo?",
+   "Para que un usuario corriente no pueda crear equipos en el dominio, paso útil en varios ataques."
+  ],
+  [
+   "¿Basta con borrar un cpassword de SYSVOL?",
+   "No, también hay que cambiar esa contraseña, porque cualquier usuario del dominio pudo leerla antes."
+  ],
+  ["¿Cómo se frena la suplantación de DNS por IPv6?", "Con DHCPv6 Guard en la red, firma LDAP y enlace de canal en los controladores."],
+  [
+   "¿Qué riesgo tiene una impresora con la clave de fábrica?",
+   "Que alguien cambie el servidor de directorio configurado y reciba las credenciales que guarda."
+  ],
+  [
+   "¿Qué hace peligroso un LNK en una carpeta compartida?",
+   "Que al mostrarlo Windows puede autenticarse contra otro equipo y entregar una respuesta NTLM."
+  ]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

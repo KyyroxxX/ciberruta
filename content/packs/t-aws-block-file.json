@@ -1,0 +1,48 @@
+{
+ "t": "EBS, EFS y FSx: elegir disco y sistema de archivos por rendimiento y coste",
+ "why": "Un disco mal elegido se paga dos veces: en la factura y en una aplicación lenta. Saber leer IOPS, rendimiento y forma de acceso te permite elegir el almacenamiento correcto y defenderlo con números.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\n¿Quién lo monta? -> Un servidor: EBS -> Muchos Linux: EFS -> Windows, NetApp o HPC: FSx\n¿Qué limita? -> Operaciones pequeñas: SSD -> Lectura secuencial: HDD\n```\n\n**Volúmenes EBS (bloque, unidos a una instancia)**\n\n| Tipo | Se paga o crece por | Techo por volumen | Elígelo para |\n|---|---|---|---|\n| `gp3` | Tamaño; IOPS y MiB/s aparte | 80.000 IOPS, 2.000 MiB/s | Casi todo: arranque, web, bases medianas |\n| `gp2` | 3 IOPS por GiB, con ráfagas | 16.000 IOPS | Nada nuevo: migra a `gp3` |\n| `io2` | IOPS que reservas | 256.000 IOPS | Base de datos crítica, latencia estable |\n| `st1` | Tamaño (HDD) | 500 MiB/s | Logs y big data en secuencia |\n| `sc1` | Tamaño (HDD) | 250 MiB/s | Secuencial y casi sin uso, lo más barato |\n\n`gp3` incluye 3.000 IOPS y 125 MiB/s sea cual sea el tamaño. Los HDD no sirven de disco de arranque. Una instantánea copia el volumen a S3 y permite restaurarlo en otra zona.\n\n**Archivos compartidos**\n\n| Requisito | Servicio |\n|---|---|\n| Linux, NFS, crece solo, varias zonas | EFS |\n| Windows, SMB, Active Directory | FSx for Windows File Server |\n| Cálculo intensivo o IA, con datos en S3 | FSx for Lustre |\n| Cabina NetApp; NFS, SMB e iSCSI a la vez | FSx for NetApp ONTAP |\n| Servidor ZFS o Linux con instantáneas y clones | FSx for OpenZFS |\n\n**Rendimiento de EFS:** `Elastic` (por defecto, cargas a picos), `Provisioned` (carga alta y conocida), `Bursting` (crece con los datos guardados).\n\nCambiar un volumen sin parar la instancia:\n\n```\n$ aws ec2 modify-volume --volume-id vol-0a1b2c3d4e5f67890 \\\n    --volume-type gp3 --iops 6000 --throughput 250\n$ aws ec2 describe-volumes-modifications \\\n    --volume-ids vol-0a1b2c3d4e5f67890 \\\n    --query 'VolumesModifications[0].[ModificationState,Progress]'\n[ \"optimizing\", 42 ]\n```\n\n> [!warning] Error típico: ampliar un `gp2` para ganar IOPS. Pagas gigas vacíos; con `gp3` compras solo las IOPS que faltan.",
+ "deep": [
+  "La instancia también tiene límite de IOPS y de ancho de banda hacia EBS. Si el volumen da 20.000 IOPS y el tipo de instancia admite menos, pagar más disco no arregla nada. Compara las métricas del volumen (`VolumeReadOps`, `VolumeQueueLength`) con el máximo de EBS publicado para tu tipo de instancia.",
+  "`gp2` engaña en las pruebas: los volúmenes de menos de 1 TiB alcanzan 3.000 IOPS con créditos y rinden bien al principio. Cuando `BurstBalance` llega a cero caen a 3 IOPS por GiB. Un sistema que va lento solo a media mañana suele ser esto.",
+  "Clásicamente un volumen EBS vive en una sola zona y solo se conecta a instancias de ella; para moverlo se crea una instantánea y se restaura en otra. AWS ofrece ahora volúmenes Multi-AZ en `gp3` e `io2`, replicados en dos zonas. Si un enunciado no los menciona, asume una zona.",
+  "EBS no crece solo: tú amplías el volumen y luego la partición y el sistema de archivos, y no se puede reducir. Si el espacio es imprevisible, las opciones son EFS (elástico), el autoescalado de almacenamiento de RDS o los volúmenes adaptativos `gp3a` e `io2a`, que cobran lo ocupado y no lo reservado.",
+  "Multi-Attach conecta un volumen `io1`, `io2` o `io2a` a varias instancias de la misma zona, pero no lo convierte en carpeta compartida: hace falta un sistema de archivos de clúster o una aplicación que coordine las escrituras. Con ext4 o NTFS normal corrompes los datos.",
+  "El almacén de instancia es disco físico del host: latencia mínima y sin coste aparte, pero se pierde al parar o terminar la instancia. Es correcto para caché, temporales y datos ya replicados por la aplicación. En un caso de coste, suele ganar a `io2` si perder el dato no importa.",
+  "FSx for Lustre tiene dos despliegues: `scratch`, sin réplica y barato para trabajos cortos, y `persistent`, replicado y para largo plazo. Enlazado a un bucket carga los objetos al leerlos y puede exportar resultados: procesas en Lustre y conservas en S3.",
+  "Abaratar sin tocar la aplicación: ciclo de vida de EFS hacia Infrequent Access y Archive, EFS One Zone si el dato se puede recrear, instantáneas antiguas al nivel de archivo y borrado de volúmenes en estado `available`, que nadie usa y se cobran igual. Compute Optimizer propone el tamaño."
+ ],
+ "res": ["aws-free", "aws-sb"],
+ "predict": "Un volumen `gp2` de 200 GiB va lento cuando la base de datos hace más de 600 operaciones por segundo durante horas. Antes de seguir: ¿por qué justo 600? ¿Lo arreglas con más gigas o cambiando de tipo?",
+ "do": [
+  "Escribe un árbol de decisión de una página con cuatro preguntas (cuántos equipos lo montan, qué sistema operativo, operaciones pequeñas o secuenciales, si se puede perder) hasta que cada camino acabe en un único servicio.",
+  "En AWS Pricing Calculator, que no pide cuenta, compara 1.000 GiB en `gp2`, `gp3`, `st1` y `sc1` en tu región. Añade a `gp3` 6.000 IOPS y anota cuánto cuesta frente a conseguirlas con un `gp2` más grande.",
+  "Calcula a mano las IOPS base de volúmenes `gp2` de 20, 200, 1.000 y 6.000 GiB, recordando el mínimo de 100 y el máximo de 16.000. Comprueba tus cuatro resultados con la documentación de EBS.",
+  "Laboratorio de céntimos en tu cuenta de pruebas, con alerta de presupuesto activa: crea un volumen `gp2` cifrado de 1 GiB sin instancia, cámbialo a `gp3` con `modify-volume` y sigue la modificación hasta verla en `optimizing` o `completed`.",
+  "Haz una instantánea de ese volumen, restáurala en otra zona de la misma región y comprueba la zona con `describe-volumes`. Al terminar borra los dos volúmenes y la instantánea, y verifica que las listas quedan vacías: todo ello se cobra mientras exista.",
+  "Diseña sobre papel el almacenamiento de una productora: servidores web Linux con archivos comunes, un recurso compartido de Windows con directorio activo y un clúster de render con datos en S3. Nombra servicio, tipo y número de zonas para cada uno.",
+  "Escribe una nota de decisión de media página para el caso anterior: requisito, opción elegida, opción descartada y motivo, y qué métrica vigilarías para saber que te equivocaste."
+ ],
+ "check": [
+  "Dado un volumen `gp2`, calculas sus IOPS base sin consultar nada y dices si `gp3` lo mejora.",
+  "Eliges entre EFS y las cuatro variantes de FSx con una sola frase de justificación por caso.",
+  "No queda ningún volumen ni instantánea del laboratorio en tu cuenta.",
+  "Tu nota de decisión descarta al menos una alternativa por rendimiento y otra por coste."
+ ],
+ "explain": "Explica a alguien de desarrollo por qué su base de datos en un disco de 200 GiB va rápida por la mañana y lenta a mediodía, qué métrica lo demuestra y por qué tu solución es más barata que un disco más grande.",
+ "cards": [
+  ["¿Qué rendimiento incluye `gp3` sin pagar aparte?", "3.000 IOPS y 125 MiB/s, con independencia del tamaño que tenga el volumen."],
+  ["¿Cómo se calculan las IOPS base de un `gp2`?", "Se multiplican los GiB por tres, con un mínimo de 100 y un máximo de 16.000."],
+  ["¿Cuándo conviene `st1` en lugar de un SSD?", "Cuando se leen o escriben grandes bloques en secuencia, como logs o big data, a bajo coste."],
+  ["¿Qué caso justifica pagar `io2`?", "Una base de datos crítica que necesita muchas IOPS sostenidas y latencia estable por debajo del milisegundo."],
+  ["¿Qué sistema de archivos eliges para Windows con Active Directory?", "FSx for Windows File Server, porque ofrece SMB nativo e integración con el directorio."],
+  ["¿Qué sistema de archivos eliges para cálculo intensivo con datos en S3?", "FSx for Lustre, porque se enlaza al bucket y da rendimiento paralelo muy alto."],
+  ["¿Qué modo de rendimiento de EFS conviene a una carga imprevisible?", "El modo Elastic, que escala solo y cobra por los datos leídos y escritos."],
+  ["¿Qué exige Multi-Attach para no corromper datos?", "Un sistema de archivos de clúster o una aplicación que coordine las escrituras entre las instancias."],
+  ["¿Qué pasa con el almacén de instancia al parar la máquina?", "Los datos se pierden, así que solo sirve para temporales, caché o información replicada."],
+  ["¿Por qué revisar los volúmenes en estado `available`?", "Porque no están conectados a ninguna instancia y aun así se cobran todos los meses."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

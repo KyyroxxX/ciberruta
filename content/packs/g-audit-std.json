@@ -1,0 +1,47 @@
+{
+ "t": "Auditoría de sistemas: normas, ética, tipos y plan por riesgo",
+ "why": "Un auditor no puede mirarlo todo: elige, justifica y se mantiene independiente. Aquí aprendes a decidir qué se audita este año, con qué autoridad, qué clase de trabajo es y cómo se comunica la conclusión.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nEstatuto -> Universo auditable -> Riesgo -> Plan anual -> Encargo -> Trabajo -> Informe -> Seguimiento\n```\n\n**Sobre qué te apoyas**\n\n| Pieza | Para qué |\n|---|---|\n| Estatuto de auditoría | Propósito, autoridad, acceso a todo y a quién se informa. Lo aprueba el comité de auditoría o el consejo |\n| ITAF (ISACA) | Normas obligatorias, directrices y técnicas para auditar sistemas |\n| Código ético de ISACA | Objetividad, diligencia, confidencialidad, competencia y contar los hechos relevantes |\n| ISO 19011 | Guía para auditar sistemas de gestión |\n\n**Tipos de trabajo**\n\n| Tipo | Pregunta |\n|---|---|\n| Financiera | ¿Las cuentas reflejan la realidad? |\n| Operativa | ¿Se trabaja con eficacia y sin derroche? |\n| De cumplimiento | ¿Se respeta la ley, la norma o el contrato? |\n| De sistemas | ¿Los sistemas protegen y procesan bien? |\n| Integrada | Varias de las anteriores en un encargo |\n| Forense | ¿Qué pasó y qué pruebas valen ante un juez? |\n| Autoevaluación de controles | El área se examina; auditoría guía y contrasta |\n\n**Quién audita a quién**\n\n- **Primera parte**: tú a ti mismo (interna).\n- **Segunda parte**: un cliente a su proveedor.\n- **Tercera parte**: una entidad independiente, para certificar.\n- **Combinada**: varias normas a la vez. **Conjunta**: varias entidades auditan a uno.\n\n**Informes de un proveedor**: SOC 1, controles que afectan a las cuentas de sus clientes; SOC 2, seguridad y afines, detallado y restringido; SOC 3, resumen público de lo mismo.\n\n**Riesgo de auditoría**: concluir mal. Nace de tres.\n\n| Riesgo | Es | ¿Lo controlas tú? |\n|---|---|---|\n| Inherente | El que hay sin controles | No |\n| De control | Que el control no lo pare | No, lo evalúas |\n| De detección | Que tus pruebas no lo vean | Sí: pruebas más o mejor |\n\n```text\nUNIVERSO (extracto) · Norvia Logística (ficticia) · 400 h disponibles\nÁrea               Inherente  Control   Última   Horas   ¿2026?\nPagos              alto       débil     2023      150    SÍ\nAccesos            alto       fuerte    2025      120    2027\nDatos personales   medio      medio     2024      100    SÍ (ley)\nWeb pública        bajo       fuerte    2025       60    no\n```\n\n**Materialidad**: lo bastante importante para cambiar la decisión de quien lee.\n\n> [!warning] Error típico: repetir cada año las mismas auditorías porque el programa ya está hecho. El riesgo se mueve y el plan debe seguirlo.",
+ "deep": [
+  "La quinta edición de ITAF salió en febrero de 2026 y es gratuita. Distingue normas y directrices (ayuda para aplicarlas). Quien tiene el CISA se compromete a cumplir las normas de auditoría de ISACA. Si no puedes cumplir una, lo declaras en el informe. Los códigos numéricos pueden cambiar entre ediciones: aprende qué exige cada norma y no su número.",
+  "Independencia es de la organización (a quién informas); objetividad es tuya (sin interés en el resultado). Auditoría informa funcionalmente al comité de auditoría y solo en lo administrativo a la dirección. Si trabajaste hace poco en lo auditado, lo comunicas y te apartas. Ni regalos, ni prometer un resultado, ni callar por presión.",
+  "Gestionar el encargo: objetivo, alcance, criterios, equipo con competencia, horas, calendario y comunicación. Los papeles de trabajo recogen qué se probó, cómo, sobre qué y qué se concluyó, de modo que otro auditor llegue a lo mismo sin preguntarte. Un supervisor los revisa y firma antes del informe. Si faltan horas, se recorta alcance y se dice.",
+  "El informe tiene destinatario, objetivo, alcance y periodo, criterios, hallazgos por gravedad, conclusión, limitaciones y respuesta de la dirección con responsable y fecha. La conclusión puede ser limpia, con salvedades, adversa o de abstención si faltó evidencia. Se habla antes con el auditado; si dirección acepta un riesgo que crees excesivo, se eleva al comité.",
+  "La calidad de la propia auditoría también se comprueba: supervisión de cada encargo, autoevaluación periódica y evaluación externa independiente, que las normas de los auditores internos (IIA) piden al menos cada cinco años. Indicadores útiles: plan cumplido, recomendaciones implantadas en plazo, días hasta el informe y opinión del auditado.",
+  "Para concluir sobre un programa de seguridad entero no sumes hallazgos. Pregunta: ¿está alineado con el negocio y sus riesgos?, ¿tiene recursos y autoridad?, ¿los controles clave están bien diseñados y funcionan?, ¿se mide y se corrige? Agrupa los fallos por causa común: seis hallazgos pequeños con el mismo origen son uno grande.",
+  "Preparar al personal para la externa: explica el objetivo, ensaya con preguntas reales y da tres reglas: contesta lo que te preguntan, enseña la prueba y di «no lo sé, lo consulto» antes que inventar. Nada de esconder ni de regalar temas. Prepara sala, accesos, acompañantes y un punto único que apunte cada petición.",
+  "Si no compartes un hallazgo: pide el requisito y la evidencia exactos, aporta la prueba que falta antes del cierre y discute hechos, no intenciones. Si sigue el desacuerdo, deja constancia y usa la vía de apelación de la entidad, que lo revisa con personas distintas. Firmar el informe no significa estar de acuerdo con él."
+ ],
+ "res": [],
+ "predict": "Tienes 400 horas al año y ocho áreas que auditar, que necesitarían 900. ¿Con qué criterio decidirías? Escribe tu regla en dos frases y a quién se la enseñarías.",
+ "do": [
+  "Descarga la edición vigente de ITAF desde la web de ISACA (es gratuita; puede pedirte registrarte) o lee su página pública y el código ético. Escribe con tus palabras los siete puntos del código y un ejemplo de cómo se incumple cada uno.",
+  "Redacta el estatuto de auditoría de una empresa inventada en una página: propósito, autoridad, acceso, independencia, a quién informa y quién lo aprueba.",
+  "Construye el universo auditable con ocho áreas. Puntúa el riesgo inherente y los controles, y añade fecha de la última auditoría y horas. Ordénalo con una regla escrita.",
+  "Recorta el plan a 400 horas. Escribe qué áreas quedan fuera, por qué, y el párrafo con que se lo comunicas al comité para que lo acepte.",
+  "Elige un encargo y prepara su plan: objetivo, alcance, criterios, riesgos, seis pruebas, equipo y horas. Escribe un papel de trabajo completo para una de las pruebas, con datos inventados.",
+  "Escribe el informe en una página, con dos hallazgos y una conclusión. Después cambia de silla: como auditado, discute uno de los hallazgos por escrito aportando una prueba."
+ ],
+ "check": [
+  "Tu plan anual se deduce de la puntuación y no de la costumbre.",
+  "Puedes explicar qué riesgo reduces al ampliar tus pruebas y cuáles no puedes cambiar.",
+  "Otra persona llegaría a tu misma conclusión con tu papel de trabajo.",
+  "Tu informe incluye alcance, periodo, criterios, conclusión y limitaciones."
+ ],
+ "explain": "Explica al consejo por qué el jefe de auditoría no debe depender del director financiero y qué podría ocurrir si dependiera.",
+ "cards": [
+  ["¿Qué recoge el estatuto de auditoría?", "El propósito, la autoridad, el acceso, las responsabilidades y la independencia de la función auditora."],
+  ["¿Qué parte del riesgo de auditoría controla el auditor?", "El riesgo de detección, que baja al ampliar o mejorar la naturaleza y la extensión de las pruebas."],
+  ["¿Qué es el riesgo inherente?", "La posibilidad de un fallo importante antes de tener en cuenta los controles que puedan existir."],
+  ["¿En qué se diferencian la segunda y la tercera parte?", "En la segunda audita un cliente a su proveedor; en la tercera, una entidad independiente de ambos."],
+  ["¿Qué diferencia una auditoría combinada de una conjunta?", "La combinada revisa varias normas a la vez; la conjunta la realizan varias entidades sobre un auditado."],
+  ["¿Qué informe SOC interesa al auditor de cuentas de un cliente?", "El SOC 1, porque trata los controles del proveedor que afectan a la información financiera."],
+  ["¿Qué papel tiene auditoría en una autoevaluación de controles?", "Facilita el método y contrasta el resultado, mientras el área afectada examina sus propios controles."],
+  ["¿Qué hace material a un hallazgo?", "Que su importancia pueda cambiar la decisión de quien lee el informe, por su valor o naturaleza."],
+  ["¿Cuándo es suficiente un papel de trabajo?", "Cuando otro auditor sin explicaciones puede repetir la prueba y llegar a la misma conclusión."],
+  ["¿Qué hace el auditor si dirección acepta un riesgo excesivo?", "Lo habla con la dirección y, si no se resuelve, lo eleva al comité de auditoría."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

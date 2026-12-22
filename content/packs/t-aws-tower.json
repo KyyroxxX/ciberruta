@@ -1,0 +1,48 @@
+{
+ "t": "Gobierno multicuenta: Control Tower, RCP y políticas declarativas",
+ "why": "Una empresa con cincuenta cuentas de AWS no se protege cuenta a cuenta. Hace falta que cada cuenta nazca ya con registros, límites y dueños, y que nadie pueda saltarse las reglas básicas aunque sea administrador.",
+ "min": 75,
+ "kind": "practicar",
+ "lesson": "```flow\nCrear la organización -> Unidades (OU) -> Control Tower: zona de aterrizaje -> Alta de cuentas -> Controles y políticas -> Vigilar desviaciones\n```\n\n**Reparto de unidades recomendado**\n\n| OU | Contiene |\n|---|---|\n| Security | Cuentas de archivo de logs y de auditoría |\n| Infrastructure | Red e identidad compartidas |\n| Workloads | Producción y pruebas en OU hijas separadas |\n| Sandbox | Experimentos, sin conexión con el resto |\n| Policy Staging | Prueba de políticas antes de aplicarlas |\n| Suspended | Cuentas en cierre |\n\nEn la cuenta de administración no se despliega nada: las SCP y las RCP no la limitan. Quien la compromete manda sobre todas las demás.\n\n**Control Tower** monta la zona de aterrizaje sobre Organizations, IAM Identity Center, CloudTrail y Config. Sus controles:\n\n| Tipo | Cuándo actúa | Hecho con |\n|---|---|---|\n| Preventivo | Bloquea la acción | SCP, RCP, política declarativa |\n| Detectivo | Avisa después | Reglas de Config |\n| Proactivo | Antes de crear con CloudFormation | Hooks |\n\n**¿Qué política uso?**\n\n| Quiero… | Política |\n|---|---|\n| Limitar lo que hacen mis usuarios y roles | SCP |\n| Limitar quién accede a mis recursos, incluso desde fuera | RCP |\n| Fijar la configuración de un servicio y que se mantenga | Declarativa |\n| Que los servicios de IA no usen mis datos para mejorar | Exclusión de servicios de IA |\n\nRCP: solo identidades de mi organización, o servicios de AWS, llegan a S3.\n\n```\n{ \"Version\": \"2012-10-17\",\n  \"Statement\": [{\n    \"Sid\": \"SoloMiOrganizacion\", \"Effect\": \"Deny\",\n    \"Principal\": \"*\", \"Action\": \"s3:*\", \"Resource\": \"*\",\n    \"Condition\": {\n      \"StringNotEqualsIfExists\": {\"aws:PrincipalOrgID\": \"o-ejemplo1234\"},\n      \"BoolIfExists\": {\"aws:PrincipalIsAWSService\": \"false\"} }}]}\n```\n\nDeclarativa: ninguna AMI más se comparte en público.\n\n```\n{ \"ec2_attributes\": { \"image_block_public_access\": {\n    \"state\": { \"@@assign\": \"block_new_sharing\" } } } }\n```\n\n> [!warning] Error típico: creer que una SCP frena a un externo. Si la política de un bucket admite otra cuenta, la SCP no la ve; la RCP sí.",
+ "deep": [
+  "Crear la organización: una cuenta nueva, vacía, como administración; correo de grupo y no personal; todas las funciones activadas, porque sin ellas no hay SCP ni RCP. Las cuentas se crean o se invitan. Al invitar una existente hay que revisar antes sus usuarios, claves y roles con confianza externa.",
+  "Inscribir una cuenta existente en Control Tower exige el rol `AWSControlTowerExecution` y resolver lo que ya tenga de Config: grabador o canal de entrega propios provocan error. Revisa también los trails duplicados, que se cobran. Mueve primero una cuenta poco importante y comprueba qué controles la marcan.",
+  "Las cuentas nuevas se piden con Account Factory (consola o Service Catalog) o como código con Account Factory for Terraform. Lo importante es el contrato: dueño, presupuesto, OU, red y datos que tendrá. Si pedir una cuenta tarda tres semanas, la gente acabará mezclando proyectos.",
+  "Límites de las RCP: no afectan a la cuenta de administración ni a los roles vinculados a servicios, solo cubren algunos servicios (S3, STS, KMS, SQS, Secrets Manager y otros), las tuyas solo pueden denegar y no admiten `NotPrincipal` ni `NotAction`. `RCPFullAWSAccess` está siempre adjunta.",
+  "Antes de adjuntar una RCP busca accesos externos legítimos con Access Analyzer y CloudTrail, valídala con `aws accessanalyzer validate-policy`, y aplícala en Policy Staging. Excluye por condición a los proveedores conocidos con `aws:PrincipalAccount`. Una RCP precipitada corta a todos los socios a la vez.",
+  "Una declarativa no evalúa permisos: fija el estado en el propio servicio. Por eso afecta también a los roles de servicio, admite un mensaje de error propio y sigue valiendo si AWS añade una API nueva. Cubre EC2, VPC y EBS: IMDS, AMI permitidas, acceso público a instantáneas. Mira antes el informe de estado de cuentas.",
+  "Acceso raíz centralizado: activas la función en IAM y eliminas las credenciales raíz de las cuentas miembro. Para una emergencia, como un bucket con una política que bloquea a todos, un rol autorizado llama a `sts:AssumeRoot` con una tarea cerrada (`S3UnlockBucketPolicy`) durante 15 minutos como máximo.",
+  "Procedimiento de emergencia de la cuenta de administración, que sí conserva raíz: MFA física en custodia de dos personas, correo y teléfono controlados por la empresa, alerta inmediata ante cualquier `ConsoleLogin` de `Root` y un simulacro anual. El acceso de confianza de cada servicio se activa desde su propia consola."
+ ],
+ "res": ["aws-sb", "aws-iam", "aws-ct"],
+ "predict": "Una SCP deniega borrar buckets en toda la organización. ¿A quién detiene: a un administrador de una cuenta miembro, al administrador de la cuenta de administración o a una cuenta externa con permiso en la política del bucket? Responde sí o no para cada uno.",
+ "do": [
+  "Dibuja la organización de una empresa inventada de 200 empleados con tres productos: OU, OU hijas y al menos ocho cuentas. Junto a cada una escribe su dueño y qué fallo queda contenido ahí.",
+  "Haz una tabla de diez reglas de seguridad (por ejemplo «no desactivar CloudTrail» o «IMDSv2 obligatorio») y asigna a cada una SCP, RCP, declarativa, control detectivo o proactivo, con el motivo.",
+  "Escribe en archivos locales una RCP que limite S3 y Secrets Manager a tu organización, excluyendo una cuenta de un proveedor inventado con `aws:PrincipalAccount`. Comprueba que es JSON válido y léela en voz alta como una frase.",
+  "Si tienes cuenta de pruebas, valida esa RCP sin adjuntarla con `aws accessanalyzer validate-policy --policy-type RESOURCE_CONTROL_POLICY --policy-document file://rcp.json` y corrige hasta que no haya errores. No crea nada ni tiene coste.",
+  "Diseña la exclusión de servicios de IA para toda la organización con `optOut` por defecto y `@@operators_allowed_for_child_policies` a `@@none`. Explica en dos frases qué impide esa segunda clave.",
+  "Escribe el procedimiento de emergencia para un bucket bloqueado por su propia política: quién lo pide, quién lo aprueba, qué tarea de `AssumeRoot` se usa, cuánto dura y qué evento de CloudTrail lo demuestra. Es un ejercicio de diseño: unir una cuenta de plan gratuito a Organizations o montar Control Tower la pasa a plan de pago.",
+  "Reúne todo en un documento de gobierno de tres páginas: estructura, controles por tipo, orden de despliegue, prueba en Policy Staging, excepciones y simulacro anual."
+ ],
+ "check": [
+  "Dada una regla, eliges entre SCP, RCP y declarativa y dices a quién no alcanza.",
+  "Tu RCP pasa la validación o, sin cuenta, cumple todas las restricciones de la profundización.",
+  "Explicas qué hay que revisar antes de inscribir una cuenta existente en Control Tower.",
+  "Tu procedimiento de raíz tiene aprobación, límite de tiempo y rastro en CloudTrail."
+ ],
+ "explain": "Explica a la dirección de una empresa que lo tiene todo en una sola cuenta por qué separarla en varias reduce el daño de un ataque, qué hace Control Tower por ellos y qué no podrá hacer nunca ningún administrador.",
+ "cards": [
+  ["¿Qué cuentas monta Control Tower para seguridad?", "Una de archivo de logs y otra de auditoría, separadas de las cargas de trabajo."],
+  ["¿Qué diferencia hay entre control preventivo y detectivo?", "El preventivo impide la acción; el detectivo revisa lo ya creado con Config y avisa."],
+  ["¿Cuándo actúa un control proactivo?", "Antes de crear el recurso con CloudFormation, y detiene el despliegue si no cumple."],
+  ["¿A quién limita una RCP y no una SCP?", "A identidades externas a la organización que intentan acceder a recursos de tus cuentas miembro."],
+  ["¿Qué cuenta queda fuera de SCP y RCP?", "La de administración, y por eso no debe alojar aplicaciones ni usuarios de uso diario."],
+  ["¿Qué ventaja tiene una política declarativa?", "Fija la configuración en el servicio y se mantiene aunque aparezcan API o cuentas nuevas."],
+  ["¿Qué hace la política de exclusión de servicios de IA?", "Impide que AWS guarde y use tu contenido para mejorar sus servicios de inteligencia artificial."],
+  ["¿Qué permite `sts:AssumeRoot`?", "Hacer una tarea raíz concreta en una cuenta miembro, durante minutos y sin contraseña raíz."],
+  ["¿Qué suele impedir inscribir una cuenta existente?", "Que ya tenga un grabador o un canal de entrega de AWS Config configurado."],
+  ["¿Dónde pruebas una política antes de producción?", "En una OU de ensayo como Policy Staging, con una cuenta representativa y poco crítica."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

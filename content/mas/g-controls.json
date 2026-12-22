@@ -1,0 +1,43 @@
+{
+   "cards" : [
+      [
+         "¿Qué distingue un control responsivo de uno correctivo?",
+         "El responsivo actúa durante el incidente para frenarlo; el correctivo repara después lo que quedó dañado."
+      ],
+      [
+         "Aislar un equipo y restaurarlo, ¿qué función cumple cada acción?",
+         "Aislar es responsivo porque detiene el avance; restaurar es correctivo porque devuelve el equipo a su estado sano."
+      ]
+   ],
+   "exam" : [
+      {
+         "a" : 3,
+         "cert" : "comptia-cysa-plus",
+         "d" : "vulnerability-management",
+         "lvl" : 2,
+         "o" : [
+            "Preventiva",
+            "Correctiva",
+            "Disuasoria",
+            "Responsiva"
+         ],
+         "q" : "El EDR detecta cifrado masivo y desconecta el equipo de la red en segundos, sin reparar nada. ¿Qué función cumple esa desconexión?",
+         "why" : "Actúa con el incidente en marcha y limita su avance. No evitó que empezara, no repara los archivos y no pretende desanimar a nadie."
+      },
+      {
+         "a" : 1,
+         "cert" : "comptia-cysa-plus",
+         "d" : "vulnerability-management",
+         "lvl" : 2,
+         "o" : [
+            "Detectiva",
+            "Correctiva",
+            "Responsiva",
+            "Compensatoria"
+         ],
+         "q" : "Tras contener un ataque, se reinstala el servidor desde una imagen limpia y se cierra el fallo de configuración que se usó. ¿Qué función cumplen estas acciones?",
+         "why" : "Reparan el daño y eliminan la causa cuando el ataque ya está parado. La fase responsiva fue la contención; aquí no se busca avisar ni suplir un control inviable."
+      }
+   ],
+   "mas" : "**Falta una función: la responsiva.** Entre detectar y reparar hay un momento en el que alguien, o algo, tiene que **frenar** el daño. La tabla de arriba no la recoge, y muchos marcos la incluyen en lo correctivo. CySA+ la separa, y en un SOC la diferencia es útil: son acciones, prisas y responsables distintos.\n\n```flow\nPrevenir -> Detectar -> Responder (frenar) -> Corregir (reparar)\n```\n\n| | Responsivo | Correctivo |\n|---|---|---|\n| Cuándo | Con el incidente en marcha | Cuando ya está contenido |\n| Pregunta | ¿Cómo evito que vaya a más? | ¿Cómo vuelvo a estar bien? |\n| Ejemplo | Aislar el equipo, bloquear la cuenta, cortar una IP | Restaurar la copia, reinstalar, parchear |\n| El daño hecho | Sigue ahí | Se repara |\n| Se mide con | Tiempo hasta contener | Tiempo hasta recuperar |\n\nUn mismo caso, minuto a minuto:\n\n```text\n10:02  EDR avisa: cifrado masivo en PC-207           detectivo\n10:03  El EDR aísla PC-207 de la red                 responsivo\n10:05  Se bloquea la cuenta de l.soto                responsivo\n14:30  PC-207 reinstalado y archivos restaurados     correctivo\n16:00  Macros de internet bloqueadas en toda la red  preventivo\n```\n\nA las 10:05 el ataque está parado, pero nadie ha recuperado un solo archivo. Si solo tienes lo correctivo, restaurarás mientras el atacante sigue dentro. Si solo tienes lo responsivo, tendrás equipos aislados y gente sin trabajar.\n\nEl mismo producto puede cumplir varias funciones: el EDR detecta a las 10:02 y responde a las 10:03. Clasifica la **acción**, no la herramienta."
+}

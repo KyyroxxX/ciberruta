@@ -1,0 +1,48 @@
+{
+ "t": "Elegir familia, tamaño y compra de EC2",
+ "why": "El cómputo suele ser de las partidas más grandes de la factura, y casi siempre hay máquinas grandes haciendo muy poco. Saber leer el uso, cambiar de familia y comprar de la forma adecuada ahorra mucho sin tocar una línea de código.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nMedir uso -> Apagar lo que sobra -> Familia -> Tamaño -> Forma de compra -> Revisar cada mes\n```\n\nEl orden importa: comprometerse a tres años con una máquina que sobra es pagar el error por adelantado.\n\n**1. Familia: qué recurso se agota**\n\n| Letra | Pensada para | Ejemplo |\n|---|---|---|\n| M | Equilibrio de CPU y memoria | Aplicaciones generales |\n| T | CPU baja con picos (créditos) | Webs pequeñas, pruebas |\n| C | CPU | Codificar vídeo, cálculo |\n| R, X | Memoria | Cachés, bases en memoria |\n| I, D | Disco local rápido o denso | Bases NoSQL, registros |\n| P, G | Aceleradores | Entrenar modelos, gráficos |\n\nEn `r7g.2xlarge`: `r` familia, `7` generación, `g` procesador Graviton (ARM), `2xlarge` tamaño. De `large` a `4xlarge`, cada tamaño duplica al anterior.\n\n**2. Forma de compra**\n\n| Opción | Te comprometes a | Úsala para |\n|---|---|---|\n| Bajo demanda | Nada | Carga nueva o imprevisible |\n| Compute Savings Plan | Gasto por hora, 1 o 3 años | Base estable que puede cambiar de familia, región, Fargate o Lambda |\n| EC2 Instance Savings Plan | Gasto en una familia y región | Base estable y sin cambios: más descuento |\n| Instancia reservada | Una configuración | Reserva en una zona, o bases de datos RDS |\n| Spot | Que te la quiten con dos minutos de aviso | Trabajo que se puede repetir o repartir |\n| Host dedicado | Un servidor físico | Licencias por núcleo o socket |\n\n**3. Horarios.** Un entorno de pruebas de 10 horas, 5 días, usa 50 de las 168 horas de la semana: apagarlo ahorra un 70 % del cómputo. El disco se sigue pagando.\n\n**4. Leer el uso** (14 días):\n\n```\ninstancia   tipo          CPU máx   memoria máx   decisión\nweb-1       m6i.4xlarge      18 %         22 %     bajar un tamaño\ncache-1     m6i.2xlarge      15 %         93 %     pasar a familia R\nlotes-1     c6i.4xlarge      97 %         30 %     bien; probar Spot\n```\n\n**5. ¿Y si no es EC2?**\n\n| Carga | Servicio |\n|---|---|\n| Miles de trabajos en cola | AWS Batch |\n| Spark o Hadoop | Amazon EMR |\n| Contenedores sin servidores | Fargate |\n| Evento breve | Lambda |\n| Debe quedarse en tu edificio | AWS Outposts |\n\n> [!warning] Error típico: decidir solo con la CPU. EC2 no publica la memoria en CloudWatch si no instalas el agente, y reduces una máquina que estaba al límite.",
+ "deep": [
+  "AWS Compute Optimizer revisa 14 días de métricas (hasta 93 con la opción de pago) y propone tipos para EC2, grupos de Auto Scaling, discos EBS, Lambda y otros. Hay que activarlo, y sin métricas de memoria su consejo va a medias. Un cierre trimestral no aparece en 14 días: pregunta al dueño.",
+  "Hibernar guarda la memoria en el disco raíz cifrado y al volver sigue donde estaba, con la misma instancia. Sirve para aplicaciones que tardan en precalentarse. Hay que activarlo al lanzar, no vale para todas las familias y mientras duerme pagas el disco, no el cómputo.",
+  "Las instancias T acumulan créditos cuando trabajan poco. En modo ilimitado, una CPU alta sostenida no se frena, pero se cobra aparte: una T siempre al 80 % puede salir más cara que una M. Mira el saldo de créditos antes de culpar a la aplicación.",
+  "Spot baja mucho el precio porque es capacidad sobrante. Reduce el riesgo de quedarte sin máquinas usando varios tipos y zonas, guardando el progreso y leyendo el aviso. Mezcla en un mismo grupo una base bajo demanda y el resto en Spot. Nunca una base de datos única.",
+  "Un Savings Plan da descuento, no garantiza capacidad. Si necesitas la seguridad de poder arrancar en una zona, crea una reserva de capacidad bajo demanda: se paga aunque no la uses, y el descuento del plan se le puede aplicar. Es típico en recuperación ante desastres.",
+  "Pasar a Graviton suele mejorar precio y rendimiento, pero es otra arquitectura: necesitas binarios ARM e imágenes de contenedor compatibles. En lenguajes interpretados suele ser sencillo; con software comercial cerrado, comprueba antes si existe la versión.",
+  "Los grupos de ubicación cambian rendimiento por riesgo. En clúster, las máquinas están juntas en una zona y se hablan muy rápido (cálculo científico); en dispersión, cada una va en hardware distinto, para pocas instancias críticas; en partición, para sistemas distribuidos grandes.",
+  "Lambda, Fargate o EC2: con tráfico esporádico gana Lambda, que no cobra parada; con contenedores constantes y poco equipo, Fargate; con uso alto y sostenido, EC2 con compromiso suele ser lo más barato, si alguien mantiene el sistema operativo. Suma las horas de esa persona."
+ ],
+ "res": ["aws-free", "aws-sb"],
+ "predict": "Un servidor lleva un mes con la CPU al 12 % y el equipo pide bajarlo a la mitad de tamaño. ¿Qué dato te falta para decidir y qué podría pasar si lo haces sin mirarlo? Escribe tu respuesta.",
+ "do": [
+  "Descompón cinco nombres de instancia (`t4g.micro`, `m7i.xlarge`, `c7gn.2xlarge`, `r6id.4xlarge`, `g5.xlarge`) en familia, generación, atributos y tamaño. Compruébalos con `aws ec2 describe-instance-types --instance-types <tipo>` hasta acertar vCPU y memoria. Si un tipo no existe en tu región, repite con `--region us-east-1`.",
+  "Crea una hoja con diez servidores inventados: tipo, CPU máxima, memoria máxima, horario y si tolera interrupciones. Dales una mezcla realista: dos sobrados, uno sin memoria, dos de pruebas y uno por lotes.",
+  "Decide para cada uno, en este orden, si se apaga, si cambia de familia, si cambia de tamaño y cómo se compra. Escribe el dato que justifica cada paso; si falta un dato, la respuesta correcta es «medir antes».",
+  "Con la alerta de presupuesto activa, lanza la instancia más pequeña de la capa gratuita con un rol que lleve `CloudWatchAgentServerPolicy` y `AmazonSSMManagedInstanceCore`. Entra con Session Manager, instala el agente de CloudWatch, configúralo para recoger memoria (sin ese rol no podrá publicar nada) y confirma que aparece `mem_used_percent` en el espacio `CWAgent`. Las métricas personalizadas y la instancia pueden cobrarse: termínala el mismo día.",
+  "Calcula el ahorro de apagar pruebas con tres horarios: 8 horas por 5 días, 12 por 5 y 12 por 7. Divide siempre entre 168 y añade qué se sigue pagando con la máquina parada.",
+  "Usa la calculadora oficial de precios de AWS para comparar una carga constante en EC2 bajo demanda, EC2 con Savings Plan de un año, Fargate y Lambda. No contrates nada: anota el orden y a partir de qué uso cambia.",
+  "Escribe un informe de una página para la persona que firma la factura: tres cambios por orden de ahorro, el riesgo de cada uno, cómo se deshace y qué medirás a los 30 días."
+ ],
+ "check": [
+  "Sabes leer cualquier nombre de instancia sin buscarlo.",
+  "Ningún cambio de tamaño de tu hoja se decide solo con la CPU.",
+  "Tus tres horarios ahorran aproximadamente un 76 %, un 64 % y un 50 %.",
+  "La carga que recomiendas para Spot puede interrumpirse sin perder trabajo."
+ ],
+ "explain": "Explica a un responsable de finanzas por qué se ajusta el tamaño antes de comprometerse, qué diferencia hay entre un Savings Plan, una instancia reservada y Spot, y qué carga suya nunca pondrías en Spot.",
+ "cards": [
+  ["¿Qué familia eliges si se agota la memoria y sobra CPU?", "La R, que ofrece más memoria por cada vCPU que una de uso general como la M."],
+  ["¿Qué compra encaja con una base estable que puede cambiar de familia?", "Un Compute Savings Plan, porque compromete gasto por hora y cubre también Fargate y Lambda."],
+  ["¿Qué carga es buena candidata a Spot?", "La que se puede interrumpir y reanudar, como lotes con puntos de control o trabajadores de una cola."],
+  ["¿Cuánto aviso da una interrupción de Spot?", "Dos minutos, que tu aplicación debe aprovechar para guardar el progreso y dejar de aceptar trabajo."],
+  ["¿Cuándo hace falta un host dedicado?", "Cuando una licencia se cuenta por socket o núcleo físico y necesitas controlar en qué servidor corre."],
+  ["¿Qué métrica clave no publica EC2 por defecto?", "La memoria usada; hace falta instalar el agente de CloudWatch para verla y decidir bien el tamaño."],
+  ["¿Qué se sigue pagando al hibernar una instancia?", "Los volúmenes EBS, incluido el espacio donde se guarda la memoria, pero no las horas de cómputo."],
+  ["¿Qué hace AWS Compute Optimizer?", "Compara el uso medido con los tipos disponibles y recomienda tamaños, además de señalar recursos parados."],
+  ["¿Garantiza capacidad un Savings Plan?", "No, solo rebaja el precio; para asegurar máquinas en una zona se crea una reserva de capacidad."],
+  ["¿Qué servicio organiza miles de trabajos por lotes?", "AWS Batch, que los pone en cola y crea la capacidad justa en EC2, Spot o Fargate."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

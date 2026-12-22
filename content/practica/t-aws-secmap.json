@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás asignar a cada problema de seguridad el servicio de AWS que lo previene, lo encuentra o lo investiga.",
+ "mira": "",
+ "caso": {
+  "t": "Siete hallazgos y poco presupuesto",
+  "intro": "Entras en una librería en línea ficticia que creció deprisa: ocho cuentas y ningún responsable de seguridad. Tienes los hallazgos de la semana y las peticiones de los equipos. Hay que ordenar y elegir.",
+  "files": [
+   {"name": "hallazgos.csv", "text": "id,servicio,recurso,texto\nH1,GuardDuty,i-09d,Conexiones a un dominio asociado a minado\nH2,Inspector,i-09d,Vulnerabilidad critica en el servidor web\nH3,Inspector,i-04a,Vulnerabilidad media en una utilidad de texto\nH4,Macie,exportes-2025,Objetos con numeros de documento de clientes\nH5,Macie,portadas-web,Bucket de acceso publico; sin datos sensibles\nH6,Inspector,fn-correo,Dependencia de Lambda sin actualizar (baja)\nH7,Security Hub CSPM,cuenta 6,No hay reglas de AWS WAF en el balanceador"},
+   {"name": "peticiones.txt", "text": "P1  «Cada cuenta nueva nace sin reglas de WAF y nadie se entera.\n     Queremos ponerlas una vez y que lleguen a todas.»\nP2  «Los servidores internos solo deberían conectarse a tres\n     dominios de proveedores. Hoy salen a cualquier sitio.»\nP3  «Marketing quiere saber si un DDoS nos dejaría fuera. ¿Tenemos\n     algo o hay que contratarlo desde cero?»\n\nNota: portadas-web contiene las imágenes públicas de la tienda.\ni-09d es un servidor web de producción y puede leer exportes-2025."}
+  ],
+  "q": [
+   {"q": "¿Qué recurso tiene a la vez una debilidad crítica y señales de estar ya comprometido?", "a": ["i-09d", "i09d"], "h": "Busca un recurso que aparezca en dos servicios distintos.", "e": "Inspector (H2) ve el fallo y GuardDuty (H1) ve actividad maliciosa. Juntos indican una intrusión probable."},
+   {"q": "¿Qué hallazgo describe algo que es correcto así?", "a": ["H5"], "h": "Lee la nota sobre el contenido de los buckets.", "e": "Son las imágenes públicas de la tienda y no hay datos sensibles. Se documenta como excepción."},
+   {"q": "¿Qué servicio ayuda más a saber qué hizo el intruso desde i-09d?", "o": ["Amazon Inspector", "Amazon Detective", "AWS Shield Advanced", "Amazon Macie"], "a": ["Amazon Detective"], "h": "Ya sabes que hay un problema. Ahora toca reconstruirlo.", "e": "Detective relaciona la actividad de roles, IP y recursos en el tiempo. Interesa sobre todo por exportes-2025, que esa máquina puede leer."},
+   {"q": "¿Qué servicio responde a P1?", "a": ["AWS Firewall Manager", "Firewall Manager"], "h": "No filtra tráfico: reparte reglas entre cuentas.", "e": "Firewall Manager aplica las reglas de WAF en toda la organización, también en cuentas nuevas."},
+   {"q": "¿Qué respondes a P2 y P3?", "o": ["P2: AWS WAF. P3: no hay nada hasta contratar Shield", "P2: más security groups. P3: lo cubre GuardDuty", "P2: Network Firewall. P3: ya hay Shield Standard", "P2: Macie. P3: hace falta Shield Advanced sin más"], "a": ["P2: Network Firewall. P3: ya hay Shield Standard"], "h": "P2 habla de dominios de salida. En P3, un nivel es gratis y automático.", "e": "Network Firewall filtra la salida por dominio; un security group no entiende de dominios. Shield Standard ya está activo, y Advanced se valora según el riesgo."}
+  ]
+ },
+ "puente": "Ahora coloca cada servicio en tu propio dibujo de arquitectura y escribe qué activarías primero."
+}

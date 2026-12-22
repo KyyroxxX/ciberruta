@@ -1,0 +1,47 @@
+{
+ "t": "Route 53, CloudFront, VPN y Direct Connect",
+ "why": "Entre tus usuarios y tus servidores hay un camino, y lo eliges tú. Conocer sus piezas permite dar velocidad, unir la oficina con AWS sin exponer nada y saber en qué punto se puede frenar un ataque.",
+ "min": 45,
+ "kind": "aprender",
+ "lesson": "```flow\nUsuario -> Route 53 (nombre) -> CloudFront (borde) -> Balanceador -> VPC\nOficina -> VPN o Direct Connect -> Transit Gateway -> VPC\n```\n\nLa **VPC** es tu red privada dentro de AWS. Aquí vemos cómo se llega a ella.\n\n**Desde Internet**\n\n| Servicio | Qué hace | Úsalo si |\n|---|---|---|\n| Route 53 | Traduce nombres a direcciones (DNS), registra dominios y comprueba salud | Quieres dirigir a la gente al sitio adecuado |\n| CloudFront | Guarda copias del contenido en ubicaciones de borde | Webs, vídeos y descargas para mucha gente |\n| Global Accelerator | Da dos IP fijas y lleva el tráfico por la red de AWS | Juegos, voz o aplicaciones que no son web |\n| API Gateway | Publica y protege tus API | Una app llama a tu código |\n\n**Desde tu empresa**\n\n| Opción | Camino | Ventaja | Pega |\n|---|---|---|---|\n| Site-to-Site VPN | Internet, cifrado | Lista en horas, barata | Velocidad variable |\n| Client VPN | Internet, cifrado | Conecta a cada persona | Un cliente por equipo |\n| Direct Connect | Línea dedicada | Estable y con mucho caudal | Semanas de instalación; no cifra por defecto |\n\n**Entre redes de AWS**\n\n- **Transit Gateway**: un nudo central que une muchas VPC y oficinas.\n- **PrivateLink**: usas un servicio desde tu VPC con una dirección privada, sin salir a Internet.\n\n**Políticas de Route 53 más usadas**: simple, ponderada (reparto por porcentaje), latencia (la región más rápida), conmutación por error (a la reserva si falla), geolocalización (según el país) y multivalor (hasta ocho registros sanos al azar).\n\n```\nNombre               Tipo  Política      Valor           Salud\ntienda.ejemplo.test  A     conmutación   principal: ELB  ERROR\ntienda.ejemplo.test  A     conmutación   reserva: S3     OK\n\nRespuesta a los usuarios -> página de reserva en S3\n```\n\n> [!warning] Error típico: creer que Direct Connect cifra por ser privado. Es una línea propia, pero sin cifrado si no lo añades.",
+ "deep": [
+  "CloudFront y Global Accelerator usan el borde, pero no igual. CloudFront guarda contenido web y responde sin ir al origen. Global Accelerator no guarda nada: recibe la conexión cerca del usuario y la lleva por la red de AWS a la región sana más cercana, con IP que no cambian.",
+  "Route 53 comprueba la salud de tus servidores y deja de anunciar los que fallan. El cambio no es instantáneo: quien ya preguntó guarda la respuesta el tiempo que marca el TTL. Baja ese valor antes de una migración, no durante.",
+  "Una VPN de sitio a sitio trae dos túneles, para que uno siga si el otro cae. Configura los dos en tu router: usar solo uno es un fallo muy común que se descubre el día del mantenimiento.",
+  "Para cifrar Direct Connect puedes montar una VPN encima o usar MACsec donde esté disponible. Muchas empresas combinan ambos: Direct Connect para el día a día y una VPN como respaldo barato por si se corta la línea.",
+  "Con tres VPC basta unirlas de dos en dos (*peering*). Con veinte, las conexiones se multiplican, porque el peering no es transitivo: que A hable con B y B con C no une A y C. Transit Gateway evita esa maraña y centraliza las rutas, a cambio de un coste por conexión y por GB.",
+  "El borde también es defensa. CloudFront, Route 53 y Global Accelerator absorben ataques de denegación con Shield Standard, y WAF se coloca en CloudFront. Solo sirve si nadie puede saltárselo: si tu bucket o balanceador acepta visitas directas, el atacante irá por ahí.",
+  "Un registro DNS olvidado es un riesgo. Si apunta a un recurso que borraste, alguien puede crear otro con ese nombre y recibir tus visitas (*subdomain takeover*). Revisa tus zonas cada vez que retires un servicio y vigila cambios de registros en CloudTrail.",
+  "API Gateway limita peticiones, comprueba quién llama y las envía a Lambda u otros servicios. Una API sin límite ni autorización es una factura abierta y una puerta para extraer datos en bloque. PrivateLink evita que el tráfico hacia servicios como KMS o SQS pase por Internet."
+ ],
+ "res": ["aws-sb", "aws-free"],
+ "predict": "Una empresa necesita conectar su oficina con AWS este viernes y, dentro de unos meses, mover varios terabytes al día. ¿Eliges VPN o Direct Connect? Escribe tu respuesta y si tendría sentido usar las dos.",
+ "do": [
+  "Consulta el DNS de un dominio que uses a diario con `nslookup` en Windows o `dig` en Linux. Identifica el tipo de registro y las direcciones. Explica qué paso del esquema de la lección acabas de ver.",
+  "Abre las herramientas de desarrollador del navegador (pestaña Red), carga una web grande y mira las cabeceras de una imagen. Busca `x-cache`, `via` o `age`, que indican una copia guardada en el borde. Repite la carga y comprueba si cambia.",
+  "Elige política de Route 53 para seis casos: enviar el 5 % a una versión nueva, página de reserva si cae la web, usuarios de Asia a la región más rápida, contenido distinto por país, un único servidor y ocho respuestas sanas al azar.",
+  "Dibuja una empresa con dos oficinas, 40 personas en casa y diez VPC. Coloca Site-to-Site VPN, Client VPN, Direct Connect y Transit Gateway donde aporten algo. Es diseño: todos cobran por hora, así que no los crees.",
+  "Recorre en la consola el asistente de una distribución de CloudFront sin terminarlo. Localiza origen, acceso privado al bucket, redirección a HTTPS y WAF. Anota qué valor pondrías y por qué.",
+  "Escribe una comparación de una página entre VPN y Direct Connect para un jefe que quiere «lo más seguro». Incluye plazo, coste relativo, estabilidad, cifrado, respaldo y tu recomendación."
+ ],
+ "check": [
+  "Explicas qué hace cada pieza entre un usuario y tu VPC, en orden.",
+  "Eliges entre VPN y Direct Connect según plazo, caudal y cifrado.",
+  "Distingues CloudFront de Global Accelerator con un ejemplo de cada uno.",
+  "Tu diseño de red usa Transit Gateway con un motivo, no por costumbre."
+ ],
+ "explain": "Explica a una directora de operaciones cómo llega un cliente desde su móvil hasta tu tienda en AWS, cómo llega un empleado desde la oficina y por qué son caminos distintos. Di dónde pondrías una defensa en cada uno.",
+ "cards": [
+  ["¿Qué hace Amazon Route 53?", "Resuelve nombres de dominio, los registra y dirige a los usuarios según reglas y estado de salud."],
+  ["¿Para qué sirve CloudFront?", "Entrega contenido web desde ubicaciones de borde, con copias cercanas que reducen la espera."],
+  ["¿Cuándo eliges Global Accelerator?", "Cuando necesitas direcciones IP fijas y buena red mundial para tráfico que no es web."],
+  ["¿Qué es Site-to-Site VPN?", "Un enlace cifrado por Internet entre la red de tu oficina y tu VPC, con dos túneles."],
+  ["¿Qué ofrece Direct Connect?", "Una línea dedicada con AWS, de velocidad estable, que tarda en instalarse y no cifra por defecto."],
+  ["¿Cuándo usas Client VPN?", "Cuando personas sueltas, desde casa o de viaje, deben entrar en tu red de AWS."],
+  ["¿Qué problema resuelve Transit Gateway?", "Une muchas VPC y oficinas en un punto central, sin conectar cada red con todas las demás."],
+  ["¿Qué permite AWS PrivateLink?", "Llegar a un servicio con una dirección privada de tu VPC, sin pasar por Internet."],
+  ["¿Qué política de Route 53 envía a una reserva?", "La de conmutación por error, que responde con el destino secundario si falla el principal."],
+  ["¿Qué función tiene API Gateway?", "Publicar API, controlar quién llama y cuánto, y pasar cada petición al servicio que la atiende."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

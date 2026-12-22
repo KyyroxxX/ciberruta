@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás calcular la capacidad de una tabla y elegir base de datos y caché por cómo se leen los datos.",
+ "mira": "",
+ "caso": {
+  "t": "La venta flash de Zapatería Lince",
+  "intro": "Zapatería Lince prepara una venta flash de una hora. El catálogo y el ranking se leen muchísimo; las visitas llegan de golpe. Revisas el diseño que ha dejado el equipo antes de aprobarlo.",
+  "files": [
+   {"name": "patrones.csv", "text": "id,dato,tamano_KB,lecturas_s,escrituras_s,consistencia,trafico\nP1,ficha de producto,3,20000,2,eventual,pico de 1 h; el resto del mes casi nada\nP2,carrito,5,300,200,fuerte,sigue a P1\nP3,ranking de mas vendidos,1,8000,400,eventual,se ordena en cada venta\nP4,facturas,2,20,15,fuerte,constante; informes con JOIN de clientes y pagos\nP5,foto de producto,900,20000,1,eventual,igual que P1"},
+   {"name": "diseno.txt", "text": "D1  Tabla «productos» y tabla «carritos» en DynamoDB, modo provisionado\n    calculado para el pico y fijo todo el mes.\nD2  La foto se guarda dentro del elemento de «productos».\nD3  Buscar carritos abandonados: Scan de «carritos» con filtro por fecha.\n    Medición: ScannedCount 480000, Count 1200.\nD4  Facturas en DynamoDB «para usar una sola tecnología».\nD5  Sin caché."}
+  ],
+  "q": [
+   {"q": "¿Cuántas RCU necesita P2 en el pico? Escribe solo el número.", "a": ["600", "600 RCU"], "h": "Redondea los 5 KB a bloques de 4 KB antes de multiplicar.", "e": "5 KB son 2 bloques. Con lectura fuerte: 2 × 300 = 600 RCU."},
+   {"q": "¿Qué decisión es imposible de implementar tal como está? Escribe su código (D1 a D5).", "a": ["D2"], "h": "Compara el tamaño de cada dato con el límite por elemento.", "e": "La foto ocupa 900 KB y un elemento admite 400 KB. Va a S3, con CloudFront delante, y en la tabla queda su clave."},
+   {"q": "¿Qué dicen los números de D3?", "o": ["Que se pagan 1.200 lecturas porque el filtro descarta el resto", "Que falta capacidad de escritura en la tabla de carritos", "Que se paga por leer 480.000 elementos para obtener 1.200", "Que la consulta es correcta, porque devuelve lo que se pide"], "a": ["Que se paga por leer 480.000 elementos para obtener 1.200"], "h": "¿En qué momento se aplica el filtro?", "e": "El filtro actúa después de leer. Un GSI con el estado y la fecha permite `Query` y lee solo lo necesario."},
+   {"q": "¿Qué cambio reduce más el coste de D1 sin arriesgar la venta?", "o": ["Mantener el modo provisionado y reservar capacidad por un año", "Pasar las tablas a bajo demanda, porque el pico dura una hora al mes", "Bajar la capacidad a la media mensual y aceptar limitaciones", "Pasar las tablas a la clase Standard-IA para pagar menos"], "a": ["Pasar las tablas a bajo demanda, porque el pico dura una hora al mes"], "h": "¿Cuántas horas al mes se usa la capacidad reservada para el pico?", "e": "Bajo demanda cobra por petición: casi cero fuera del pico. Reservar compensa con uso constante y Standard-IA encarece cada lectura."},
+   {"q": "Solo puedes defender una propuesta completa ante el equipo. ¿Cuál?", "o": ["Todo en DynamoDB con DAX, también facturas y ranking", "Todo en Aurora con quince réplicas para absorber el pico", "P1 y P2 en Memcached, y P3 y P4 en Neptune", "P1 con DAX, P3 en Valkey y P4 en una base relacional"], "a": ["P1 con DAX, P3 en Valkey y P4 en una base relacional"], "h": "Empareja cada patrón con lo que pide: lectura repetida, orden constante, JOIN.", "e": "DAX absorbe lecturas eventuales repetidas, los conjuntos ordenados de Valkey resuelven el ranking y las facturas necesitan transacciones y JOIN. Memcached no puede ser la única copia de un carrito."}
+  ]
+ },
+ "puente": "Ahora diseña tus propias claves, pruébalas en DynamoDB Local y mide cuánto lee de más un scan."
+}

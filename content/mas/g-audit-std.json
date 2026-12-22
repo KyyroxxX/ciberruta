@@ -1,0 +1,29 @@
+{
+   "cards" : [
+      [
+         "¿A qué grupo de normas ITAF pertenece el seguimiento de las recomendaciones?",
+         "A las de informe, que cubren comunicar el resultado y comprobar después si se corrigió lo hallado."
+      ],
+      [
+         "¿Qué diferencia práctica hay entre una norma y una directriz de ITAF?",
+         "La norma obliga siempre; de la directriz puedes apartarte si la norma se cumple y justificas el motivo."
+      ]
+   ],
+   "exam" : [
+      {
+         "a" : 2,
+         "cert" : "isaca-cisa",
+         "d" : "auditing-process",
+         "lvl" : 2,
+         "o" : [
+            "Volver al método de la directriz, porque obliga igual que una norma",
+            "Usar el suyo sin más, porque una directriz no tiene ningún efecto",
+            "Usar el suyo, comprobar que cumple la norma y documentar el motivo",
+            "Pedir al área auditada que apruebe por escrito el cambio de método"
+         ],
+         "q" : "Una directriz de ITAF propone un método para obtener evidencia. La auditora usa otro, que en su caso da una prueba más sólida. ¿Qué es lo correcto?",
+         "why" : "La directriz ayuda a cumplir la norma y admite alternativas justificadas. No obliga como una norma, pero tampoco se ignora sin explicación. Que el auditado decida el método dañaría la independencia."
+      }
+   ],
+   "mas" : "**ITAF por dentro.** Sus normas se reparten en tres grupos que siguen la vida de una auditoría.\n\n| Grupo | Qué exige | Ejemplo: auditas los accesos de Norvia Logística (ficticia) |\n|---|---|---|\n| **Generales**: quién eres y con qué autoridad | Estatuto, independencia, objetividad, diligencia, competencia y criterios adecuados | Hasta marzo administrabas ese directorio: lo declaras y audita otra persona |\n| **De ejecución**: cómo trabajas | Plan basado en riesgo, supervisión, evidencia suficiente y apropiada, uso de otros expertos, atención a irregularidades | «Las bajas se quitan en el día» no basta: cruzas la lista de RR. HH. con las cuentas activas |\n| **De informe**: cómo lo cuentas y lo cierras | Informe con alcance, periodo, conclusión y limitaciones; después, seguimiento | A los tres meses compruebas que las 4 cuentas huérfanas siguen cerradas |\n\nPara situar un fallo, pregunta cuándo ocurre: ¿antes de empezar, durante el trabajo o al comunicar?\n\n**Norma, directriz y técnica**\n\n| | Norma | Directriz | Técnica o herramienta |\n|---|---|---|---|\n| Fuerza | Obligatoria | Recomendada: si te apartas, lo justificas | Opcional |\n| Responde a | ¿Qué debo lograr? | ¿Cómo suele lograrse? | ¿Con qué lo hago? |\n| Ejemplo | Obtener evidencia suficiente y apropiada | Qué valorar al elegir y evaluar una muestra | Programa de trabajo o consulta que cruza bajas y cuentas |\n\nLas tres, en un mismo papel de trabajo:\n\n```text\nPrueba A-07 · Bajas de personal\nNorma:      la conclusión necesita evidencia suficiente\nDirectriz:  sugiere valorar una muestra; no se usa\nMotivo:     solo hubo 38 bajas; se revisan todas\nTécnica:    cruce de RR. HH. con el directorio\nResultado:  34 correctas, 4 cuentas activas\n```\n\nApartarse de la directriz es correcto aquí: la norma se cumple mejor y el motivo queda escrito. Apartarse de la norma no se arregla con una nota interna: se declara en el informe, con su efecto en la conclusión."
+}

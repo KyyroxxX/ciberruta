@@ -1,0 +1,48 @@
+{
+ "t": "Tags y tipos de evento",
+ "why": "Tu equipo no debería memorizar que 10.4.9.9 es el escáner autorizado ni qué texto exacto deja un fallo de SSH. Un tag pone nombre a un valor y un tipo de evento pone nombre a una búsqueda; a partir de ahí todos hablan igual.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nEventos -> Campos extraídos -> Tipos de evento -> Tags -> Búsquedas y modelos de datos\n```\n\nEse es el orden real en que Splunk los calcula al buscar, y explica casi todas las reglas.\n\n| | Tag | Tipo de evento |\n|---|---|---|\n| Qué nombra | Un par `campo=valor` | Una búsqueda entera |\n| Ejemplo | `src=10.4.9.9` → `escaner_autorizado` | `sourcetype=linux_secure \"Failed password\"` → `ssh_fallo` |\n| Añade al evento | `tag` y `tag::campo` | `eventtype` (puede tener varios valores) |\n| Se crea en | Evento desplegado > **Actions** del campo > **Edit Tags** | **Save As > Event Type** |\n| Se gestiona en | Settings > Tags | Settings > Event types |\n\n| Buscas | Devuelve |\n|---|---|\n| `tag=critico` | El tag en cualquier campo |\n| `tag::host=critico` | Solo si lo lleva el campo `host` |\n| `tag::eventtype=aut*` | Tipos de evento con un tag que empieza por `aut` |\n| `eventtype=ssh_fallo` | Los eventos que cumplen esa búsqueda |\n| `NOT tag::eventtype=*` | Lo que nadie ha clasificado todavía |\n\n**Un tipo de evento no admite:** barra vertical con más comandos, subbúsquedas ni tags dentro de su definición. Tampoco conviene basarlo en `savedsearch`: si otro edita ese informe, tu tipo cambia sin que lo sepas.\n\n**Prioridad y color:** 1 es la mejor y 10 la peor. Un evento muestra **un solo color**, el del tipo con mejor prioridad.\n\n```ini\n# eventtypes.conf\n[ssh_fallo]\nsearch = sourcetype=linux_secure \"Failed password\"\npriority = 5\n\n# tags.conf\n[eventtype=ssh_fallo]\nauthentication = enabled\n[src=10.4.9.9]\nescaner_autorizado = enabled\n```\n\n```spl\neventtype=ssh_fallo tag::host=critico NOT tag::src=escaner_autorizado\n| stats count BY host src\n```\n\n| Necesitas | Usa |\n|---|---|\n| Clasificar eventos y alimentar CIM | Tipo de evento + tag |\n| Reutilizar un trozo de SPL con argumentos | Macro |\n| Un resultado guardado, con horario y gráfico | Informe |\n| Etiquetar miles de valores | Lookup |\n\n> [!warning] Error típico: intentar guardar como tipo de evento una búsqueda con `| stats`. Quédate con la parte anterior a la barra.",
+ "deep": [
+  "Los tipos de evento se calculan antes que los tags. Por eso puedes etiquetar un tipo de evento, pero no definir uno con `tag=critico`: en ese momento el tag todavía no existe.",
+  "Los tipos de evento se comprueban contra los resultados de cualquier búsqueda, aunque no los uses. Cientos de tipos amplios ralentizan a todo el mundo; la propia documentación recomienda macros si solo quieres abreviar.",
+  "Un informe guarda búsqueda, intervalo, formato y programación. Un tipo de evento no guarda intervalo ni resultados: es una clasificación que se recalcula cada vez y que aparece incluso cuando buscas otra cosa.",
+  "Hay tres formas de crearlo: guardar una búsqueda, escribirlo en Settings, o abrir un evento y usar **Event Actions > Build Event Type**, que te deja elegir pares campo-valor. El comando `findtypes` propone candidatos a partir de los resultados.",
+  "Un tag de más es un agujero. Si alguien etiqueta como `escaner_autorizado` una IP que luego se reasigna, tu detección la ignorará para siempre. Pon fecha de revisión a los tags que se usan para excluir.",
+  "La prioridad no filtra: un evento que cumple tres tipos conserva los tres en `eventtype`. Solo decide el orden en que se listan y qué color se ve. El tipo más específico debe llevar el número más bajo.",
+  "Recién creados son privados y viven en tu carpeta de usuario; al compartirlos pasan a la aplicación. Si una alerta depende de un tipo privado, funciona para ti y falla cuando la ejecuta otra cuenta.",
+  "En el CIM, el tag es la llave de entrada: el modelo Authentication busca eventos con `tag=authentication`. Un tipo de evento bien definido y sin ese tag no llega a ninguna detección basada en el modelo."
+ ],
+ "res": ["splunk-courses", "splunk-dl"],
+ "predict": "Un evento cumple dos tipos de evento: `ssh_fallo` (prioridad 5, naranja) y `ssh_fallo_root` (prioridad 2, rojo). ¿De qué color sale y qué valores tendrá el campo `eventtype`?",
+ "do": [
+  "Con tus logs de laboratorio (o 30 líneas inventadas de SSH con sourcetype `linux_secure`), despliega un evento, abre **Actions** junto a `host` y crea el tag `critico` para un equipo. Compruébalo con `tag=critico` y con `tag::host=critico`.",
+  "Etiqueta una IP de origen como `escaner_autorizado` y escribe una búsqueda que la excluya. Compara el recuento con y sin la exclusión hasta que la diferencia coincida con sus eventos.",
+  "Guarda `sourcetype=linux_secure \"Failed password\"` como tipo de evento `ssh_fallo` con color y prioridad 5. Después busca solo por `host` y comprueba que `eventtype` aparece igualmente.",
+  "Crea `ssh_fallo_root` con prioridad 2 y otro color. Localiza un evento que cumpla ambos y verifica tu predicción sobre el color y los valores.",
+  "Intenta guardar como tipo de evento una búsqueda con `| top src` y otra que use un tag. Anota qué te deja hacer Splunk en cada caso y cuál es la versión correcta.",
+  "Usa **Build Event Type** sobre un acceso correcto para crear `ssh_ok`. Añade el tag `authentication` a `ssh_ok` y a `ssh_fallo` hasta que `tag=authentication | stats count BY eventtype` devuelva los dos.",
+  "Escribe el catálogo de tu laboratorio en una tabla: nombre, qué clasifica, tag, prioridad, propietario y fecha de revisión. Señala cuáles sirven para excluir y por qué son los más delicados."
+ ],
+ "check": [
+  "Explicas la diferencia entre `tag=x` y `tag::campo=x` con un ejemplo tuyo.",
+  "Sabes por qué un tipo de evento no puede usar un tag.",
+  "Tu evento con dos tipos muestra el color que habías predicho.",
+  "Cada tag de exclusión tiene motivo y fecha de revisión."
+ ],
+ "explain": "Explica cuándo crearías un tag, un tipo de evento, una macro o un informe, y qué puede salir mal si una detección excluye eventos basándose en un tag que nadie revisa.",
+ "cards": [
+  ["¿Qué nombra un tag en Splunk?", "Un par concreto de campo y valor, por ejemplo una IP o un equipo, no una búsqueda completa."],
+  ["¿Qué diferencia hay entre `tag=x` y `tag::host=x`?", "La primera busca el tag en cualquier campo; la segunda solo cuando lo lleva el campo `host`."],
+  ["¿Qué es un tipo de evento?", "Una búsqueda con nombre que añade el campo `eventtype` a todos los eventos que la cumplen."],
+  ["¿Qué no puede contener la definición de un tipo de evento?", "Comandos tras una barra vertical, subbúsquedas ni tags; solo términos de búsqueda simples."],
+  ["¿Por qué un tipo de evento no puede basarse en un tag?", "Porque Splunk calcula los tipos de evento antes que los tags en cada búsqueda."],
+  ["¿Qué prioridad es la mejor en un tipo de evento?", "La 1, y la peor es la 10; decide el orden y el color que se muestra."],
+  ["¿Qué color se ve si un evento cumple varios tipos?", "Uno solo: el del tipo de evento que tenga la mejor prioridad de todos ellos."],
+  ["¿En qué se diferencia un tipo de evento de un informe?", "El informe guarda intervalo, formato y programación; el tipo de evento solo clasifica eventos al buscar."],
+  ["¿Cuándo es mejor una macro que un tipo de evento?", "Cuando quieres reutilizar código SPL, con comandos o argumentos, y no clasificar los eventos."],
+  ["¿Qué usarías para etiquetar decenas de miles de valores?", "Un lookup, porque los tags están pensados para pocos valores y se gestionan uno a uno."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

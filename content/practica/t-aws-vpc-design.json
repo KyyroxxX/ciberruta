@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás elegir entre NAT, endpoint, PrivateLink, peering y Transit Gateway leyendo los requisitos y la factura.",
+ "mira": "",
+ "caso": {
+  "t": "La factura del NAT se ha triplicado",
+  "intro": "Llevas la red de una tienda en línea inventada. Finanzas pregunta por el coste del NAT gateway y el equipo de producto pide dos conexiones nuevas. Tienes el resumen de red y las peticiones.",
+  "files": [
+   {"name": "resumen-red.txt", "text": "VPC tienda-prod 10.20.0.0/16   región eu-west-1\n\nNAT gateway: nat-0a11 (subred pública de eu-west-1a)\n\nsubred         zona          ruta 0.0.0.0/0\napp-a          eu-west-1a    nat-0a11\napp-b          eu-west-1b    nat-0a11\ndatos-a        eu-west-1a    (sin ruta)\ndatos-b        eu-west-1b    (sin ruta)\n\nTráfico procesado por nat-0a11 en abril de 2026\ndestino                          GB\nS3 (copias e imágenes)         6400\nDynamoDB (sesiones)            1100\nAPI de la pasarela de pago      300\nRepositorios de paquetes        200\nTotal                          8000"},
+   {"name": "peticiones.txt", "text": "P-31  VPC informes 10.30.0.0/16, misma cuenta y región.\n      Necesita leer de tienda-prod. Son las dos únicas VPC.\nP-32  Proveedor de logística, VPC 10.20.0.0/16 en otra cuenta.\n      Debe llamar a nuestra API de envíos (TCP 443) y a nada más.\nP-33  Dirección: «si cae una zona, la tienda tiene que seguir\n      cobrando». La pasarela de pago está en Internet."}
+  ],
+  "q": [
+   {"q": "¿Cuántos GB al mes dejarían de pasar por el NAT con endpoints de tipo gateway?", "a": ["7500", "7.500", "7500 GB", "7.500 GB"], "h": "Solo dos servicios de AWS tienen ese tipo de endpoint. Suma sus filas.", "e": "S3 (6.400) y DynamoDB (1.100) admiten endpoint de tipo gateway, sin coste adicional; el resto sale de verdad a Internet."},
+   {"q": "¿Qué subred paga además tráfico entre zonas para salir a Internet?", "a": ["app-b", "app b", "appb"], "h": "Compara la zona de cada subred con la zona del NAT gateway.", "e": "app-b está en eu-west-1b y su ruta apunta al NAT de eu-west-1a: cada GB cruza de zona."},
+   {"q": "¿Cómo cumples P-33?", "o": ["Con un segundo NAT gateway en eu-west-1b y app-b apuntando a él", "Con un endpoint de tipo gateway para la pasarela de pago", "Con más direcciones IP elásticas en el NAT gateway actual", "Con una ruta por defecto al NAT también en las subredes de datos"], "a": ["Con un segundo NAT gateway en eu-west-1b y app-b apuntando a él"], "h": "Imagina que cae eu-west-1a: ¿por dónde sale app-b?", "e": "Hoy app-b depende de un NAT situado en la otra zona. Con uno por zona, y cada subred usando el suyo, app-b sigue cobrando."},
+   {"q": "¿Qué conexión propones para el proveedor (P-32)?", "o": ["Peering entre las dos VPC con un security group que solo abra el 443", "Transit Gateway compartido con una tabla de rutas para el proveedor", "PrivateLink: un NLB delante de la API y un endpoint en su VPC", "Peering y una ruta más específica hacia la subred de la API"], "a": ["PrivateLink: un NLB delante de la API y un endpoint en su VPC"], "h": "Mira su rango de direcciones y el nuestro.", "e": "Los rangos son idénticos, así que ni peering ni enrutado por Transit Gateway sirven. PrivateLink publica solo la API y no une las redes."},
+   {"q": "¿Y para la VPC de informes (P-31)?", "o": ["Transit Gateway, porque el peering no permite leer datos de otra VPC", "Peering, porque son dos VPC sin solape y no hay cuota por hora", "Client VPN desde cada servidor de informes hacia tienda-prod", "Verified Access con una política por servidor de informes"], "a": ["Peering, porque son dos VPC sin solape y no hay cuota por hora"], "h": "¿Cuántas redes hay que unir? ¿Hace falta un centro?", "e": "Para dos VPC con rangos distintos, el peering cumple con menos coste. Transit Gateway compensa cuando crece el número de redes."}
+  ]
+ },
+ "puente": "Ahora crea tú la red: comprueba que una función sin salida a Internet solo llega a S3 cuando añades el endpoint."
+}

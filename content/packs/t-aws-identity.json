@@ -1,0 +1,48 @@
+{
+ "t": "Identity Center, federación, Cognito y Directory Service",
+ "why": "La mayoría de los incidentes en la nube empiezan con una credencial. Si las personas entran con la cuenta de su empresa y reciben permisos temporales, hay menos claves que robar y dar de baja a alguien cuesta un clic.",
+ "min": 60,
+ "kind": "aprender",
+ "lesson": "```flow\nPersona -> Proveedor de identidad -> Identity Center -> Rol temporal -> Cuenta de AWS\n```\n\n**Federar** es confiar en que otro sistema compruebe quién eres. Tu empresa ya tiene un directorio con usuarios y contraseñas (un *proveedor de identidad*, IdP). AWS acepta su respuesta y te da credenciales que caducan.\n\n**¿Quién necesita entrar?**\n\n| Quién | Servicio | Cómo funciona |\n|---|---|---|\n| Empleados, en una o varias cuentas | IAM Identity Center | Un portal con tus cuentas y permisos |\n| Clientes de tu web o app | Amazon Cognito | Registro, acceso y redes sociales |\n| Equipos Windows que piden Active Directory | AWS Directory Service | Un directorio gestionado o un puente al tuyo |\n| Una aplicación dentro de AWS | Rol de IAM | Sin contraseña ni clave guardada |\n| Un sistema externo, como GitHub Actions | Rol de IAM con OIDC | Cambia su token por un acceso temporal |\n\n**Identity Center, pieza a pieza**\n\n- **Fuente de identidad**: solo una. Su directorio propio, tu Active Directory o un IdP externo.\n- **Conjunto de permisos**: plantilla de políticas, por ejemplo `SoloLectura`.\n- **Asignación**: grupo + conjunto + cuenta. AWS crea el rol por ti.\n\n**SAML y OIDC**: dos idiomas para federar. SAML 2.0 es habitual en el acceso de empleados; OIDC, en aplicaciones modernas y automatismos.\n\n**Cognito**: el *grupo de usuarios* responde «¿quién eres?» y da un token. El *grupo de identidades* responde «¿qué puedes tocar en AWS?» y da credenciales temporales.\n\n```\nGrupo (IdP)     Conjunto de permisos   Cuenta\nSoporte         SoloLectura            produccion\nDesarrollo      PowerUserAccess        desarrollo\nDesarrollo      SoloLectura            produccion\n\n$ aws sso login --profile produccion\n$ aws sts get-caller-identity --profile produccion --query Arn\n\".../AWSReservedSSO_SoloLectura_a1b2/ana@ejemplo.test\"\n```\n\n> [!warning] Error típico: usar Cognito para los empleados o crear un usuario de IAM por persona. Cognito es para clientes, y los usuarios de IAM dejan claves que nadie retira.",
+ "deep": [
+  "Diseño para mucha gente: permisos a grupos, nunca a personas; grupos por función, no por nombre; una cuenta por entorno; y pocos conjuntos de permisos reutilizados. Los grupos vienen del IdP con SCIM, que sincroniza altas y bajas. Al desactivar a alguien allí, deja de poder iniciar sesión en AWS.",
+  "Cuándo federar un directorio: si ya existe uno, si hay varias cuentas o si la gente entra y sale a menudo. No compensa crear un directorio solo para tres personas: basta el propio de Identity Center. Con una sola cuenta y sin Identity Center, IAM también admite SAML y OIDC directamente.",
+  "Directory Service tiene dos opciones vigentes. AWS Managed Microsoft AD es un Active Directory real y gestionado, que puede confiar en el tuyo. AD Connector no guarda usuarios: reenvía las consultas a tu directorio local, así que necesita conexión con él. Simple AD ya no admite clientes nuevos.",
+  "Los grupos de IAM reúnen usuarios de IAM para darles políticas. No se anidan, no hay uno por defecto y no pueden ser `Principal` en una política de recurso. Las políticas pueden ser gestionadas por AWS, propias y reutilizables, o insertadas en una sola identidad. Prefiere propias y ajustadas.",
+  "Protege el usuario raíz con MFA, sin claves de acceso y con un correo de grupo. Solo él puede, por ejemplo, cambiar su correo o cerrar una cuenta que no esté en una organización, activar el acceso de IAM a facturación o devolver permisos al único administrador que se los quitó.",
+  "La política de contraseñas de IAM fija longitud, caracteres, caducidad y reutilización, pero solo para usuarios de IAM: no afecta al raíz ni a las claves de acceso. En una federación, esas reglas y el MFA los pone el IdP. Si el IdP es débil, AWS también lo es.",
+  "Error grave en Cognito: dar al rol de invitados o al de usuarios autenticados permisos amplios. Cualquiera que se registre recibe esas credenciales y puede usarlas fuera de tu app. Limita cada usuario a su carpeta y desactiva los invitados si no hacen falta.",
+  "En CloudTrail, un acceso con Identity Center aparece como un rol que empieza por `AWSReservedSSO_` y la sesión lleva el nombre de la persona. Vigila asignaciones nuevas de administrador y cambios en la fuente de identidad: quien controla el IdP controla todas las cuentas."
+ ],
+ "res": ["aws-iam", "aws-sb"],
+ "predict": "Una empresa tiene 60 empleados, cuatro cuentas de AWS y una app con miles de clientes. ¿Crearías usuarios de IAM para los empleados? ¿Y para los clientes? Escribe qué usarías en cada caso y por qué.",
+ "do": [
+  "Dibuja el recorrido de una empleada desde que abre el portal hasta que ve un bucket: IdP, Identity Center, conjunto de permisos, rol y cuenta. Marca dónde se comprueba la contraseña y dónde se deciden los permisos.",
+  "Diseña el acceso de una empresa inventada de 40 personas y tres cuentas. Haz la tabla grupo, conjunto de permisos y cuenta. Nadie recibe permisos a su nombre y solo un grupo administra producción.",
+  "En tu cuenta de pruebas, crea en IAM un grupo `lectores` con la política gestionada `ReadOnlyAccess`. Mira la política por dentro, comprueba que no puedes meter un grupo dentro de otro y borra el grupo. IAM no tiene coste.",
+  "Revisa tu usuario raíz: MFA activo, sin claves de acceso y correo que controlas. Mira la política de contraseñas en los ajustes de cuenta de IAM y escribe cómo la dejarías.",
+  "Lee en la consola la pantalla de inicio de Identity Center. No lo actives con AWS Organizations en una cuenta del plan gratuito: unirse a una organización la pasa al plan de pago. Si ya usas el de pago, Identity Center no tiene coste: crea un usuario, un conjunto de lectura y una asignación, y borra todo después.",
+  "Diseña el acceso de los clientes de una app de recetas que sube fotos a S3: qué hace el grupo de usuarios, qué hace el grupo de identidades y qué carpeta puede tocar cada persona. No hace falta crearlo.",
+  "Escribe una nota con un árbol de decisión: empleado, cliente, máquina Windows, aplicación en AWS y sistema externo. Añade a cada rama el servicio, la credencial que recibe y cómo se le retira el acceso."
+ ],
+ "check": [
+  "Eliges entre Identity Center, Cognito, Directory Service y un rol de IAM sin dudar ante cinco casos.",
+  "Explicas qué es una fuente de identidad, un conjunto de permisos y una asignación.",
+  "Distingues un grupo de usuarios de un grupo de identidades de Cognito con un ejemplo.",
+  "En tu diseño, dar de baja a una persona se hace en un solo sitio."
+ ],
+ "explain": "Explica a un responsable de sistemas por qué conviene federar a los empleados con el directorio que ya tiene la empresa, qué crea Identity Center en cada cuenta y por qué los clientes de la aplicación deben ir por otro camino.",
+ "cards": [
+  ["¿Para quién es IAM Identity Center?", "Para empleados que entran con una sola identidad en varias cuentas y aplicaciones de AWS."],
+  ["¿Para quién es Amazon Cognito?", "Para clientes de una web o aplicación que se registran e inician sesión, también con redes sociales."],
+  ["¿Qué es un conjunto de permisos?", "Una plantilla de políticas que Identity Center convierte en un rol dentro de cada cuenta asignada."],
+  ["¿Qué entrega un grupo de identidades de Cognito?", "Credenciales temporales de AWS con permisos limitados, a cambio de un token de confianza."],
+  ["¿Qué hace AD Connector?", "Reenvía las consultas a tu Active Directory local, sin guardar usuarios ni contraseñas en AWS."],
+  ["¿Cuándo eliges AWS Managed Microsoft AD?", "Cuando necesitas un Active Directory real en AWS para aplicaciones o equipos Windows."],
+  ["¿Qué significa federar identidades?", "Aceptar que un proveedor externo de confianza compruebe quién es la persona y dar acceso temporal."],
+  ["¿Qué aporta SCIM en Identity Center?", "Sincroniza usuarios y grupos desde el proveedor, de modo que altas y bajas llegan solas."],
+  ["¿Puede un grupo de IAM contener otro grupo?", "No: solo contiene usuarios, y tampoco puede figurar como principal en una política de recurso."],
+  ["¿A quién afecta la política de contraseñas de IAM?", "Solo a los usuarios de IAM; ni al usuario raíz ni a las claves de acceso."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

@@ -1,0 +1,47 @@
+{
+ "t": "Gobierno del dato: dueños, calidad, retención y borrado",
+ "why": "La mayoría de las fugas graves incluyen datos que nadie necesitaba ya. Gobernar el dato es saber quién decide sobre él, si es fiable, cuánto se guarda y cómo se demuestra que se borró.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nCrear -> Clasificar -> Usar y compartir -> Archivar -> Vence el plazo -> Borrar -> Certificar\n```\n\nClasificar dice cuánto vale un dato. **Gobernarlo** dice quién responde de él durante toda su vida.\n\n| Rol | Qué decide o hace | Ejemplo |\n|---|---|---|\n| Dueño (owner) | Uso, accesos, clasificación y plazo | Dirección comercial |\n| Administrador del dato (steward) | Definiciones, calidad, metadatos | Analista de ventas |\n| Custodio (custodian) | Guarda, copia, protege y borra | Sistemas |\n| Usuario | Lo usa según las reglas | Agente de atención |\n\n**Calidad: seis comprobaciones**\n\n| Dimensión | Pregunta | Prueba rápida |\n|---|---|---|\n| Exactitud | ¿Coincide con la realidad? | Muestra contra el documento original |\n| Completitud | ¿Falta algo? | Contar campos vacíos |\n| Unicidad | ¿Está repetido? | Buscar el mismo DNI dos veces |\n| Coherencia | ¿Dice lo mismo en todas partes? | Comparar dos sistemas |\n| Validez | ¿Respeta el formato? | Fechas imposibles |\n| Actualidad | ¿Está al día? | Fecha del último cambio |\n\n**Metadatos** son los datos sobre el dato: definición, dueño, clase, plazo. **Linaje** es su recorrido: de dónde sale, qué lo transforma y dónde acaba.\n\nEjemplo: calendario de retención de Norvia Logística (ficticia).\n\n```text\nDato             Dueño       Empieza a contar     Plazo     Al vencer\nPedidos          Comercial   entrega              6 años    borrar\nCurrículos       RR. HH.     fin de la selección  1 año     borrar\nVídeo de acceso  Seguridad   grabación            30 días   sobrescribir\nTelemetría web   Marketing   captura              13 meses  anonimizar\n\nBloqueo legal: LIT-02, pedidos del cliente C-118. NO borrar.\n```\n\nEl plazo sale de una ley, un contrato o una necesidad escrita. Falta siempre lo mismo: **desde cuándo se cuenta** y **quién lo ejecuta**.\n\n**Retirar un soporte (NIST SP 800-88)**\n\n| Método | Resiste a | Cuándo |\n|---|---|---|\n| Limpiar (clear) | Recuperación sencilla | El equipo se reutiliza dentro |\n| Purgar (purge) | Laboratorio | El equipo sale de la empresa |\n| Destruir (destroy) | Todo: el soporte ya no sirve | Dato muy sensible o disco averiado |\n\n> [!warning] Error típico: borrar en la aplicación y olvidar las copias, las exportaciones en hojas de cálculo y al proveedor. El dato sigue vivo donde nadie mira.",
+ "deep": [
+  "El programa tiene su propio órgano: un comité del dato con negocio, legal, seguridad y TI que aprueba definiciones, resuelve conflictos entre dueños y mide la calidad. Sin él, cada área define «cliente activo» a su manera y los informes no cuadran. Señal de que funciona: hay decisiones con fecha y problemas de calidad con responsable.",
+  "En discos SSD, sobrescribir no garantiza el borrado, porque el disco reserva celdas que el sistema operativo no ve. Se usan los comandos de borrado del propio dispositivo o el borrado criptográfico: destruir la clave de un disco que estuvo siempre cifrado. Si el cifrado se activó después o hay copia de la clave, ese método no sirve.",
+  "Borrar no termina al ejecutar la orden. Se verifica el resultado de la técnica, se valida que es suficiente para ese dato y se emite un certificado: equipo, número de serie, método, herramienta, fecha y quién lo hizo y lo comprobó. Un auditor cruza la lista de bajas con los certificados: cada serie sin papel es un hallazgo.",
+  "Las copias de seguridad complican el borrado. Lo razonable es no abrir cada copia: se documenta en cuánto tiempo caducan y se guarda una lista de lo borrado para volver a eliminarlo si se restaura. Las copias no son un archivo histórico; si hay que conservar algo diez años, va a un archivo con índice.",
+  "Seudonimizar no es anonimizar. Si existe una tabla que permite volver a la persona, sigue siendo dato personal y le aplica el RGPD. Anonimizar de verdad exige que no se pueda reidentificar ni cruzando con otras fuentes; con pocos registros o datos de ubicación es muy difícil.",
+  "El linaje sirve para dos preguntas caras: si este dato está mal, qué informes están mal, y si un cliente pide el borrado, dónde está. Para auditarlo, elige una cifra de un informe a dirección y sigue su rastro hacia atrás hasta el registro de origen, anotando cada transformación manual.",
+  "El equipo también tiene ciclo de vida: petición, compra, alta en inventario, asignación, mantenimiento, reasignación y retirada. Las licencias van con él: de más es gasto, de menos es incumplimiento del contrato. Se controla comparando lo comprado, lo instalado y lo usado de verdad.",
+  "En ISO 27001 esto toca A.5.9 a A.5.13 (inventario, uso, devolución, clasificación y etiquetado), A.5.33 (protección de registros), A.7.10 y A.7.14 (soportes y retirada de equipos) y A.8.10 (borrado). El RGPD exige limitar el plazo de conservación: guardar por si acaso no es una finalidad."
+ ],
+ "res": ["aepd", "incibe"],
+ "predict": "Un cliente pide que borres sus datos. Escribe todos los lugares donde podrían estar en una empresa pequeña antes de seguir. Cuando termines la práctica, cuenta cuántos te faltaban.",
+ "do": [
+  "Elige cinco tipos de dato de una empresa inventada y asigna dueño, administrador y custodio a cada uno. Ningún dueño puede ser Sistemas, salvo de sus propios registros.",
+  "Crea una hoja con 20 clientes inventados y mete ocho errores: repetidos, vacíos, fechas imposibles, formatos distintos. Escribe una fórmula o filtro por cada dimensión de calidad hasta encontrar los ocho.",
+  "Escribe el calendario de retención de tus cinco datos: motivo del plazo, momento en que empieza a contar, acción al vencer y quién la ejecuta.",
+  "Dibuja el linaje de una cifra, por ejemplo «ventas del mes», desde el tique hasta el informe. Señala dónde interviene una persona a mano y qué control pondrías ahí.",
+  "En una máquina virtual tuya, crea un disco pequeño, copia un archivo de texto, bórralo de forma normal e intenta recuperarlo con una herramienta libre como PhotoRec o TestDisk. Repite tras sobrescribir el disco virtual entero y anota la diferencia.",
+  "Redacta el procedimiento de retirada de portátiles en una página, con un certificado de borrado para rellenar y el criterio que decide entre limpiar, purgar y destruir."
+ ],
+ "check": [
+  "Cada dato tiene un dueño de negocio y un custodio distintos.",
+  "Todos los plazos indican desde cuándo se cuentan y quién borra.",
+  "Encontraste los ocho errores sin repasar la hoja a ojo.",
+  "Tu certificado identifica el equipo por número de serie y el método usado."
+ ],
+ "explain": "Explica a una directora comercial por qué es ella, y no Sistemas, quien decide cuánto tiempo se guardan los pedidos, y qué necesita saber para decidirlo.",
+ "cards": [
+  ["¿Qué decide el dueño del dato y qué hace el custodio?", "El dueño decide uso, acceso y plazo; el custodio lo guarda, protege y borra siguiendo esas decisiones."],
+  ["¿De qué se ocupa el administrador del dato o steward?", "De las definiciones, los metadatos y la calidad diaria del dato, por encargo de su dueño."],
+  ["¿Qué es el linaje de un dato?", "El rastro de su origen, sus transformaciones y sus destinos, útil para corregir errores y localizarlo."],
+  ["¿Qué dos cosas suelen faltar en un calendario de retención?", "El momento en que empieza a contar el plazo y la persona o proceso que ejecuta el borrado."],
+  ["¿Qué hace un bloqueo legal sobre la retención?", "Suspende el borrado de la información relacionada con un litigio hasta que legal lo levante."],
+  ["¿En qué se diferencian limpiar y purgar un soporte?", "Limpiar frena una recuperación sencilla; purgar resiste también técnicas de laboratorio y permite sacar el equipo."],
+  ["¿Por qué sobrescribir no basta en un SSD?", "Porque el disco conserva celdas reservadas que el sistema operativo no alcanza a escribir."],
+  ["¿Cuándo falla el borrado criptográfico de un disco?", "Cuando el disco tuvo datos antes de cifrarse o existe alguna copia de la clave."],
+  ["¿Por qué un dato seudonimizado sigue siendo personal?", "Porque existe información adicional que permite volver a relacionarlo con una persona concreta."],
+  ["¿Cómo comprueba un auditor la retirada de equipos?", "Cruza las bajas del inventario con los certificados de borrado mediante el número de serie."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

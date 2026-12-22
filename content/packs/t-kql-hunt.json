@@ -1,0 +1,48 @@
+{
+ "t": "Advanced Hunting: tablas, campos dinámicos y detecciones propias",
+ "why": "Las alertas de serie cubren lo conocido. Con Advanced Hunting sigues un ataque del correo al proceso y a la red en una sola consulta, y la conviertes en una detección que vigila por ti.",
+ "min": 75,
+ "kind": "practicar",
+ "lesson": "```flow\nPregunta -> Tabla correcta -> Consulta KQL -> Unir pistas -> Actuar -> Detección propia\n```\n\nEstá en el portal de Defender, en `Hunting` > `Advanced hunting`. El **modo guiado** construye la consulta con menús; el **avanzado** es KQL. En las tablas de Defender la hora es `Timestamp`; en las de Sentinel, `TimeGenerated`. Todo en UTC.\n\n**¿En qué tabla está?**\n\n| Quieres saber | Tabla |\n|---|---|\n| Qué se ejecutó y quién lo lanzó | `DeviceProcessEvents` |\n| A dónde se conectó un proceso | `DeviceNetworkEvents` |\n| Archivos creados, claves de registro | `DeviceFileEvents`, `DeviceRegistryEvents` |\n| Inicios de sesión en un equipo | `DeviceLogonEvents` |\n| Antivirus, reglas ASR y otros controles | `DeviceEvents` |\n| Correo recibido, sus URL y adjuntos | `EmailEvents`, `EmailUrlInfo`, `EmailAttachmentInfo` |\n| Clics en enlaces | `UrlClickEvents` |\n| Correo retirado tras entregarse | `EmailPostDeliveryEvents` |\n| Directorio activo: accesos y consultas | `IdentityLogonEvents`, `IdentityQueryEvents` |\n| Actividad en Microsoft 365 y otras apps | `CloudAppEvents` |\n| Alertas y sus evidencias | `AlertInfo`, `AlertEvidence` |\n\n**Seguir el ataque: correo, clic y proceso**\n\n```kql\nlet clics = UrlClickEvents\n    | where ActionType == \"ClickAllowed\"\n    | project Clic = Timestamp, AccountUpn, Url, NetworkMessageId;\nEmailEvents\n| where EmailDirection == \"Inbound\" and DeliveryAction == \"Delivered\"\n| join kind=inner clics on NetworkMessageId\n| join kind=inner (DeviceProcessEvents\n    | where FileName in~ (\"wscript.exe\", \"mshta.exe\", \"powershell.exe\")) on AccountUpn\n| where Timestamp1 between (Clic .. (Clic + 30m))\n| project Clic, AccountUpn, Subject, Url, DeviceName, ProcessCommandLine\n```\n\n**Sacar datos de donde no hay columna**\n\n| Función | Para |\n|---|---|\n| `parse Texto with * \"ip=\" Ip \" \" *` | Texto con forma fija |\n| `extract(@\"https?://([^/\\s]+)\", 1, Cmd)` | Expresión regular |\n| `parse_json(Campo).Clave` | JSON guardado como texto |\n| `mv-expand` | Una fila por elemento de una lista |\n| `union` | Juntar tablas parecidas |\n\n```kql\nCloudAppEvents\n| where ActionType == \"New-InboxRule\"\n| mv-expand P = RawEventData.Parameters\n| where tostring(P.Name) in (\"ForwardTo\", \"RedirectTo\")\n| project Timestamp, AccountDisplayName, Destino = tostring(P.Value)\n```\n\n**Convertirla en detección** (`Create detection rule`)\n\n1. Devuelve `Timestamp`, `ReportId` y una entidad (`DeviceId`, `AccountObjectId`, `RecipientEmailAddress`…).\n2. Frecuencia: cada 24, 12, 3 o 1 hora, o **Continuous (NRT)**: una sola tabla, sin `join` ni `union`.\n3. Entidad afectada, acción automática (aislar, cuarentena, borrar correo…) y ámbito.\n\n> [!warning] Error típico: terminar en `summarize count() by DeviceId` y perder `Timestamp` y `ReportId`. Usa `arg_max(Timestamp, ReportId)` para conservarlos.",
+ "deep": [
+  "Límites por consulta: 30 días de datos de Defender (hasta 90 con algunas licencias), 100.000 filas, 64 MB y 10 minutos. Además hay una cuota de CPU por tenant que se renueva cada 15 minutos: si la agotas, bloqueas las consultas de tus compañeros.",
+  "El informe de recursos de consultas muestra cuáles gastan más y desde dónde: portal, detección o API. Suele aparecer una detección antigua sin filtros. Filtra pronto, proyecta solo lo necesario y pon la tabla pequeña a la izquierda del `join`.",
+  "`NetworkMessageId` une todas las tablas de correo. Un proceso no se identifica solo con `ProcessId`, porque Windows reutiliza los números: usa también `DeviceId` y la hora de creación del proceso.",
+  "Una detección nueva se ejecuta al guardarla y revisa los últimos 30 días. Si la consulta es amplia, el primer día tendrás hasta 150 alertas, el tope por ejecución. Pruébala antes en caza y sin acciones automáticas.",
+  "No filtres por `Timestamp` dentro de una detección: el servicio ya recorta según la frecuencia. Con datos de Defender, cada 24 horas mira 30 días, cada 12 mira 48 horas, cada 3 mira 12 y cada hora mira 4. Los duplicados los elimina él.",
+  "La gestión está en `Investigation & response` > `Detection` > `Custom detection rules`: última ejecución y su estado, próxima ejecución, alertas y acciones. Desde ahí la ejecutas, editas o apagas. Si el estado es de fallo, abre `Modify query`: suele ser una columna cambiada o un permiso perdido.",
+  "Para gestionar una detección necesitas permisos sobre todos los datos que consulta. Si usa `IdentityLogonEvents`, hacen falta los de Defender for Identity y los de Cloud Apps. Y no puedes editar una regla para todos los equipos si no tienes acceso a todos.",
+  "Desde los resultados puedes actuar: aislar el equipo, recoger el paquete de investigación, poner archivos en cuarentena, borrar correos o desactivar la cuenta. Queda en el historial del centro de actividades. El botón necesita las columnas de identidad: sin `DeviceId` no hay aislamiento."
+ ],
+ "res": ["mitre"],
+ "predict": "Una persona recibe un correo, pulsa el enlace y se ejecuta un script. ¿Cuántas tablas necesitas para contarlo entero y qué columna une cada una con la siguiente?",
+ "do": [
+  "Juega gratis en KC7 el módulo KQL 101 y después un caso completo (basta una cuenta de Google o Microsoft). Sus tablas no se llaman igual, pero son las mismas ideas: correo, procesos, red y accesos. Termina cuando hayas unido correo y proceso en una consulta tuya.",
+  "Escribe la equivalencia entre las tablas de KC7 y las de Advanced Hunting: qué guarda cada una, su columna de hora y la que sirve para unirla con otra.",
+  "En un clúster gratuito de Azure Data Explorer, crea con `datatable` tres tablas pequeñas llamadas EmailEvents, UrlClickEvents y DeviceProcessEvents con las columnas de la lección y un ataque inventado entre datos normales. Ejecuta la consulta hasta que salga solo la víctima.",
+  "Con cinco líneas de comandos inventadas, saca el dominio con `extract` y el nombre del archivo con `parse`. Compara cuál aguanta mejor cuando cambias el orden de los argumentos.",
+  "Crea una columna dinámica con `dynamic([{\"Name\":\"ForwardTo\",\"Value\":\"x@correo.example\"},{\"Name\":\"MarkAsRead\",\"Value\":\"True\"}])` y usa `mv-expand` hasta quedarte solo con las reglas que reenvían.",
+  "Toma una consulta que acabe en `summarize count()` y reescríbela con `arg_max` para que devuelva `Timestamp`, `ReportId` y `DeviceId`. Decide su frecuencia y explica si podría ser continua.",
+  "Documenta la detección: consulta, columnas, frecuencia, entidad afectada, acción automática (o por qué ninguna), falsos positivos y cómo comprobarás dentro de un mes que sigue funcionando."
+ ],
+ "check": [
+  "Para diez preguntas de caza, nombras la tabla correcta en al menos nueve.",
+  "Tu consulta une correo, clic y proceso y no devuelve a quien no fue víctima.",
+  "Extraes un valor de un campo dinámico con `mv-expand` sin copiar el ejemplo.",
+  "Tu detección devuelve hora, `ReportId` y una entidad, y sabes por qué hace falta cada una."
+ ],
+ "explain": "Explica por qué una consulta perfecta para cazar puede no servir como detección. Habla de columnas, frecuencia, volumen de alertas y acciones automáticas.",
+ "cards": [
+  ["¿Qué tabla muestra el proceso que inició una conexión?", "DeviceNetworkEvents, que incluye la IP remota y los datos del proceso que la inició."],
+  ["¿Qué columna une el correo con el clic en su enlace?", "NetworkMessageId, presente en las tablas de correo y también en la de clics UrlClickEvents."],
+  ["¿Dónde se registran los bloqueos de las reglas ASR?", "En DeviceEvents, junto con los avisos del antivirus y de otros controles del equipo."],
+  ["¿Qué hace mv-expand con una lista?", "Crea una fila por cada elemento, para poder filtrar y extraer sus valores uno a uno."],
+  ["¿Qué exige una detección en frecuencia continua?", "Una sola tabla compatible, sin join ni union, y solo operadores de los admitidos."],
+  ["¿Por qué una detección debe devolver ReportId?", "Porque junto con la hora identifica el evento original y enriquece la alerta que genera."],
+  ["¿Cuántas alertas puede crear una detección por ejecución?", "Hasta 150, así que conviene afinar la consulta antes de guardarla como una regla."],
+  ["¿Dónde se ve si una detección propia ha fallado?", "En la lista de detecciones personalizadas, en la columna con el estado de la última ejecución."],
+  ["¿Cuándo usar extract en lugar de parse?", "Cuando el dato sigue un patrón pero no ocupa siempre la misma posición en el texto."],
+  ["¿Qué tabla usar para reglas de reenvío creadas en un buzón?", "CloudAppEvents, buscando la acción New-InboxRule y desplegando después sus parámetros con mv-expand."]
+ ],
+ "tpl": "09-documentar-deteccion"
+}

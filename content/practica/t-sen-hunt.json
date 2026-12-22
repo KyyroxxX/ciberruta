@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás comprobar una hipótesis con datos, dejar constancia y elegir entre consulta, resumen, trabajo KQL y notebook.",
+ "mira": "",
+ "caso": {
+  "t": "Demasiados subdominios",
+  "intro": "Es 18 de mayo de 2026. Tu hipótesis: si alguien saca datos por DNS, un equipo pedirá muchísimos subdominios distintos y largos de un mismo dominio. Tienes el resultado de la consulta y las notas de lo que hay guardado.",
+  "files": [
+   {"name": "dns_24h.txt", "text": "EQUIPO      DOMINIO_BASE         CONSULTAS  SUBDOMINIOS_DISTINTOS  LONG_MEDIA  EQUIPOS_QUE_LO_USAN\nPC-VEN02    correo.example       1840       6                      9           212\nPC-CON04    cdn-video.example    2210       480                    14          187\nPC-DIS03    zk-sync.example      3105       3098                   52          1\nPC-ALM01    tiempo.example       96         2                      7           140\nSRV-WEB01   api-pagos.example    5400       3                      11          4\nPC-ADM07    antivirus.example    760        701                    38          215"},
+   {"name": "notas.txt", "text": "DnsEvents: 30 dias en nivel analitico, 1 ano en el data lake.\nVolumen: millones de filas al dia.\nInteligencia: zk-sync.example se vio activo desde enero de 2026.\n\nBORRADOR DE TRABAJO KQL (destino: ZkSync, nivel analitico)\nDnsEvents\n| where TimeGenerated between (ago(150d) .. ago(1d))\n| where Name endswith \".zk-sync.example\"\n| project TimeGenerated, Computer, Name"}
+  ],
+  "q": [
+   {"q": "¿Qué equipo confirma la hipótesis?", "a": ["PC-DIS03"], "h": "No mires solo el número de consultas.", "e": "Casi cada consulta es un subdominio nuevo, de 52 caracteres, y ningún otro equipo usa ese dominio."},
+   {"q": "PC-ADM07 también pide 701 subdominios distintos. ¿Por qué lo descartas de momento?", "o": ["Porque hace menos consultas que el servidor web", "Porque 38 caracteres es una longitud que no permite sacar datos", "Porque ese dominio lo usan 215 equipos de la empresa", "Porque los puestos de administración no suelen ser objetivo"], "a": ["Porque ese dominio lo usan 215 equipos de la empresa"], "h": "Compara la última columna con la de PC-DIS03.", "e": "La prevalencia encaja con un producto legítimo: muchos antivirus consultan reputación por DNS con nombres largos. Se anota y se verifica."},
+   {"q": "Quieres saber qué ha hecho ese dominio desde enero. ¿Qué usas?", "o": ["Un trabajo KQL puntual sobre el data lake", "Una regla de resumen que se ejecute cada hora", "Una consulta sobre el nivel analítico", "Una regla analítica programada cada cinco minutos"], "a": ["Un trabajo KQL puntual sobre el data lake"], "h": "¿Cuántos días guarda cada nivel?", "e": "Solo el lake tiene esos meses. La regla de resumen mira hacia delante y el nivel analítico solo guarda 30 días."},
+   {"q": "¿Qué columna del borrador perderá su valor original al guardarse?", "a": ["TimeGenerated"], "h": "Está en el error típico de la lección.", "e": "Se sobrescribe si tiene más de dos días. Hay que proyectarla también con otro nombre, por ejemplo HoraOriginal."},
+   {"q": "¿Cuál es el siguiente paso con el hallazgo de PC-DIS03?", "o": ["Cerrar la caza como validada y anotarlo en el informe mensual", "Bloquear el dominio y dar por terminada la investigación", "Esperar al trabajo KQL para tener la historia completa antes de avisar", "Marcarlo, abrir un incidente ya y crear una regla con el patrón"], "a": ["Marcarlo, abrir un incidente ya y crear una regla con el patrón"], "h": "Hay una víctima activa y un patrón que puede repetirse.", "e": "La respuesta no espera al histórico. El marcador conserva la prueba, el incidente mueve la contención y la regla vigila el resto."}
+  ]
+ },
+ "puente": "Ahora escribe tus hipótesis, compruébalas con datos de demostración y simula un resumen y un trabajo KQL en tu clúster gratuito."
+}

@@ -1,0 +1,48 @@
+{
+ "t": "Purview: auditoría, eDiscovery y alertas DLP",
+ "why": "Tras una intrusión, dirección pregunta: ¿qué se han llevado? La respuesta no está en el antivirus, sino en los registros de Microsoft 365. Con ellos pasas de «creemos que nada» a una lista de archivos y correos.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nCuenta comprometida -> Auditoría: qué hizo -> eDiscovery: qué contenía -> DLP: era sensible -> Informe\n```\n\n**Cuatro herramientas, cuatro preguntas**\n\n| Herramienta | Responde a | Dónde |\n|---|---|---|\n| **Audit** | ¿Quién hizo qué y cuándo? | Portal de Purview |\n| **eDiscovery** | ¿Qué decía ese correo o archivo? | Portal de Purview |\n| **DLP** y riesgo interno | ¿Salió información sensible? | Purview y cola de incidentes de Defender |\n| **Registros de Microsoft Graph** | ¿Qué hizo una aplicación por API? | Log Analytics o Sentinel |\n\n**1. Audit**: fechas (UTC), actividad, usuario y archivo o sitio.\n\n| Operación | Te dice |\n|---|---|\n| `MailItemsAccessed` | Correos leídos o sincronizados |\n| `New-InboxRule` | Regla de buzón creada |\n| `FileDownloaded` | Archivo descargado de SharePoint u OneDrive |\n| `AnonymousLinkCreated` | Enlace para cualquiera |\n| `SearchQueryInitiated…` | Qué buscó en el correo o en SharePoint |\n\nConservación: 180 días de serie; un año para Entra, Exchange, SharePoint y OneDrive con licencia E5; más con directivas de retención. El CSV exportado trae el detalle en la columna `AuditData`, en JSON.\n\n**2. eDiscovery**: siempre dentro de un **caso**.\n\n| Pieza | Decisión |\n|---|---|\n| Miembros | Quién puede ver el contenido |\n| Ámbito | Qué buzones, sitios y equipos |\n| Condiciones | Qué palabras, fechas, remitentes o tipos |\n| Resultado | Estadísticas, muestra y exportación |\n\n```\nfrom:avisos@docs-share.example AND received>=2026-05-20\nAND (subject:\"factura compartida\" OR hasattachment:true)\n```\n\nPrimero estadísticas y muestra; exportar, lo último. El rol es **eDiscovery Manager**, que solo ve sus casos.\n\n**3. Alertas DLP y de riesgo interno**\n\n| Mira | Para decidir |\n|---|---|\n| Tipo de dato y número de coincidencias | ¿Es sensible de verdad o un número parecido? |\n| Acción y destino | ¿Correo externo, USB, nube personal? |\n| Persona y secuencia | ¿Un envío o descargar, comprimir y subir? |\n| Resultado | ¿Se bloqueó, avisó o solo se registró? |\n\n**4. Llamadas de Graph**: se activan en los ajustes de diagnóstico de Entra ID y llegan a su tabla.\n\n```kql\nMicrosoftGraphActivityLogs\n| where RequestUri has \"/messages\" and ResponseStatusCode == 200\n| summarize Llamadas = count(), Bytes = sum(ResponseSizeBytes),\n    Personas = dcount(extract(@\"users/([^/]+)\", 1, RequestUri))\n    by AppId, ServicePrincipalId, IPAddress\n```\n\n> [!warning] Error típico: escribir «no hay evidencias de robo» porque no aparecen descargas. Leer un correo o sincronizar un buzón también es llevárselo: busca `MailItemsAccessed`.",
+ "deep": [
+  "`MailItemsAccessed` distingue `bind` (abrió mensajes concretos, con su identificador) de `sync` (un cliente de escritorio descargó carpetas). Si hay `sync` desde la IP del atacante, da por perdida la carpeta entera.",
+  "Un evento puede tardar una hora o más en aparecer en Audit. Si buscas en caliente y no sale nada, apunta la hora de la búsqueda y repítela. Las búsquedas amplias en empresas grandes pueden durar muchas horas.",
+  "La conservación depende de la licencia de la persona que hizo la acción, no de la tuya. Cambiar la directiva hoy no recupera lo que ya caducó. Si hay incidente, exporta cuanto antes.",
+  "En eDiscovery, dejar la condición vacía devuelve todo el contenido del ámbito. `AND`, `OR` y `NOT` van en mayúsculas y solo funcionan en el campo KeyQL, no en el de palabras clave. Un espacio entre dos condiciones equivale a `OR`. Por eso hay búsquedas que devuelven demasiado.",
+  "Leer correos ajenos es una intrusión en la intimidad aunque seas del SOC. Necesitas motivo, autorización por escrito y el ámbito mínimo. Cada búsqueda y exportación queda auditada. Con datos personales de por medio, avisa a protección de datos.",
+  "Un `Hold` conserva el contenido aunque la persona lo borre. Ponlo antes de que se entere si sospechas de alguien interno. La exportación caduca a los 14 días: descárgala y calcula su hash para la cadena de custodia.",
+  "Las alertas DLP aparecen en Defender junto al resto, pero desde octubre de 2026 una regla de ajuste integrada las convierte en comportamientos (`BehaviorInfo`) y no llegan a la cola: para verlas como alertas hay que desactivarla. En la caza, los eventos están en `CloudAppEvents`. El riesgo interno exige activar además que se compartan sus datos.",
+  "Una app maliciosa con permiso `Mail.Read` lee miles de buzones sin ningún inicio de sesión de usuario. En los registros de Graph verás un `AppId`, muchos usuarios distintos y mucho volumen. Cruza `SignInActivityId` con los inicios de sesión para saber de dónde vino."
+ ],
+ "res": ["aepd"],
+ "predict": "Un atacante estuvo tres horas en un buzón sin descargar adjuntos ni reenviar nada. ¿Puedes asegurar que no se llevó información? ¿Qué registro mirarías?",
+ "do": [
+  "Escribe diez preguntas de una investigación («¿leyó el correo del contrato?») y asigna a cada una la herramienta y la operación o condición exacta. Comprueba los nombres en la lista de actividades de Audit de Microsoft Learn.",
+  "Inventa un CSV de auditoría de 30 filas con una columna `AuditData` en JSON. Ábrelo en un clúster gratuito de Azure Data Explorer y extrae operación, IP y archivo con `parse_json`. Terminas con la lista de lo que tocó la cuenta comprometida.",
+  "Escribe cinco búsquedas de eDiscovery, de amplia a estrecha, para el mismo caso. En cada una explica qué deja fuera y por qué es proporcionada.",
+  "Usa Graph Explorer, la web gratuita de Microsoft, con sus datos de ejemplo y sin iniciar sesión. Haz tres llamadas de lectura y anota cómo quedarían en `RequestUri` y `RequestMethod`.",
+  "Con `datatable`, simula `MicrosoftGraphActivityLogs` con dos apps: una normal y una que lee cuarenta buzones. Escribe la consulta que señala solo a la segunda.",
+  "Clasifica seis alertas DLP inventadas: verdadero positivo, falso positivo o esperado. Incluye un número de pedido que parece una tarjeta y una nómina enviada a una cuenta personal.",
+  "Redacta el informe de alcance: qué datos vio el atacante, cómo lo sabes, qué no puedes descartar y si hay que avisar a protección de datos."
+ ],
+ "check": [
+  "Dada una pregunta, eliges Audit, eDiscovery, DLP o Graph sin dudar.",
+  "Explicas la diferencia entre `bind` y `sync` y qué supone cada una.",
+  "Tu búsqueda de eDiscovery tiene ámbito, condiciones y justificación.",
+  "Tu informe separa lo probado, lo probable y lo que no se puede saber."
+ ],
+ "explain": "Explica a dirección por qué no puedes decir «no se han llevado nada» y qué puedes afirmar con los registros en la mano.",
+ "cards": [
+  ["¿Qué registra MailItemsAccessed?", "Los accesos a correos de un buzón, tanto mensajes concretos como carpetas sincronizadas por un cliente."],
+  ["¿Cuánto se conserva la auditoría estándar?", "180 días; con licencia E5, un año para Entra, Exchange, SharePoint y OneDrive por defecto."],
+  ["¿Qué diferencia hay entre Audit y eDiscovery?", "Audit muestra acciones de personas y aplicaciones; eDiscovery busca en el contenido de correos y archivos."],
+  ["¿Qué ve un eDiscovery Manager?", "Solo los casos de los que es miembro; el eDiscovery Administrator puede acceder a todos."],
+  ["¿Qué pasa si dejas vacías las condiciones en eDiscovery?", "La búsqueda devuelve todo el contenido de los buzones y sitios que has incluido en su ámbito."],
+  ["¿Dónde se activan los registros de Microsoft Graph?", "En los ajustes de diagnóstico de Entra ID, con destino a un workspace de Log Analytics."],
+  ["¿Qué columna identifica a la aplicación que llama a Graph?", "AppId, que se combina con ServicePrincipalId, IPAddress y RequestUri para entender qué hizo exactamente."],
+  ["¿Qué delata a una app que abusa de Graph?", "Leer correos de muchas personas distintas, con mucho volumen, desde una IP que no es habitual."],
+  ["¿Dónde se cazan los eventos de DLP en Defender?", "En la tabla CloudAppEvents, que recoge la auditoría de Exchange, SharePoint, OneDrive y dispositivos."],
+  ["¿Para qué sirve un hold en eDiscovery?", "Para conservar el contenido de un buzón o sitio aunque la persona intente borrarlo después."]
+ ],
+ "tpl": "02-informe-de-incidente"
+}

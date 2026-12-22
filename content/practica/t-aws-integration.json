@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás leer el estado de unas colas, encontrar la pieza parada y elegir el servicio que pide cada equipo.",
+ "mira": "",
+ "caso": {
+  "t": "Pedidos que no se facturan",
+  "intro": "En una tienda ficticia de plantas las ventas entran, pero desde esta mañana hay clientes sin factura. Un tema de SNS envía cada pedido a tres colas. Te dan sus números y varias peticiones pendientes.",
+  "files": [
+   {"name": "colas-11-00.txt", "text": "tema SNS: pedido-confirmado   publicados desde las 08:00: 640\n\ncola                visibles  mas_antiguo  borrados  fallidos(DLQ)\npedidos-almacen            3      20 s         637        0\npedidos-correo             5      25 s         635        0\npedidos-facturas         598     170 min         0       42\n\nconfiguracion comun: cola estandar, 3 intentos y a la DLQ"},
+   {"name": "contexto.txt", "text": "08:10  Desarrollo publicó la versión 2.4 del servicio de facturas.\n09:30  Ventas: «Los clientes compran con normalidad.»\n10:15  Traza de X-Ray de un pedido:\n         recibir mensaje ............ 12 ms\n         leer cliente ............... 18 ms\n         calcular impuesto .......... ERROR campo 'pais' vacio\nPETICIONES\nS1  «Cuando GuardDuty dé un hallazgo grave, que se lance solo\n     una función que avise a la persona de guardia.»\nS2  «La gestoría externa solo debe usar NUESTRO programa contable,\n     desde el navegador, sin escritorio ni instalación.»\nS3  «Una devolución pasa por 5 pasos, con espera de hasta 3 días\n     para que una encargada la apruebe.»"}
+  ],
+  "q": [
+   {"q": "¿Qué cola no está procesando mensajes?", "a": ["pedidos-facturas", "facturas"], "h": "Compara los mensajes borrados: un trabajador borra lo que termina.", "e": "Tiene 0 borrados, 598 esperando y 42 fallidos: suman los 640 publicados. Nadie ha terminado ninguno."},
+   {"q": "¿Cuántos pedidos se han perdido hasta las 11:00?", "a": ["0", "ninguno", "cero"], "h": "Suma visibles, borrados y fallidos de cada cola y compáralo con lo publicado.", "e": "Las tres colas suman 640. Los de facturas esperan en la cola o en la DLQ: hay que procesarlos, pero están."},
+   {"q": "¿Qué haces primero?", "o": ["Vaciar la cola de facturas para que vuelva a funcionar", "Parar las ventas hasta que haya facturas de todo", "Volver a la versión anterior de facturas y ver si avanza", "Cambiar la cola estándar por una FIFO"], "a": ["Volver a la versión anterior de facturas y ver si avanza"], "h": "¿Qué cambió poco antes de que empezara? ¿Qué dice la traza?", "e": "El fallo coincide con la 2.4, que se rompe si falta el país. Al volver atrás la cola se procesa sola y luego se reenvía la DLQ. Vaciarla borraría 598 facturas."},
+   {"q": "¿Qué servicio enlaza el hallazgo y la función en S1?", "a": ["Amazon EventBridge", "EventBridge"], "h": "Reacciona a eventos de AWS según reglas.", "e": "GuardDuty publica sus hallazgos como eventos y una regla de EventBridge lanza la función."},
+   {"q": "¿Qué eliges para S2 y S3?", "o": ["S2 con WorkSpaces y S3 con SQS", "S2 con AppStream y S3 con Step Functions", "S2 con Amazon Connect y S3 con SNS", "S2 con Amplify y S3 con CodePipeline"], "a": ["S2 con AppStream y S3 con Step Functions"], "h": "Una pide una sola aplicación. La otra, pasos con esperas y una aprobación.", "e": "AppStream (hoy WorkSpaces Applications) muestra una aplicación en el navegador. Step Functions coordina pasos, esperas y decisiones."}
+  ]
+ },
+ "puente": "Ahora crea tu cola, mira cómo reaparece un mensaje sin borrar y escribe tu procedimiento para una cola que crece."
+}

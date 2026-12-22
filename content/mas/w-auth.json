@@ -1,0 +1,69 @@
+{
+   "cards" : [
+      [
+         "¿En qué paso debe validarse el token de recuperación?",
+         "En el que cambia la contraseña, además de al mostrar el formulario, y ligado al usuario en el servidor."
+      ],
+      [
+         "¿Qué debe permitir la sesión entre la contraseña y el segundo factor?",
+         "Solo enviar el código; el resto de la aplicación queda cerrado hasta completar ambos pasos."
+      ],
+      [
+         "¿Por qué guardar solo el hash del validador de «recuérdame»?",
+         "Para que quien robe la tabla no pueda construir cookies válidas y entrar como los usuarios."
+      ],
+      [
+         "¿En qué consiste un ataque de repetición?",
+         "En reenviar una petición, token o autenticación válidos ya capturados, sin conocer la contraseña ni descifrar nada."
+      ],
+      [
+         "¿Qué aporta vincular el token al cliente?",
+         "Que quien lo robe no pueda usarlo, porque le falta la clave privada que demuestra su posesión."
+      ]
+   ],
+   "exam" : [
+      {
+         "a" : 1,
+         "cert" : "portswigger-bscp",
+         "d" : "server-side",
+         "lvl" : 2,
+         "o" : [
+            "El código del segundo factor tiene muy pocos dígitos y se puede adivinar",
+            "El servidor concede sesión completa antes de verificar el código",
+            "La cookie de sesión carece del atributo SameSite",
+            "La aplicación no limita los intentos de contraseña"
+         ],
+         "q" : "Tras introducir bien la contraseña, y antes de escribir el código, un usuario puede abrir `/mi-cuenta` directamente. ¿Cuál es la causa?",
+         "why" : "El segundo factor solo existe en la pantalla, no como condición en el servidor. La longitud del código, SameSite o los intentos son otros controles y no explican ese acceso directo."
+      },
+      {
+         "a" : 2,
+         "cert" : "portswigger-bscp",
+         "d" : "server-side",
+         "lvl" : 2,
+         "o" : [
+            "Codificarla dos veces para que no se reconozca su contenido",
+            "Añadirle el atributo Secure y reducir su duración a un día",
+            "Cambiarla por un valor aleatorio, guardado como hash y revocable",
+            "Sustituir el resumen por otro calculado con un algoritmo más moderno"
+         ],
+         "q" : "Una cookie «recuérdame» decodificada contiene el nombre del usuario y un resumen de su contraseña. ¿Qué rediseño la corrige?",
+         "why" : "El problema es que el valor se deduce de datos del usuario. Aleatorio y revocable deja de ser predecible; codificar no protege, y un algoritmo mejor o menos duración mantienen el mismo diseño."
+      },
+      {
+         "a" : 0,
+         "cert" : "comptia-security-plus",
+         "d" : "threats-vulnerabilities-and-attacks",
+         "lvl" : 2,
+         "o" : [
+            "Rechazar los identificadores ya usados",
+            "Exigir contraseñas de más longitud",
+            "Cifrar la base de datos de pagos",
+            "Mostrar mensajes de error genéricos"
+         ],
+         "q" : "En el log de una API, dos peticiones de pago idénticas llevan el mismo identificador único y la segunda llega minutos después desde otra IP. Ambas se aceptaron. ¿Qué control faltó?",
+         "why" : "Es una repetición: el servidor debe recordar el identificador y negar el segundo uso. El atacante no necesitó la contraseña, no leyó la base de datos y no dependió de ningún mensaje de error."
+      }
+   ],
+   "mas" : "**El login puede estar bien y el atajo, mal.** Muchas aplicaciones protegen la entrada principal y descuidan las puertas laterales:\n\n| Puerta lateral | Validación defectuosa | Corrección |\n|---|---|---|\n| Recuperar contraseña | El token se comprueba al abrir el formulario, pero no al enviarlo | Validarlo en el paso que cambia la contraseña |\n| Recuperar contraseña | El usuario afectado llega en un campo de la petición | Deducir el usuario del token, en el servidor |\n| Segundo factor | Tras la contraseña ya hay sesión completa | Sesión parcial que solo permite enviar el código |\n| Segundo factor | Código sin límite de intentos | Pocos intentos, caducidad corta y vuelta al inicio |\n| «Recuérdame» | Cookie construida con el usuario y su hash | Valor aleatorio, sin significado |\n\n**Un «recuérdame» bien hecho**\n\n```text\nCookie:      selector (aleatorio) : validador (aleatorio)\nServidor:    selector | hash(validador) | usuario | caduca | equipo\nAl volver:   busca el selector, compara el hash y entrega un par nuevo\nSe anula:    al cerrar sesión, al cambiar la contraseña y al caducar\nSi reaparece un validador ya usado -> posible robo: anular todas\n```\n\n- Como el servidor guarda solo el hash, robar la tabla no permite entrar.\n- La cookie predecible tiene un riesgo doble: se puede fabricar y, si lleva el hash de la contraseña, también intentar romperlo sin conexión.\n- Para cambiar el correo, la contraseña o el MFA, pide de nuevo la credencial.\n\n**Cómo se ve en los registros:** cambios de contraseña sin solicitud previa, el mismo token usado dos veces, muchos códigos fallidos para una cuenta que ya pasó la contraseña o una cookie recordada desde un país nuevo. Registra el evento, nunca el valor del token.\n\n**Repetición (*replay*).** Quien captura una petición o un token válidos los reenvía tal cual. No necesita la contraseña ni descifrar nada.\n\n```text\n10:02:11 POST /pagos id=7f3a ip=10.2.4.8      200\n10:09:40 POST /pagos id=7f3a ip=203.0.113.50  200  <- mismo id, otra IP\n```\n\n| Defensa | Qué consigue |\n|---|---|\n| Nonce o id único | Se rechaza el segundo uso |\n| Marca de tiempo firmada | La petición vieja no vale |\n| Caducidad corta | Menos tiempo para reutilizar |\n| Token vinculado al cliente (DPoP, mTLS) | Robado, no sirve sin la clave privada |\n\nTLS protege el trayecto, no un token robado en el equipo."
+}

@@ -18,14 +18,14 @@
  "do": [
   "Dibuja en papel una VPC `10.0.0.0/16` con una subred pública `10.0.1.0/24` y una privada `10.0.2.0/24`, sus tablas de rutas y qué va en cada una, hasta poder justificar por qué la base de datos no debe estar en la pública.",
   "Créala en tu cuenta de pruebas con `aws ec2 create-vpc`, `create-subnet`, `create-internet-gateway`, `attach-internet-gateway`, `create-route-table`, `create-route` y `associate-route-table`. La VPC, las subredes, las rutas, los security groups y las NACL no tienen coste. No crees un NAT gateway: se cobra por hora aunque no lo uses.",
-  "Crea dos security groups, `sg-web` y `sg-db`: el primero permite 443 desde `0.0.0.0/0`; el segundo permite 5432 solo con `--source-group` apuntando a `sg-web`. Verifica con `describe-security-groups` que `sg-db` no contiene ningún CIDR.",
+  "Crea en esa VPC dos security groups, `web-lab` y `db-lab` (el nombre no puede empezar por `sg-`, AWS lo rechaza): el primero permite 443 desde `0.0.0.0/0`; el segundo permite 5432 solo con `--source-group` apuntando al identificador de `web-lab`. Verifica con `describe-security-groups` que `db-lab` no contiene ningún CIDR.",
   "Crea una NACL para la subred pública con reglas numeradas: entrada 443, salida a puertos efímeros 1024-65535 y nada más. Escribe debajo de cada regla qué tráfico rompería si la quitaras.",
   "Ejecuta la consulta de la lección para localizar grupos abiertos a `0.0.0.0/0` y añade una segunda consulta con `--filters Name=ip-permission.from-port,Values=22 Name=ip-permission.to-port,Values=22 Name=ip-permission.cidr,Values=0.0.0.0/0`, hasta tener un comando que señale candidatos a SSH expuesto en la región. Revisa cada resultado: los filtros pueden coincidir en reglas distintas y no ven rangos más amplios que incluyan el 22.",
-  "Opcional, puede generar un pequeño coste: lanza una instancia elegible para la capa gratuita, activa flow logs hacia CloudWatch Logs, intenta conectar a un puerto cerrado desde tu IP y localiza el registro `REJECT`. Las direcciones IPv4 públicas y los registros se facturan fuera de la capa gratuita: termina la instancia en cuanto acabes.",
-  "Borra todos los recursos (la VPC al final) y escribe un write-up con el diagrama, las tablas de reglas de los dos security groups y de la NACL, y una frase por regla explicando por qué es la mínima necesaria."
+  "Opcional, puede generar un pequeño coste: lanza una instancia elegible para la capa gratuita, activa flow logs hacia CloudWatch Logs (necesitan un rol de IAM que confíe en `vpc-flow-logs.amazonaws.com` y pueda escribir registros), intenta conectar a un puerto cerrado desde tu IP y localiza el registro `REJECT`. Las direcciones IPv4 públicas y los registros se facturan fuera de la capa gratuita: termina la instancia en cuanto acabes.",
+  "Borra todos los recursos (la VPC al final; también el grupo de registros y el rol si hiciste la tarea opcional) y escribe un write-up con el diagrama, las tablas de reglas de los dos security groups y de la NACL, y una frase por regla explicando por qué es la mínima necesaria."
  ],
  "check": [
-  "`sg-db` solo admite tráfico cuyo origen es `sg-web`; no hay ningún CIDR en sus reglas de entrada.",
+  "`db-lab` solo admite tráfico cuyo origen es el grupo `web-lab`; no hay ningún CIDR en sus reglas de entrada.",
   "La tabla de rutas de la subred privada no tiene ninguna ruta hacia el Internet Gateway.",
   "Sabes leer los 14 campos del registro de flow logs de la lección y decir quién inició la conexión.",
   "Tras la limpieza, `aws ec2 describe-vpcs` solo muestra la VPC por defecto y no queda ningún recurso facturable."

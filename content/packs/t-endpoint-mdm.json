@@ -1,0 +1,48 @@
+{
+ "t": "Proteger equipos y móviles: endurecimiento, listas de aplicaciones, MDM y DLP",
+ "why": "Casi todo incidente pasa por un portátil o un móvil. Un equipo bien configurado convierte muchas alertas en un simple bloqueo, y saber qué controles tiene te dice qué puede haber pasado en él.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nAlta e inventario -> Línea base segura -> Control de aplicaciones -> EDR y DLP -> Parches y revisión -> Baja y borrado\n```\n\n**Endurecer** es quitar lo que sobra y cerrar lo que queda, con una guía de referencia: CIS Benchmarks o las líneas base de Microsoft.\n\n| Qué | Windows | Linux |\n|---|---|---|\n| Servicios de más | Desactivar SMBv1 | `systemctl disable --now` |\n| Administrador local | Windows LAPS: clave única y rotada | `sudo` por grupo, sin root por SSH |\n| Disco | BitLocker | LUKS |\n| Cortafuegos | Perfil activo, entrada bloqueada | nftables, firewalld o ufw |\n| Control obligatorio | Control de aplicaciones | SELinux o AppArmor |\n| Medir | CIS-CAT Lite | OpenSCAP, Lynis |\n\n**SELinux** añade etiquetas que ni root se salta sin permiso: `getenforce` devuelve `Enforcing` (bloquea), `Permissive` (solo registra) o `Disabled`.\n\n**Control de aplicaciones**: la lista de **bloqueados** deja pasar todo lo desconocido; la de **permitidos** solo deja ejecutar lo aprobado. En Windows: App Control for Business y AppLocker. Regla por firma, por hash o por ruta (la más débil).\n\n**Móviles**\n\n| Modelo | De quién es | Uso personal |\n|---|---|---|\n| BYOD | Del empleado | Sí |\n| CYOD | Empresa, elegido de una lista | Según política |\n| COPE | Empresa | Permitido |\n| COBO | Empresa | No |\n\n- **MDM** gestiona el dispositivo: PIN, cifrado, versión mínima, borrado.\n- **MAM** gestiona solo las apps de trabajo: encaja en BYOD.\n- Riesgos propios: *jailbreak* o *root*, apps de fuera de la tienda, SMS con enlaces, sistema sin soporte.\n\n**DLP** (fuga de datos)\n\n| Dato | Dónde actúa | Ejemplo |\n|---|---|---|\n| En uso | Agente en el equipo | Copiar a USB, imprimir, pegar |\n| En tránsito | Proxy o pasarela de correo | Adjunto con 300 DNI |\n| En reposo | Escáner de repositorios | Nóminas en carpeta pública |\n\nPiloto en auditoría, registro `AppLocker/EXE and DLL`:\n\n```\n8002 Info  C:\\Program Files\\Ofi\\ofi.exe             permitido\n8003 Aviso C:\\Users\\lvega\\AppData\\Local\\Temp\\s.exe  se habría bloqueado\n8003 Aviso D:\\Conta\\cierre.exe                      se habría bloqueado\n```\n\n`cierre.exe` es la aplicación de contabilidad: necesita regla antes de pasar a bloqueo. En ese modo el evento es 8004.\n\n> [!warning] Error típico: activar la lista de permitidos en modo bloqueo el primer día. Primero auditoría, después excepciones y luego por grupos.",
+ "deep": [
+  "Una regla por ruta solo vale si el usuario no puede escribir en ella. Permitir `C:\\Windows\\*` a ciegas incluye subcarpetas donde un usuario normal puede escribir. Prefiere la firma del fabricante y reserva el hash para binarios sin firmar, sabiendo que cambia en cada actualización.",
+  "La lista de permitidos no detiene lo que ya está permitido: intérpretes, macros y binarios del sistema (LOLBins, T1218) siguen ahí. App Control registra el bloqueo en CodeIntegrity con el evento 3077, y el 3076 si está en auditoría; en ese modo PowerShell pasa a lenguaje restringido para scripts no aprobados.",
+  "EDR mira el equipo. XDR correlaciona equipo, correo, identidad y nube en un mismo incidente. Un antivirus compara sobre todo con lo conocido. Un MDM no detecta intrusos: impone configuración y te dice si se cumple. Se combinan: el acceso condicional niega la entrada al equipo que el MDM marca como no conforme.",
+  "IDS/IPS de host o de red: el de host ve procesos, archivos y el tráfico ya descifrado, pero cae si se compromete el equipo. El de red cubre muchos equipos sin instalar nada, aunque ve poco dentro de TLS. Para equipos donde no puedes poner agente, como impresoras o maquinaria, solo queda la red.",
+  "DLP por agente cubre USB, impresora y uso sin red, pero no el equipo sin agente. Por proxy cubre todo lo que pase por él, si se descifra TLS, y no ve el USB. Ninguno para una foto a la pantalla. Empieza en modo aviso: demasiados falsos positivos enseñan a la gente a saltárselo.",
+  "Borrado completo devuelve el móvil a fábrica; borrado selectivo elimina solo cuentas y apps de la empresa. En un BYOD, el completo destruye fotos personales y abre un conflicto legal: debe estar en la política firmada antes del robo. La orden solo se ejecuta cuando el dispositivo se conecta, así que cifrado y bloqueo de pantalla mandan.",
+  "Cierra el ciclo: al dar de baja un equipo se retira del MDM y del directorio, se recupera la licencia y se borra según el soporte. En un SSD sobrescribir no garantiza llegar a todas las celdas: se usa el borrado seguro del fabricante o la destrucción de la clave de cifrado, y se guarda el certificado.",
+  "SELinux en `Permissive` tras una avería es un clásico de auditoría: alguien lo bajó «un momento». El diagnóstico correcto es buscar la denegación con `ausearch -m AVC -ts recent`, corregir la etiqueta con `restorecon` o activar el booleano adecuado. Desactivarlo quita la barrera que contiene a un servicio web comprometido."
+ ],
+ "res": ["cis-controls", "lolbas", "win-eval"],
+ "predict": "Activas una lista de permitidos por firma en 200 equipos. Escribe tres cosas legítimas que crees que dejarán de funcionar y una forma en que un atacante podría seguir ejecutando código sin saltarse la lista.",
+ "do": [
+  "En una máquina virtual Linux, pasa `sudo lynis audit system` y guarda el índice de endurecimiento y las cinco sugerencias que consideres más importantes, con tu motivo.",
+  "Aplica tres de ellas (por ejemplo, sin root por SSH, cortafuegos con entrada cerrada y un servicio sobrante desactivado). Comprueba que sigues pudiendo entrar y repite el análisis hasta ver subir el índice.",
+  "En una VM con SELinux (Fedora o similar) ejecuta `getenforce`, sirve una página web desde una carpeta no habitual y observa el error. Localiza la denegación con `ausearch -m AVC -ts recent` y arréglala con la etiqueta correcta, sin pasar a `Permissive`.",
+  "En una VM de Windows de evaluación, con instantánea previa, crea reglas predeterminadas de AppLocker en modo solo auditoría e inicia el servicio Identidad de aplicación. Copia un ejecutable inofensivo a tu carpeta temporal, ábrelo y encuentra su evento 8003.",
+  "Pasa tu móvil por una lista de diez comprobaciones que redactes tú (cifrado, bloqueo, versión con soporte, origen de las apps, copia, permisos). Marca cada una como cumple o no cumple y corrige al menos una.",
+  "Escribe tres reglas DLP para una clínica inventada, una por estado del dato: qué detecta, dónde se coloca, si avisa o bloquea, y qué falso positivo esperas. Pruébalas en papel con seis situaciones.",
+  "Redacta en una página la política de BYOD de esa clínica: qué exige al móvil, qué puede ver la empresa y qué no, qué se borra en caso de robo y qué pasa el día de la baja."
+ ],
+ "check": [
+  "Tienes el índice de Lynis antes y después, y sabes qué cambio lo ha movido.",
+  "Encontraste un evento 8003 provocado por ti y sabes qué evento saldría en modo bloqueo.",
+  "Tu servicio web funciona con SELinux en `Enforcing`.",
+  "Tu política distingue borrado completo y selectivo, y dice cuándo se usa cada uno."
+ ],
+ "explain": "Explica qué aporta cada capa (línea base, lista de permitidos, EDR, MDM, DLP) en un portátil robado y en un portátil infectado, y cuál de ellas no sirve de nada en cada caso.",
+ "cards": [
+  ["¿Qué ventaja tiene una lista de permitidos sobre una de bloqueados?", "Impide ejecutar lo desconocido, mientras que la de bloqueados solo detiene lo que alguien ya ha catalogado."],
+  ["¿Qué significa el evento 8003 de AppLocker?", "El programa se ejecutó porque la política está en auditoría, pero con las reglas aplicadas se habría bloqueado."],
+  ["¿Qué hace SELinux en modo Permissive?", "Registra lo que habría denegado pero no bloquea nada; sirve para diagnosticar, no para proteger."],
+  ["¿Cuándo conviene MAM en lugar de MDM?", "En móviles personales, porque controla y borra solo las aplicaciones de trabajo sin gestionar todo el dispositivo."],
+  ["¿En qué se diferencian COPE y BYOD?", "En COPE el móvil es de la empresa y se tolera uso personal; en BYOD pertenece al empleado."],
+  ["¿Qué ve un DLP por agente que no ve uno por proxy?", "Los datos en uso: copias a USB, impresión y portapapeles, incluso cuando el equipo no tiene red."],
+  ["¿Qué problema resuelve Windows LAPS?", "Que todos los equipos compartan contraseña de administrador local: crea una distinta en cada uno y la rota."],
+  ["¿Qué añade XDR a un EDR?", "Une señales de equipo, correo, identidad y nube en un mismo incidente, en vez de mirar solo el equipo."],
+  ["¿Por qué un IDS de host ve más que uno de red?", "Porque observa procesos, archivos y tráfico ya descifrado, aunque queda expuesto si el equipo cae."],
+  ["¿Qué es un CIS Benchmark?", "Una guía de configuración segura para un producto concreto, con comprobaciones que se pueden medir de forma automática."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

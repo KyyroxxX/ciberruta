@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás decidir entre Multi-AZ, réplica, proxy o Aurora leyendo las métricas y los requisitos de una base de datos.",
+ "mira": "",
+ "caso": {
+  "t": "Lunes por la mañana en la clínica",
+  "intro": "La red de clínicas Olmo Azul reserva citas con una base PostgreSQL en RDS. Los lunes falla. La dirección propone «activar Multi-AZ, que es lo profesional». Te piden una decisión con datos.",
+  "files": [
+   {"name": "estado-lunes.txt", "text": "Instancia: citas-prod  (db.m6g.large, PostgreSQL, una sola zona)\nCifrado en reposo: no       Retención de copias: 1 día\n\nhora   CPU   conexiones   lecturas/s   escrituras/s   nota\n08:00  31 %       95           400            40\n08:30  46 %      410           900            70      abre la web de citas\n09:00  58 %      860          1200            85      FATAL: sorry, too many clients already\n10:00  97 %      300          9800            60      empieza el informe semanal\n10:40  96 %      310          9700            55      citas tarda 9 s en responder\n12:00  35 %      120           500            45      termina el informe\n\nOrigen de las conexiones de las 09:00: función Lambda «reservar»\n(cada ejecución abre su propia conexión y la cierra al terminar)"},
+   {"name": "requisitos.txt", "text": "R1  Si cae una zona, volver en menos de 5 minutos sin intervención.\nR2  El informe puede usar datos con un minuto de retraso.\nR3  Poder deshacer un error humano de hasta 14 días atrás.\nR4  Datos cifrados en reposo. Corte máximo: 5 minutos.\nR5  No se reescribe la aplicación. El gasto debe subir lo mínimo."}
+  ],
+  "q": [
+   {"q": "¿A qué hora se agotan las conexiones? Escribe HH:MM.", "a": ["09:00", "9:00", "09.00", "9:00 h", "09:00 h"], "h": "Busca el error literal.", "e": "A las 09:00, con 860 conexiones y solo un 58 % de CPU: falta capacidad de conexión, no de cálculo."},
+   {"q": "¿Qué servicio pones entre la función Lambda y la base de datos para resolverlo?", "a": ["RDS Proxy", "Amazon RDS Proxy", "proxy de RDS", "un RDS Proxy"], "h": "Agrupa y reutiliza conexiones.", "e": "RDS Proxy mantiene pocas conexiones abiertas y las reparte entre muchas ejecuciones cortas, sin reescribir la aplicación."},
+   {"q": "¿Qué cambio resuelve la lentitud de las 10:00 con menos gasto?", "o": ["Activar Multi-AZ de instancia y lanzar el informe en la copia", "Subir la instancia a un tamaño cuatro veces mayor", "Crear una réplica de lectura y dirigir a ella el informe", "Migrar a Aurora Global Database con dos regiones"], "a": ["Crear una réplica de lectura y dirigir a ella el informe"], "h": "R2 admite un minuto de retraso.", "e": "La réplica absorbe unas 9.000 lecturas por segundo con datos casi al día. La copia en espera de Multi-AZ no se puede consultar."},
+   {"q": "Tras añadir la réplica, ¿sigue haciendo falta Multi-AZ?", "o": ["No, porque la réplica ya conmuta sola si cae la zona", "Sí, porque R1 exige relevo automático y la réplica se promociona a mano", "No, porque la copia de un día permite restaurar en cinco minutos", "Sí, porque sin Multi-AZ no se puede crear ninguna réplica de lectura"], "a": ["Sí, porque R1 exige relevo automático y la réplica se promociona a mano"], "h": "Compara quién inicia el cambio en cada caso.", "e": "Multi-AZ conmuta en uno o dos minutos sin intervención. Cada pieza cubre un requisito distinto: disponibilidad y lectura."},
+   {"q": "¿Cómo cumples R3 y R4?", "o": ["Marcar la casilla de cifrado en la instancia y dejar un día de copias", "Exportar cada noche a un bucket cifrado y borrar las copias", "Restaurar una instantánea cifrada en horario de citas", "Despliegue azul/verde cifrado y retención de copias de 14 días o más"], "a": ["Despliegue azul/verde cifrado y retención de copias de 14 días o más"], "h": "El cifrado no se activa modificando la instancia.", "e": "El entorno verde nace cifrado y sincronizado, y el cambio suele durar menos de un minuto. Restaurar una instantánea a mediodía deja un corte largo y pierde lo escrito mientras tanto."}
+  ]
+ },
+ "puente": "Ahora agota tú las conexiones en Docker, arréglalo con un agrupador y diseña la base de citas requisito a requisito."
+}

@@ -1,0 +1,47 @@
+{
+   "cards" : [
+      [
+         "¿Por qué SYSVOL es mal sitio para una contraseña?",
+         "Porque cualquier usuario autenticado del dominio puede leerlo, y los guiones que contiene también."
+      ],
+      [
+         "¿Cómo se interpreta la puntuación de PingCastle?",
+         "Va de cero a cien y más es peor; la global coincide con la peor de sus cuatro áreas."
+      ],
+      [
+         "¿Qué delata una enumeración de recursos compartidos?",
+         "Una misma cuenta que accede a recursos de muchos servidores en pocos minutos, visible en los eventos 5140 y 5145."
+      ]
+   ],
+   "exam" : [
+      {
+         "a" : 3,
+         "cert" : "offsec-oscp",
+         "d" : "active-directory",
+         "lvl" : 2,
+         "o" : [
+            "Ocultar el guion y cambiarle el nombre por uno menos evidente",
+            "Quitar a todos los usuarios el permiso de lectura sobre la carpeta SYSVOL",
+            "Codificar la contraseña en base64 dentro del mismo guion",
+            "Rotar la credencial, sacarla del guion y usar una cuenta gestionada"
+         ],
+         "q" : "En el laboratorio encuentras en SYSVOL un guion de inicio con la contraseña de una cuenta de servicio. ¿Qué recomendación cierra el problema?",
+         "why" : "La contraseña ya está expuesta, así que se rota y se elimina la necesidad de escribirla. Los equipos necesitan leer SYSVOL para aplicar directivas, y ocultar o codificar no protege nada."
+      },
+      {
+         "a" : 1,
+         "cert" : "tcm-pnpt",
+         "d" : "active-directory",
+         "lvl" : 2,
+         "o" : [
+            "Que el dominio está mejor configurado que en la medición anterior",
+            "Que hay más riesgo de configuración y conviene ver qué área empeoró",
+            "Que se han detectado treinta ataques nuevos contra el dominio",
+            "Que el porcentaje de equipos con parches ha subido treinta puntos"
+         ],
+         "q" : "Un informe de PingCastle pasa de 40 a 70 en tres meses. ¿Qué significa?",
+         "why" : "La escala mide riesgo, así que subir es empeorar, y el detalle por áreas dice dónde. No cuenta ataques ni parches instalados."
+      }
+   ],
+   "mas" : "**Recursos compartidos: donde aparecen las contraseñas.** Un usuario normal suele poder leer mucho más de lo que imagina el administrador. Pregúntate siempre: ¿quién lee esto y debería?\n\n| Lugar | Qué se encuentra | Corrección |\n|---|---|---|\n| `SYSVOL` y `NETLOGON` | Los lee todo el dominio: guiones de inicio con contraseñas | Sacar los secretos; usar cuentas gestionadas (gMSA) |\n| Preferencias de GPO antiguas | Contraseñas con un cifrado cuya clave es pública | Borrar esos XML y rotar las cuentas; Windows LAPS para el administrador local |\n| Carpetas de departamento | Hojas con claves, copias de bases de datos | Permiso por grupo, sin `Todos` |\n| Recursos `C$` y `ADMIN$` | Acceso de administración | Que solo entre quien administra ese equipo |\n\n```powershell\n# ¿Qué ofrece este servidor y quién entra?\nGet-SmbShare | Get-SmbShareAccess |\n  Where-Object AccountName -match 'Todos|Everyone|Authenticated Users'\n```\n\n**Detección:** el evento 5140 (auditoría *Recurso compartido de archivos*) registra la conexión a un recurso; el 5145 (la *detallada*), cada archivo comprobado. Una cuenta que toca decenas de servidores en minutos está enumerando.\n\n**PingCastle: el estado del dominio en un informe.** Lee el directorio, normalmente con una cuenta sin privilegios, y puntúa de 0 a 100, donde **más es peor**. La nota global es la peor de cuatro áreas: objetos obsoletos, cuentas privilegiadas, relaciones de confianza y anomalías.\n\n```text\nDominio lab.test   Riesgo 65/100\nObsoletos 30 · Privilegiadas 65 · Confianzas 0 · Anomalías 40\nPrimero: 14 cuentas en Admins. del dominio, 9 sin uso en un año\n```\n\nÚsalo como comparación entre fechas. No mide si detectas un ataque ni sustituye al pentest: dice qué configuración arreglar primero. BloodHound completa la foto porque enseña caminos entre objetos, no notas."
+}

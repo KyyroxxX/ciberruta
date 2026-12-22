@@ -1,0 +1,47 @@
+{
+ "hilo": "Dibujar un pivote tramo a tramo, encontrar su rastro en cada equipo y comprobar que el cierre funciona.",
+ "mira": "",
+ "caso": {
+  "t": "El portátil que hablaba con la fábrica",
+  "intro": "En un ejercicio autorizado, el equipo de pruebas llegó a la red de fábrica, que debía estar aislada. Tienes que explicar por dónde pasó y comprobar si el arreglo propuesto basta.",
+  "files": [
+   {
+    "name": "conexiones.txt",
+    "text": "HORA   ORIGEN       DESTINO           PROCESO      DURACIÓN\n09:02  10.50.1.8    10.50.0.10:53     svchost.exe  1 s\n09:15  10.50.1.23   10.50.7.77:443    plink.exe    2 h 40 min\n09:21  10.50.1.23   10.90.0.4:502     plink.exe    2 s\n09:21  10.50.1.23   10.90.0.5:502     plink.exe    2 s\n09:22  10.50.1.23   10.90.0.6:3389    plink.exe    51 min\n09:40  10.50.1.8    10.50.0.20:445    System       12 s"
+   },
+   {
+    "name": "inventario-y-arreglo.txt",
+    "text": "10.50.1.23  portátil de mantenimiento · wifi 10.50.1.0/24 · cable 10.90.0.0/24\n10.50.7.77  equipo de pruebas autorizado\n10.90.0.0/24  red de fábrica: «aislada, sin acceso desde oficinas»\nArreglo propuesto: borrar plink.exe del portátil y cambiar la clave del usuario."
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué equipo hizo de puente? Escribe su IP.",
+    "a": ["10.50.1.23"],
+    "h": "Busca quién toca las dos redes.",
+    "e": "El portátil tiene wifi de oficina y cable de fábrica a la vez."
+   },
+   {
+    "q": "¿Con qué IP de fábrica se mantuvo una sesión larga?",
+    "a": ["10.90.0.6"],
+    "h": "Mira la columna de duración en los destinos 10.90.",
+    "e": "51 minutos por 3389 es una sesión de escritorio remoto, no una comprobación rápida."
+   },
+   {
+    "q": "¿Qué IP habrá registrado el equipo de fábrica como origen?",
+    "o": ["La del equipo de pruebas", "La del portátil intermedio", "La del servidor de nombres", "Ninguna, al ir por un túnel"],
+    "a": ["La del portátil intermedio"],
+    "h": "¿Quién abrió la conexión en ese tramo?",
+    "e": "El último tramo nace del portátil. La IP del equipo de pruebas solo está en el primero."
+   },
+   {
+    "q": "¿Basta con el arreglo propuesto?",
+    "o": ["Sí: sin Plink no existe otra manera de reenviar conexiones", "Sí: al cambiar la clave ya nadie puede utilizar ese portátil", "No: el portátil seguiría uniendo las dos redes sin ningún filtro", "No: hay que cambiar además la dirección IP del portátil afectado"],
+    "a": ["No: el portátil seguiría uniendo las dos redes sin ningún filtro"],
+    "h": "Quita Plink mentalmente: ¿qué camino queda?",
+    "e": "El problema es la doble conexión sin filtro. Con otro programa u otro usuario, el paso seguiría existiendo."
+   }
+  ]
+ },
+ "puente": "Monta las tres máquinas, provoca tráfico entre redes y demuestra con registros que tu cierre lo corta."
+}

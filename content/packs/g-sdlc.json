@@ -1,0 +1,47 @@
+{
+ "t": "Desarrollo seguro visto por el auditor: ciclo de vida y controles de aplicación",
+ "why": "Un fallo en los requisitos es barato de arreglar en papel y muy caro en producción. Revisar el ciclo de desarrollo permite pedir los controles cuando cuesta poco ponerlos, y comprobar que la aplicación suma, valida y registra como debe.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nNecesidad -> Requisitos -> Diseño -> Construir -> Probar -> Producción -> Mantener -> Retirar\n```\n\n| Forma de trabajar | Cómo avanza | Dónde mira el auditor |\n|---|---|---|\n| Cascada | Fase a fase, con aprobación | Firmas entre fases |\n| Ágil | Entregas cortas y repetidas | Historias de seguridad y criterio de «terminado» |\n| DevOps | Entrega continua y automática | Quién puede cambiar la cadena de despliegue |\n| DevSecOps | Lo anterior con seguridad dentro | Qué bloquea una entrega y quién lo salta |\n| Prototipo | Maqueta que se va puliendo | Que la maqueta no acabe en producción |\n| Comprar | Producto hecho | Requisitos, contrato y configuración |\n\nÁgil no significa sin controles: significa que la prueba está en la herramienta y no en un papel firmado.\n\n**Dos familias de controles**\n\n- **Generales de TI**: valen para todas las aplicaciones. Accesos, cambios, operación, copias.\n- **De aplicación**: viven dentro de un programa. Entrada, proceso y salida.\n\nSi fallan los generales, los otros dejan de ser fiables: quien pueda cambiar el programa puede quitar la validación.\n\n| Momento | Control | Qué detecta |\n|---|---|---|\n| Entrada | Rango, formato, dígito de control, campo obligatorio | Un dato imposible |\n| Entrada | Total de lote | Un registro perdido o repetido |\n| Proceso | Secuencia, total entre pasos, relanzamiento controlado | Un proceso a medias |\n| Salida | Conciliación, reparto restringido | Un informe incompleto o en manos ajenas |\n| Todos | Pista de auditoría | Quién, qué, cuándo, valor anterior y nuevo |\n\nEjemplo: carga de pedidos de la tienda al almacén (Norvia Logística, ficticia).\n\n```text\nControl del lote 2026-05-11      Enviado    Recibido   Diferencia\nNúmero de pedidos                  1 240      1 239        1\nSuma de importes (EUR)         86 412,50  86 312,50   100,00\nSuma de códigos de cliente     7 730 118  7 725 611    4 507\n\nEstado: DETENIDO. Falta el pedido del cliente 4507, 100,00 EUR.\n```\n\nLa tercera suma no significa nada en contabilidad. Se llama **total de comprobación** (hash total) y aquí señala al cliente perdido.\n\n**En ISO 27001**: A.8.25 a A.8.33 cubren ciclo seguro, requisitos, arquitectura, código, pruebas, desarrollo externo, separación de entornos, cambios y datos de prueba.\n\n> [!warning] Error típico: probar con una copia de los datos reales. El entorno de pruebas suele tener más permisos y menos vigilancia que producción.",
+ "deep": [
+  "Los requisitos de seguridad se escriben como los demás, comprobables: «tras cinco intentos fallidos la cuenta espera quince minutos», no «el acceso será seguro». Salen de la clasificación del dato, la ley, los riesgos y los casos de abuso (qué haría alguien con mala intención). El auditor elige uno y busca su prueba superada.",
+  "El auditor puede participar en un desarrollo como asesor de controles, pero si diseña uno no debe auditarlo después: perdería la independencia. Lo correcto es opinar sobre qué debe lograr el control, dejarlo escrito y que decida el equipo. Si ya participó, se declara y audita otra persona.",
+  "En una cadena automática, la separación de funciones cambia de forma: el programador puede lanzar el despliegue si otra persona aprobó su código, la herramienta lo exige y nadie puede desactivar esa exigencia sin dejar rastro. Pide la configuración de la rama protegida y la lista de quienes pueden saltarla.",
+  "Interfaces entre sistemas: para cada una comprueba que hay dueño, que lo enviado y recibido cuadra en número e importe, que un fallo se avisa, que repetir el envío no duplica y que viaja cifrada y autenticada. Los archivos intermedios en una carpeta compartida son el punto débil clásico: cualquiera los edita antes de cargarlos.",
+  "Hojas de cálculo y macros que deciden dinero son aplicaciones sin ciclo de vida. Haz inventario de las críticas y exige celdas de fórmula bloqueadas, control de versiones, revisión por otra persona, acceso limitado y copia. Si una crece demasiado, pasa a un sistema de verdad. Prohibirlas todas no funciona.",
+  "Validar en el navegador ayuda al usuario, pero no es un control: se salta con facilidad. La validación que cuenta está en el servidor. Pruébalo en tu laboratorio enviando el dato sin pasar por el formulario. Prefiere listas de lo permitido frente a listas de lo prohibido.",
+  "Comprar en vez de desarrollar traslada el trabajo a los requisitos y al contrato. Un producto que cubre el 80 % y se modifica a fondo pierde las actualizaciones del fabricante. Con desarrollo externo pide propiedad del código, pruebas de seguridad, derecho a revisar y componentes de terceros declarados.",
+  "Una pista de auditoría sirve si es completa, inalterable y se mira. Se decide en el diseño: qué operaciones registra, dónde se guarda y quién no puede tocarla. Añadirla después es caro y suele dejar fuera lo que hace el administrador por la base de datos, sin pasar por la aplicación."
+ ],
+ "res": ["owasp-wstg"],
+ "predict": "Una aplicación envía cada noche 5 000 facturas a contabilidad. ¿Cómo sabrías por la mañana que no se perdió ni se duplicó ninguna, sin abrirlas? Escribe tus tres comprobaciones.",
+ "do": [
+  "Elige una aplicación sencilla que conozcas, por ejemplo una reserva de pistas. Escribe seis requisitos de seguridad comprobables y, junto a cada uno, la prueba que demostraría que se cumple.",
+  "Crea en una hoja de cálculo un lote de 30 pagos inventados con importe y código de cliente. Calcula número, suma de importes y total de comprobación, y cópialo a otra hoja que será «lo recibido».",
+  "Introduce tres errores en la copia: borra un pago, duplica otro y cambia dos importes de forma que la suma no varíe. Anota qué control detecta cada uno y cuál se escapa.",
+  "Añade a la hoja validaciones de rango, formato y campo obligatorio. Intenta saltártelas pegando valores desde fuera y explica por qué eso demuestra que hace falta validar en el destino.",
+  "Dibuja la cadena desde que alguien escribe código hasta producción. Marca dónde se revisa, qué puede bloquear la entrega y quién podría saltárselo, hasta que ningún camino evite la revisión.",
+  "Escribe un programa de auditoría de una página para esa aplicación: cuatro controles generales, cuatro de aplicación y la prueba de cada uno."
+ ],
+ "check": [
+  "Ninguno de tus requisitos usa palabras como «seguro» o «adecuado» sin un número o una condición.",
+  "Sabes qué error no detectan los totales del lote y qué control lo detectaría.",
+  "Puedes explicar por qué un fallo en los controles generales invalida los de aplicación.",
+  "Tu cadena de despliegue no tiene ningún atajo sin registro."
+ ],
+ "explain": "Un equipo ágil te dice que no tiene documentos porque trabaja en ágil. Explica qué pruebas de control pueden enseñarte igualmente y dónde las buscarías.",
+ "cards": [
+  ["¿Qué diferencia hay entre controles generales y de aplicación?", "Los generales protegen todo el entorno de TI; los de aplicación actúan sobre entrada, proceso y salida de un programa."],
+  ["¿Por qué los controles de aplicación dependen de los generales?", "Porque quien pueda cambiar el programa sin control puede también desactivar sus validaciones."],
+  ["¿Qué es un total de comprobación o hash total?", "La suma de un campo sin significado contable, usada para detectar registros perdidos o alterados."],
+  ["¿Qué busca un auditor en un equipo ágil?", "Requisitos de seguridad en las tareas, revisiones registradas y un criterio de terminado que los incluya."],
+  ["¿Dónde debe validarse un dato para que sea un control?", "En el servidor, porque la validación del navegador puede saltarse enviando la petición directamente."],
+  ["¿Puede un auditor diseñar un control que luego auditará?", "No debería: pierde independencia; puede asesorar sobre el objetivo y dejar la decisión al equipo."],
+  ["¿Qué contiene una buena pista de auditoría?", "Quién hizo la operación, cuándo, sobre qué registro y con qué valor anterior y nuevo."],
+  ["¿Qué riesgo tiene usar datos reales en pruebas?", "Que quedan en un entorno con más permisos y menos vigilancia, visible para desarrolladores y proveedores."],
+  ["¿Cómo se controla una hoja de cálculo crítica?", "Con inventario, fórmulas bloqueadas, control de versiones, acceso limitado y revisión de otra persona."],
+  ["¿Cómo se separan funciones con despliegue automático?", "La herramienta exige la aprobación de otra persona y registra cualquier intento de saltársela."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

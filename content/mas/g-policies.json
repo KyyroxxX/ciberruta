@@ -1,0 +1,97 @@
+{
+   "cards" : [
+      [
+         "¿Qué límite debe tener el borrado remoto en un móvil personal?",
+         "Afectar solo al perfil de trabajo, y que el empleado conozca y acepte esa condición de antemano."
+      ],
+      [
+         "¿Por qué un registro de requisitos legales incluye contratos?",
+         "Porque también obligan y a menudo son más estrictos que la ley, por ejemplo en plazos de aviso."
+      ],
+      [
+         "¿Qué campos mínimos lleva cada requisito legal registrado?",
+         "Obligación concreta, dueño, evidencia de cumplimiento y fecha de la última revisión."
+      ],
+      [
+         "¿Todos los RFC son normas obligatorias?",
+         "No: algunos son estándares y otros informativos o experimentales; te obligan cuando tu norma o contrato los adopta."
+      ],
+      [
+         "¿Qué puede perder una entidad autorizada si incumple la ley antiblanqueo?",
+         "Además de pagar multas, su autorización para operar, suspendida o revocada."
+      ]
+   ],
+   "exam" : [
+      {
+         "a" : 3,
+         "cert" : "comptia-security-plus",
+         "d" : "security-program-management-and-oversight",
+         "lvl" : 1,
+         "o" : [
+            "El plan de continuidad de negocio",
+            "El procedimiento de alta de usuarios",
+            "La norma de escritorio limpio",
+            "La política de uso aceptable"
+         ],
+         "q" : "¿Qué documento indica a la plantilla si puede usar el correo corporativo para asuntos personales?",
+         "why" : "La política de uso aceptable fija para qué se pueden usar los medios de la empresa. El plan de continuidad, el procedimiento de altas y el escritorio limpio tratan otras decisiones."
+      },
+      {
+         "a" : 1,
+         "cert" : "isaca-cism",
+         "d" : "governance",
+         "lvl" : 2,
+         "o" : [
+            "Solo la ley, porque está por encima de cualquier contrato",
+            "Ambos, y el procedimiento se diseña para cumplir el plazo más corto",
+            "Solo el contrato, porque su plazo incluye siempre el de la ley",
+            "Una media de los dos plazos, aprobada antes por el comité de seguridad"
+         ],
+         "q" : "La ley da 72 horas para notificar un incidente y un contrato con un cliente exige 24. ¿Cómo se refleja en el registro de requisitos?",
+         "why" : "Son dos obligaciones con destinatarios distintos y las dos vinculan. Cumplir una no exime de la otra, así que el proceso se ajusta a la más exigente; promediar incumpliría el contrato."
+      },
+      {
+         "a" : 2,
+         "cert" : "pecb-iso-27001-li",
+         "d" : "fundamentals",
+         "lvl" : 2,
+         "o" : [
+            "Una frase en la política que promete cumplir la legislación",
+            "La suscripción a un boletín jurídico del departamento legal",
+            "Un registro con obligación, responsable, evidencia y fecha de revisión",
+            "Una carpeta compartida con el texto completo de todas las leyes citadas"
+         ],
+         "q" : "En una auditoría, ¿qué demuestra mejor que la organización conoce sus obligaciones legales y contractuales?",
+         "why" : "El registro une cada obligación con quien la atiende y cómo se prueba. La frase es una intención, y el boletín o los textos son fuentes que no dicen qué se hizo con ellas."
+      },
+      {
+         "a" : 0,
+         "cert" : "comptia-security-plus",
+         "d" : "security-program-management-and-oversight",
+         "lvl" : 2,
+         "o" : [
+            "Si otro RFC más reciente lo ha sustituido",
+            "Si la dirección ha firmado el RFC",
+            "Si el RFC está traducido al español",
+            "Si el RFC cita a la empresa como autora"
+         ],
+         "q" : "Una norma interna exige configurar un protocolo «según el RFC» que publicó sus requisitos. ¿Qué compruebas en cada revisión anual?",
+         "why" : "Un RFC no se modifica: se publica otro que lo deja obsoleto, y la norma debe apuntar al vigente. La firma, la traducción o la autoría no cambian si el requisito técnico sigue siendo válido."
+      },
+      {
+         "a" : 2,
+         "cert" : "comptia-security-plus",
+         "d" : "security-program-management-and-oversight",
+         "lvl" : 2,
+         "o" : [
+            "La pérdida de sus marcas registradas",
+            "El cierre de sus perfiles públicos",
+            "La suspensión o revocación de su licencia",
+            "La prohibición de cifrar sus datos"
+         ],
+         "q" : "Una entidad de pago no forma a su plantilla para detectar blanqueo de capitales. ¿Qué consecuencia es propia de un sector con autorización administrativa?",
+         "why" : "En actividades que requieren autorización, el supervisor puede suspenderla o retirarla además de multar. Las otras opciones no son sanciones por incumplir esa formación."
+      }
+   ],
+   "mas" : "**Tres normas que todo el mundo toca**\n\n| Norma | Qué decide | Requisito que se puede comprobar |\n|---|---|---|\n| Uso aceptable | Para qué se usan correo, equipos, internet e IA | Nadie introduce datos confidenciales en servicios no aprobados |\n| BYOD (móvil propio) | Si se permite, con qué apps y qué puede ver la empresa | Datos de trabajo en un perfil separado, PIN y borrado solo de ese perfil |\n| Escritorio y pantalla limpios | Qué no queda a la vista | Bloqueo a los 5 minutos; papeles con datos, bajo llave; impresión con código |\n\nEn BYOD lo delicado es la persona: explica qué controla la empresa, qué no puede ver y qué ocurre al marcharse. Borrarle el teléfono entero es un conflicto seguro. Si la empresa va a supervisar el uso de sus medios, debe informar antes de los criterios.\n\nOtras que suelen faltar: eliminación de soportes, uso de criptografía y divulgación de vulnerabilidades.\n\n**Registro de requisitos legales.** Una política cita leyes; el registro demuestra que alguien las sigue. ISO 27001 lo pide en el control A.5.31.\n\n```text\nID    Requisito                 Nos obliga a             Dueño      Evidencia             Revisado\nL-01  RGPD art. 33              Notificar en 72 h        DPO        Procedimiento INC-02  2026-03\nL-02  Contrato cliente Alfa     Avisar en 24 h           CISO       Cláusula 14           2026-04\nL-03  Licencias de software     Usar lo contratado       Sistemas   Recuento trimestral   2026-01\nL-04  Cambio legal en trámite   Pendiente de valorar     Legal      Seguimiento mensual   2026-05\n```\n\n- Incluye los **contratos**: a menudo exigen más que la ley, como L-02 frente a L-01.\n- Cada línea lleva dueño y fecha.\n- Traduce el artículo a una obligación concreta: «cumplir el RGPD» no se puede comprobar.\n\n**Un RFC como norma técnica.** Los *Request for Comments* describen los protocolos de internet. Los hay estándar, informativos y experimentales, y solo te obligan si tu norma los adopta: «los registros DEBEN enviarse en el formato del RFC 5424». Nunca se editan: otro los sustituye. TLS 1.3 pasó del RFC 8446 al 9846, así que revisa las citas cada año. En gestión de cambios, RFC también significa *request for change*.\n\n**Formación que impone la ley**\n\n| Tema | A quién | Conducta |\n|---|---|---|\n| Blanqueo y financiación del terrorismo | Banca, pagos, inmobiliarias… (Ley 10/2010) | Avisar al control interno, no al cliente |\n| Soborno | Compras, ventas, dirección | Declarar regalos |\n\nGuarda plan y asistencia. Incumplir trae multas y, si operas con **licencia**, perderla."
+}

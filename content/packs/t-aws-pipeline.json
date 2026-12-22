@@ -1,0 +1,48 @@
+{
+ "t": "Infraestructura como código segura en AWS: CloudFormation, StackSets y Guard",
+ "why": "Un fallo en una plantilla se copia a cien cuentas en minutos, y una corrección también. Aquí aprendes a detener la plantilla insegura antes de que cree nada y a desplegar la buena en toda la organización.",
+ "min": 75,
+ "kind": "practicar",
+ "lesson": "```flow\nPlantilla -> cfn-lint -> Guard -> Código y dependencias -> Revisión -> Hook -> Despliegue -> Detectar desviación\n```\n\n**Qué comprueba cada control**\n\n| Control | Pregunta que responde | Cuándo |\n|---|---|---|\n| cfn-lint | ¿La plantilla es válida? | En tu equipo y en el pipeline |\n| Guard | ¿Cumple nuestras normas? | Pipeline |\n| Inspector Code Security | ¿Hay fallos en código, librerías o plantillas del repositorio? | Cada cambio y de forma periódica |\n| Inspector en el pipeline | ¿Trae CVE la imagen recién construida? | Antes de publicarla |\n| Conjunto de cambios | ¿Qué se crea, cambia o sustituye? | Antes de ejecutar |\n| Hook de CloudFormation | ¿Se permite, aunque alguien se salte el pipeline? | Justo antes de crear |\n| Detección de desviación | ¿Alguien lo cambió a mano? | Después |\n\n**Plantilla** con secreto por referencia y borrado protegido:\n\n```\nResources:\n  Datos:\n    Type: AWS::RDS::DBInstance\n    DeletionPolicy: Snapshot\n    UpdateReplacePolicy: Snapshot\n    Properties:\n      Engine: postgres\n      DBInstanceClass: db.t4g.micro\n      AllocatedStorage: '20'\n      StorageEncrypted: true\n      PubliclyAccessible: false\n      MasterUsername: lab\n      ManageMasterUserPassword: true\n```\n\n**Regla de Guard** que la vigila:\n\n```\nlet bases = Resources.*[ Type == 'AWS::RDS::DBInstance' ]\n\nrule rds_segura when %bases !empty {\n  %bases.Properties.StorageEncrypted == true\n    <<RDS sin cifrar>>\n  %bases.Properties.PubliclyAccessible == false\n    <<RDS accesible desde Internet>>\n}\n```\n\n```\ncfn-lint rds.yaml\ncfn-guard validate --data rds.yaml --rules rds.guard\n```\n\nUn código de salida distinto de 0 detiene el pipeline.\n\n**StackSets**: una plantilla, muchas cuentas y regiones\n\n| | Permisos propios | Gestionados por el servicio |\n|---|---|---|\n| Roles | Los creas tú en cada cuenta | Los crea AWS |\n| Alcance | Cuentas que indiques | Unidades de Organizations |\n| Cuentas nuevas | A mano | Despliegue automático |\n\n- Empieza por una cuenta de prueba, con tolerancia a fallos baja.\n- Decide si al salir una cuenta se conservan o se borran los recursos.\n\n> [!warning] Error típico: dar al rol del pipeline permisos de administrador. Quien pueda editar el repositorio pasa a ser administrador de la cuenta.",
+ "deep": [
+  "Separa dos identidades: el pipeline solo puede crear y ejecutar conjuntos de cambios y pasar un rol de servicio; ese rol, que confía en `cloudformation.amazonaws.com`, crea los recursos. Limita `iam:PassRole` a ese rol y pon un límite de permisos a los roles que cree. El pipeline entra por OIDC, sin claves guardadas.",
+  "La confianza OIDC debe comprobar la audiencia y el repositorio y rama concretos (`sub`). Con un comodín, cualquier repositorio del proveedor o cualquier rama podría asumir el rol. Usa un rol de solo lectura para las propuestas de cambio y otro, con aprobación, para desplegar en producción.",
+  "Un parámetro con `NoEcho: true` se oculta en la consola, pero puede acabar en salidas, metadatos o en el propio recurso. Usa referencias dinámicas, como `{{resolve:secretsmanager:lab/bd:SecretString:clave}}`, o deja que RDS gestione la contraseña. Una plantilla se guarda en el historial: un secreto escrito ahí se considera filtrado.",
+  "Un hook con reglas de Guard se activa por cuenta y región y se ejecuta en cada operación de pila, con modo de aviso o de fallo. Empieza por aviso. Cubre CloudFormation, no la consola ni las llamadas directas a la API: para eso hacen falta SCP, políticas declarativas y reglas de Config.",
+  "Con permisos gestionados, el rol de ejecución de StackSets es administrador en cada cuenta destino si no defines uno propio. Restringe quién administra el StackSet, delega en una cuenta de seguridad en lugar de usar la de administración y define un rol de ejecución a medida. La cuenta de administración no recibe la pila automáticamente.",
+  "Detectar desviación compara lo desplegado con la plantilla; no lo corrige. Decide caso por caso: volver a la plantilla si el cambio era indebido o incorporarlo al código si era una urgencia legítima. Solo ve propiedades que la plantilla declara, así que un recurso creado a mano al lado no aparece.",
+  "En código de aplicación combina SAST (patrones inseguros), SCA (librerías con CVE), secretos y plantillas. Inspector Code Security cubre código, dependencias e infraestructura en repositorios conectados. Decide un umbral: bloquear solo lo crítico con arreglo disponible evita que el equipo aprenda a saltarse el control.",
+  "Amazon Q Developer analiza código y propone correcciones desde el editor; AWS ya ha anunciado su retirada en favor de Kiro, y CodeGuru aparece en guías antiguas. Aprende la función, no la marca: análisis temprano en el editor. Una corrección generada por IA se revisa y se prueba igual que la de una persona."
+ ],
+ "res": ["aws-free", "aws-iam"],
+ "predict": "Tu pipeline rechaza cualquier base de datos pública. Una administradora crea una a mano en la consola con ese mismo ajuste. ¿Qué control de la tabla la detendría y cuál la descubriría después? Escribe tu respuesta.",
+ "do": [
+  "Instala `cfn-lint` y `cfn-guard` en tu equipo (gratis). Guarda la plantilla y la regla de la lección y consigue que pasen las dos comprobaciones. No hace falta desplegar nada.",
+  "Rompe la plantilla de tres formas: propiedad mal escrita, sin cifrado y con acceso público. Anota qué herramienta detecta cada una y qué código de salida devuelve (`echo $?`).",
+  "Escribe dos reglas de Guard propias: buckets con bloqueo de acceso público completo y grupos de seguridad sin `0.0.0.0/0` en el puerto 22. Prepara para cada una un ejemplo que pasa y otro que falla.",
+  "Despliega en tu cuenta de pruebas una pila con un bucket vacío (sin coste) mediante un conjunto de cambios. Cambia a mano una etiqueta en la consola, detecta la desviación y corrígela desde la plantilla.",
+  "Crea en un repositorio de prueba un flujo que ejecute lint, Guard y un analizador de dependencias en cada propuesta de cambio. Comprueba que una plantilla insegura impide fusionar.",
+  "Diseña el StackSet que activaría un rol de auditoría en todas las cuentas: tipo de permisos, unidades, orden de despliegue, tolerancia a fallos y qué pasa cuando una cuenta entra o sale.",
+  "Borra la pila y comprueba que no queda el bucket. Redacta una página con tus puertas de control: qué bloquea, qué avisa, quién aprueba excepciones y cuánto duran."
+ ],
+ "check": [
+  "Tu pipeline termina con error ante una plantilla insegura y pasa con la corregida.",
+  "Explicas qué falla detecta cfn-lint que Guard no ve, y al revés.",
+  "El rol del pipeline no tiene permisos de administrador.",
+  "Sabes qué control actúa si alguien crea el recurso fuera de CloudFormation."
+ ],
+ "explain": "Explica cómo garantizas que ninguna cuenta de la empresa tenga una base de datos pública, combinando controles antes, durante y después del despliegue, y qué hueco queda abierto si quitas cada uno de ellos.",
+ "cards": [
+  ["¿Qué diferencia a cfn-lint de Guard?", "cfn-lint comprueba que la plantilla es válida; Guard comprueba que cumple las normas que tú defines."],
+  ["¿Qué hace que Guard detenga un pipeline?", "Su código de salida distinto de cero cuando alguna regla no se cumple, que el paso interpreta como error."],
+  ["¿Qué aporta un hook si ya hay reglas en el pipeline?", "Evalúa cualquier operación de CloudFormation, incluso la que alguien lanza sin pasar por el pipeline."],
+  ["¿Para qué revisas un conjunto de cambios?", "Para ver qué se crea, modifica o sustituye antes de ejecutarlo, sobre todo si se perderían datos."],
+  ["¿Qué ventaja tienen los permisos gestionados en StackSets?", "AWS crea los roles y puede desplegar solo en las cuentas que se incorporen a la unidad organizativa."],
+  ["¿Dónde pones la contraseña de una base de datos en una plantilla?", "En ningún sitio: usas una referencia dinámica a Secrets Manager o dejas que el servicio la gestione."],
+  ["¿Corrige CloudFormation una desviación al detectarla?", "No, solo la muestra; tú decides si restauras la plantilla o incorporas el cambio al código."],
+  ["¿Qué debe comprobar la confianza OIDC de un pipeline?", "La audiencia y el repositorio con su rama o entorno, sin comodines que abran el rol a otros."],
+  ["¿Qué analiza Inspector Code Security?", "Código propio, dependencias y plantillas de infraestructura en los repositorios que conectes al servicio."],
+  ["¿Qué hace `DeletionPolicy: Snapshot` en una base de datos?", "Crea una instantánea final cuando se elimina el recurso de la pila, en lugar de perder los datos."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

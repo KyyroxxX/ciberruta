@@ -1,0 +1,48 @@
+{
+ "t": "Desacoplar con SQS, SNS, EventBridge y Step Functions",
+ "why": "Si la web espera a que facturación, almacén y correo respondan, basta que uno falle para que nadie compre. Poner una cola o un evento en medio hace que cada parte falle, crezca y se repare sin arrastrar a las demás.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nPedido -> SNS o EventBridge -> Una cola SQS por servicio -> Trabajador -> Borrar mensaje\nMensaje que falla -> Reintentos -> Cola de fallidos -> Alarma -> Reenvío\n```\n\n**1. Qué servicio**\n\n| Necesitas | Elige | Clave |\n|---|---|---|\n| Guardar trabajo hasta que alguien lo procese | SQS | Un mensaje, un consumidor; hasta 14 días |\n| Avisar a muchos a la vez | SNS | Empuja una copia a cada suscriptor |\n| Decidir según el contenido, o recibir eventos de AWS y SaaS | EventBridge | Reglas con patrón, archivo y repetición |\n| Coordinar pasos, esperas y errores | Step Functions | Ves en qué paso está cada ejecución |\n| Traer una aplicación con JMS, AMQP o MQTT sin reescribirla | Amazon MQ | ActiveMQ o RabbitMQ gestionado |\n\n**Abanico (fan-out):** SNS delante y una cola SQS por servicio. Si uno cae, su cola guarda los mensajes; los demás ni se enteran.\n\n**2. Cola estándar o FIFO**\n\n| | Estándar | FIFO |\n|---|---|---|\n| Orden | Aproximado | Estricto dentro de cada grupo |\n| Duplicados | Posibles | Se eliminan en una ventana de 5 minutos |\n| Caudal | Casi ilimitado | Limitado; crece con más grupos y modo de alto rendimiento |\n\nEn FIFO, usa como grupo lo que deba ir ordenado, por ejemplo el número de cliente: así clientes distintos avanzan en paralelo.\n\n**3. Los ajustes que evitan incidentes**\n\n| Ajuste | Regla |\n|---|---|\n| Tiempo de visibilidad | Mayor que el proceso; con Lambda, al menos 6 veces su tiempo máximo |\n| `maxReceiveCount` | Intentos antes de ir a la cola de fallidos (DLQ) |\n| Sondeo largo | Espera hasta 20 s: menos llamadas vacías, menos coste |\n\n```\n$ aws sqs set-queue-attributes --queue-url \"$COLA\" --attributes '{\n  \"VisibilityTimeout\": \"180\",\n  \"ReceiveMessageWaitTimeSeconds\": \"20\",\n  \"RedrivePolicy\": \"{\\\"maxReceiveCount\\\":\\\"5\\\",\\\"deadLetterTargetArn\\\":\\\"arn:aws:sqs:eu-west-1:111122223333:pedidos-dlq\\\"}\"}'\n```\n\n**4. Step Functions**\n\n| | Standard | Express |\n|---|---|---|\n| Duración máxima | Un año | Cinco minutos |\n| Ejecución | Exactamente una vez | Al menos una vez (asíncrona) |\n| Úsalo para | Pagos, aprobaciones | Mucho volumen y pasos repetibles |\n\n> [!warning] Error típico: dejar la visibilidad por defecto (30 s) con un proceso de 45. El mensaje reaparece a medias y el pedido se cobra dos veces.",
+ "deep": [
+  "Entrega «al menos una vez» significa que algún día llegará dos veces. El consumidor debe ser idempotente: guarda el identificador del pedido con una escritura condicional y, si ya existe, no repite el cobro. Ninguna configuración de la cola sustituye a esto.",
+  "FIFO evita duplicados en la cola, no en tu lógica: si cobras y fallas antes de borrar el mensaje, volverá. Además, un mensaje atascado bloquea a los siguientes de su grupo. Por eso no se usa un único grupo para todo, ni FIFO cuando el orden no importa.",
+  "Una cola de fallidos sin alarma es una papelera. Vigila que tenga mensajes, y también la edad del más antiguo en la cola principal: te dice cuánto espera un cliente de verdad, algo que el número de mensajes no muestra. Corregido el fallo, se reenvían a su cola de origen.",
+  "Con Lambda leyendo por lotes, un solo mensaje malo devuelve el lote entero a la cola y repite los buenos. Activa la respuesta parcial (`ReportBatchItemFailures`) y limita la concurrencia máxima del origen para no hundir la base de datos cuando la cola se llena.",
+  "SNS frente a EventBridge: SNS para muchísimos suscriptores, latencia baja y avisos por correo o SMS; EventBridge cuando importa filtrar por el contenido, recibir eventos de servicios de AWS o de terceros y guardar un archivo para repetirlos. Los dos admiten cola de fallidos.",
+  "Orquestar o coreografiar: con Step Functions un flujo central manda y ves dónde se paró; con eventos, cada servicio reacciona y nadie ve el conjunto. Para dinero, plazos y pasos que se deshacen (patrón saga) suele convenir el flujo; para notificar hechos, los eventos.",
+  "SQS admite mensajes de hasta 1 MiB. Para algo mayor, guarda el contenido en S3 y manda solo su ubicación. Evita meter datos personales en el mensaje: acabarán en registros y colas de fallidos con menos control que la base de datos.",
+  "La política de la cola debe permitir publicar solo a tu tema de SNS (condición `aws:SourceArn`). Una cola abierta deja que cualquiera inyecte pedidos falsos. Cifra con KMS cuando lo pida el dato y recuerda dar permiso sobre la clave al servicio que publica."
+ ],
+ "res": ["aws-free", "aws-sb"],
+ "predict": "Un trabajador tarda 45 segundos por mensaje y la cola tiene una visibilidad de 30. Hay dos trabajadores. Dibuja qué pasa con un mensaje durante el primer minuto y medio. ¿Cuántas veces se procesa?",
+ "do": [
+  "Crea una cola estándar y su cola de fallidos con `maxReceiveCount` en 3. SQS, SNS y Lambda tienen un cupo gratuito mensual que sobra para esto. Envía un mensaje, recíbelo sin borrarlo y repite hasta verlo aparecer en la de fallidos.",
+  "Pon la visibilidad en 10 segundos, recibe un mensaje en una terminal y pide otro en una segunda pasados 15 segundos. Comprueba que las dos reciben el mismo identificador: acabas de fabricar un proceso duplicado.",
+  "Monta el abanico: un tema de SNS y dos colas suscritas, `facturacion` y `almacen`, con una política de cola que solo admita ese tema. Publica un pedido y comprueba que llega una copia a cada cola.",
+  "Añade un filtro a la suscripción de almacén para que solo reciba pedidos con `tipo` igual a `fisico`. Por defecto el filtro mira los atributos del mensaje, no el cuerpo: publica `tipo` como atributo o pon `FilterPolicyScope` en `MessageBody`. El cambio puede tardar unos minutos en aplicarse. Publica uno digital y otro físico, y verifica que facturación recibe dos y almacén uno.",
+  "Escribe un consumidor en Python (en tu equipo o en Lambda) que guarde el identificador del pedido en un almacén con escritura condicional antes de «cobrar». Envía el mismo pedido dos veces hasta ver que el segundo se detecta y no se cobra.",
+  "Dibuja un flujo de Step Functions para un pedido: cobrar, reservar, enviar, y qué se deshace si falla el envío. Puedes probarlo en la consola con pasos de tipo Pass y Wait, sin llamar a nada real. Elige Standard o Express y di por qué.",
+  "Borra colas, tema, función, flujo, el almacén de identificadores y los roles creados. Escribe una tabla con cinco integraciones inventadas y el servicio que elegirías para cada una, con el requisito que lo decide y qué pasa si el receptor está caído dos horas."
+ ],
+ "check": [
+  "Has visto un mensaje llegar a la cola de fallidos tras los intentos que fijaste.",
+  "El mismo pedido enviado dos veces solo se cobra una.",
+  "El filtro entrega a cada cola solo lo que le corresponde.",
+  "Para cada integración explicas qué ocurre si el receptor está caído."
+ ],
+ "explain": "Explica con un pedido de una tienda qué pondrías en SQS, qué en SNS o EventBridge y qué en Step Functions, por qué el consumidor debe ser idempotente y qué vigilarías para saber que los clientes no esperan demasiado.",
+ "cards": [
+  ["¿Qué diferencia básica hay entre SQS y SNS?", "SQS guarda mensajes hasta que un consumidor los recoge; SNS empuja una copia a cada suscriptor."],
+  ["¿Qué resuelve poner SNS delante de varias colas SQS?", "Que cada servicio reciba su copia y la procese a su ritmo, aunque otro esté caído."],
+  ["¿Cuándo eliges una cola FIFO?", "Cuando el orden o la ausencia de duplicados importan más que el máximo caudal, como en movimientos de cuenta."],
+  ["¿Qué ocurre si la visibilidad es menor que el proceso?", "El mensaje reaparece antes de acabar y otro consumidor lo procesa también, con efectos duplicados."],
+  ["¿Para qué sirve una cola de fallidos?", "Para apartar los mensajes que fallan varias veces, estudiarlos y evitar que se reintenten sin fin."],
+  ["¿Qué servicio eliges para una aplicación con JMS que no se puede reescribir?", "Amazon MQ, porque ofrece ActiveMQ o RabbitMQ gestionados con sus protocolos habituales."],
+  ["¿Qué aporta EventBridge que SNS no da?", "Eventos de servicios de AWS y de terceros, y un archivo para volver a emitirlos cuando haga falta."],
+  ["¿Qué tipo de flujo usarías para un pago con aprobación humana?", "Standard, porque puede esperar hasta un año y no repite pasos salvo que tú lo configures."],
+  ["¿Qué significa que un consumidor sea idempotente?", "Que procesar el mismo mensaje dos veces deja el mismo resultado que procesarlo una sola vez."],
+  ["¿Qué métrica dice cuánto espera un cliente en la cola?", "La edad del mensaje más antiguo, que revela el retraso real mejor que el número de mensajes."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

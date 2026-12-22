@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás crear acciones GET, POST y Search en Splunk y decidir qué datos pueden salir con cada clic.",
+ "mira": "",
+ "caso": {
+  "t": "Cuatro acciones antes de publicarlas",
+  "intro": "En Seguros Alameda, una empresa inventada, un analista ha preparado cuatro workflow actions y pide publicarlas para todo el SOC. Eres quien da el visto bueno. Tienes la configuración y dos eventos para probarla.",
+  "files": [
+   {"name": "acciones.txt", "text": "1) reputacion_ip   tipo: link / get\n   URI:     https://reputacion.example/ip?q=$src_ip$\n   Campos:  src_ip              Mostrar en: Both\n\n2) abrir_ticket    tipo: link / post\n   URI:     https://tickets.seguros.example/api/nuevo\n   titulo  = IDS $signature$ en $dest$\n   detalle = $_raw$\n   Tipo de evento: ids_alta     Mostrar en: Event menu\n\n3) mismo_origen    tipo: search\n   Cadena:   index=proxy src=$src_ip$ | stats count BY url\n   Earliest: (vacío)            Latest: (vacío)\n   Campos:   src_ip             Mostrar en: Both\n\n4) ver_pagina      tipo: link / get\n   URI:     $!url$\n   Campos:  url                 Mostrar en: Fields menus"},
+   {"name": "eventos.txt", "text": "EVENTO A   eventtype=ids_alta\n  src_ip=203.0.113.45   dest=srv-web02\n  signature=\"SQLi intento\"   url=http://cdn-factura.example/p?id=7\n\nEVENTO B   eventtype=ids_info\n  dest=srv-web02   signature=\"Ping sweep\"   user=l.vidal"}
+  ],
+  "q": [
+   {"q": "¿Qué URL completa abre la acción 1 desde el evento A?", "a": ["https://reputacion.example/ip?q=203.0.113.45", "reputacion.example/ip?q=203.0.113.45"], "h": "Sustituye lo que hay entre signos de dólar por el valor del campo.", "e": "Splunk cambia $src_ip$ por su valor. Solo sale una IP pública, un dato razonable para consultar fuera."},
+   {"q": "¿Cuántas de las cuatro acciones se ofrecen en el evento B?", "a": ["0", "cero", "ninguna"], "h": "Revisa qué campo o tipo de evento exige cada una.", "e": "No tiene src_ip ni url, y su tipo es ids_info, no ids_alta. Limitar por campo y por tipo evita acciones sin sentido."},
+   {"q": "¿Qué título llevará el ticket creado desde el evento A?", "a": ["IDS SQLi intento en srv-web02"], "h": "Es el primer argumento POST, con dos campos sustituidos.", "e": "Los argumentos mezclan texto fijo y campos. El detalle, con $_raw$, lleva el evento entero, aceptable porque el destino es interno."},
+   {"q": "¿Qué problema tiene la acción 3 tal como está?", "o": ["No funciona, porque una acción no admite stats", "Busca en todo el tiempo, porque no fija intervalo", "Envía la IP interna a un servicio de terceros", "Solo busca en el último minuto de los datos"], "a": ["Busca en todo el tiempo, porque no fija intervalo"], "h": "Fíjate en los dos campos que están vacíos.", "e": "Sin Earliest ni Latest recorre todo el índice en cada clic. Con -24h, o heredando el intervalo original, da lo mismo y cuesta mucho menos."},
+   {"q": "¿Qué decides sobre la acción 4?", "o": ["Publicarla, porque $!url$ es la sintaxis correcta para una URL", "Publicarla, pero cambiando $!url$ por $url$ para codificarla", "Rechazarla y enviar la URL como dato a un servicio de análisis", "Rechazarla solo si el analista no usa una ventana de incógnito"], "a": ["Rechazarla y enviar la URL como dato a un servicio de análisis"], "h": "La sintaxis es correcta. ¿Qué abre exactamente el navegador del analista?", "e": "Abriría la web sospechosa desde la red de la empresa: expone al analista y avisa al atacante. La incógnita no protege de eso."}
+  ]
+ },
+ "puente": "Ahora crea las tres acciones, mira con tus ojos qué sale en cada clic y escribe la ficha que aprobarías."
+}

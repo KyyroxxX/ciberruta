@@ -1,0 +1,47 @@
+{
+ "t": "Política, objetivos, documentos y comunicación del SGSI",
+ "why": "Un SGSI se sostiene en papeles que alguien usa. Si la política no compromete a nada, los objetivos no se miden y nadie encuentra la versión buena, el auditor lo ve en diez minutos y tus compañeros, antes.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nPolítica -> Objetivos -> Procesos -> Procedimientos -> Registros -> Medir y comunicar\n```\n\n**Tres palabras que no son sinónimos**\n\n| | Qué es | Se cambia | Ejemplo |\n|---|---|---|---|\n| Documento | Dice qué hacer | Sí, con versión | Procedimiento de altas |\n| Especificación | Documento que fija requisitos | Sí, con versión | Configuración mínima de un portátil |\n| Registro | Prueba de lo que se hizo | No: se conserva | Alta del 12 de mayo |\n\n**La política (5.2)** es corta y la aprueba dirección. Debe encajar con la empresa, dar objetivos o el marco para fijarlos, y comprometerse a cumplir los requisitos y a mejorar. Se comunica dentro y se da a las partes interesadas si procede.\n\n**Un objetivo (6.2)** se puede medir y tiene plan:\n\n```text\nOBJETIVO OS-02 · Norvia Logística (ficticia)\nQué          Corregir vulnerabilidades críticas en 7 días\nHoy / Meta   78 % / 95 % antes del 31-12-2026\nCómo         Ventana semanal de parches y aviso automático\nRecursos     8 h/semana de Sistemas\nResponsable  Dir. Sistemas\nSe evalúa    Informe mensual del escáner, en el comité\nApoya        Política, compromiso 3 · Riesgo R-012\n```\n\n**Vida de un documento (7.5)**\n\n| Fase | Control mínimo |\n|---|---|\n| Crear | Código, título, autor, formato |\n| Aprobar | Quién y cuándo, antes de usarlo |\n| Distribuir | Un solo sitio, con permisos |\n| Cambiar | Versión y resumen del cambio |\n| Conservar | Plazo y protección |\n| Retirar | Fuera de la vista; copia marcada como obsoleta |\n\nLos **documentos externos** (una ley, el manual de un fabricante) también se identifican y se controla su versión.\n\n**Información documentada que la norma pide**\n\n| Cláusula | Qué |\n|---|---|\n| 4.3 · 5.2 · 6.2 | Alcance, política, objetivos |\n| 6.1.2 · 6.1.3 | Procesos de apreciación y tratamiento, SoA |\n| 7.2 | Pruebas de competencia |\n| 8.1 · 8.2 · 8.3 | Control operativo, resultados de riesgos y tratamiento |\n| 9.1 · 9.2 · 9.3 | Medición, auditoría interna, revisión |\n| 10.2 | No conformidades y acciones |\n\nMás lo que tú decidas que necesitas (7.5.1).\n\n**Comunicar (7.4)**: qué, cuándo, a quién y cómo.\n\n> [!warning] Error típico: comprar un paquete de plantillas y cambiar el nombre de la empresa. El auditor pregunta a un empleado y nadie conoce el procedimiento.",
+ "deep": [
+  "Documentar un proceso es responder a siete cosas: propósito, dueño, entradas, pasos con criterio, salidas, registros que deja e indicador. La cláusula 8.1 pide además criterios para operar, controlar los cambios previstos, revisar los imprevistos y tener bajo control lo que hacen proveedores. Un proceso sin criterio («revisar periódicamente») no se puede auditar.",
+  "Competencia (7.2) no es asistencia a cursos. Define qué debe saber cada puesto que afecta a la seguridad, compáralo con la persona, cubre la carencia (formar, contratar, reasignar) y comprueba si funcionó: que haga la tarea, no que firmara la hoja. Guarda pruebas de los cuatro pasos. Quien configura copias demuestra competencia restaurando.",
+  "El conocimiento también es un activo. Haz una lista de lo que solo sabe una persona y puntúa qué pasaría si se va mañana. Se conserva con procedimientos, vídeos cortos, sesiones de sombra y rotación. La prueba es que el suplente haga la tarea solo. Cuidado con guardar ahí contraseñas: van en su gestor.",
+  "Plan de comunicación útil: empleados reciben qué deben hacer; dirección, riesgo y decisiones; clientes, compromisos y avisos; autoridades, lo que exige la ley; proveedores, sus obligaciones. Para cada uno: objetivo, mensaje, canal, responsable, frecuencia y cómo sabrás que llegó. Lo sensible se decide antes: qué no se cuenta y quién autoriza hablar.",
+  "Los registros se protegen contra pérdida, alteración y acceso indebido durante todo su plazo. Corregir uno no es borrarlo: se añade la corrección con fecha y autor. En herramientas de tiques el registro nace solo; aprovéchalo en lugar de rellenar un formulario paralelo que alguien completará de memoria antes de la auditoría.",
+  "Cuánto documentar depende del tamaño, la complejidad y la competencia de la gente; la norma lo dice y el auditor no puede exigir más papel del necesario. Regla práctica: escribe lo que hace daño si se hace mal, lo que se hace poco y lo que hacen varias personas. Un procedimiento de 30 páginas nadie lo lee.",
+  "Cadena que un auditor recorre: compromiso de la política, objetivo que lo concreta, plan, indicador, resultado, decisión en la revisión. Se rompe a menudo en el mismo sitio: la política promete mejorar la formación y no hay objetivo, o hay objetivo sin dato de partida. Antes de aprobar, prueba tú a recorrerla con cada compromiso.",
+  "Estos términos también caen: procedimiento (cómo), guía (recomendación), estándar interno (requisito medible) y línea base (configuración mínima común). «Documento» es el soporte con la información; «información documentada» abarca documentos y registros. En la norma, «mantener» suele apuntar a documentos y «conservar», a registros; desde 2022 la redacción es más uniforme."
+ ],
+ "res": ["incibe"],
+ "predict": "Pide mentalmente a un compañero la última versión de un procedimiento. ¿Cómo sabría que es la buena? Escribe tres formas de equivocarse y qué las evitaría.",
+ "do": [
+  "Escribe la política de seguridad de una empresa inventada en una página como máximo. Marca con números dónde están los cuatro elementos que pide 5.2 y quién la firma.",
+  "Saca de ella tres objetivos con la ficha de la lección. Cada uno lleva dato de partida, meta, fecha y fuente. Si no sabes de dónde saldrá el dato, cámbialo.",
+  "Diseña el control documental: regla de códigos, plantilla con cabecera, permisos, quién aprueba, dónde se publica y qué se hace con las versiones viejas. Aplícalo a tu política y saca la versión 1.1.",
+  "Elige un proceso, por ejemplo la baja de un empleado, y documéntalo en una página con los siete elementos. Dáselo a alguien que no lo conozca: debe poder seguirlo sin preguntarte.",
+  "Haz la matriz de competencias de cuatro puestos: qué deben saber, prueba que lo demuestra, carencia y acción. Añade una columna con la persona que podría sustituir a cada uno.",
+  "Prepara el plan de comunicación con cinco públicos y escribe el mensaje a la plantilla que anuncia la política, en menos de 120 palabras y sin jerga."
+ ],
+ "check": [
+  "Tu política contiene los cuatro elementos y cabe en una página.",
+  "Cada objetivo tiene partida, meta, fecha, responsable y fuente del dato.",
+  "Se distingue sin dudar qué versión está vigente.",
+  "Una persona ajena siguió tu procedimiento sin ayuda."
+ ],
+ "explain": "Explica a alguien de Recursos Humanos la diferencia entre un procedimiento y un registro con dos ejemplos de su trabajo, y por qué uno se corrige y el otro no.",
+ "cards": [
+  ["¿Qué diferencia un documento de un registro?", "El documento indica cómo actuar y se actualiza; el registro prueba lo ocurrido y no se modifica."],
+  ["¿Qué es una especificación?", "Un documento que fija requisitos, por ejemplo la configuración mínima que debe cumplir un equipo."],
+  ["¿A qué debe comprometerse la política de seguridad?", "A cumplir los requisitos aplicables y a mejorar de forma continua el sistema de gestión."],
+  ["¿Qué debe incluir el plan de un objetivo de seguridad?", "Qué se hará, con qué recursos, quién responde, cuándo termina y cómo se evaluará el resultado."],
+  ["¿Qué se controla al cambiar un documento?", "La versión, el resumen del cambio, la nueva aprobación y la retirada de la versión anterior."],
+  ["¿Cómo se tratan los documentos externos necesarios?", "Se identifican, se controla qué versión se usa y se revisa si su autor la ha actualizado."],
+  ["¿Qué demuestra la competencia de una persona?", "Pruebas de que sabe hacer la tarea, como un ejercicio superado, y no solo haber asistido al curso."],
+  ["¿Qué cuatro cosas determina el plan de comunicación?", "Qué se comunica, cuándo, con quién y por qué medio, tanto dentro como fuera de la organización."],
+  ["¿Cómo se comprueba que un conocimiento está transferido?", "Haciendo que la persona suplente realice la tarea sola y obtenga el mismo resultado."],
+  ["¿De qué depende la cantidad de documentación necesaria?", "Del tamaño de la empresa, la complejidad de sus procesos y la competencia de su personal."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

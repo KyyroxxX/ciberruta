@@ -1,0 +1,61 @@
+{
+ "t": "Simulacro de examen práctico: tiempo, notas, limpieza, informe y defensa",
+ "why": "Mucha gente sabe la técnica y suspende por el reloj, por una captura que falta o por un informe flojo. En el trabajo pasa igual: lo que no se documenta, se limpia y se explica no cuenta.",
+ "min": 75,
+ "kind": "proyecto",
+ "lesson": "```flow\nLeer reglas -> Enumerar todo -> Rondas con reloj -> Capturar -> Limpiar -> Informe -> Defensa -> Retest\n```\n\n**Tres exámenes, tres formatos** (confirma siempre la guía oficial, cambian)\n\n| Examen | Forma | Qué decide |\n|---|---|---|\n| eJPT | Laboratorio y preguntas, corrección automática | Responder con lo observado |\n| OSCP+ | 23 h 45 min: tres máquinas y un conjunto de AD; informe aparte | Pruebas e informe completos |\n| PNPT | 5 días, 2 más para el informe, defensa de 15 min | Llegar, informar y explicarlo |\n\n**Reloj por rondas**\n\n- Enumera todo antes de atacar nada.\n- 60 minutos sin un dato nuevo: anota y cambia.\n- Descanso cada dos horas, comida y sueño en el plan.\n- Última hora: comprobar capturas, no buscar más. Cada hallazgo debe tener su prueba guardada.\n\n**Nota mínima de cada paso**: hora, objetivo, orden, resultado, captura y conclusión.\n\n**Registro de cambios**, que alimenta la limpieza:\n\n```\nHORA   EQUIPO   CAMBIO                      RETIRADO   PRUEBA\n11:20  WEB-1    archivo prueba.txt en /tmp  sí 17:02   ls\n12:05  PC-4     cuenta local «ptest»        sí 17:06   Get-LocalUser\n13:40  DC-1     usuario añadido a un grupo  NO         -> avisar al cliente\n```\n\n**Uso de IA**: mira si el examen lo permite. OffSec lo restringe; TCM lo admite, pero exige declararlo. Se declara qué herramienta, para qué y qué comprobaste. Nunca se envían datos del cliente, credenciales ni capturas.\n\n**Cierre**: informe, carta de atestación (qué se probó y cuándo, sin detalles técnicos) y retest limitado a los hallazgos corregidos.\n\n> [!warning] Error típico: dejar las capturas para el final. Una prueba que no guardaste en su momento no existe cuando la máquina se reinicia.",
+ "deep": [
+  "Lee las reglas de herramientas la semana antes. OffSec limita Metasploit y prohíbe la explotación automática en el examen; preparar un método que dependa de ellas te deja sin plan. PNPT, en cambio, admite cualquier herramienta.",
+  "Desde el 1 de diciembre de 2026, OSCP+ usa puntuación escalada: ya no hay una suma fija de puntos que garantice el aprobado, tampoco los antiguos 70. Contenido, formato y duración no cambian. Intenta todos los objetivos, entrega siempre el informe y consulta la guía vigente al reservar.",
+  "Un conjunto de Active Directory es una cadena, no tres máquinas. Dibuja cuentas, equipos y accesos en una hoja: la siguiente pista suele estar en una credencial que ya tenías y no probaste en otro sitio permitido.",
+  "El bloqueo se rompe con preguntas y no con más herramientas: qué servicio no he mirado, qué credencial no he reutilizado, qué suposición no he comprobado. Escribirlas obliga a salir del bucle.",
+  "Limpiar no es borrar registros. Se retiran cuentas, archivos y tareas creados por ti; los registros del cliente se quedan. Lo que no puedas revertir se comunica con equipo, hora y cómo hacerlo.",
+  "En la defensa, empieza por el riesgo de negocio y la primera corrección. A una pregunta que no sabes se responde «no lo comprobé; lo haría así». Inventar delante de un tribunal técnico cuesta más que reconocerlo.",
+  "Una herramienta de IA puede inventar opciones, versiones o identificadores. Todo lo que aporte se verifica contra la salida real o el aviso oficial, y la responsabilidad del informe sigue siendo tuya.",
+  "La carta de atestación la lee un tercero: un cliente o un auditor. Indica alcance, fechas y resultado general, sin rutas de ataque, y no promete que el sistema sea seguro."
+ ],
+ "res": ["thm-free", "vulnhub"],
+ "predict": "Tienes un día entero para cinco máquinas. ¿Cuánto tiempo le darás a una sin avances antes de cambiar? Escribe una cifra ahora y compárala con lo que hagas en el simulacro.",
+ "do": [
+  "Lee la guía oficial del examen que prepares y resume en una hoja duración, entregables, herramientas prohibidas y uso de IA, con la fecha de consulta.",
+  "Prepara una plantilla de notas con los seis campos y una tabla de cambios. Pruébala con una máquina que ya conozcas.",
+  "Haz un simulacro corto de cuatro horas con dos máquinas de VulnHub o TryHackMe que no hayas visto. Respeta la regla de los 60 minutos.",
+  "Haz el largo en una jornada: tres máquinas independientes y una red pequeña de AD de HTB, INE u OffSec, con descansos planificados.",
+  "Limpia y demuéstralo: recorre la tabla de cambios y añade la prueba de cada retirada. Deja una sin revertir y redacta el aviso al cliente.",
+  "Escribe el informe en el plazo del examen real, con resumen ejecutivo, hallazgos, corrección, declaración de IA y anexo de evidencias.",
+  "Defiéndelo ante otra persona en 15 minutos y con cinco preguntas. Grábate, apunta dos fallos y repite la defensa."
+ ],
+ "check": ["Ninguna máquina ocupó más de 60 minutos seguidos sin datos nuevos.", "Otra persona puede repetir cada hallazgo solo con tu informe.", "La tabla de cambios no tiene filas sin retirar o sin avisar.", "La defensa dura entre 13 y 15 minutos y responde a cinco preguntas."],
+ "explain": "Defiende en voz alta, en 15 minutos, tu informe del simulacro: qué arriesgaba la empresa, cómo lo sabes, qué corregirías primero y qué no pudiste comprobar.",
+ "cards": [
+  [
+   "¿Qué haces tras 60 minutos sin un dato nuevo?",
+   "Anotas lo probado y las hipótesis pendientes, y cambias de objetivo para volver después con otra mirada."
+  ],
+  [
+   "¿Qué seis datos lleva la nota de cada paso?",
+   "Hora, objetivo, orden ejecutada, resultado, captura de pantalla y la conclusión que sacas de ello."
+  ],
+  ["¿Qué significa limpiar al terminar un pentest?", "Retirar lo que tú creaste y comprobarlo, sin borrar ni alterar los registros del cliente."],
+  ["¿Qué haces con un cambio que no puedes revertir?", "Comunicarlo al cliente con equipo, hora y pasos para deshacerlo, y dejarlo por escrito."],
+  [
+   "¿Qué contiene una carta de atestación?",
+   "Alcance, fechas y resultado general de la prueba para terceros, sin detalles técnicos aprovechables."
+  ],
+  [
+   "¿Qué abarca un retest?",
+   "Solo comprobar los hallazgos que el cliente dice haber corregido, con la misma prueba original."
+  ],
+  ["¿Qué se declara sobre el uso de IA en un informe?", "Qué herramienta se usó, para qué tarea y cómo se comprobó la información que aportó."],
+  [
+   "¿Qué no se envía nunca a un servicio de IA externo?",
+   "Datos del cliente, credenciales, capturas o nombres internos que permitan identificarlo o atacarlo."
+  ],
+  ["¿Por qué se tratan juntas las máquinas de un conjunto AD?", "Porque forman una cadena y una credencial obtenida en una suele abrir el paso a otra."],
+  [
+   "¿Cómo respondes en la defensa a algo que no comprobaste?",
+   "Lo reconoces, explicas cómo lo comprobarías y separas claramente los hechos de las suposiciones."
+  ]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

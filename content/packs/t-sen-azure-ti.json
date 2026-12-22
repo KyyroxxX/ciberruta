@@ -1,0 +1,48 @@
+{
+ "t": "Actividad de Azure e indicadores de amenazas en Sentinel",
+ "why": "Quien entra en una suscripción de Azure deja rastro en dos sitios distintos, y uno de ellos viene apagado. Saber encenderlo a escala y cruzarlo con indicadores te permite ver al intruso a tiempo.",
+ "min": 60,
+ "kind": "aprender",
+ "lesson": "```flow\nRegistro de actividad + registros de recurso -> Configuración de diagnóstico -> Sentinel -> Cruce con indicadores -> Alerta\n```\n\n**Dos registros que se confunden**\n\n| | Registro de actividad | Registros de recurso |\n|---|---|---|\n| Qué cuenta | Cambios sobre el recurso: crear, borrar, dar permisos | Uso del recurso: leer un secreto, consultar una base |\n| ¿Viene activado? | Sí, y Azure lo guarda 90 días | No, hay que pedirlo recurso a recurso |\n| Tabla | `AzureActivity` | `AZKVAuditLogs`, `AzureDiagnostics`… |\n| Ingesta en Sentinel | Gratuita | De pago en general |\n\n**Conectarlos a escala con Azure Policy**\n\n1. En el conector (Azure Activity o el del recurso), abre el asistente de asignación de directivas.\n2. `Scope`: suscripción o grupo de administración. Necesitas el rol **Owner** en ese ámbito.\n3. `Parameters`: elige el workspace y las categorías.\n4. `Remediation`: marca **Create a remediation task**. Sin eso, la directiva solo afecta a los recursos **nuevos**.\n\n**Meter indicadores en Sentinel**\n\n| Vía | Cuándo |\n|---|---|\n| Conector Microsoft Defender Threat Intelligence | Inteligencia de Microsoft; la versión estándar no exige licencia extra |\n| Conector Threat Intelligence - TAXII | Un servidor TAXII 2.0 o 2.1: raíz de API e id de colección |\n| Upload API | Tu plataforma (MISP, por ejemplo) envía objetos STIX. Aplicación de Entra con Sentinel Contributor |\n| Importar archivo | CSV (solo indicadores) o JSON (también actores y relaciones) |\n\nTodo acaba en `ThreatIntelIndicators` (indicadores) y `ThreatIntelObjects` (actores, técnicas, relaciones). La antigua `ThreatIntelligenceIndicator` ya no recibe datos.\n\n**Cruzar las dos cosas**\n\n```kql\nlet ips = ThreatIntelIndicators\n    | where TimeGenerated > ago(14d)\n    | summarize arg_max(TimeGenerated, *) by Id\n    | where IsActive and not(IsDeleted)\n    | where ObservableKey == \"ipv4-addr:value\"\n    | project IP = ObservableValue, Confidence;\nAzureActivity\n| where TimeGenerated > ago(1h)\n| where ActivityStatusValue == \"Success\"\n| join kind=inner ips on $left.CallerIpAddress == $right.IP\n| project TimeGenerated, Caller, CallerIpAddress, OperationNameValue, Confidence\n```\n\n- `arg_max` se queda con la última versión de cada indicador.\n- La regla **Microsoft Defender Threat Intelligence Analytics** hace un cruce parecido con la inteligencia de Microsoft y no se puede editar.\n\n> [!warning] Error típico: conectar Azure Activity y creer que ya ves quién lee los secretos. Eso está en los registros del recurso, que nadie ha encendido.",
+ "deep": [
+  "El registro de actividad no recoge intentos rechazados por falta de permisos: si Resource Manager deniega la petición antes de empezar, no hay entrada. Tampoco suele incluir lecturas. La ausencia de eventos no demuestra que nadie probara.",
+  "Borrar una configuración de diagnóstico aparece en `AzureActivity` como `MICROSOFT.INSIGHTS/DIAGNOSTICSETTINGS/DELETE`. Es de las mejores detecciones de Azure: pocas veces es legítimo y corresponde a deteriorar las defensas (T1562).",
+  "Otra operación que vigilar es `MICROSOFT.AUTHORIZATION/ROLEASSIGNMENTS/WRITE`. Dar un rol es cómo un intruso convierte un acceso puntual en permanente. Compara siempre `Caller` con quién suele administrar esa suscripción.",
+  "Sentinel vuelve a ingerir todos los indicadores cada 7 a 10 días. Si tu consulta mira solo las últimas 24 horas de la tabla, perderás indicadores válidos: usa una ventana de unos 14 días y quédate con el último registro por `Id`.",
+  "Las reglas de ingesta de inteligencia filtran o modifican objetos antes de guardarlos, por ejemplo para descartar los viejos con poca confianza. Solo afectan a los conectores: lo que llega por la Upload API o se crea a mano no pasa por ellas.",
+  "Un indicador de IP caduca pronto porque las direcciones cambian de dueño. Sin `ValidUntil` ni confianza, la lista genera falsos positivos durante meses. En la pirámide del dolor, la IP es de lo que menos cuesta cambiar al atacante.",
+  "La regla de Microsoft da gravedad según el resultado: si el cortafuegos permitió el tráfico, alta; si lo bloqueó, baja o media. Copia esa lógica en tus reglas: un bloqueo confirma que el control funciona, no que haya incidente.",
+  "Con un conector basado en directivas, el estado conectado solo indica que llegó algún dato en los últimos 14 días. Para saber si falta un recurso concreto, mira el cumplimiento de la directiva en Azure Policy."
+ ],
+ "res": ["mitre", "pop"],
+ "predict": "Un intruso borra los registros de un almacén de claves y después lee tres secretos. ¿Cuál de las dos acciones verás en Sentinel y en qué tabla?",
+ "do": [
+  "Clasifica diez acciones en registro de actividad o de recurso: crear una máquina, leer un secreto, dar un rol, consultar una base, borrar un grupo, descargar un archivo, cambiar una regla de red, firmar con una clave, apagar una máquina y borrar un diagnóstico. Terminas cuando justificas cada una con «cambia el recurso» o «lo usa».",
+  "Crea un clúster gratuito de Azure Data Explorer con tu cuenta de Microsoft. Con `datatable` define una tabla de ocho eventos de Azure y otra de cinco indicadores, dos de ellos caducados, con las columnas de la lección.",
+  "Ejecuta en ese clúster el cruce de la lección con tus dos tablas, hasta que solo aparezcan coincidencias con indicadores activos. Quita `IsActive` y mira cuántos falsos positivos aparecen.",
+  "Añade a uno de tus indicadores una versión nueva con el mismo `Id` y `IsDeleted` en verdadero. Comprueba que con `arg_max` deja de coincidir y que sin él sigue saliendo.",
+  "Prepara un CSV con cinco indicadores usando solo valores de documentación (IP 203.0.113.x y dominios .example) y las tres columnas obligatorias: validFrom, observableType y observableValue. Añade confianza, caducidad y nivel TLP.",
+  "Opcional, con una suscripción de Azure: conecta Azure Activity a un workspace de prueba, crea y borra un grupo de recursos, y búscate en `AzureActivity`. Suele tardar entre 3 y 20 minutos en aparecer. Borra el laboratorio al terminar.",
+  "Escribe la regla de detección para el borrado de una configuración de diagnóstico: consulta, frecuencia, gravedad, técnica ATT&CK, falsos positivos esperados y los tres primeros pasos del analista."
+ ],
+ "check": [
+  "Distingues al momento si una acción sale en `AzureActivity` o necesita configuración de diagnóstico.",
+  "Tu cruce ignora los indicadores caducados y los borrados, y lo has probado con datos.",
+  "Sabes qué hay que marcar para que la directiva alcance a los recursos que ya existían.",
+  "Puedes elegir la vía de entrada de indicadores para un servidor TAXII, una plataforma propia y un correo con una lista."
+ ],
+ "explain": "Explica a un administrador de Azure por qué necesitas permiso de Owner para asignar una directiva, qué va a cambiar en sus recursos y qué ataque quedaría invisible si dice que no.",
+ "cards": [
+  ["¿Qué registra el registro de actividad de Azure?", "Las operaciones de gestión sobre los recursos, como crear, modificar, borrar o asignar permisos."],
+  ["¿Dónde se ve que alguien leyó un secreto de un almacén de claves?", "En los registros del propio recurso, que solo existen si activas su configuración de diagnóstico."],
+  ["¿Para qué sirve la tarea de corrección de una directiva?", "Para aplicar la configuración de diagnóstico también a los recursos que ya existían antes."],
+  ["¿Qué rol exige asignar una directiva de envío de registros?", "El rol Owner sobre el ámbito donde se asigna, sea una suscripción o un grupo."],
+  ["¿En qué tabla guarda Sentinel los indicadores ahora?", "En ThreatIntelIndicators, que sustituye a la antigua tabla ThreatIntelligenceIndicator, ya sin datos nuevos."],
+  ["¿Qué datos pide el conector TAXII?", "La raíz de la API del servidor, el identificador de la colección y credenciales si hacen falta."],
+  ["¿Qué puede importar un JSON que un CSV no puede?", "Objetos STIX distintos de los indicadores, como actores, patrones de ataque, identidades y relaciones."],
+  ["¿Por qué usar arg_max por Id al leer indicadores?", "Porque cada cambio crea un registro nuevo y solo interesa la última versión de cada uno."],
+  ["¿Qué señala el borrado de una configuración de diagnóstico?", "Un posible intento de cegar la vigilancia antes de actuar sobre ese mismo recurso."],
+  ["¿Qué necesita una plataforma propia para usar la Upload API?", "Una aplicación registrada en Entra con el rol Microsoft Sentinel Contributor sobre el workspace."]
+ ],
+ "tpl": "09-documentar-deteccion"
+}

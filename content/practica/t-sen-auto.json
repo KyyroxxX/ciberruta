@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás ordenar reglas de automatización, dar a un playbook el permiso justo y decidir qué no debe ir solo.",
+ "mira": "",
+ "caso": {
+  "t": "La guardia no se enteró",
+  "intro": "Es 14 de mayo de 2026. Anoche un incidente grave en un servidor no llegó a la guardia y otro que debía cerrarse solo sigue abierto. Tienes las reglas de automatización, los incidentes y el registro del playbook.",
+  "files": [
+   {"name": "reglas.txt", "text": "ORDEN  DISPARADOR         SI                                     ENTONCES                               CADUCA\n1      Incidente creado   Regla contiene \"Escaneo de puertos\"    Etiquetar y cerrar (positivo benigno)  10/05/2026\n                          e IP = 10.20.0.15\n2      Incidente creado   Gravedad = Alta                        Asignar a Guardia; lanzar PB-Aislar    -\n3      Incidente creado   Equipo empieza por \"SRV-\"              Subir gravedad a Alta; anadir tareas   -\n\nPB-Aislar: aisla el equipo sin preguntar y comenta en el incidente."},
+   {"name": "anoche.txt", "text": "INCIDENTE  REGLA DE ORIGEN      ENTIDADES               GRAVEDAD INICIAL  HORA\nI-501      Escaneo de puertos   10.20.0.15, PC-LAB1     Baja              13/05 22:10\nI-502      Malware detectado    SRV-NOM01               Media             13/05 23:40\nI-503      Phishing con clic    PC-VEN03, j.oliva       Alta              14/05 00:15\n\nREGISTRO DE PB-Aislar SOBRE I-503\n00:15:09  Disparador: Microsoft Sentinel incident      correcto\n00:15:14  Aislar equipo PC-VEN03                       correcto\n00:15:16  Add comment to incident (V3)                 error 403 Forbidden\nIdentidad: administrada por el sistema\nRol en el workspace: Microsoft Sentinel Reader"}
+  ],
+  "q": [
+   {"q": "¿Qué incidente acabó con gravedad alta pero sin asignar a la guardia?", "a": ["I-502", "502"], "h": "Pasa cada incidente por las reglas en orden.", "e": "Llegó a la regla 2 con gravedad media; la regla 3 la subió a alta cuando la 2 ya había pasado."},
+   {"q": "¿Por qué I-501 sigue abierto?", "o": ["Porque su gravedad baja impide que actúen las reglas", "Porque la regla 3 lo volvió a abrir al cambiar la gravedad", "Porque la IP del escáner no coincide con la condición", "Porque la regla que lo cierra caducó unos días antes"], "a": ["Porque la regla que lo cierra caducó unos días antes"], "h": "Compara las fechas.", "e": "La regla caducó el 10 de mayo y el incidente es del 13. Es lo correcto: si la prueba ya acabó, ese escaneo hay que mirarlo."},
+   {"q": "¿Qué rol necesita la identidad de PB-Aislar para poder comentar?", "a": ["Microsoft Sentinel Responder", "Sentinel Responder", "Responder"], "h": "Leer no basta: comentar es escribir.", "e": "Con Reader recibe el incidente pero no lo modifica. Responder es el mínimo para comentar."},
+   {"q": "¿Cómo arreglas lo de la guardia?", "o": ["Poniendo la regla 3 antes que la regla 2", "Dando el mismo número de orden a las dos", "Cambiando la regla 2 a gravedad media o alta", "Duplicando la regla 2 con otra caducidad"], "a": ["Poniendo la regla 3 antes que la regla 2"], "h": "Primero se cambia el dato, después se decide con él.", "e": "Así la gravedad ya es alta cuando la regla de asignación la evalúa. Con el mismo número el orden sería aleatorio."},
+   {"q": "Al corregir el orden, PB-Aislar se lanzará también sobre SRV-NOM01, el servidor de nóminas. ¿Qué decides?", "o": ["Dejarlo así: el malware en un servidor justifica siempre el corte", "Pedir aprobación en servidores y aislar solo los puestos sin preguntar", "Quitar PB-Aislar de todas las reglas y aislar siempre a mano", "Excluir los servidores de las reglas para que no generen avisos"], "a": ["Pedir aprobación en servidores y aislar solo los puestos sin preguntar"], "h": "Compara lo que cuesta un error en un puesto y en un servidor.", "e": "Se conserva la rapidez donde el daño de un falso positivo es pequeño y se añade una persona donde corta un servicio crítico."}
+  ]
+ },
+ "puente": "Ahora diseña tus reglas, pásales incidentes inventados y monta el flujo de enriquecimiento en local para ver dónde puede fallar."
+}

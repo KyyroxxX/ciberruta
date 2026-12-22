@@ -1,0 +1,29 @@
+{
+   "cards" : [
+      [
+         "¿Qué distingue al modelo en espiral de otros modelos iterativos?",
+         "Que cada vuelta parte de un análisis de riesgos, con el que se decide si seguir, cambiar o parar."
+      ],
+      [
+         "En Scrum, ¿quién ordena la lista de trabajo del producto?",
+         "El Product Owner, según el valor; los Developers deciden cómo construirlo y el Scrum Master cuida el método."
+      ]
+   ],
+   "exam" : [
+      {
+         "a" : 0,
+         "cert" : "isaca-cisa",
+         "d" : "acquisition-development",
+         "lvl" : 2,
+         "o" : [
+            "Espiral, con análisis de riesgos en cada vuelta",
+            "Cascada, con requisitos cerrados desde el inicio",
+            "Modelo en V, con una prueba pareja por cada fase",
+            "RAD, con prototipos rápidos y plazos cerrados"
+         ],
+         "q" : "Un proyecto grande usa tecnología que nadie ha probado y puede cancelarse si resulta inviable. La dirección quiere revisar los riesgos antes de financiar cada etapa. ¿Qué modelo encaja mejor?",
+         "why" : "La espiral analiza riesgos en cada vuelta y permite decidir si se sigue. Cascada y V suponen requisitos estables y descubren tarde la inviabilidad; RAD busca rapidez en aplicaciones acotadas, no gobernar un riesgo técnico alto."
+      }
+   ],
+   "mas" : "**Elegir el modelo es elegir cuándo descubres los errores.** El auditor no impone uno: comprueba que encaja con el proyecto y que sus controles funcionan.\n\n| Modelo | Conviene cuando | Riesgo que trae | Evidencia que pides |\n|---|---|---|---|\n| **Cascada**: una fase tras otra | Requisitos claros y estables | El error de requisitos aparece al final | Aprobación de cada fase y cambios autorizados |\n| **En V**: cada fase tiene su prueba pareja | Un fallo es grave y hay que demostrar cada requisito | Rígido: cambiar un requisito obliga a rehacer pruebas | Matriz requisito-prueba-resultado |\n| **Iterativo**: versiones que crecen. **En espiral**: cada vuelta empieza por analizar riesgos | Proyecto grande, nuevo o incierto | Vueltas sin fin y coste difícil de prever | Riesgos por vuelta y decisión de seguir o parar |\n| **RAD**: prototipos y plazos cerrados con usuarios | Aplicación acotada, usuarios disponibles, prisa | Se recortan controles y documentación | Aceptación del usuario y lista de lo aplazado |\n| **Scrum**: entregas cortas | Requisitos que cambian y cliente cercano | La seguridad se deja «para otro sprint» | Lista de trabajo, criterio de terminado y pruebas |\n\nLas parejas de la V: requisitos con aceptación, diseño del sistema con prueba de sistema, diseño detallado con integración y código con prueba unitaria.\n\n**Scrum en cuatro piezas**\n\n- **Product Owner**: ordena la lista de trabajo (*Product Backlog*) según el valor.\n- **Developers**: construyen y deciden cómo hacerlo.\n- **Scrum Master**: cuida que el método funcione; no es el jefe del equipo.\n- **Sprint**: ciclo fijo de un mes o menos. Se planifica, se revisa a diario, se enseña el resultado y se acaba con una retrospectiva.\n\n```text\nSprint 14 · Reservas de pistas (ficticio)\nHistoria                     Revisión  Prueba seg.  Estado\nR-81 Pagar con tarjeta       Marta     superada     terminada\nR-84 Exportar socios a CSV   —         —            terminada\n```\n\nEl hallazgo es R-84: saca datos personales y figura como terminada sin revisión ni prueba. No falta un documento: se saltó el criterio de terminado."
+}

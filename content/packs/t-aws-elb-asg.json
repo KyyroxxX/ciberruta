@@ -1,0 +1,48 @@
+{
+ "t": "ALB, NLB, GWLB y Auto Scaling",
+ "why": "Una aplicación que aguanta picos y averías reparte el tráfico, retira lo que falla y añade capacidad a tiempo. Elegir mal el balanceador o la métrica de escalado deja colas creciendo con los servidores casi parados, o una factura inflada sin mejorar nada.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nCliente -> Balanceador -> Grupo de destino -> Instancias en varias zonas -> Métrica -> Auto Scaling\n```\n\n**1. Qué balanceador**\n\n| | ALB | NLB | GWLB |\n|---|---|---|---|\n| Capa | 7: HTTP, HTTPS, gRPC | 4: TCP, UDP, TLS | 3: cualquier paquete IP |\n| Decide por | Ruta, dominio, cabecera | Puerto y flujo | Flujo, hacia un equipo de inspección |\n| IP fija | No | Sí, una por zona (admite IP elástica) | No aplica |\n| Úsalo para | Webs, API y microservicios | Millones de peticiones, UDP, IP fija, PrivateLink | Cortafuegos o IDS de terceros |\n| WAF | Sí | No | No |\n\n**2. Escalar.** Vertical es una máquina mayor: tiene tope y suele exigir parada. Horizontal es más máquinas: necesita que ninguna guarde la sesión.\n\n| Política de Auto Scaling | Encaja cuando |\n|---|---|\n| Seguimiento de objetivo | Casi siempre: «mantén la CPU al 50 %» |\n| Por pasos | Quieres respuestas distintas según lo grave que sea la alarma |\n| Programada | Conoces la hora: apertura, campaña, noche |\n| Predictiva | El patrón se repite cada día o semana y el arranque es lento |\n\n**3. Qué métrica.** Debe bajar cuando añades máquinas.\n\n| Componente | Métrica |\n|---|---|\n| Cálculo | CPU media del grupo |\n| Web tras un ALB | Peticiones por destino |\n| Trabajadores de una cola | Mensajes pendientes **por instancia** |\n\nEjemplo con cola: aceptas 300 s de espera y cada mensaje tarda 2 s, así que cada instancia puede tener 150 pendientes. Con 1.800 mensajes hacen falta 12.\n\n```\n$ aws autoscaling put-scaling-policy --auto-scaling-group-name web-asg \\\n  --policy-name cpu-50 --policy-type TargetTrackingScaling \\\n  --target-tracking-configuration '{\"TargetValue\": 50.0,\n   \"PredefinedMetricSpecification\":\n     {\"PredefinedMetricType\": \"ASGAverageCPUUtilization\"}}'\n```\n\n**4. Cada capa escala por separado**\n\n| Capa | Cómo crece |\n|---|---|\n| Borde | CloudFront guarda copias cerca del usuario |\n| Web y aplicación | Auto Scaling horizontal |\n| Lecturas repetidas | Caché en memoria, como ElastiCache |\n| Lecturas de la base de datos | Réplicas de lectura |\n| Escrituras | Instancia mayor, o repartir los datos |\n\n> [!warning] Error típico: dejar solo la comprobación de estado de EC2. La máquina responde, la aplicación no, y nadie la sustituye. Activa también la del balanceador.",
+ "deep": [
+  "La longitud total de la cola es mala métrica para el seguimiento de objetivo: no cambia en proporción a las instancias y añade más de las necesarias mientras se vacía. Los mensajes pendientes por instancia sí lo hacen, y se calculan en CloudWatch sin publicar una métrica propia.",
+  "El balanceo entre zonas está siempre activo en el ALB (puedes apagarlo por grupo de destino) y apagado por defecto en NLB y GWLB. Con 2 destinos en una zona y 8 en otra, sin él cada destino de la primera recibe cuatro veces más tráfico.",
+  "Al reducir, el balanceador deja de mandar peticiones nuevas y espera a que acaben las abiertas (retraso de anulación del registro). Si tu petición más larga dura más que esa espera, el usuario ve errores cada vez que el grupo encoge.",
+  "Un arranque de 8 minutos anula el escalado reactivo. Opciones: imagen con todo instalado, grupo de reserva (warm pool) con máquinas ya preparadas, o política predictiva. Un gancho de ciclo de vida evita que la instancia reciba tráfico antes de estar lista.",
+  "El máximo del grupo es un control de gasto y también un tope de servicio. Si la capacidad deseada lleva rato pegada al máximo, la política ya no puede ayudarte: vigílalo con una alarma, junto con la cuota de vCPU de la cuenta.",
+  "En coste, ALB, NLB y GWLB cobran por hora y por unidades de capacidad usadas. Un ALB reparte por dominio y ruta entre muchos servicios, así que uno compartido suele salir más barato que uno por microservicio. Sin tráfico también cuesta: bórralo en pruebas.",
+  "Las sesiones pegajosas (sticky) atan al usuario a una instancia: si muere, pierde la sesión, y el reparto se desequilibra. Es un parche para aplicaciones que no puedes cambiar; la solución es guardar la sesión fuera, en DynamoDB o ElastiCache.",
+  "Asocia un security group al NLB al crearlo: si nace sin ninguno, no podrás añadirlo después. En los servidores permite solo el tráfico que venga del grupo del balanceador, para que nadie se lo salte. Usa plantillas de lanzamiento: las configuraciones de lanzamiento están retiradas para cuentas nuevas."
+ ],
+ "res": ["aws-free", "aws-sb"],
+ "predict": "Un grupo de trabajadores lee una cola y pasa casi todo el tiempo esperando a otro servicio. Escala al llegar al 60 % de CPU. Llegan 10.000 mensajes de golpe. ¿Qué hará el grupo? Escríbelo antes de seguir.",
+ "do": [
+  "Toma tres aplicaciones inventadas: una tienda con seis microservicios, un servidor de juegos por UDP y un cortafuegos de terceros que debe ver todo el tráfico. Elige balanceador para cada una y escribe el requisito que lo decide, en una línea.",
+  "Con la alerta de presupuesto activa, crea una plantilla de lanzamiento con la instancia más pequeña de la capa gratuita, un rol con `AmazonSSMManagedInstanceCore` (para entrar con Session Manager sin abrir puertos) y un security group sin entrada, y un grupo de Auto Scaling en dos zonas: mínimo 1, deseada 1, máximo 2. Las instancias, sus discos y la IP pública pueden cobrarse: borra todo hoy mismo.",
+  "Termina a mano la instancia y mira la pestaña de actividad del grupo hasta ver que nace otra. Anota la causa que escribe Auto Scaling y cuánto ha tardado: es tu tiempo real de recuperación.",
+  "Añade la política de seguimiento de objetivo de la lección, conéctate con Session Manager y genera carga de CPU con un `yes > /dev/null &` por cada vCPU: con dos vCPU, uno solo se queda en el 50 % y puede no pasar del objetivo. Comprueba que aparecen dos alarmas de CloudWatch creadas por la política y que el grupo llega al máximo y se detiene ahí; con métricas cada cinco minutos, puede tardar un cuarto de hora. Para la carga con `pkill yes`: en las familias T, la CPU sostenida puede cobrarse aparte.",
+  "Haz el cálculo de la cola con tus números: espera aceptable, tiempo por mensaje y pendientes en tres momentos del día. Obtén las instancias necesarias en cada uno y decide el mínimo y el máximo del grupo.",
+  "Borra el grupo, espera a que termine sus instancias y borra la plantilla, el security group y el rol. Confirma con `aws ec2 describe-instances` que no queda ninguna en marcha.",
+  "Escribe una decisión de arquitectura de una página para la tienda: balanceador, métrica y política de cada componente, mínimo y máximo, y qué ve el usuario si cae una zona entera."
+ ],
+ "check": [
+  "Cada balanceador elegido se apoya en un requisito concreto, no en una preferencia.",
+  "Has visto al grupo sustituir una instancia y detenerse en el máximo.",
+  "Tu cálculo de instancias por cola sale de la espera aceptable y del tiempo por mensaje.",
+  "No quedan instancias, discos ni balanceadores en la cuenta."
+ ],
+ "explain": "Explica por qué una aplicación con estado no escala bien en horizontal, cómo eliges la métrica de cada componente y qué te haría escoger un NLB en vez de un ALB aunque el tráfico sea HTTPS.",
+ "cards": [
+  ["¿Qué balanceador reparte según la ruta de la URL?", "El Application Load Balancer, porque trabaja en capa 7 y entiende dominios, rutas y cabeceras HTTP."],
+  ["¿Qué balanceador ofrece una IP fija por zona?", "El Network Load Balancer, que además admite asociar una IP elástica en cada zona."],
+  ["¿Para qué sirve un Gateway Load Balancer?", "Para pasar todo el tráfico IP por equipos de inspección, como cortafuegos, y escalarlos sin cambiar la red."],
+  ["¿Qué política de escalado eliges por defecto?", "Seguimiento de objetivo: fijas un valor de la métrica y el grupo añade o quita para mantenerlo."],
+  ["¿Cuándo conviene el escalado predictivo?", "Cuando la carga repite un patrón diario o semanal y las instancias tardan mucho en estar listas."],
+  ["¿Qué métrica usarías para trabajadores de una cola?", "Los mensajes pendientes por instancia, comparados con la espera que el negocio acepta por mensaje."],
+  ["¿Por qué activar la comprobación de estado del balanceador?", "Porque la de EC2 solo ve la máquina; la del balanceador detecta que la aplicación no responde."],
+  ["¿Qué condición exige el escalado horizontal?", "Que ninguna instancia guarde estado propio, de modo que cualquiera pueda atender la siguiente petición."],
+  ["¿Qué hace el retraso de anulación del registro?", "Da tiempo a terminar las peticiones abiertas antes de retirar del todo un destino del balanceador."],
+  ["¿Cómo alivias una base de datos saturada de lecturas?", "Con réplicas de lectura o una caché en memoria, sin cambiar el tamaño de la instancia principal."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

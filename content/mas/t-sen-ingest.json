@@ -1,0 +1,43 @@
+{
+ "cards": [
+  [
+   "¿Qué rol necesita la aplicación que envía por Logs Ingestion API?",
+   "Monitoring Metrics Publisher sobre la DCR concreta, para que solo pueda escribir a través de ella."
+  ],
+  [
+   "¿De dónde sale el esquema de una tabla creada en el portal?",
+   "De la muestra JSON que subes y de la transformación, que debe producir la columna TimeGenerated."
+  ]
+ ],
+ "exam": [
+  {
+   "a": 1,
+   "cert": "microsoft-sc-200",
+   "d": "manage-a-security-operations-environment",
+   "lvl": 2,
+   "o": [
+    "Que la aplicación tenga Microsoft Sentinel Contributor",
+    "Que la aplicación tenga Monitoring Metrics Publisher en la DCR",
+    "Que el nombre de la tabla termine en `_CL` en la dirección",
+    "Que el agente AMA esté instalado en el servidor"
+   ],
+   "q": "Una aplicación envía registros a una tabla propia con Logs Ingestion API y recibe un error 403. El token es válido y el identificador de la DCR, correcto. ¿Qué compruebas?",
+   "why": "El envío exige ese rol en la DCR y tarda en propagarse. El rol de Sentinel no da ese permiso, un nombre erróneo devuelve 404 y la API no usa agente."
+  },
+  {
+   "a": 2,
+   "cert": "microsoft-sc-200",
+   "d": "manage-a-security-operations-environment",
+   "lvl": 3,
+   "o": [
+    "Ignorar el aviso, porque se usará la hora del campo `Momento`",
+    "Cambiar el plan de la tabla a `Basic` y volver a subir la muestra",
+    "Transformar con `extend TimeGenerated = todatetime(Momento)`",
+    "Añadir la columna a mano en cada consulta de Sentinel"
+   ],
+   "q": "Creas en el portal una tabla a partir de una muestra cuyo campo de hora se llama `Momento`. El asistente avisa de que falta `TimeGenerated`. ¿Qué haces para conservar la hora real del evento?",
+   "why": "La transformación convierte tu campo en la columna obligatoria. Sin ella no se usa la hora del evento, el plan no influye en el esquema y calcularla al consultar deja mal los filtros de tiempo."
+  }
+ ],
+ "mas": "**Una tabla propia, de principio a fin**\n\nLa aplicación de pedidos de una empresa inventada registra accesos y quieres verlos en Sentinel.\n\n```flow\nMuestra JSON -> Tabla y DCR -> Permiso de la aplicación -> Envío -> Consulta\n```\n\n**1. La muestra.** Una lista con registros reales en forma, inventados en contenido:\n\n```json\n[{ \"Fecha\": \"2026-05-22T09:14:03Z\", \"Usuario\": \"l.vera\",\n   \"Accion\": \"login\", \"Resultado\": \"fallo\", \"IP\": \"203.0.113.60\" }]\n```\n\n**2. La tabla.** En el workspace: `Tables` > `Create` > `New custom log (DCR based)`. Escribes `Pedidos` (el portal añade `_CL`), creas la DCR, eliges un punto de recopilación (DCE) de la misma región y subes la muestra: de ella sale el esquema. Como no trae `TimeGenerated`, lo defines en el editor de transformación:\n\n```kql\nsource\n| extend TimeGenerated = todatetime(Fecha)\n| project-away Fecha\n```\n\nEl asistente exige DCE. Si creas la DCR por plantilla con `\"kind\": \"Direct\"`, trae su propia dirección y solo necesitas DCE con Private Link.\n\n**3. El permiso.** Registra una aplicación en Entra ID y dale el rol **Monitoring Metrics Publisher** sobre **esa DCR**, no sobre la suscripción. Así, si le roban el secreto, solo puede escribir ahí. Tarda hasta 30 minutos.\n\n**4. El envío.** La aplicación pide un token para `https://monitor.azure.com` y llama:\n\n```http\nPOST {DCE}/dataCollectionRules/{dcr-id inmutable}/streams/Custom-Pedidos_CL?api-version=2023-01-01\nAuthorization: Bearer {token}\nContent-Type: application/json\n\n[ …registros… ]\n```\n\nEl identificador inmutable (`dcr-…`) está en la vista JSON de la DCR.\n\n**5. La comprobación**\n\n```kql\nPedidos_CL\n| where TimeGenerated > ago(1h)\n| summarize Registros = count(), Ultimo = max(TimeGenerated) by Accion, Resultado\n```\n\n| Síntoma | Causa probable |\n|---|---|\n| 403 | Falta el rol en la DCR o aún no se ha propagado |\n| 404 | Identificador de la DCR o nombre de tabla incorrectos |\n| Acepta, pero no hay filas | Primera carga: espera 30 minutos. Después, revisa la transformación |\n| Columna vacía | El nombre no coincide con el de la muestra: `ip` no es `IP` |\n\nSi mañana la aplicación añade un campo, hay que ampliar **la tabla y la DCR**. Con la tabla sana, crea la regla analítica: diez fallos de un usuario en cinco minutos."
+}

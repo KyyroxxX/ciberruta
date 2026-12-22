@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás qué Defender mira cada cosa en la nube, qué alerta va primero y qué cortar en cada caso.",
+ "mira": "",
+ "caso": {
+  "t": "Cinco alertas de nube un viernes",
+  "intro": "Es viernes 29 de mayo de 2026, 13:30. Tienes cinco alertas de nube y una lista de cambios previstos. Decide cuál es urgente, cuál es legítima y qué haces con cada una.",
+  "files": [
+   {"name": "alertas.txt", "text": "ID  HORA   GRAVEDAD  RECURSO / APP          DETALLE\nA1  09:10  media     vm-web-02              escaneo de puertos saliente a 10.20.0.0/24\nA2  11:42  alta      kv-pagos               id-factura lee 64 secretos en 3 min desde 203.0.113.61\nA3  11:55  media     app \"Agenda Facil\"     OAuth sin verificar; Mail.ReadWrite; 2 usuarios\nA4  12:20  baja      vm-dev-07              registro de eventos borrado por adm-lucas\nA5  12:48  media     sesion de r.nieto      descarga bloqueada; equipo no gestionado"},
+   {"name": "contexto.txt", "text": "CAMBIOS PREVISTOS\nCHG-118  29/05 09:00-10:00  escaneo interno autorizado desde vm-web-02 (equipo de redes)\nCHG-121  29/05 12:00-13:00  reinstalacion de vm-dev-07 (adm-lucas), incluye limpiar registros\n\nCOMPORTAMIENTO HABITUAL\nid-factura   identidad de la app de facturacion; lee 2 secretos por hora desde 10.30.4.12\nr.nieto      comercial; hoy trabaja desde el portatil de su casa\n\nCONSENTIMIENTOS DE \"Agenda Facil\"\n28/05 17:02  s.rey      Mail.ReadWrite, offline_access\n28/05 17:09  t.pardo    Mail.ReadWrite, offline_access\n\nPLANES ACTIVOS: Servers, Key Vault    SIN ACTIVAR: Storage, Containers"}
+  ],
+  "q": [
+   {"q": "¿Qué alerta atiendes primero?", "a": ["A2"], "h": "Compara lo que hace la identidad con lo que suele hacer.", "e": "id-factura lee dos secretos por hora desde una IP interna; aquí lee 64 en tres minutos desde internet. Alguien tiene su credencial."},
+   {"q": "¿Cuál es la mejor contención para esa alerta?", "o": ["Apagar vm-web-02 y hacer una instantánea", "Suprimir la alerta para id-factura durante el fin de semana", "Borrar el almacén de claves kv-pagos", "Quitar el acceso a id-factura y rotar los secretos leídos"], "a": ["Quitar el acceso a id-factura y rotar los secretos leídos"], "h": "Los 64 secretos ya están fuera.", "e": "Cortar la identidad evita más lecturas, y rotar inutiliza lo robado. Avisa a facturación, porque la aplicación se parará."},
+   {"q": "¿Qué producto genera la alerta A3?", "o": ["Defender for Cloud, plan Servers", "Defender for Cloud Apps", "Defender for Cloud, plan Containers", "Defender for Identity"], "a": ["Defender for Cloud Apps"], "h": "Es una aplicación SaaS con permisos sobre el correo.", "e": "Las apps OAuth las vigila Defender for Cloud Apps. Una agenda no necesita escribir en el correo, y dos personas la autorizaron en siete minutos: hay que revocarla."},
+   {"q": "Escribe el identificador del cambio que explica la alerta A1.", "a": ["CHG-118", "118"], "h": "Compara hora y máquina.", "e": "El escaneo empezó a las 09:10 desde vm-web-02, dentro de la ventana autorizada. Es un positivo benigno: se documenta y se cierra."},
+   {"q": "Un compañero propone suprimir para siempre todas las alertas de borrado de registros, por la A4. ¿Qué respondes?", "o": ["No: esta se cierra con su cambio, pero borrar registros también lo hace un atacante", "Sí: es de gravedad baja y siempre la provocan administradores", "Sí, pero solo en las máquinas de producción, que son las que más alertas dan", "No: hay que tratar A4 como intrusión y aislar vm-dev-07 ahora"], "a": ["No: esta se cierra con su cambio, pero borrar registros también lo hace un atacante"], "h": "¿Qué pasaría el día que no haya un cambio previsto?", "e": "CHG-121 explica este caso, no los futuros. Si hace falta silenciar, que sea para esa máquina y con fecha de fin."}
+  ]
+ },
+ "puente": "Ahora revisa las apps conectadas a una cuenta tuya y escribe la ficha de respuesta para una app OAuth sospechosa."
+}

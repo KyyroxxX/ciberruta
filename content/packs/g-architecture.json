@@ -1,0 +1,47 @@
+{
+ "t": "Arquitectura empresarial y de seguridad",
+ "why": "Una empresa sin arquitectura compra tres programas para lo mismo y descubre las dependencias cuando algo cae. El mapa de negocio, datos, aplicaciones y tecnología dice qué proteger, dónde y con qué piezas comunes.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nNegocio -> Datos -> Aplicaciones -> Tecnología\nEstado actual -> Estado objetivo -> Brechas -> Transición -> Revisión\n```\n\nLa **arquitectura empresarial** describe cómo encajan las piezas de la empresa y hacia dónde van. La **de seguridad** no es un plano aparte: añade a cada capa qué hay que proteger y cómo.\n\n| Capa | Qué contiene | Pregunta de seguridad |\n|---|---|---|\n| Negocio | Procesos, roles, sedes | ¿Qué parada o fuga duele más? |\n| Datos | Entidades, dueños, flujos | ¿Por dónde pasa el dato sensible? |\n| Aplicaciones | Sistemas y sus conexiones | ¿Quién se autentica contra quién? |\n| Tecnología | Redes, servidores, nube | ¿Qué separa una zona de otra? |\n\n**Marcos: cada uno responde a algo distinto**\n\n| Marco | Aporta | Úsalo para |\n|---|---|---|\n| TOGAF | Un método por fases, el ADM | Pasar del estado actual al objetivo |\n| Zachman | Una tabla de clasificación, no un método | Ver qué descripciones te faltan |\n| SABSA | Seguridad por capas desde el negocio | Trazar cada control hasta un requisito |\n\n**Piezas de una arquitectura de seguridad**\n\n- **Dominio**: conjunto de sistemas con el mismo dueño y el mismo nivel de confianza.\n- **Control de frontera**: lo que media cuando un dato cruza de un dominio a otro.\n- **Arquitectura de referencia**: el diseño aprobado que se reutiliza, por ejemplo «toda aplicación web va detrás del proxy, con acceso único y registros centralizados».\n- **Principios**: mínimo privilegio, defensa en profundidad, fallar cerrado, separar funciones.\n\nEjemplo: ficha de arquitectura de Norvia Logística (ficticia), con la traza completa en estilo SABSA.\n\n```text\nCapa          Contenido\nContextual    Negocio: vender en línea sin perder la confianza del cliente\nConceptual    Atributo: los pedidos solo los ve quien los gestiona\nLógica        Servicio: control de acceso por rol en el dominio Clientes\nFísica        Mecanismo: acceso único con MFA y registro de cada consulta\nComponente    Producto: proveedor de identidad v. aprobada, política POL-07\nOperación     Revisión trimestral de roles, alerta por consultas masivas\n```\n\nLéelo hacia abajo y sabes **cómo** se cumple; léelo hacia arriba y sabes **por qué** existe esa política. Si un control no llega arriba, sobra. Si un requisito no llega abajo, no está protegido.\n\n> [!warning] Error típico: dibujar solo el estado objetivo. Sin el estado actual y sin pasos intermedios, el plano no se puede construir y queda en un cajón.",
+ "deep": [
+  "El ADM de TOGAF arranca con una fase preliminar y sigue por visión, negocio, sistemas de información (datos y aplicaciones), tecnología, oportunidades y soluciones, plan de migración, gobierno de la implantación y gestión del cambio. Los requisitos están en el centro y alimentan todas. Es un ciclo que se adapta, no una cascada.",
+  "Zachman cruza seis preguntas (qué, cómo, dónde, quién, cuándo, por qué) con perspectivas que van del directivo al técnico. No dice en qué orden trabajar. SABSA reutiliza esas seis preguntas para seguridad y baja por capas: contextual, conceptual, lógica, física, componente y operación, esta última presente en todas las demás.",
+  "Cómo encajan: la arquitectura empresarial fija procesos, datos y tecnologías permitidas; la de seguridad añade requisitos en cada fase, no al final. Si solo aparece en la fase de tecnología, llega cuando los flujos de datos ya están decididos y solo puede poner cortafuegos alrededor.",
+  "Una arquitectura vive con su gobierno: un comité revisa los proyectos contra la referencia y concede excepciones con caducidad. Señales de que está muerta: el plano tiene dos años, los proyectos no lo citan o todas las peticiones se aprueban. Se revisa por calendario y también al comprar una empresa, cambiar de nube o sufrir un incidente.",
+  "Diseñar por capas no es repetir el mismo control. Tres cortafuegos del mismo fabricante con la misma regla fallan juntos. Combina tipos (evitar, detectar, recuperar) y puntos (identidad, red, aplicación, dato), y pregunta en cada capa qué pasa si la anterior ya ha caído.",
+  "Los dominios se definen por confianza y dueño, no por dirección de red. Un proveedor conectado por VPN sigue siendo otro dominio aunque tenga una IP interna. Las fronteras son el mejor sitio para auditar: qué cruza, quién lo autorizó, cómo se autentica y dónde queda el registro.",
+  "Cómo la revisa un auditor: elige un proyecto reciente y sigue su rastro. ¿Se comparó con la arquitectura objetivo? ¿Hay excepciones aprobadas y vigentes? ¿El inventario real coincide con el plano? También busca aplicaciones duplicadas y tecnología sin soporte: son coste y superficie de ataque a la vez.",
+  "En ISO 27001 el control A.8.27 pide principios de arquitectura e ingeniería seguras aplicados al desarrollar sistemas, y A.8.22 la segregación de redes. No exigen TOGAF ni SABSA: basta con principios escritos, un diseño de referencia y pruebas de que los proyectos lo siguieron. El marco se adapta al tamaño de la empresa."
+ ],
+ "res": ["nist-csf"],
+ "predict": "Tu empresa tiene dos programas que guardan clientes y uno de ellos lo usa solo marketing. ¿Qué problemas de seguridad crea eso, aunque los dos estén bien configurados? Escribe al menos tres.",
+ "do": [
+  "Elige un proceso de una empresa inventada, por ejemplo «atender un pedido». Dibuja sus cuatro capas en una hoja hasta que cada aplicación tenga encima el dato que trata y debajo la tecnología que la sostiene.",
+  "Marca sobre el dibujo los dominios de confianza y numera cada flujo que cruza una frontera. Para cada número escribe quién autentica, cómo viaja el dato y qué se registra.",
+  "Haz el catálogo de ocho aplicaciones con capacidad de negocio, dueño, datos y fecha de fin de soporte. Encuentra al menos una duplicidad y una pieza que haya que retirar.",
+  "Escribe una ficha en estilo SABSA para un requisito tuyo, de la capa contextual a la de operación. Tacha todo control que no puedas unir a la primera línea.",
+  "Redacta una arquitectura de referencia de media página para aplicaciones web: seis reglas que un proyecto cumple o no cumple, sin adjetivos.",
+  "Dibuja el estado objetivo y dos estados intermedios que puedan funcionar por sí solos. Termina con una nota: qué se retira en cada paso y qué riesgo temporal aparece."
+ ],
+ "check": [
+  "Tu dibujo tiene las cuatro capas y ningún elemento queda suelto.",
+  "Cada cruce de dominio tiene autenticación, cifrado y registro definidos.",
+  "Cada control de la ficha llega a un requisito de negocio.",
+  "Otra persona puede decidir con tus seis reglas si un proyecto cumple."
+ ],
+ "explain": "Explica la diferencia entre TOGAF, Zachman y SABSA con el mismo ejemplo de empresa y di qué usarías si solo hubiera dos personas y un mes.",
+ "cards": [
+  ["¿Cuáles son las cuatro capas habituales de una arquitectura empresarial?", "Negocio, datos, aplicaciones y tecnología, donde cada capa da soporte a la que tiene encima."],
+  ["¿Qué aporta TOGAF que no aporta Zachman?", "Un método por fases para llegar al estado objetivo; Zachman solo clasifica las descripciones de la empresa."],
+  ["¿Qué aporta SABSA a la seguridad?", "Una traza por capas que une cada control técnico con el requisito de negocio que lo justifica."],
+  ["¿Qué define un dominio de seguridad?", "Un conjunto de sistemas con el mismo responsable, la misma política y el mismo nivel de confianza."],
+  ["¿Qué es una arquitectura de referencia?", "Un diseño aprobado y reutilizable que los proyectos siguen, salvo excepción concedida y con caducidad."],
+  ["¿Por qué hace falta el estado actual para planificar?", "Porque sin él no se conocen las brechas ni los pasos intermedios hasta el estado objetivo."],
+  ["¿Cuándo debe entrar seguridad en el ciclo de arquitectura?", "Desde la primera fase, con requisitos en cada capa, y no solo al elegir la tecnología."],
+  ["¿Por qué tres cortafuegos iguales no son defensa en profundidad?", "Porque comparten el mismo fallo; hacen falta controles de distinto tipo y en puntos diferentes."],
+  ["¿Qué mira un auditor en la frontera entre dos dominios?", "Qué datos cruzan, quién lo autorizó, cómo se autentica la conexión y dónde queda registro."],
+  ["¿Qué acontecimientos obligan a revisar la arquitectura?", "Una compra de empresa, un cambio de proveedor de nube, un negocio nuevo o un incidente grave."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

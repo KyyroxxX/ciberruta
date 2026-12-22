@@ -1,0 +1,48 @@
+{
+ "t": "S3 a lo largo del tiempo: clases, ciclo de vida, replicación y retención",
+ "why": "Los datos envejecen: hoy se leen cada hora y en un año casi nunca, pero la ley puede obligarte a conservarlos. Quien automatiza ese recorrido ahorra dinero y puede demostrar que nadie los borró antes de tiempo.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nSe crea -> Se usa mucho: Standard -> Se usa poco: IA -> Se archiva: Glacier -> Caduca y se borra\nSe protege -> Versionado -> Replicación -> Object Lock -> AWS Backup\n```\n\n**Elegir clase: ¿cada cuánto se lee y cuánto puedes esperar?**\n\n| Clase | Lectura | Espera | Mínimo facturado |\n|---|---|---|---|\n| Standard | Frecuente | ms | Ninguno |\n| Intelligent-Tiering | Desconocida o cambiante | ms | Ninguno; cuota por objeto vigilado |\n| Standard-IA | Una vez al mes | ms | 30 días, 128 KB |\n| One Zone-IA | Poca y recreable (una zona) | ms | 30 días, 128 KB |\n| Glacier Instant Retrieval | Una vez al trimestre | ms | 90 días, 128 KB |\n| Glacier Flexible Retrieval | Una vez al año | Minutos a horas | 90 días |\n| Glacier Deep Archive | Casi nunca | Hasta 12 h (Bulk, 48 h) | 180 días |\n\nLas clases IA y Glacier cobran por recuperar datos. Leer mucho un dato «barato» sale caro.\n\n**Proteger: ¿de qué?**\n\n| Riesgo | Control |\n|---|---|\n| Borrado o sobrescritura por error | Versionado |\n| Pérdida de una región o distancia exigida | Replicación entre regiones (CRR) |\n| Copia en otra cuenta, misma región | Replicación en la región (SRR) |\n| Que nadie borre antes de plazo | Object Lock |\n| Un plan de copias para varios servicios | AWS Backup |\n\nRegla: archivar a los 90 días, borrar pasado el plazo y limpiar restos.\n\n```\n{ \"Rules\": [{\n  \"ID\": \"informes\", \"Status\": \"Enabled\",\n  \"Filter\": { \"Prefix\": \"informes/\" },\n  \"Transitions\": [\n    { \"Days\": 30, \"StorageClass\": \"STANDARD_IA\" },\n    { \"Days\": 90, \"StorageClass\": \"GLACIER\" } ],\n  \"Expiration\": { \"Days\": 2560 },\n  \"NoncurrentVersionExpiration\": { \"NoncurrentDays\": 60 },\n  \"AbortIncompleteMultipartUpload\": { \"DaysAfterInitiation\": 7 }\n}]}\n```\n\n`GLACIER` es Flexible Retrieval; Instant es `GLACIER_IR`.\n\n**Object Lock**, por versión de objeto:\n\n- **Governance:** se salta con el permiso `s3:BypassGovernanceRetention`.\n- **Compliance:** nadie acorta ni borra, tampoco la raíz.\n- **Legal hold:** sin fecha; dura hasta que se retira.\n\n> [!warning] Error típico: activar el versionado sin caducar versiones antiguas. Cada sobrescritura deja una copia completa que se factura para siempre.",
+ "deep": [
+  "Las reglas no mueven objetos de menos de 128 KB por defecto: se paga una petición de transición por cada uno y no compensa. Puedes forzarlo con un filtro de tamaño, pero en IA e Instant Retrieval seguirás pagando 128 KB. Con millones de archivos pequeños, lo rentable es agruparlos antes de archivar.",
+  "La replicación en vivo solo copia objetos nuevos: lo anterior se lleva con S3 Batch Replication. Exige versionado en ambos lados y no replica los marcadores de borrado salvo que lo pidas, lo que protege la copia de un borrado malicioso. Con Replication Time Control hay compromiso de 15 minutos.",
+  "Replicar no es hacer una copia de seguridad: una sobrescritura cifrada por ransomware también se replica. Contra eso cuentan las versiones anteriores, Object Lock en el destino y una cuenta distinta. Si el origen tiene Object Lock, el destino también debe tenerlo.",
+  "Object Lock bloquea la versión, no el nombre: se puede subir otra versión o poner un marcador de borrado encima y el original sigue ahí. Una regla de caducidad tampoco borra una versión bloqueada. Una vez activo no se desactiva; prueba en Governance con plazos cortos antes de usar Compliance.",
+  "AWS Backup centraliza planes para EBS, RDS, DynamoDB, EFS, FSx, S3 y más: frecuencia, retención, paso a almacenamiento frío y copia a otra región o cuenta, asignado por etiquetas. Vault Lock hace inmutable el almacén; en modo Compliance hay un periodo de gracia y después nadie lo quita, tampoco AWS.",
+  "EFS tiene su propio ciclo de vida, para todo el sistema de archivos: por defecto pasa a Infrequent Access a los 30 días sin acceso y a Archive a los 90. FSx for Lustre solo admite copias en despliegues persistentes sin enlazar a S3; si está enlazado, la fuente durable es el bucket.",
+  "Macie descubre datos personales, financieros y credenciales en S3 y avisa de buckets expuestos. Sirve para clasificar antes de decidir: su hallazgo llega a EventBridge, etiquetas el objeto y una regla de ciclo de vida filtrada por esa etiqueta aplica la retención que toca.",
+  "Coste y rendimiento de acceso: Requester Pays carga petición y descarga a quien lee, que debe autenticarse. La subida multiparte se recomienda desde 100 MB. S3 escala por prefijo (unas 3.500 escrituras por segundo como mínimo), así que reparte claves; agrupar muchos envíos pequeños ahorra peticiones."
+ ],
+ "res": ["aws-free", "aws-sb"],
+ "predict": "Pasas a Glacier Deep Archive las facturas de hace 60 días para ahorrar. A la semana, contabilidad necesita abrir una ahora mismo. ¿Qué va a ocurrir y qué clase habrías debido elegir?",
+ "do": [
+  "Escribe la política de datos de una clínica inventada con cuatro tipos (historias, imágenes, copias de base de datos, logs web): cada cuánto se leen, cuánto se puede esperar y cuántos años se guardan. No sigas hasta que los cuatro tengan un número en cada columna.",
+  "Asigna una clase de S3 a cada tipo en cada edad (0-30 días, 31-90, más de 90) y calcula en AWS Pricing Calculator el coste mensual de 1 TB con tu diseño y con todo en Standard. Incluye las recuperaciones previstas.",
+  "En un bucket de pruebas con versionado, sube tres archivos de texto, aplica con `aws s3api put-bucket-lifecycle-configuration` la regla de la lección adaptada y confirma con `get-bucket-lifecycle-configuration` que quedó como querías. El coste es de céntimos o cero.",
+  "Sobrescribe uno de esos archivos dos veces, bórralo y recupéralo quitando el marcador de borrado con `delete-object` y su `--version-id`, hasta que vuelva a aparecer con el contenido correcto.",
+  "Crea otro bucket con Object Lock activado, sube un archivo con retención Governance de un día e intenta borrar esa versión. Guarda el error. Indica siempre `--version-id`: sin él solo pones un marcador de borrado y no verás el bloqueo. Después bórrala añadiendo `--bypass-governance-retention` y explica qué permiso lo permitió. No uses Compliance: no podrías limpiar.",
+  "Diseña en papel la protección frente a ransomware de esos datos: qué se replica, a qué cuenta, qué modo de Object Lock usas, qué cubre AWS Backup y quién puede cambiarlo. Cada control debe nombrar la amenaza que frena.",
+  "Vacía y elimina los buckets, incluidas las versiones antiguas, y escribe una página con tu política de retención final: dato, clase por edad, plazo, control de borrado y coste estimado."
+ ],
+ "check": [
+  "Para cada tipo de dato justificas la clase con la frecuencia de lectura y la espera admisible.",
+  "Has recuperado un objeto borrado y has visto a Object Lock rechazar un borrado.",
+  "Explicas por qué la replicación no sustituye a una copia inmutable.",
+  "No quedan buckets, versiones ni subidas incompletas del laboratorio."
+ ],
+ "explain": "Explica a un responsable de cumplimiento cómo garantizas que las facturas se conservan siete años, que ni un administrador puede borrarlas y que a la vez cuesten lo mínimo sin que deje de poder abrirlas al instante.",
+ "cards": [
+  ["¿Qué clase eliges si no sabes cómo se leerán los datos?", "Intelligent-Tiering, porque mueve cada objeto según su uso y no cobra por recuperarlo."],
+  ["¿Qué clase archiva y permite abrir en milisegundos?", "Glacier Instant Retrieval, pensada para datos que se leen alrededor de una vez por trimestre."],
+  ["¿Cuánto tarda una recuperación estándar desde Deep Archive?", "Hasta 12 horas, y con la opción Bulk, más barata, hasta 48 horas."],
+  ["¿Cuándo es aceptable One Zone-IA?", "Cuando los datos se leen poco y se pueden recrear si se pierde esa zona."],
+  ["¿Qué hace falta para replicar los objetos que ya existían?", "Lanzar S3 Batch Replication, porque la replicación en vivo solo copia los objetos nuevos."],
+  ["¿En qué se diferencian Governance y Compliance?", "Governance se omite con un permiso especial; Compliance no lo puede saltar nadie, ni siquiera la raíz."],
+  ["¿Para qué sirve un legal hold?", "Para bloquear una versión sin fecha de fin, por ejemplo mientras dure un litigio."],
+  ["¿Qué paga el solicitante con Requester Pays?", "Las peticiones y la descarga; el almacenamiento lo sigue pagando el dueño del bucket."],
+  ["¿Qué aporta Vault Lock en AWS Backup?", "Impide borrar copias o acortar su retención antes de plazo, incluso a un administrador."],
+  ["¿Qué copias admite FSx for Lustre?", "Solo las de despliegues persistentes que no estén enlazados a un repositorio en S3."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

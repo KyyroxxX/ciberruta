@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás mirar dónde está cada servidor y decidir si hacen falta más zonas, otra región o solo ubicaciones de borde.",
+ "mira": "",
+ "caso": {
+  "t": "Cuatro aplicaciones y un mapa",
+  "intro": "Empiezas en el equipo de sistemas de una cadena de academias. Tu jefa te pasa el inventario de AWS y las peticiones de cada responsable. Quiere saber qué se cae si falla una zona y qué hay que cambiar.",
+  "files": [
+   {"name": "inventario.csv", "text": "aplicacion,recurso,region,zona,estado\nmatriculas,web-1,eu-south-2,eu-south-2a,en marcha\nmatriculas,web-2,eu-south-2,eu-south-2b,en marcha\nmatriculas,bd-principal,eu-south-2,eu-south-2a,en marcha\nmatriculas,bd-reserva,eu-south-2,eu-south-2c,en marcha\nnominas,app-1,eu-south-2,eu-south-2b,en marcha\nnominas,app-2,eu-south-2,eu-south-2b,en marcha\nnominas,bd-nominas,eu-south-2,eu-south-2b,en marcha\nvideos,origen-1,eu-south-2,eu-south-2a,en marcha\nvideos,origen-2,eu-south-2,eu-south-2c,en marcha\naulas,plantilla,eu-south-2,eu-south-2a,parada"},
+   {"name": "peticiones.txt", "text": "MATRICULAS  Si cae toda la región de España, debemos volver a\n            matricular en menos de cuatro horas. Lo exige dirección.\nNOMINAS     Uso interno. Los datos deben quedarse en España.\nVIDEOS      Alumnos de México y Chile dicen que las clases grabadas\n            tardan mucho en empezar. Los vídeos no cambian nunca.\nAULAS       Cada mes montamos a mano 12 entornos iguales de prácticas.\n            El mes pasado 3 salieron con la red mal configurada.\nARCHIVO     Los expedientes antiguos siguen en un servidor de la sede,\n            conectado por VPN con matriculas."}
+  ],
+  "q": [
+   {"q": "¿Qué aplicación deja de funcionar por completo si falla eu-south-2b?", "a": ["nominas", "nóminas"], "h": "Busca una aplicación con todos sus recursos en la misma zona.", "e": "Sus dos servidores y su base de datos están en eu-south-2b. Tener dos servidores no ayuda si comparten zona."},
+   {"q": "¿Qué aplicación necesita prepararse en una segunda región?", "a": ["matriculas", "matrículas"], "h": "Una de las peticiones habla de perder algo más grande que una zona.", "e": "Ya aguanta la caída de una zona, pero dirección pide recuperarse de la caída de toda la región."},
+   {"q": "¿Qué propones para los vídeos lentos?", "o": ["Añadir un tercer servidor de origen en eu-south-2b", "Servir los vídeos desde ubicaciones de borde", "Cambiar los servidores de origen por otros mayores", "Mover los servidores de origen a otra zona de España"], "a": ["Servir los vídeos desde ubicaciones de borde"], "h": "El problema es la distancia, y el contenido siempre es el mismo.", "e": "El borde guarda copias cerca de cada alumno. Más servidores en España no acortan el viaje."},
+   {"q": "¿Qué modelo de despliegue forman el archivo de la sede y matrículas?", "o": ["Nube", "Local", "Híbrido", "Multirregión"], "a": ["Híbrido"], "h": "Una parte está en un edificio propio y otra en AWS, conectadas.", "e": "Combinar sistemas propios y de nube conectados es un despliegue híbrido."},
+   {"q": "¿Cuál es la mejor decisión para las aulas?", "o": ["Seguir con la consola y añadir una lista de comprobación", "Dejar los 12 entornos encendidos todo el año", "Pedir a cada profesor que cree su entorno", "Escribir una plantilla de CloudFormation y reutilizarla"], "a": ["Escribir una plantilla de CloudFormation y reutilizarla"], "h": "Es una tarea que se repite y que falla por hacerla a mano.", "e": "Una plantilla crea siempre lo mismo y se puede revisar. La lista reduce errores, pero no los evita."}
+  ]
+ },
+ "puente": "Ahora dibuja tu propio mapa de región, zonas y borde, y decide región para tres casos nuevos."
+}

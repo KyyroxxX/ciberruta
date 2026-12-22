@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás revisar los controles de entrada, proceso y salida de una aplicación y encontrar el registro que falta.",
+ "mira": "",
+ "caso": {
+  "t": "La nómina que no cuadra por poco",
+  "intro": "Auditas la aplicación de nóminas de Talleres Belchite, una empresa inventada. El lote de abril se cargó en el banco y nadie revisó el control de totales. Tienes el informe y lo que hizo el equipo de desarrollo.",
+  "files": [
+   {"name": "control-lote-abril.txt", "text": "Lote NOM-2026-04                 Aplicación     Banco\nNúmero de pagos                     212          212\nSuma de importes (EUR)          398 640,00   398 640,00\nSuma de códigos de empleado      96 731       96 811\n\nEstado de la carga: ACEPTADA\nRegla configurada: detener si difiere el número o el importe.\nAviso (no bloquea): difiere la suma de códigos."},
+   {"name": "revision-aplicacion.txt", "text": "VALIDACIONES\nV1  Importe entre 0 y 9 000 EUR      servidor\nV2  Código de empleado existente     navegador\nV3  IBAN con dígito de control       servidor\n\nREGISTRO DE CAMBIOS\nCambio    Autor     Aprobó    Desplegó\nCH-118    l.oliva   p.reig    cadena automática\nCH-121    l.oliva   l.oliva   cadena automática\nCH-124    p.reig    l.oliva   cadena automática\n\nCH-121: «muevo la validación del código al navegador, va más rápido»\n\nENTORNO DE PRUEBAS\nDatos: copia de la nómina real de marzo. Acceso: todo el equipo."}
+  ],
+  "q": [
+   {"q": "¿Qué diferencia hay entre las dos sumas de códigos de empleado?", "a": ["80", "80 unidades", "ochenta"], "h": "Resta los dos totales de la tercera fila.", "e": "96 811 menos 96 731 son 80. Con el mismo número de pagos y el mismo importe, apunta a un pago cargado al empleado equivocado."},
+   {"q": "¿Qué validación no es un control fiable? Escribe su id.", "a": ["V2", "v 2"], "h": "Mira dónde se ejecuta cada una.", "e": "V2 solo está en el navegador, así que se puede evitar enviando la petición sin pasar por el formulario."},
+   {"q": "¿Qué cambio se aprobó sin separación de funciones?", "a": ["CH-121", "ch121", "121"], "h": "Compara autor y aprobador.", "e": "l.oliva aprobó su propio cambio, justo el que debilitó la validación del código. Un control general falló y arrastró a uno de aplicación."},
+   {"q": "¿Qué recomendación evita que esto se repita el mes que viene?", "o": ["Validar el código en el servidor y detener si difiere cualquier total", "Que Tesorería revise a mano los 212 pagos antes de cada envío", "Bajar el límite de importe de V1 de 9 000 a 5 000 EUR por pago", "Pedir al banco que confirme por correo el importe total recibido"], "a": ["Validar el código en el servidor y detener si difiere cualquier total"], "h": "¿Qué dos controles vieron o pudieron ver el error y no lo pararon?", "e": "El número y el importe cuadraban, así que ni el banco ni el límite lo habrían visto. Revisar a mano 212 pagos cada mes es caro y falla."},
+   {"q": "Hay otro hallazgo ajeno al lote. ¿Cuál es el más grave?", "o": ["La cadena de despliegue es automática", "El equipo de pruebas usa la nómina real", "El IBAN se valida con dígito de control", "Los cambios llevan un número correlativo"], "a": ["El equipo de pruebas usa la nómina real"], "h": "Lee las dos últimas líneas de la revisión.", "e": "Salarios y cuentas de toda la plantilla están a la vista de todo el equipo. Hay que usar datos inventados o enmascarados."}
+  ]
+ },
+ "puente": "Has encontrado un pago mal cargado con una suma sin sentido contable. Ahora monta tu propio lote, estropéalo a propósito y mira qué control lo caza."
+}

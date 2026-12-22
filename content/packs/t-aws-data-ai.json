@@ -1,0 +1,47 @@
+{
+ "t": "Servicios de analítica e IA",
+ "why": "Muchas empresas llegan a AWS por sus datos. Reconocer qué servicio mueve, limpia, consulta o interpreta esos datos te permite entender un proyecto en minutos y preguntar lo importante: qué datos entran, quién los ve y dónde se quedan.",
+ "min": 45,
+ "kind": "aprender",
+ "lesson": "```flow\nRecoger (Kinesis) -> Guardar (S3) -> Preparar (Glue) -> Consultar (Athena, Redshift) -> Mostrar (Quick)\n```\n\n**Analítica: ¿en qué paso estás?**\n\n| Servicio | Tarea | Ejemplo |\n|---|---|---|\n| Amazon Kinesis | Recoger datos que no paran de llegar | Clics o sensores en directo |\n| AWS Glue | Descubrir, limpiar y transformar (ETL); catálogo de datos | Unir ventas de tres formatos |\n| Amazon Athena | Preguntar con SQL a archivos en S3, sin servidores | Una consulta suelta a unos registros |\n| Amazon Redshift | Almacén para análisis grandes y repetidos | Informes de cinco años |\n| Amazon EMR | Procesar con Spark o Hadoop | Cálculos enormes a medida |\n| Amazon OpenSearch Service | Buscar y ver registros casi en directo | Buscador, panel de logs |\n| Amazon Quick (antes QuickSight) | Paneles y gráficos | Cuadro de mando de dirección |\n\n**IA lista para usar: ¿qué entra y qué sale?**\n\n| Servicio | Entra | Sale |\n|---|---|---|\n| Rekognition | Imagen o vídeo | Objetos, caras, texto visible |\n| Textract | Documento escaneado | Texto, tablas y formularios |\n| Comprehend | Texto | Sentimiento, nombres, temas clave |\n| Transcribe | Voz | Texto |\n| Polly | Texto | Voz |\n| Translate | Texto en un idioma | Texto en otro |\n| Lex | Lo que dice o escribe alguien | Una conversación (chatbot) |\n\n**IA que construyes tú**: SageMaker AI sirve para entrenar y publicar modelos propios. **Amazon Q** es la familia de asistentes de IA de AWS para trabajar y programar.\n\n```\nSELECT pais, COUNT(*) AS visitas\nFROM registros_web\nWHERE fecha = '2026-05-14'\nGROUP BY pais\nORDER BY visitas DESC\nLIMIT 3;\n\npais  visitas\nES    18220\nMX     6134\nCL     2087\n```\n\nEsa consulta de Athena lee archivos de S3: no hay base de datos que encender.\n\n> [!warning] Error típico: usar Rekognition para leer facturas. Ve que hay texto; quien entiende campos y tablas es Textract.",
+ "deep": [
+  "Athena cobra por los datos que lee cada consulta. Si guardas en formato por columnas (Parquet), comprimes y divides por fecha, lee mucho menos y cuesta menos. Para consultas ocasionales es ideal; si cien personas lanzan informes todo el día, Redshift suele salir mejor.",
+  "Kinesis es una familia. Data Streams recibe el flujo y permite que varios programas lo lean; Data Firehose lo entrega en S3, Redshift u OpenSearch sin programar. El análisis del flujo se hace con Managed Service for Apache Flink, que antes se llamaba Kinesis Data Analytics.",
+  "Glue o EMR: Glue no tiene servidores y resuelve la mayoría de limpiezas; EMR te da el clúster y el control de las herramientas de Hadoop y Spark. El catálogo de Glue describe qué datos hay y en qué formato, y lo aprovechan Athena, EMR y Redshift.",
+  "Un encargo suele encadenar servicios. Un centro de llamadas en varios idiomas: Transcribe pasa la voz a texto, Translate la lleva a un idioma común, Comprehend mide el sentimiento y Quick lo muestra. Aprende a leer cada flecha como «qué entra y qué sale».",
+  "Los nombres cambian deprisa. QuickSight es hoy una parte de Quick. Amazon Q Business no admite clientes nuevos y su relevo es Quick; Amazon Q Developer sigue, aunque sus extensiones para editores se retiran en favor de Kiro. El examen puede usar el nombre antiguo o el nuevo.",
+  "Los modelos de IA generativa se usan por API en Amazon Bedrock, sin entrenarlos. SageMaker AI es para equipos de ciencia de datos que crean o ajustan modelos. Si existe un servicio hecho para tu tarea, como Textract, úsalo antes de construir nada.",
+  "Los datos juntos valen más, también para un atacante. En analítica se copian datos reales a buckets de pruebas, se dan permisos amplios «para explorar» y los resultados de Athena quedan en otro bucket olvidado. Limita por tabla y columna con Lake Formation y borra copias.",
+  "La IA acierta con un grado de confianza, no con certeza. Fija un umbral y manda lo dudoso a una persona, sobre todo si afecta a derechos. Caras y voz pueden ser datos biométricos con requisitos legales estrictos: antes de usar Rekognition con personas, consulta a quien lleve privacidad."
+ ],
+ "res": ["aws-sb", "aws-free"],
+ "predict": "Una aseguradora recibe partes escaneados, llamadas grabadas y miles de correos. Quiere saber qué clientes están enfadados. ¿Cuántos servicios distintos harían falta y qué haría cada uno? Haz un esquema antes de seguir.",
+ "do": [
+  "Tapa la columna central de las dos tablas y nombra la tarea de cada servicio. Después hazlo al revés: lee el ejemplo y di el servicio. Termina cuando aciertes todos dos veces.",
+  "Descompón tres encargos en cadenas de servicios: subtítulos traducidos para un vídeo, lectura de facturas con un panel de gasto y aviso cuando un sensor se calienta. Escribe qué entra y qué sale en cada paso.",
+  "Prueba SQL sobre archivos sin AWS: instala DuckDB, que es gratuito y local, crea un CSV inventado de 20 visitas web y ejecuta una consulta como la de la lección. Es la misma idea que Athena, sin coste.",
+  "Si quieres verlo en tu cuenta de pruebas, abre la demostración de la consola de Comprehend o Translate con dos frases inventadas. Es un gasto mínimo, pero mira antes el precio. No subas textos reales ni fotos de personas.",
+  "Compara Athena y Redshift para dos empresas: una consulta registros dos veces al mes; la otra tiene 80 analistas todo el día. Decide y explica qué dato te haría cambiar de opinión.",
+  "Escribe la ficha de un proyecto de una página: objetivo, cadena de servicios, datos personales que entran, quién accede en cada paso, cuánto se guardan y qué decisión no debe tomar la IA sola."
+ ],
+ "check": [
+  "Dices qué entra y qué sale en los siete servicios de IA listos para usar.",
+  "Ordenas los servicios de analítica en la cadena recoger, preparar, consultar y mostrar.",
+  "Distingues Athena, Redshift, EMR y OpenSearch por el tipo de trabajo.",
+  "Tu ficha identifica los datos personales y quién puede verlos en cada paso."
+ ],
+ "explain": "Explica a la dueña de una cadena de hoteles cómo pasarías de miles de opiniones en varios idiomas a un panel que diga qué hotel mejorar, qué servicio haría cada paso y qué precauciones tomarías con los datos de los clientes.",
+ "cards": [
+  ["¿Para qué sirve Amazon Athena?", "Para lanzar consultas SQL sobre archivos guardados en S3, sin cargar datos ni encender servidores."],
+  ["¿Cuándo eliges Amazon Redshift?", "Para análisis grandes y repetidos sobre muchos datos históricos, con numerosos usuarios de informes."],
+  ["¿Qué hace AWS Glue?", "Descubre, cataloga, limpia y transforma datos de varias fuentes para poder analizarlos después."],
+  ["¿Qué recoge Amazon Kinesis?", "Flujos continuos de datos en tiempo real, como clics, registros o lecturas de sensores."],
+  ["¿Cuándo usas Amazon EMR?", "Cuando necesitas procesar grandes volúmenes con Spark o Hadoop y controlar el clúster."],
+  ["¿Qué extrae Amazon Textract?", "Texto, tablas y campos de formularios a partir de documentos escaneados o fotografiados."],
+  ["¿Qué analiza Amazon Comprehend?", "El significado de un texto: sentimiento, idioma, nombres propios y frases clave."],
+  ["¿En qué se diferencian Transcribe y Polly?", "Transcribe convierte la voz en texto; Polly hace el camino contrario y lee un texto en voz alta."],
+  ["¿Qué construyes con Amazon Lex?", "Chatbots y asistentes que entienden lo que la persona dice o escribe y le responden."],
+  ["¿Para quién es Amazon SageMaker AI?", "Para equipos que quieren entrenar, ajustar y publicar sus propios modelos de aprendizaje automático."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

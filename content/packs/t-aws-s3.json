@@ -18,11 +18,11 @@
  "do": [
   "Crea un bucket de laboratorio en tu cuenta de pruebas (unos pocos archivos de texto inventados apenas generan coste; bórralo al terminar) y ejecuta los cinco comandos `get-` de la tabla de la lección, hasta tener apuntado el estado inicial de cada control.",
   "Sube un archivo sintético e intenta leerlo sin credenciales con `aws s3 cp s3://tu-bucket/prueba.txt - --no-sign-request`, hasta obtener un error 403 (`Forbidden`) y saber explicar qué control lo ha parado.",
-  "Añade la sentencia `SoloTLS` a la bucket policy con `aws s3api put-bucket-policy` y activa el versionado con `aws s3api put-bucket-versioning --versioning-configuration Status=Enabled`. Sobrescribe y borra el archivo, y recupéralo con `aws s3api list-object-versions` hasta volver a tener la versión original.",
+  "Mete la sentencia `SoloTLS` en una política completa (`Version` y `Statement`), con el nombre de tu bucket, y aplícala con `aws s3api put-bucket-policy` y activa el versionado con `aws s3api put-bucket-versioning --versioning-configuration Status=Enabled`. Sobrescribe y borra el archivo. Localiza las versiones con `aws s3api list-object-versions`, quita el marcador de borrado con `delete-object --version-id` y descarga la primera versión con `get-object --version-id`, hasta tener el contenido original.",
   "En un segundo bucket de prueba, solo con archivos inventados, desactiva Block Public Access e intenta aplicar una política pública de lectura. Comprueba con `get-bucket-policy-status` que `IsPublic` pasa a true, repite la lectura sin credenciales y vuelve a cerrarlo de inmediato.",
   "Busca en el historial de eventos el rastro de lo que acabas de hacer con `aws cloudtrail lookup-events --lookup-attributes AttributeKey=EventSource,AttributeValue=s3.amazonaws.com`, hasta localizar el evento que quitó la protección, con su usuario, IP y hora.",
   "Resuelve el primer nivel del reto flAWS (recurso de esta sesión, pensado para practicar) y anota qué mala configuración lo permitía y qué ajuste de los vistos la habría evitado.",
-  "Borra los buckets y redacta un write-up con una lista de comprobación de 8 puntos para auditar un bucket, el comando que verifica cada punto y el valor que esperas ver."
+  "Borra los buckets (en el versionado, elimina antes todas las versiones y marcadores; el botón «Vaciar» de la consola lo hace) y redacta un write-up con una lista de comprobación de 8 puntos para auditar un bucket, el comando que verifica cada punto y el valor que esperas ver."
  ],
  "check": [
   "`get-public-access-block` devuelve los cuatro ajustes a `true` y `get-bucket-policy-status` devuelve `IsPublic: false` en tu bucket seguro.",

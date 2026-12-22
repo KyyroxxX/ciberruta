@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás decidir cómo entra cada persona o sistema en AWS y detectar los accesos que sobran.",
+ "mira": "",
+ "caso": {
+  "t": "La revisión de accesos",
+  "intro": "Una cadena de gimnasios ficticia ha conectado su directorio de empleados con IAM Identity Center. Antes de cerrar el proyecto te piden revisar qué ha quedado mal y responder a dos peticiones nuevas.",
+  "files": [
+   {"name": "accesos.txt", "text": "FUENTE DE IDENTIDAD: proveedor externo (SAML + SCIM)\n\nASIGNACIONES DE IDENTITY CENTER\ngrupo         conjunto_de_permisos   cuenta\nDesarrollo    PowerUserAccess        desarrollo\nDesarrollo    SoloLectura            produccion\nSoporte       AdministratorAccess    produccion\nPlataforma    AdministratorAccess    produccion\nFinanzas      Billing                gestion\n\nUSUARIOS DE IAM QUE QUEDAN EN PRODUCCION\nusuario       consola   clave_de_acceso   ultimo_uso\nr.ortiz       no        activa            ayer\ncopias-app    no        activa            hoy (desde una instancia EC2)"},
+   {"name": "contexto.txt", "text": "RR. HH.      R. Ortiz dejó la empresa el 3 de abril. Su cuenta del\n             directorio está desactivada desde ese día.\nSoporte      «Solo miramos el estado de los servicios. No cambiamos nada.»\nPlataforma   Mantiene la infraestructura de producción.\nPetición 1   «La app de socios necesita registro con correo o con su\n             cuenta de una red social. Serán unas 20 000 personas.»\nPetición 2   «Los servidores Windows de AWS deben unirse a nuestro Active\n             Directory de la sede. No queremos copiar usuarios a AWS.\n             Hay VPN estable con la sede.»"}
+  ],
+  "q": [
+   {"q": "¿Qué grupo tiene más permisos de los que necesita?", "a": ["Soporte"], "h": "Compara el conjunto de permisos con lo que dice cada equipo que hace.", "e": "Solo mira el estado y tiene AdministratorAccess en producción. Le basta un conjunto de lectura."},
+   {"q": "¿Qué usuario de IAM permite entrar a alguien que ya no trabaja allí?", "a": ["r.ortiz", "r ortiz", "rortiz", "ortiz"], "h": "Una baja en el directorio no toca los usuarios creados a mano en IAM.", "e": "La cuenta del directorio está desactivada, pero su clave de IAM sigue activa y se usó ayer. Hay que desactivarla e investigar ese uso."},
+   {"q": "¿Qué sustituye mejor a la clave de «copias-app»?", "o": ["Un usuario nuevo en Identity Center", "Un rol de IAM para la instancia EC2", "Un grupo de usuarios de Cognito", "La misma clave, rotada cada mes"], "a": ["Un rol de IAM para la instancia EC2"], "h": "No es una persona: es un programa que ya vive dentro de AWS.", "e": "El rol da credenciales temporales sin guardar ninguna clave. Rotarla cada mes sigue dejando un secreto en el disco."},
+   {"q": "¿Qué servicio propones para la petición 1?", "o": ["IAM Identity Center", "AWS Managed Microsoft AD", "Usuarios de IAM en un grupo", "Amazon Cognito"], "a": ["Amazon Cognito"], "h": "Son clientes, no empleados.", "e": "Cognito ofrece registro, acceso y redes sociales para usuarios de una aplicación. Identity Center es para la plantilla."},
+   {"q": "¿Y para la petición 2?", "o": ["AD Connector", "AWS Managed Microsoft AD con usuarios nuevos", "Un grupo de identidades de Cognito", "Un conjunto de permisos de lectura"], "a": ["AD Connector"], "h": "Una opción consulta el directorio existente sin guardar usuarios.", "e": "AD Connector reenvía las consultas a la sede por la VPN. Un directorio con usuarios nuevos los duplicaría, justo lo que no quieren."}
+  ]
+ },
+ "puente": "Ahora diseña el acceso de tu propia empresa inventada y revisa el usuario raíz de tu cuenta."
+}

@@ -1,0 +1,48 @@
+{
+ "t": "Preparar, probar y automatizar la respuesta a incidentes en AWS",
+ "why": "La noche del incidente no es momento de pedir permisos ni de descubrir que el plan llama a una cuenta que ya no existe. Aquí dejas listos los accesos, los procedimientos ejecutables y la prueba periódica de que todo funciona.",
+ "min": 75,
+ "kind": "practicar",
+ "lesson": "```flow\nPreparar accesos y cuentas -> Escribir runbook -> Automatizar pasos seguros -> Simular -> Medir y corregir\nHallazgo -> OpsItem -> Runbook de Automation -> Aprobación -> Contención -> Registro\n```\n\n**Antes del incidente**\n\n| Pieza | Cómo se deja preparada |\n|---|---|\n| Acceso de emergencia | Rol o usuario de rotura de cristal con MFA, fuera del proveedor de identidad habitual, con alarma en cada uso |\n| Acceso de respuesta | Rol de solo lectura en todas las cuentas y otro de contención, aparte |\n| Cuenta forense | Aislada, con clave KMS propia, bucket con Object Lock y herramientas instaladas |\n| Menor radio de daño | Cuentas separadas por carga, SCP, mínimo privilegio |\n| Ataques DDoS | Shield Advanced: recursos protegidos, contactos y permiso al equipo de respuesta de Shield |\n\n**Qué herramienta para cada paso**\n\n| Necesidad | Servicio |\n|---|---|\n| Seguir el trabajo con contexto y runbooks | OpsCenter (cada caso es un OpsItem) |\n| Procedimiento ejecutable | Documento de Automation de Systems Manager |\n| Investigar con código y notas juntos | Cuaderno de SageMaker AI con consultas a Athena |\n| Flujo largo con esperas, ramas y reintentos | Step Functions, tipo Standard |\n| Mover tráfico fuera de una zona o región dañada | Application Recovery Controller |\n\n**Runbook con aprobación humana**\n\n```\nschemaVersion: '0.3'\ndescription: Aislar instancia con visto bueno\nassumeRole: '{{ RolAutomation }}'\nparameters:\n  RolAutomation: { type: String }\n  InstanceId: { type: String }\n  SgCuarentena: { type: String }\nmainSteps:\n  - name: PedirAprobacion\n    action: aws:approve\n    timeoutSeconds: 900\n    onFailure: Abort\n    inputs:\n      Message: Aislar esta instancia\n      MinRequiredApprovals: 1\n      Approvers:\n        - arn:aws:iam::111122223333:role/ir-responsable\n  - name: Aislar\n    action: aws:executeAwsApi\n    inputs:\n      Service: ec2\n      Api: ModifyInstanceAttribute\n      InstanceId: '{{ InstanceId }}'\n      Groups: ['{{ SgCuarentena }}']\n```\n\n**Probarlo, de menos a más**\n\n- **Mesa**: el equipo narra el incidente y busca huecos. Gratis.\n- **Simulacro técnico**: hallazgos de muestra de GuardDuty que recorren toda la cadena.\n- **Fallo real controlado**: AWS Fault Injection Service (FIS) para instancias o corta red, con una alarma que detiene el experimento.\n- **Objetivos**: Resilience Hub compara tu recuperación estimada con el RTO y el RPO que pides.\n\n> [!warning] Error típico: probar solo la detección. El simulacro termina cuando alguien ha contenido, recuperado y medido el tiempo, no cuando suena la alarma.",
+ "deep": [
+  "La rotura de cristal debe funcionar cuando falla lo de siempre: si el proveedor de identidad está caído o comprometido, un acceso federado no sirve. Se guarda con doble control, se prueba cada trimestre, avisa por un canal que el atacante no controle y se renueva tras cada uso. Una SCP también puede bloquearla: compruébalo.",
+  "Automation usa el rol indicado en `assumeRole`, así que un analista puede contener sin tener permisos de EC2: solo necesita iniciar ese documento. A cambio, quien pueda editar el documento o pasar el rol gana su poder. Los documentos se versionan y se restringe `ssm:UpdateDocument` e `iam:PassRole`.",
+  "Step Functions Standard dura hasta un año, ejecuta cada paso una sola vez salvo reintentos y guarda el historial: es la opción para respuestas. Express dura cinco minutos y puede repetir pasos. Con `.waitForTaskToken` el flujo se detiene hasta que alguien aprueba; añade un tiempo máximo para que no quede colgado.",
+  "Automated Forensics Orchestrator es una solución de AWS que se despliega en tu cuenta: a partir de un hallazgo, una máquina de estados clasifica, aísla, captura memoria y disco, y lanza el análisis en la cuenta forense. No es un servicio gestionado: genera coste y las capturas de memoria dependen de la versión del sistema.",
+  "Shield Advanced da acceso al equipo de respuesta (SRT) si tienes soporte Business o Enterprise. Prepáralo antes: rol que le permite ver registros y tocar WAF, contactos y comprobaciones de salud asociadas. Sin comprobación de salud no hay contacto proactivo. Exige un compromiso anual: no se contrata a mitad del ataque.",
+  "En Application Recovery Controller, el cambio zonal (`zonal shift`) saca tráfico de una zona durante un tiempo limitado; los controles de enrutamiento y el cambio de región sirven entre regiones. Mueven tráfico, no limpian: si el atacante tiene credenciales, estará igual en la otra región. Prepara capacidad antes.",
+  "Un experimento de FIS necesita plantilla, objetivos por etiqueta, un rol y una condición de parada basada en una alarma. Empieza en preproducción. Para probar la respuesta de seguridad combina un fallo (cortar la red de una subred) con la pregunta útil: ¿sigue llegando el registro?, ¿puede entrar el equipo?",
+  "Incident Manager (planes de respuesta y guardias) ya no admite clientes nuevos: hoy se combina OpsCenter con EventBridge, SNS y tu herramienta de guardias. AWS Security Incident Response es otra cosa: un servicio gestionado que clasifica hallazgos y da acceso a especialistas. No sustituye tu plan ni a quien decide."
+ ],
+ "res": ["aws-free", "aws-gd"],
+ "predict": "Un viernes por la noche se compromete el proveedor de identidad con el que entra todo tu equipo en AWS. Escribe los tres primeros pasos que darías con lo que tienes preparado hoy y marca cuál fallaría.",
+ "do": [
+  "Escribe un runbook de una página para «clave de acceso filtrada» con disparador, quién decide, comando exacto de cada paso, cómo se deshace y qué se registra. Pídele a otra persona, o a ti al día siguiente, que lo siga sin preguntarte nada.",
+  "Diseña el acceso de emergencia: identidad, dónde se guarda, quién abre, alarma por uso y prueba trimestral. En tu cuenta de pruebas crea el rol con MFA obligatoria en la política de confianza y comprueba que sin MFA no puedes asumirlo.",
+  "Crea el documento de Automation de la lección. Ejecútalo sobre una instancia pequeña de la capa gratuita con un grupo de cuarentena sin reglas de entrada ni salida, rechaza la aprobación la primera vez y acéptala la segunda. Comprueba el grupo asociado en ambos casos. Automation cobra 0,002 dólares por paso.",
+  "Genera hallazgos de muestra en GuardDuty (tiene prueba gratuita; desactívalo al terminar) y conecta una regla de EventBridge a un tema SNS. Cronometra desde la creación hasta que lees el aviso y hasta que decides qué hacer.",
+  "Dibuja una máquina de estados con cinco pasos: clasificar, pedir aprobación, crear instantánea, aislar y avisar. Marca qué paso puede reintentarse, qué ocurre si nadie aprueba en quince minutos y qué queda registrado.",
+  "Haz un simulacro de mesa de treinta minutos con tres sucesos que tú inventes: hallazgo, el rol de respuesta no funciona y aparece una segunda cuenta afectada. Escribe un informe con tiempos, tres fallos encontrados, responsable y fecha de arreglo.",
+  "Termina la instancia y borra los grupos, el documento, la regla, el tema y el rol. Comprueba que GuardDuty queda desactivado."
+ ],
+ "check": [
+  "Otra persona pudo seguir tu runbook sin preguntarte.",
+  "El documento de Automation no tocó la instancia cuando rechazaste la aprobación.",
+  "Tienes medidos tres tiempos: hasta el aviso, hasta la decisión y hasta la contención.",
+  "Tu acceso de emergencia no depende del proveedor de identidad ni de la cuenta afectada."
+ ],
+ "explain": "Explica qué partes de la respuesta automatizarías sin aprobación, cuáles exigirían una persona y cuáles nunca automatizarías, con un ejemplo de AWS de cada tipo y cómo probarías que funcionan.",
+ "cards": [
+  ["¿Por qué el acceso de emergencia no debe usar la federación habitual?", "Porque tiene que funcionar justo cuando el proveedor de identidad está caído o en manos del atacante."],
+  ["¿Qué es un OpsItem?", "Un caso de trabajo en OpsCenter que reúne el recurso afectado, los datos relacionados y los runbooks aplicables."],
+  ["¿Con qué permisos actúa un runbook de Automation?", "Con los del rol indicado en `assumeRole`, y no hace falta que el analista tenga esos permisos."],
+  ["¿Qué hace la acción `aws:approve`?", "Detiene el procedimiento hasta que las personas designadas lo aprueban o lo rechazan, o hasta agotar el tiempo."],
+  ["¿Por qué usar Step Functions Standard en una respuesta?", "Porque admite esperas largas, no repite pasos por defecto y conserva el historial completo de la ejecución."],
+  ["¿Qué evita que un experimento de FIS se descontrole?", "Una condición de parada unida a una alarma de CloudWatch, que detiene el experimento al superarse el límite."],
+  ["¿Qué compara Resilience Hub?", "La recuperación estimada de tu aplicación con los objetivos de tiempo y de pérdida de datos que has definido."],
+  ["¿Qué necesita el contacto proactivo del equipo de Shield?", "Shield Advanced, soporte adecuado, contactos registrados y una comprobación de salud asociada al recurso protegido."],
+  ["¿Qué consigue un cambio zonal de Application Recovery Controller?", "Apartar temporalmente el tráfico de una zona con problemas hacia las zonas sanas de la misma región."],
+  ["¿Cuándo termina un buen simulacro?", "Cuando se ha contenido, recuperado y medido, y cada fallo encontrado tiene un responsable y una fecha."]
+ ],
+ "tpl": "02-informe-de-incidente"
+}

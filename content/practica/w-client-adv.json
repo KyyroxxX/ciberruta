@@ -1,0 +1,54 @@
+{
+ "hilo": "Seguir un dato por el JavaScript de una página hasta el punto peligroso y corregirlo con la barrera adecuada.",
+ "mira": "",
+ "caso": {
+  "t": "El aviso que cualquiera podía escribir",
+  "intro": "Revisas el JavaScript de la zona de clientes de Gimnasio Cumbre y las cabeceras de la página de baja. Debes decir qué se corrige antes de publicar.",
+  "files": [
+   {
+    "name": "zona-clientes.js",
+    "text": " 1  const aviso = document.getElementById(\"aviso\");\n 2  const nombre = new URLSearchParams(location.search).get(\"nombre\");\n 3  aviso.textContent = \"Hola, \" + nombre;\n 4\n 5  window.addEventListener(\"message\", (e) => {\n 6    if (!e.origin.includes(\"cumbre.example\")) return;\n 7    aviso.innerHTML = e.data;\n 8  });\n 9\n10  function mezclar(destino, origen) {\n11    for (const k of [\"idioma\", \"tema\"]) {\n12      if (Object.hasOwn(origen, k)) destino[k] = origen[k];\n13    }\n14  }"
+   },
+   {
+    "name": "cabeceras-baja.txt",
+    "text": "GET /baja   (un botón confirma la baja con la sesión abierta)\n\nHTTP/2 200\ncontent-type: text/html\nset-cookie: sesion=...; HttpOnly; Secure; SameSite=None\ncontent-security-policy: script-src 'self'"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿En qué línea un dato ajeno se interpreta como HTML? Escribe el número.",
+    "a": ["7", "línea 7"],
+    "h": "Compara cómo se escribe el aviso en las líneas 3 y 7.",
+    "e": "innerHTML interpreta el contenido del mensaje. La línea 3 usa textContent y es segura."
+   },
+   {
+    "q": "¿Por qué no protege la línea 6?",
+    "o": ["Porque el origen de un mensaje siempre llega vacío", "Porque includes solo funciona con números enteros", "Porque otro dominio puede contener ese mismo texto", "Porque los mensajes no indican nunca de dónde vienen"],
+    "a": ["Porque otro dominio puede contener ese mismo texto"],
+    "h": "Piensa en un dominio que contenga ese texto.",
+    "e": "Basta con que el origen contenga el texto, como cumbre.example.otro.example. La comparación debe ser exacta."
+   },
+   {
+    "q": "¿Es vulnerable la función mezclar a prototype pollution?",
+    "o": ["Sí, porque cualquier bucle sobre objetos es vulnerable", "Sí, porque destino podría ser el prototipo de la página", "No, porque el navegador bloquea siempre esa propiedad", "No, porque solo copia dos claves decididas en el código"],
+    "a": ["No, porque solo copia dos claves decididas en el código"],
+    "h": "¿Quién decide las claves que se copian?",
+    "e": "Solo copia dos claves fijas: el usuario no puede introducir __proto__. Es el patrón correcto."
+   },
+   {
+    "q": "¿Qué directiva falta en la CSP de /baja para evitar el clickjacking?",
+    "a": ["frame-ancestors", "frame-ancestors 'none'", "frame-ancestors 'self'"],
+    "h": "script-src controla scripts, no marcos.",
+    "e": "Sin ella otra web puede enmarcar la página y lograr que alguien pulse el botón con su sesión."
+   },
+   {
+    "q": "¿Qué orden de corrección propones antes de publicar?",
+    "o": ["Quitar la función mezclar y añadir HttpOnly a la cookie de sesión", "Origen exacto y textContent en el aviso, y frame-ancestors en /baja", "Añadir solo la CSP, porque cubre también el fallo de los mensajes", "Cambiar la línea 3 por innerHTML y dejar los mensajes como están"],
+    "a": ["Origen exacto y textContent en el aviso, y frame-ancestors en /baja"],
+    "h": "Los dos fallos afectan a clientes con sesión.",
+    "e": "Se corrige la causa en el código y se añade la cabecera. HttpOnly ya está, y no evita ninguno de los dos."
+   }
+  ]
+ },
+ "puente": "Haz el mismo recorrido, de la fuente al sumidero, en los laboratorios y en una página tuya."
+}

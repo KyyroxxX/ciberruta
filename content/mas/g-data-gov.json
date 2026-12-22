@@ -1,0 +1,69 @@
+{
+   "cards" : [
+      [
+         "¿En qué se diferencian encargado y subencargado?",
+         "El encargado trata datos para el responsable; el subencargado lo hace para el encargado, con autorización previa."
+      ],
+      [
+         "¿Qué hace el operador del dato?",
+         "Lo introduce, consulta o corrige a diario siguiendo instrucciones, sin decidir para qué se usa."
+      ],
+      [
+         "¿Por qué transponer no basta como única protección?",
+         "Porque solo cambia el orden: los valores siguen ahí y quien deduzca el patrón los recompone."
+      ],
+      [
+         "¿Qué diferencia filtrar de enmascarar?",
+         "Filtrar no entrega el campo o la fila; enmascarar lo entrega con una parte oculta."
+      ],
+      [
+         "¿Para qué sirve el geovallado en el manejo de datos?",
+         "Para permitir o bloquear el acceso según la ubicación del dispositivo o de la conexión."
+      ]
+   ],
+   "exam" : [
+      {
+         "a" : 2,
+         "cert" : "comptia-security-plus",
+         "d" : "security-architecture",
+         "lvl" : 2,
+         "o" : [
+            "Responsable del tratamiento",
+            "Dueña del dato",
+            "Subencargada del tratamiento",
+            "Administradora del dato (steward)"
+         ],
+         "q" : "Una clínica contrata un SaaS de citas, y ese SaaS guarda las copias en otra empresa de alojamiento. ¿Qué papel tiene la empresa de alojamiento?",
+         "why" : "Trata los datos por cuenta del encargado, que es el SaaS. La clínica decide los fines y es la responsable; dueño y steward son papeles internos de la organización."
+      },
+      {
+         "a" : 0,
+         "cert" : "comptia-security-plus",
+         "d" : "security-architecture",
+         "lvl" : 2,
+         "o" : [
+            "Filtrar la columna al exportar",
+            "Enmascarar los primeros dígitos",
+            "Transponer los dígitos del número",
+            "Tokenizar el número con bóveda"
+         ],
+         "q" : "Marketing necesita un informe de ventas por zona y no debe recibir ningún dato de tarjeta, ni siquiera parcial. ¿Qué método encaja?",
+         "why" : "Si el dato no hace falta, no se entrega. Enmascarar deja una parte visible, transponer conserva todos los dígitos y tokenizar envía un sustituto que nadie necesita en ese informe."
+      },
+      {
+         "a" : 3,
+         "cert" : "comptia-security-plus",
+         "d" : "security-architecture",
+         "lvl" : 3,
+         "o" : [
+            "El cifrado del disco del servidor",
+            "El etiquetado del documento",
+            "La retención de siete años",
+            "Una regla de geovallado"
+         ],
+         "q" : "Los planos de un producto solo pueden consultarse desde las dos fábricas. Un ingeniero los abre con su cuenta válida desde un hotel. ¿Qué control lo habría impedido?",
+         "why" : "La condición es el lugar, y eso lo evalúa el geovallado. El cifrado se abre para una cuenta válida, la etiqueta informa pero no bloquea por sí sola y la retención regula cuánto se conserva."
+      }
+   ],
+   "mas" : "**Quién más toca el dato**\n\n| Rol | Papel | Ejemplo |\n|---|---|---|\n| Responsable | Decide para qué y cómo | La clínica |\n| Encargado | Trata por cuenta del responsable, con contrato | SaaS de citas |\n| Subencargado | Trata por cuenta del encargado | El alojamiento de ese SaaS |\n| Operador del dato | Lo introduce, consulta o corrige a diario; no decide | Recepción |\n\nEl subencargado necesita autorización previa del responsable y las mismas obligaciones por contrato. Si falla, el encargado responde ante el responsable (art. 28 RGPD). Ojo: algunas leyes llaman «operador» al encargado.\n\n**Un registro, cinco formas de protegerlo**\n\nOriginal: `Marta Gil · tarjeta 4021 7788 · Vigo · 43 años`\n\n| Método | Resultado | ¿Se recupera? | Cuándo |\n|---|---|---|---|\n| Enmascarar | `**** 7788` | No desde esa vista | Atención al cliente |\n| Tokenizar | `tk_9QF2` | Sí, con la bóveda | Cobros repetidos |\n| Transponer | `8877 1204` | Sí, si conoces el orden | Datos de prueba; nunca como única defensa |\n| Filtrar | Sin columna de tarjeta | No: no se entregó | Informes, exportaciones |\n| Anonimizar | `Galicia · 40-49 años` | No debe poderse | Estadística |\n\nTransponer recoloca los caracteres, o baraja valores entre filas. Filtrar es lo más barato: lo que no sale no se filtra después.\n\n**Dónde puede estar**\n\n- **Ubicación permitida:** países o regiones donde se guarda, copias incluidas.\n- **Geovallado:** el acceso depende de dónde está el dispositivo. La IP se disimula con una VPN: combínalo con equipo gestionado y MFA.\n\n**Propiedad intelectual.** No es dato personal, pero perderla puede hundir el negocio.\n\n| Tipo | Protección |\n|---|---|\n| Secreto empresarial (fórmula, código) | Acceso mínimo, NDA, registro: sin medidas razonables pierde su amparo legal |\n| Patente | Se publica: secreto hasta solicitarla |\n| Obra, marca | Contrato y licencias |\n\n```text\nPlanos PX-7   Dueño: Ingeniería   Clase: restringido, prop. intelectual\nGuardar: solo UE   Abrir: fábricas 1 y 2, equipo gestionado   Exportar: no\n```"
+}

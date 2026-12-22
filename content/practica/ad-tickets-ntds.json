@@ -1,0 +1,47 @@
+{
+ "hilo": "Reconocer un ticket falso, una copia de NTDS y un uso de DCOM cruzando registros, y elegir la corrección que ataca la causa.",
+ "mira": "",
+ "caso": {
+  "t": "El acceso que nadie pidió",
+  "intro": "El SOC de Hotel Brisal te pasa tres registros de la madrugada. La copia de seguridad autorizada de los controladores es a las 02:00. Decide qué es normal y qué exige declarar un incidente.",
+  "files": [
+   {
+    "name": "registros.txt",
+    "text": "DC-01   02:00  8222  instantánea creada     cuenta: svc-copias\nDC-01   02:41  4688  ntdsutil.exe           cuenta: t.vega (administrador)\nDC-01   02:41  8222  instantánea creada     cuenta: t.vega\nDC-01   02:42  ESENT 325  base creada en C:\\Windows\\Temp\\n\\ntds.dit\nFIN-02  03:05  4624  tipo 3 Kerberos        usuario: directora   origen: 10.6.1.77\nFIN-02  03:20  4624  tipo 3 Kerberos        usuario: l.rey       origen: 10.6.1.30"
+   },
+   {
+    "name": "consulta-4769.txt",
+    "text": "Controladores consultados: DC-01, DC-02 · desde las 15:00 del día anterior\nUSUARIO     SERVICIO    PETICIONES 4769\nl.rey       FIN-02      1  (a las 03:20)\ndirectora   FIN-02      0\n\nNota: la directora está de vacaciones. T. Vega dice que estaba dormido."
+   }
+  ],
+  "q": [
+   {
+    "q": "¿A qué hora se creó la instantánea que no corresponde a la copia autorizada?",
+    "a": ["02:41", "2:41"],
+    "h": "Hay dos eventos 8222: compara la hora y la cuenta.",
+    "e": "La de las 02:00 es de svc-copias y está prevista. La de las 02:41 usa la cuenta de una persona que dormía."
+   },
+   {
+    "q": "¿Qué usuario fue suplantado al entrar en FIN-02?",
+    "a": ["directora", "la directora"],
+    "h": "Compara cada 4624 con sus peticiones 4769.",
+    "e": "Hay acceso en el servidor y ninguna petición en los controladores. El de l.rey sí tiene pareja."
+   },
+   {
+    "q": "¿Qué sugiere la relación entre los dos hechos?",
+    "o": ["La copia autorizada falló y se repitió con otra cuenta", "Con los hashes copiados se fabricó un ticket para FIN-02", "La directora entró con un ticket pedido la semana anterior", "FIN-02 ha dejado de registrar los accesos por Kerberos"],
+    "a": ["Con los hashes copiados se fabricó un ticket para FIN-02"],
+    "h": "¿Qué secretos contiene la base copiada?",
+    "e": "NTDS contiene los hashes de las cuentas, también de equipos y servicios. Con ellos se puede fabricar un ticket para FIN-02."
+   },
+   {
+    "q": "¿Qué alcance declaras?",
+    "o": ["Solo FIN-02, porque es el servidor al que se accedió", "Solo la cuenta de la directora, que fue la suplantada", "Solo la cuenta t.vega, que fue la que ejecutó la copia", "Dominio entero, con cambio de krbtgt dos veces"],
+    "a": ["Dominio entero, con cambio de krbtgt dos veces"],
+    "h": "¿Qué permite tener la base completa?",
+    "e": "Con NTDS fuera, todas las credenciales se consideran conocidas. Tratar solo una cuenta o un servidor deja al atacante con las demás."
+   }
+  ]
+ },
+ "puente": "Genera en tu laboratorio los registros normales de Kerberos, copias y DCOM, y escribe una regla para cada desviación."
+}

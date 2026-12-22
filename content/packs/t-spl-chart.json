@@ -1,0 +1,48 @@
+{
+ "t": "SPL: chart, fillnull y elegir el gráfico",
+ "why": "Una tabla de 4.000 filas no convence a nadie. Con `chart` cruzas dos datos en una tabla pequeña y con el gráfico adecuado el problema se ve en tres segundos, sin ocultar por error justo lo que importa.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nPregunta -> Una o dos dimensiones -> chart -> fillnull -> Gráfico\n```\n\n| Escribes | Obtienes |\n|---|---|\n| `chart count OVER src` | Una fila por `src` |\n| `chart count OVER src BY action` | Filas = `src`, una columna por cada `action` |\n| `chart count BY src action` | Lo mismo: el primer campo da filas, el segundo columnas |\n| `stats count BY src action` | Una fila por combinación, sin columnas nuevas |\n| `timechart count BY action` | Como `chart`, pero las filas son siempre `_time` |\n\n`chart` admite **dos dimensiones como máximo**. Si necesitas tres, usa `stats`.\n\n| Opción de `chart` | Por defecto | Para qué |\n|---|---|---|\n| `limit=N` | las 10 columnas con más suma | `limit=0` las muestra todas; `limit=bottom 5`, las menores |\n| `useother=f` | `t` | Quita la columna `OTHER`, que suma las que no caben |\n| `usenull=f` | `t` | Quita la columna `NULL`: eventos sin el campo de división |\n| `span=` / `bins=` | hasta 300 tramos | Agrupa un eje numérico o de tiempo |\n\n```spl\nindex=proxy\n| chart limit=3 sum(mb) AS mb OVER departamento BY categoria usenull=f\n| fillnull value=0\n```\n\n```text\ndepartamento  correo  nube  video  OTHER\nCompras          410    95      0     30\nDiseño           150  2310    640     88\n```\n\n| Relleno | Qué hace |\n|---|---|\n| `fillnull` | Pone `0` en todos los campos vacíos |\n| `fillnull value=\"sin dato\" user src` | Ese texto, y solo en esos campos |\n| `filldown user` | Copia el último valor no nulo de la fila anterior |\n\n| Quieres enseñar | Forma del resultado | Gráfico |\n|---|---|---|\n| Comparar categorías | 1 columna de texto + 1 o más números | Barras o columnas |\n| De qué se compone cada una | Lo mismo, con varias series | Columnas apiladas |\n| Evolución | `_time` + números (`timechart`) | Líneas o área |\n| Reparto de un total, pocas partes | 1 texto + **1** número | Circular |\n| Relación entre dos medidas | 2 números | Dispersión |\n| Una cifra | 1 fila, 1 número | Valor único |\n\n> [!warning] Error típico: dejar `limit` por defecto y no mirar `OTHER`. Lo raro suele ser poco frecuente, así que cae justo en la columna que nadie abre.",
+ "deep": [
+  "Un evento sin el campo de filas desaparece del resultado; uno sin el campo de columnas va a `NULL`. Si te importan los eventos sin usuario, pon `fillnull value=\"sin_usuario\" user` ANTES de `chart` o `stats`: después ya se han perdido.",
+  "`fillnull` sin lista no ve un campo que esté vacío en todos los eventos, porque para Splunk no existe. Con el campo nombrado lo crea. Además, con lista se ejecuta en los indexadores; sin ella tiene que esperar al conjunto completo.",
+  "Cero y nulo no significan lo mismo. En `sum(mb)`, rellenar con 0 dice «no hubo tráfico»; en `avg(latencia)`, un 0 inventado hunde la media y dibuja un servicio rapidísimo que en realidad estaba caído. Ahí deja el hueco.",
+  "`filldown` depende del orden de las filas: sirve cuando un valor sigue vigente hasta que cambia (el estado de un equipo). Usado sobre usuarios sin ordenar, atribuye la actividad de una persona a otra.",
+  "Se puede elegir qué series se quedan con una condición tras el campo de columnas: `chart count OVER host BY user where max in top5` prefiere los picos al volumen. Es una cláusula propia de `chart` y `timechart`, no el comando `where`, y si está, `limit` se ignora.",
+  "`limit` decide por la suma de cada serie. Un usuario con 3 descargas de madrugada nunca entra en el top 10: para cazar rarezas usa `limit=0`, `limit=bottom 10` o el comando `rare`, y deja el top para informes de volumen.",
+  "Las transacciones también se resumen: tras `transaction user src`, usa `stats avg(duration) max(eventcount) BY user`, o `chart count OVER duration span=600` para ver cuántas sesiones duran cada tramo de diez minutos.",
+  "Un gráfico circular con más de cinco o seis partes no se lee, y dos circulares no se pueden comparar. Con ejes de escala muy distinta, un eje logarítmico o un segundo eje evita que la serie grande aplaste a la pequeña."
+ ],
+ "res": ["splunk-courses", "splunk-dl"],
+ "predict": "Tienes 14 categorías web y ejecutas `chart sum(mb) OVER departamento BY categoria` sin opciones. ¿Cuántas columnas de datos verás y dónde habrán ido las demás? Escríbelo antes de probarlo.",
+ "do": [
+  "Crea datos en tu Splunk de laboratorio: `| makeresults count=600 | eval departamento=mvindex(split(\"Compras,Diseño,Soporte\",\",\"),random()%3), n=random()%14, categoria=\"cat\".n, mb=random()%50` y guárdalos con `outputlookup proxy_lab.csv`, hasta que `| inputlookup proxy_lab.csv | stats count` dé 600.",
+  "Saca la misma cuenta con `stats count BY departamento categoria` y con `chart count OVER departamento BY categoria limit=0`. Anota las filas y columnas de cada una hasta poder decir cuál darías a un gráfico y cuál a otra búsqueda.",
+  "Ejecuta el `chart` sin opciones, con `limit=3`, con `limit=3 useother=f` y con `limit=0`. Suma los totales de cada versión y encuentra en cuál faltan datos sin que nada te avise.",
+  "Vacía `categoria` en una parte de los datos con `eval categoria=if(random()%10=0,null(),categoria)`. Compara `usenull=t` y `usenull=f`, y después pon `fillnull value=\"sin_categoria\" categoria` antes del `chart` hasta que esos eventos salgan con nombre propio.",
+  "Genera una tabla con huecos: filtra una categoría en un departamento y usa `chart sum(mb)`. Aplica `fillnull` y luego `filldown` a dos copias y explica por qué uno de los dos resultados es falso.",
+  "Representa el resultado como circular, columnas agrupadas, columnas apiladas y líneas. Quédate con uno y descarta los otros tres con un motivo escrito de una frase cada uno.",
+  "Escribe una nota con tu panel final: la pregunta que responde, la búsqueda, el gráfico elegido, qué hay dentro de `OTHER` y cómo has tratado los nulos."
+ ],
+ "check": [
+  "Predices el número de filas y columnas de un `chart` antes de ejecutarlo.",
+  "Sabes demostrar con totales qué se pierde con `useother=f`.",
+  "Tu panel distingue entre «cero» y «sin dato».",
+  "Cada gráfico que usas responde a una pregunta escrita."
+ ],
+ "explain": "Explica a quien va a leer tu panel por qué has elegido ese gráfico, qué contiene la columna OTHER y qué diferencia hay entre una celda con cero y una celda sin dato.",
+ "cards": [
+  ["¿Qué papel tiene cada campo en `chart count OVER a BY b`?", "Los valores de `a` forman las filas y cada valor distinto de `b` se convierte en una columna."],
+  ["¿Cuántas dimensiones admite `chart` y qué usas si necesitas más?", "Dos como máximo; para agrupar por tres o más campos hay que usar `stats` con `BY`."],
+  ["¿Cuántas columnas muestra `chart` por defecto al dividir por un campo?", "Las diez de mayor suma, y agrupa el resto en una columna adicional llamada `OTHER`."],
+  ["¿Qué hace `limit=0` en `chart`?", "Muestra una columna por cada valor del campo de división, sin agrupar ninguna en `OTHER`."],
+  ["¿Qué contiene la columna `NULL` de un `chart`?", "Los eventos que no tienen el campo de división; se quita con la opción `usenull=f`."],
+  ["¿Qué valor pone `fillnull` si no indicas ninguno?", "Un cero, y lo aplica a todos los campos salvo que escribas una lista concreta."],
+  ["¿En qué se diferencia `filldown` de `fillnull`?", "`filldown` copia el último valor no nulo de las filas anteriores; `fillnull` escribe siempre un valor fijo."],
+  ["¿Por qué poner `fillnull` antes de `stats ... BY user`?", "Porque los eventos sin `user` se descartan al agrupar y después ya no se pueden recuperar."],
+  ["¿Qué forma de resultado necesita un gráfico circular?", "Una columna de categorías y una sola columna numérica, preferiblemente con muy pocas partes."],
+  ["¿Qué gráfico enseña la composición de cada categoría?", "Las columnas apiladas, a partir de una tabla de `chart` con varias series numéricas."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás elegir dónde guardar cada dato, leer una regla de ciclo de vida y ver qué copia te salvaría de un desastre.",
+ "mira": "",
+ "caso": {
+  "t": "El archivo del museo",
+  "intro": "Un museo ficticio pasa a AWS su archivo digital. Te dan el inventario de datos y la regla de ciclo de vida que preparó un proveedor. Tienes que dar el visto bueno antes de activarla. Hoy es 18 de mayo de 2026.",
+  "files": [
+   {"name": "datos.txt", "text": "D1  Disco del servidor de venta de entradas. Una sola instancia.\nD2  Carpeta de fotos que editan a la vez 4 servidores Linux.\nD3  Originales digitalizados. Se consultan una vez cada varios años\n    y se puede esperar un día. No se pueden volver a escanear.\nD4  Miniaturas web. Se generan solas a partir de D3 si se pierden.\n    Se leen poco, pero deben abrirse al momento.\nD5  Grabaciones de seguridad (prefijo camaras/). La norma interna\n    exige guardarlas 90 días y borrarlas después.\nD6  Cálculos intermedios del servidor. Da igual si se pierden."},
+   {"name": "ciclo-de-vida.json", "text": "{\n  \"Rules\": [\n    {\n      \"ID\": \"originales\",\n      \"Status\": \"Enabled\",\n      \"Filter\": {\"Prefix\": \"originales/\"},\n      \"Transitions\": [{\"Days\": 30, \"StorageClass\": \"DEEP_ARCHIVE\"}]\n    },\n    {\n      \"ID\": \"camaras\",\n      \"Status\": \"Enabled\",\n      \"Filter\": {\"Prefix\": \"camaras/\"},\n      \"Transitions\": [{\"Days\": 30, \"StorageClass\": \"STANDARD_IA\"}],\n      \"Expiration\": {\"Days\": 60}\n    }\n  ]\n}"}
+  ],
+  "q": [
+   {"q": "¿Qué dato encaja mejor en el disco efímero del servidor (instance store)? Escribe su código.", "a": ["D6"], "h": "Ese disco se borra al parar la instancia.", "e": "Son cálculos temporales que solo usa ese servidor. D4 también se puede rehacer, pero la web lo necesita siempre disponible."},
+   {"q": "¿Qué servicio encaja con D2?", "o": ["Amazon EBS", "S3 Glacier", "Amazon EFS", "AWS Backup"], "a": ["Amazon EFS"], "h": "Varios servidores Linux trabajan sobre la misma carpeta.", "e": "EFS es una carpeta de red para Linux. EBS es un disco pensado para una instancia."},
+   {"q": "¿Qué clase conviene a D4?", "o": ["Glacier Deep Archive", "Única zona-IA", "Glacier Flexible Retrieval", "Estándar sin ciclo de vida"], "a": ["Única zona-IA"], "h": "Se leen poco, al momento, y se pueden volver a crear.", "e": "Una sola zona es más barata y basta si el dato se puede rehacer. Dos de las otras tardan en abrirse y Estándar cuesta más para algo que se lee poco."},
+   {"q": "¿Qué valor debe tener Days en la caducidad de «camaras»?", "a": ["90", "90 dias", "90 días"], "h": "Compara la regla con la norma interna.", "e": "La regla borra a los 60 días y la norma exige 90. Tal como está, se perderían 30 días de grabaciones."},
+   {"q": "¿Qué decides sobre la regla «originales»?", "o": ["Rechazarla: Deep Archive guarda los datos en una sola zona", "Rechazarla: debe borrar los originales pasados unos años", "Aprobarla y borrar D4, porque ya no hará falta", "Aprobarla, y añadir una copia protegida contra borrado"], "a": ["Aprobarla, y añadir una copia protegida contra borrado"], "h": "¿Pueden esperar un día? ¿Se pueden volver a escanear?", "e": "La clase encaja con el uso y guarda en varias zonas. Pero no protege de un borrado, y estos datos son irrepetibles."}
+  ]
+ },
+ "puente": "Ahora crea tu propio bucket con una regla de ciclo de vida, léela línea a línea y bórralo todo al acabar."
+}

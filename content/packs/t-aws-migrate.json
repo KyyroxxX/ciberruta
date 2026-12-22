@@ -1,0 +1,48 @@
+{
+ "t": "Migrar servidores y bases de datos a AWS",
+ "why": "Casi ninguna empresa empieza de cero: arrastra servidores antiguos y bases que no pueden parar. Saber qué se mueve tal cual, qué se cambia y cómo se vuelve atrás evita el peor fin de semana del año.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nInventario -> Estrategia por aplicación -> Replicar en caliente -> Probar -> Corte -> Validar -> Apagar origen\n```\n\n**Las 7 estrategias**\n\n| Estrategia | Qué haces | Señal en el enunciado |\n|---|---|---|\n| Retirar | Apagarla | Nadie la usa |\n| Mantener | Dejarla donde está | Dependencia o norma sin resolver |\n| Reubicar | Mover la plataforma VMware entera | «Sin cambiar nada, mismas herramientas» |\n| Realojar | Copiar el servidor a EC2 | «Rápido», «sin tocar el código» |\n| Replataformar | Pequeños cambios: base a RDS | «Menos administración» |\n| Recomprar | Pasar a un SaaS | «Dejar de mantenerla» |\n| Refactorizar | Rediseñar | «Escalar», «sin servidor» |\n\n**Herramientas**\n\n| Mueves… | Con… |\n|---|---|\n| Servidores enteros | MGN (Application Migration Service, ahora AWS Transform MGN): agente, réplica continua de discos, prueba y corte |\n| Datos de una base | DMS (Database Migration Service) |\n| Esquema, vistas y procedimientos a otro motor | DMS Schema Conversion o AWS SCT |\n| Archivos | DataSync |\n\n**¿Mismo motor?**\n\n| Migración | Ejemplo | Pasos |\n|---|---|---|\n| Homogénea | PostgreSQL → RDS for PostgreSQL | Herramienta nativa o DMS |\n| Heterogénea | Oracle → Aurora PostgreSQL | 1. Convertir esquema 2. DMS copia los datos |\n\nUna tarea de DMS puede hacer **carga completa**, **carga completa + CDC** (sigue copiando cambios) o **solo CDC**. Con CDC el corte dura minutos, porque el origen trabaja hasta el final.\n\n```\nVie 20:00  retraso de CDC: 3 s     -> luz verde\nVie 20:05  aplicación en solo lectura\nVie 20:07  retraso 0 s; filas iguales en 212 de 212 tablas\nVie 20:10  la aplicación apunta a RDS\nVie 20:40  pruebas correctas; el origen se conserva 14 días\n```\n\n> [!warning] Error típico: creer que DMS convierte procedimientos y disparadores. Copia datos; el código de la base se convierte antes con Schema Conversion y se revisa a mano.",
+ "deep": [
+  "Durabilidad por servicio: S3, EFS regional y DynamoDB reparten los datos entre varias zonas por diseño; Aurora guarda copias en tres; un volumen EBS clásico, en una sola; el almacén de instancia, en ninguna. Al realojar, el disco que antes protegía tu cabina pasa a depender de tus instantáneas.",
+  "Aplicaciones heredadas que solo admiten un servidor: grupo de autoescalado con mínimo y máximo de 1 para que renazca en otra zona, recuperación automática de EC2 si falla el host, datos en EFS o FSx, IP fija con un NLB y RDS Proxy para que toleren la conmutación. No escalan, pero se levantan solas.",
+  "Si necesitas recuperación ante desastres sin rediseñar nada, Elastic Disaster Recovery replica los discos de forma continua a una zona de ensayo barata y arranca las máquinas solo si hace falta: RPO de segundos y RTO de minutos. MGN se usa para mudarse; DRS, para quedarse protegido.",
+  "Copias automáticas desde el primer día: una política de AWS Backup por etiqueta (`copia=diaria`), copia a otra región y otra cuenta, y una restauración probada antes de apagar el origen. Sin esa prueba no sabes si has migrado la copia o solo la esperanza.",
+  "DMS necesita permisos y registros en el origen: CDC lee el registro de transacciones, así que hay que activarlo y darle retención. Al menos un extremo debe estar en AWS. Mide el retraso, valida filas y revisa los tipos raros: LOB, fechas con zona, codificación y secuencias, que no siempre continúan donde toca.",
+  "Babelfish permite que Aurora PostgreSQL entienda el protocolo y buena parte del T-SQL de SQL Server. Es una vía intermedia: menos cambios en la aplicación y sin licencia. Evalúa antes la compatibilidad, porque lo no soportado aparece en los procedimientos más antiguos.",
+  "Panorama cambiante: AWS Transform descubre, planifica y moderniza VMware, .NET y mainframe con agentes de IA; Migration Hub y Application Discovery Service ya no admiten clientes nuevos. En el examen pueden salir los nombres antiguos: fíjate en la función (inventario, réplica, conversión) y no en la marca.",
+  "La migración es un buen momento para un ataque: agentes con permisos altos, reglas de red temporales y copias completas de datos circulando. Usa roles limitados y con fecha de fin, tráfico por VPN o Direct Connect, cifrado con KMS, y una tarea final que borre servidores de réplica, usuarios y reglas."
+ ],
+ "res": ["aws-free", "aws-sb"],
+ "predict": "Una base Oracle debe pasar a Aurora PostgreSQL con menos de 15 minutos de parada. ¿Qué dos cosas distintas hay que mover y cuál de ellas no hace DMS por sí solo?",
+ "do": [
+  "Inventa el inventario de una empresa de 12 aplicaciones con cuatro columnas: uso, dependencia, motor de base y parada admisible. Asigna una de las siete estrategias a cada una; deben salir al menos cinco distintas.",
+  "Dibuja las dependencias entre esas aplicaciones y agrúpalas en tres oleadas. Ninguna puede moverse antes que aquello de lo que depende con baja latencia; empieza por la de menor riesgo.",
+  "Practica una migración homogénea en Docker: PostgreSQL 14 como origen con tres tablas inventadas y PostgreSQL 16 como destino. Usa `pg_dump` y `pg_restore`, y compara el número de filas de cada tabla hasta que coincidan todas.",
+  "Repite con corte breve: configura replicación lógica (`CREATE PUBLICATION` y `CREATE SUBSCRIPTION`). Arranca el origen con `wal_level=logical` y crea antes las tablas vacías en el destino, porque la réplica no copia el esquema. Inserta filas en el origen y comprueba que llegan. Es el equivalente a carga completa más CDC. Cronometra tu corte.",
+  "Haz una conversión heterogénea pequeña a mano: traduce a PostgreSQL una tabla y un procedimiento de MySQL con `AUTO_INCREMENT` y `IFNULL`. Anota qué se convierte solo y qué exige decidir.",
+  "Escribe el guion de corte con hora, acción, responsable, comprobación y condición de vuelta atrás para cada paso. No uses MGN ni DMS para practicar si no aceptas el gasto: ambos levantan servidores que se cobran hasta que los borras.",
+  "Redacta el plan de migración en dos páginas: oleadas, herramienta por aplicación, copias, seguridad de los accesos temporales, criterios de éxito y fecha de apagado del origen."
+ ],
+ "check": [
+  "Asignas estrategia a cada aplicación con la pista concreta que la justifica.",
+  "Tu réplica lógica recibe cambios y el corte dura menos de cinco minutos.",
+  "Explicas qué parte de una migración heterogénea no hace DMS.",
+  "Tu guion tiene una condición de vuelta atrás medible en cada paso crítico."
+ ],
+ "explain": "Explica a la dirección por qué no se mueve todo a la vez, por qué una aplicación antigua se copia tal cual mientras otra se rediseña, y qué tendría que pasar durante el corte para dar marcha atrás.",
+ "cards": [
+  ["¿Qué estrategia es copiar un servidor a EC2 sin cambios?", "Realojar o rehost, la más rápida, que normalmente se hace con MGN."],
+  ["¿Qué estrategia es pasar una base propia a RDS?", "Replataformar: se cambia la plataforma para administrar menos, sin rediseñar la aplicación."],
+  ["¿Qué es una migración heterogénea?", "La que cambia de motor, como Oracle a PostgreSQL, y exige convertir antes el esquema."],
+  ["¿Qué aporta CDC en una tarea de DMS?", "Sigue copiando los cambios del origen, de modo que el corte final dura minutos."],
+  ["¿Qué herramienta convierte procedimientos almacenados?", "DMS Schema Conversion o AWS SCT, con revisión manual de lo que no se convierte solo."],
+  ["¿En qué se diferencian MGN y Elastic Disaster Recovery?", "MGN sirve para mudarse una vez; el segundo mantiene una réplica lista ante un desastre."],
+  ["¿Cómo haces que una aplicación de un solo servidor se levante sola?", "Con un grupo de autoescalado de mínimo y máximo uno, y los datos fuera del servidor."],
+  ["¿Qué permite Babelfish?", "Que Aurora PostgreSQL atienda aplicaciones de SQL Server con menos cambios de código."],
+  ["¿Qué compruebas antes de cambiar la aplicación a la base nueva?", "Que el retraso de réplica sea cero y que las filas coincidan en todas las tablas."],
+  ["¿Por qué conservar el origen unos días tras el corte?", "Para poder volver atrás si aparece un fallo que las pruebas no detectaron."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

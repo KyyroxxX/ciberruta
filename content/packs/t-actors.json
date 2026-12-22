@@ -1,0 +1,48 @@
+{
+ "t": "Actores de amenaza: tipos, motivación, capacidad y APT",
+ "why": "No te defiendes igual de quien prueba contraseñas al azar que de quien lleva siete meses dentro. Saber quién puede ir a por ti y qué busca te dice qué vigilar primero y cuándo un caso merece más horas.",
+ "min": 45,
+ "kind": "aprender",
+ "lesson": "```flow\nQué hace -> Qué busca -> Con qué medios -> Tipo de actor probable -> Qué vigilar ahora\n```\n\n| Actor | Motivo habitual | Recursos y nivel | Señal típica |\n|---|---|---|---|\n| Patrocinado por un Estado | Espionaje, influencia, sabotaje | Muy altos | Sigilo durante meses |\n| Crimen organizado | Dinero, extorsión | Altos; se reparten el trabajo | Ransomware, fraude |\n| Hacktivista | Ideología, política | Variables | DDoS, web alterada, lo anuncia |\n| Terrorista | Miedo, caos | Variables | Busca daño visible |\n| Competidor | Propiedad intelectual | Medios | Ofertas, diseños, clientes |\n| Interno | Venganza, dinero | Ya tiene acceso | Descargas fuera de lo normal |\n| Interno por descuido | Ninguno | Ya tiene acceso | Envío o permiso equivocado |\n| Poco cualificado | Curiosidad, fama | Bajos; herramientas ajenas | Ruido, ataques en masa |\n\nHay también quien actúa por motivos éticos: investiga y avisa del fallo. Sin permiso, sigue siendo un acceso no autorizado.\n\nTodo actor se describe con tres atributos: **interno o externo**, **recursos** y **sofisticación**.\n\n**APT** (amenaza persistente avanzada): objetivo elegido, permanencia larga y vuelta si la echas. «Avanzada» no obliga a usar un fallo desconocido: muchas entran con una contraseña robada.\n\n| Campaña | Entrada | Lección |\n|---|---|---|\n| WannaCry (2017) | Gusano por SMBv1 | Parche publicado dos meses antes |\n| NotPetya (2017) | Actualización manipulada | Parecía ransomware y destruía |\n| SUNBURST (2020) | Actualización firmada | Tu proveedor es tu perímetro |\n| Emotet (2014-) | Correo con macros | Abre la puerta a otros grupos |\n\n**Qué puedes hacer con un indicador que te pasan: PAP**\n\n| Marca | Permite |\n|---|---|\n| PAP:RED | Solo mirar tus registros; nada que se note fuera |\n| PAP:AMBER | Consultas pasivas a terceros |\n| PAP:GREEN | Bloquear o interactuar con el objetivo |\n| PAP:CLEAR | Sin límite |\n\nTLP dice **a quién** se lo cuentas; PAP dice **qué haces** con ello.\n\n```text\nPERFIL  APT29 (ATT&CK G0016)   Tipo: Estado   Interés: gobiernos, diplomacia\nTTP a vigilar: tokens y OAuth en la nube, cuentas válidas, cadena de suministro\nNos afecta porque: damos servicio a un ministerio\nConfianza: media   Fuente: B2   TLP:GREEN   PAP:GREEN\n```\n\n> [!warning] Error típico: preguntar «¿quién ha sido?» antes que «¿qué busca y qué hará ahora?». Para contener casi nunca necesitas el nombre; para priorizar, sí el tipo.",
+ "deep": [
+  "Atribuir es difícil y peligroso. El idioma de un comentario, la hora de trabajo o una herramienta compartida se pueden falsear (bandera falsa). Se atribuye por conjuntos de TTP, infraestructura y objetivos, siempre con grado de confianza. Acusar en público es una decisión de dirección y legal, no del analista.",
+  "Un mismo grupo tiene varios nombres porque cada fabricante agrupa con sus datos: APT29, Cozy Bear y Midnight Blizzard se tratan como el mismo en ATT&CK (G0016). Al cruzar informes usa el id de ATT&CK y desconfía de sumar: dos nombres no son dos atacantes, y a veces tampoco son exactamente el mismo.",
+  "El crimen se organiza como un sector: unos venden accesos, otros alquilan el ransomware (RaaS) y los afiliados lo despliegan. Por eso un robo de credenciales de hoy puede ser cifrado dentro de unas semanas, con otro autor. Entre ambos momentos está tu ventana para cortarlo.",
+  "Perfilar un APT: abre su ficha en ATT&CK, quédate con las técnicas que apliquen a tus sistemas y píntalas en Navigator sobre lo que ya detectas. El resultado útil no es el mapa de colores, sino tres huecos con dueño y fecha. Copiar las 80 técnicas del grupo no prioriza nada.",
+  "Los ISAC son centros sectoriales (banca, energía, salud) donde las empresas comparten incidentes bajo reglas. Dan contexto que un feed abierto no tiene: «esto nos pasó ayer a los de tu sector». Funcionan si aportas, y se rompen si alguien reenvía algo por encima de su TLP.",
+  "Disciplinas de origen: OSINT (fuentes abiertas), HUMINT (personas) y SIGINT (señales y comunicaciones, propia de Estados). Las fuentes cerradas son servicios de pago, foros con acceso o el ISAC. Una buena información cumple tres cosas: llega a tiempo, es relevante para ti y es exacta. Si falla una, baja la confianza.",
+  "Indicador atómico: un dato suelto, como una IP o un dominio; caduca pronto. Indicador de comportamiento: una secuencia, como «Word lanza PowerShell y este crea una tarea programada»; sobrevive al cambio de infraestructura. Contra actores con recursos invierte en el segundo, porque los primeros los tiran a diario.",
+  "Vivir del terreno (LOTL): grupos como Volt Typhoon (G1017) usan herramientas del propio sistema y cuentas válidas para no dejar malware. Un antivirus en verde no los descarta. Se buscan por contexto: quién ejecuta esa orden, desde dónde, a qué hora y si lo había hecho antes."
+ ],
+ "res": ["mitre", "navigator", "enisa"],
+ "predict": "Una empresa pequeña que fabrica piezas para satélites descubre que alguien leyó sus correos durante medio año, sin cifrar nada ni pedir dinero. ¿Qué tipo de actor te cuadra? ¿Qué dato te haría cambiar de idea? Escríbelo antes de seguir.",
+ "do": [
+  "Elige un sector (hospital, ayuntamiento, bufete, tienda en línea) y ordena los ocho actores de la tabla por probabilidad de que lo ataquen. Escribe una frase de motivo para los tres primeros, hasta que cada frase diga qué querrían exactamente de esa organización.",
+  "Abre en MITRE ATT&CK la ficha de un grupo que encaje con el primero de tu lista. Apunta alias, objetivos, tres técnicas de acceso inicial y dos de persistencia, con su id. Éxito: otra persona puede comprobar cada dato en la ficha.",
+  "Carga ese grupo en ATT&CK Navigator (búsqueda y selección múltiple, apartado de grupos) y marca con otro color las técnicas que tu laboratorio registra hoy. Señala las tres sin cubrir que más te preocupen y qué registro haría falta.",
+  "Investiga una campaña de la tabla en dos fuentes distintas y rellena: fecha, vector, técnica principal, a quién afectó por sectores, cómo se frenó y qué control la habría evitado. Anota un dato en el que las dos fuentes no coincidan o que solo dé una.",
+  "Clasifica con PAP estas acciones para un dominio sospechoso: buscarlo en tu proxy, consultarlo en una base pasiva de DNS, hacerle ping, bloquearlo en el cortafuegos, abrirlo en un navegador. Éxito: explicas cuál sería la primera en avisar al atacante.",
+  "Busca qué ISAC o grupo de intercambio existe en España o en Europa para el sector que elegiste (ENISA e INCIBE informan de ellos) y apunta qué piden para entrar y qué ofrecen.",
+  "Escribe un perfil de amenaza de una página para esa organización: actor principal y secundario, motivación, tres TTP, qué vigilar esta semana, grado de confianza, y marcas TLP y PAP. La primera línea debe entenderla una directora sin perfil técnico."
+ ],
+ "check": [
+  "Dado un incidente, propones un tipo de actor con dos indicios y dices qué dato lo desmentiría.",
+  "Cada técnica de tu perfil lleva un id de ATT&CK que se puede comprobar.",
+  "Distingues TLP de PAP con un ejemplo propio de cada uno.",
+  "Tu perfil dice qué hacer esta semana, no solo quién es el actor."
+ ],
+ "explain": "Explica qué hace que un grupo sea una APT y no simple ransomware bien hecho, por qué la atribución se da con grado de confianza, y cómo cambia tu plan de defensa según el tipo de actor que consideras más probable.",
+ "cards": [
+  ["¿Qué rasgo define mejor a una APT?", "Que elige su objetivo y permanece dentro mucho tiempo, aunque use técnicas de entrada sencillas."],
+  ["¿Qué diferencia a TLP de PAP?", "TLP limita con quién compartes la información; PAP limita qué acciones puedes hacer con ella."],
+  ["¿Qué actor suele anunciar sus ataques en público?", "El hacktivista, porque busca difundir una causa y necesita que se vea lo que ha hecho."],
+  ["¿Qué hace distinto a un actor interno?", "Que parte con acceso legítimo, así que se detecta por comportamiento y no por la entrada."],
+  ["¿Por qué NotPetya no era un ransomware normal?", "Porque pedía rescate, pero destruía los datos sin posibilidad real de recuperarlos después."],
+  ["¿Por qué un grupo tiene varios nombres?", "Porque cada fabricante agrupa la actividad con sus propios datos y le pone su etiqueta."],
+  ["¿Qué permite PAP:AMBER sobre un dominio?", "Buscarlo en tus registros y hacer consultas pasivas a terceros, sin contactar con él."],
+  ["¿Qué es un ISAC?", "Un centro donde organizaciones de un mismo sector comparten amenazas e incidentes con reglas comunes."],
+  ["¿Qué es una bandera falsa?", "Pistas puestas a propósito, como un idioma o una herramienta, para que culpes a otro actor."],
+  ["¿Qué indicador dura más, el atómico o el de comportamiento?", "El de comportamiento, porque describe cómo actúa el atacante y no un dato fácil de cambiar."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

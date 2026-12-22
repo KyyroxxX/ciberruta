@@ -1,0 +1,47 @@
+{
+ "hilo": "Decir qué capa vio cada acción, qué hueco quedó sin cubrir y qué cambio lo cierra, con eventos en la mano.",
+ "mira": "",
+ "caso": {
+  "t": "El silencio de las 03:20",
+  "intro": "Durante un ejercicio autorizado, el equipo de pruebas hizo varias acciones en PC-31. La dirección pregunta por qué solo hubo una alerta. Tienes los eventos y la configuración.",
+  "files": [
+   {
+    "name": "eventos-PC-31.txt",
+    "text": "02:58  1116  Detectado: archivo de prueba en C:\\Users\\eva\\Downloads\\\n02:58  1117  Acción: cuarentena\n03:11  5007  Configuración cambiada: exclusión añadida C:\\Temp\\\n03:14  Sysmon 1   C:\\Temp\\inventario.exe   padre: cmd.exe   usuario: eva\n03:19  5001  Protección en tiempo real desactivada\n03:20  Sysmon 1   C:\\Users\\eva\\Downloads\\inventario2.exe   padre: explorer.exe\n03:42  5000  Protección en tiempo real activada"
+   },
+   {
+    "name": "configuracion-PC-31.txt",
+    "text": "Protección contra alteraciones : desactivada\nUsuaria eva                    : administradora local\nAvisos al SOC                  : solo evento 1116\nExclusiones autorizadas        : ninguna"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿A qué hora se creó el primer hueco que permitió ejecutar sin examen?",
+    "a": ["03:11", "3:11"],
+    "h": "Busca un cambio de configuración, no una ejecución.",
+    "e": "La exclusión de C:\\Temp\\ llega tres minutos antes de que se ejecute algo allí."
+   },
+   {
+    "q": "¿Durante cuántos minutos estuvo apagada la protección en tiempo real?",
+    "a": ["23", "23 minutos"],
+    "h": "Resta la hora del 5001 a la del 5000.",
+    "e": "De 03:19 a 03:42 hay 23 minutos sin examen."
+   },
+   {
+    "q": "¿Por qué el SOC no se enteró de lo ocurrido desde las 03:11?",
+    "o": ["Porque Defender no registra los cambios de configuración", "Porque Sysmon había dejado de escribir eventos a esa hora", "Porque solo recibe el evento 1116 y no los cambios de estado", "Porque los archivos ejecutados eran de una lista permitida"],
+    "a": ["Porque solo recibe el evento 1116 y no los cambios de estado"],
+    "h": "Compara los eventos generados con los que se envían.",
+    "e": "El equipo sí registró 5007 y 5001, pero nadie los recibía."
+   },
+   {
+    "q": "¿Qué cambio habría evitado los dos huecos, y no solo avisado de ellos?",
+    "o": ["Actualizar las firmas cada hora, en lugar de hacerlo una vez cada día", "Bloquear la carpeta de descargas y dejar como están los demás ajustes", "Enviar al SOC los eventos de inicio de sesión de todos los empleados", "Activar la protección contra alteraciones y quitar administradores"],
+    "a": ["Activar la protección contra alteraciones y quitar administradores"],
+    "h": "¿Qué permitió a eva tocar el antivirus?",
+    "e": "Sin administración local y con la protección contra alteraciones, eva no puede excluir carpetas ni apagar el sensor. Más firmas no ayudan si nadie examina."
+   }
+  ]
+ },
+ "puente": "Genera detecciones seguras con el archivo EICAR, léelas en el registro y escribe tu regla para el sensor apagado."
+}

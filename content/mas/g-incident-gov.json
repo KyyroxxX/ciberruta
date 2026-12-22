@@ -1,0 +1,61 @@
+{
+   "cards" : [
+      [
+         "¿Qué diferencia la política de incidentes del plan de respuesta?",
+         "La política da mandato, alcance y autoridad; el plan organiza roles, niveles, fases y contactos para cumplirla."
+      ],
+      [
+         "¿Cuándo conviene un equipo de respuesta distribuido?",
+         "Con varias sedes o países, siempre que alguien coordine para que todos apliquen los mismos criterios."
+      ],
+      [
+         "¿Por qué se firma antes un contrato de respuesta externa?",
+         "Para tener ya pactados tiempos, accesos y confidencialidad cuando ocurra el incidente, sin negociar en plena crisis."
+      ]
+   ],
+   "exam" : [
+      {
+         "a" : 2,
+         "cert" : "isaca-cism",
+         "d" : "incident-management",
+         "lvl" : 2,
+         "o" : [
+            "Equipo central interno con turnos de noche a jornada completa",
+            "Equipo distribuido con un especialista en cada departamento",
+            "Triage interno y contrato con un equipo externo de guardia",
+            "Delegar todas las decisiones del incidente en el proveedor"
+         ],
+         "q" : "Una empresa de 150 personas sin guardia nocturna necesita respuesta especializada a cualquier hora. ¿Qué modelo encaja mejor?",
+         "why" : "El modelo mixto aporta especialistas a cualquier hora y mantiene el conocimiento del negocio. Turnos propios o un especialista por área resultan desproporcionados, y las decisiones no se delegan."
+      },
+      {
+         "a" : 0,
+         "cert" : "isaca-cism",
+         "d" : "incident-management",
+         "lvl" : 2,
+         "o" : [
+            "Autoridad delegada por escrito para aislar en casos definidos",
+            "Una herramienta de detección con más reglas de ransomware",
+            "Un informe ejecutivo más detallado para el comité de crisis",
+            "Una lista más larga de contactos con las fuerzas de seguridad"
+         ],
+         "q" : "A las tres de la madrugada, un analista ve cifrado activo en un servidor y espera una hora a que alguien autorice aislarlo. ¿Qué falta en el gobierno del incidente?",
+         "why" : "Se detectó a tiempo, pero nadie podía decidir. La política debe delegar esa acción de antemano; más reglas, informes o contactos no habrían acortado la espera."
+      },
+      {
+         "a" : 3,
+         "cert" : "pecb-iso-27001-li",
+         "d" : "implementation",
+         "lvl" : 1,
+         "o" : [
+            "Los pasos para recuperar un buzón comprometido",
+            "Las consultas del SIEM que confirman un acceso anómalo",
+            "La orden para aislar un equipo desde la consola central del EDR",
+            "La obligación de avisar y quién tiene autoridad para actuar"
+         ],
+         "q" : "¿Qué contenido pertenece a la política de gestión de incidentes y no a un playbook?",
+         "why" : "La política fija obligaciones y autoridad de forma estable. Los pasos, las consultas y las órdenes concretas cambian con la tecnología y van en playbooks o procedimientos."
+      }
+   ],
+   "mas" : "**Política y plan no son el mismo papel**\n\n| | Política de incidentes | Plan de respuesta |\n|---|---|---|\n| Dice | Qué se exige y quién tiene autoridad | Cómo se organiza la respuesta |\n| Aprueba | Dirección | Responsable de seguridad, con visto de dirección |\n| Contiene | Definición de incidente, alcance, obligación de avisar, autoridad para aislar | Niveles, roles y suplentes, fases, contactos, comunicación, enlace con continuidad |\n| Cambia | Poco | Tras cada prueba o incidente |\n\nPor debajo van los *playbooks*: pasos para un caso concreto. La frase que más tiempo ahorra es la de **autoridad**: «El responsable de guardia puede aislar cualquier equipo que no sea crítico sin pedir permiso».\n\n**Qué equipo te puedes permitir**\n\n| Modelo | Encaja si | Riesgo |\n|---|---|---|\n| Central | Una sede o tamaño medio | Lejos de otras sedes |\n| Distribuido | Varias sedes o países | Criterios distintos: necesita coordinación |\n| Externo | No hay personal ni guardia 24x7 | No conoce tu negocio; decide igualmente la empresa |\n| Mixto | Triage interno y especialistas contratados | Huecos si no se escribe quién hace qué |\n\nIncluye también legal, comunicación, RR. HH. y negocio, con titular y suplente por rol.\n\n**Contrato de respuesta externa (*retainer*).** Se firma antes de necesitarlo:\n\n```text\nAviso y respuesta remota: 2 h     Presencia: 24 h\nHoras incluidas: 60 (las no usadas -> simulacro)\nAcceso: cuentas creadas y desactivadas; prueba semestral\nDatos: contrato de encargado y NDA ya firmados\nSeguro: el proveedor figura entre los admitidos por la póliza\n```\n\n**Encaje con continuidad.** Escribe el punto de paso: cuando la parada prevista supera el umbral, el comité activa también el plan de continuidad, y recuperar no empieza hasta que respuesta confirma que el entorno está limpio."
+}

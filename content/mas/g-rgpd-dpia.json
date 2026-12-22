@@ -1,0 +1,29 @@
+{
+   "cards" : [
+      [
+         "¿Qué diferencia opt-in de opt-out?",
+         "Con opt-in no se trata nada hasta que la persona acepta; con opt-out se trata hasta que se opone."
+      ],
+      [
+         "¿Por qué una casilla premarcada no vale como consentimiento?",
+         "Porque el RGPD exige una acción afirmativa clara, y callar o no tocar nada no lo es."
+      ]
+   ],
+   "exam" : [
+      {
+         "a" : 2,
+         "cert" : "comptia-security-plus",
+         "d" : "security-program-management-and-oversight",
+         "lvl" : 2,
+         "o" : [
+            "Opt-out: enviarlo con un enlace de baja",
+            "Opt-out: avisar en la política de privacidad",
+            "Opt-in: enviarlo solo a quien lo acepte antes",
+            "Opt-in: dejar la casilla marcada de inicio"
+         ],
+         "q" : "Una tienda quiere enviar su boletín a personas que solo descargaron una guía y nunca han comprado. ¿Qué enfoque corresponde en España?",
+         "why" : "Sin relación contractual previa hace falta autorización previa y expresa. El enlace de baja o el aviso no la sustituyen, y una casilla premarcada no es una acción afirmativa."
+      }
+   ],
+   "mas" : "**Una decisión de diseño: pedir permiso antes o dejar salir después.** Al describir el tratamiento, anota qué ocurre si la persona no hace nada:\n\n| | Opt-in (consentimiento previo) | Opt-out (exclusión voluntaria) |\n|---|---|---|\n| Si la persona calla | No se trata | Se trata |\n| Caso | Boletín a quien solo descargó una guía; cookies publicitarias | Correo a un cliente sobre productos similares a los que compró |\n| Qué exige | Casilla vacía, acción clara y prueba guardada | Baja fácil y gratuita al recoger el dato y en cada envío |\n| Fallo típico | Casilla premarcada | Enlace de baja que pide iniciar sesión |\n\nEn España lo fijan los artículos 21 y 22 de la LSSI para el correo comercial y las cookies. En el RGPD, retirar el consentimiento debe ser tan fácil como darlo, y quien se opone al marketing directo deja de recibirlo.\n\n```text\nRegistro de permisos (ficticio)\nPersona   Finalidad   Vía      Prueba                        Estado\nC-104     boletín     opt-in   casilla, web v3, 2026-03-02   activo\nC-221     similares   opt-out  compra 2026-01-15             baja 2026-04-09\nC-307     boletín     -        ninguna                       NO enviar\n```\n\nC-221 sigue siendo cliente, pero ya no recibe publicidad. Para no volver a escribirle, conserva lo mínimo en una **lista de exclusión**: si borras todo, la siguiente importación lo mete otra vez."
+}

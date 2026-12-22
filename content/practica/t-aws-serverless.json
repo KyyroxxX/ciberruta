@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás ajustar la memoria de una función, calcular su concurrencia y detectar qué límite rompe una API.",
+ "mira": "",
+ "caso": {
+  "t": "La API que falla en hora punta",
+  "intro": "Una cadena de gimnasios inventada tiene una API con dos rutas. /reservas da errores 500 en hora punta y /informe falla siempre. Tienes una prueba de memoria, la configuración y los registros.",
+  "files": [
+   {"name": "prueba-memoria.txt", "text": "Función reservas, media de 50 ejecuciones por tamaño\n(GB-segundo = memoria en GB x duración en segundos)\n\nmemoria     duración    GB-segundo\n 512 MB     1.600 ms          0,80\n1024 MB       750 ms          0,75\n1536 MB       480 ms          0,72\n3072 MB       460 ms          1,38\n\nObjetivo del negocio: menos de 500 ms de media"},
+   {"name": "config-y-registros.txt", "text": "reservas   memoria 1024 MB   ReservedConcurrentExecutions 120\n           hora punta: 200 peticiones por segundo\ninforme    memoria 1024 MB   Timeout 120 s   sin reserva\nCuenta     límite de ejecuciones simultáneas: 1.000\nMétrica    reservas, Throttles entre 19:02 y 19:03: 2.400\n\n19:02:11  API  GET  /reservas  200    748 ms\n19:02:11  API  GET  /reservas  500      3 ms\n19:02:12  API  GET  /reservas  200    751 ms\n19:02:12  API  GET  /reservas  500      2 ms\n19:03:00  API  POST /informe   504  29.004 ms\n19:03:47  LOG  informe  REPORT Duration: 46.880 ms  Status: success\n19:05:10  API  POST /informe   504  29.002 ms\n19:05:58  LOG  informe  REPORT Duration: 47.310 ms  Status: success"}
+  ],
+  "q": [
+   {"q": "¿Qué memoria, en MB, cumple el objetivo al menor coste?", "a": ["1536", "1.536", "1536 MB", "1.536 MB"], "h": "Descarta las que tardan 500 ms o más y compara la última columna.", "e": "1.536 MB baja de 500 ms y además tiene el GB-segundo más bajo. Con 3.072 MB casi no gana tiempo y cuesta casi el doble."},
+   {"q": "Con la memoria actual, ¿cuántas ejecuciones simultáneas necesita reservas en hora punta?", "a": ["150"], "h": "Peticiones por segundo por duración en segundos, con la fila de 1024 MB.", "e": "200 × 0,75 = 150. Se rechazan llamadas (Throttles) porque no hay sitio para todas, y la API las convierte en errores 500."},
+   {"q": "¿Qué parámetro de la configuración provoca los errores de /reservas?", "a": ["ReservedConcurrentExecutions", "Reserved Concurrent Executions", "concurrencia reservada"], "h": "La cuenta tiene margen de sobra. La función, no.", "e": "La reserva también es un techo: 120 frente a 150. Con 1.536 MB bastarían 96, así que ajustar la memoria ya lo arregla sin tocar el límite."},
+   {"q": "¿Por qué falla /informe si la función termina bien?", "o": ["La función agota su tiempo máximo y Lambda la interrumpe", "La función se queda sin memoria y devuelve el error tarde", "API Gateway deja de esperar a los 29 s y responde 504", "La cuenta alcanza su límite de ejecuciones simultáneas"], "a": ["API Gateway deja de esperar a los 29 s y responde 504"], "h": "Compara la hora del error con la hora y el estado del registro.", "e": "El 504 llega a los 29 segundos y la función acaba con éxito 18 segundos después. Su tiempo máximo es de 120 s: el límite está en la API."},
+   {"q": "¿Qué rediseño propones para /informe?", "o": ["Responder 202 con un identificador y generar el informe en segundo plano", "Subir el Timeout de la función de 120 s a 300 s y pedir al usuario que repita", "Activar concurrencia aprovisionada para evitar el arranque en frío", "Pasar la ruta a una API HTTP, que no aplica ningún límite de espera"], "a": ["Responder 202 con un identificador y generar el informe en segundo plano"], "h": "¿Tiene el usuario que esperar con la conexión abierta?", "e": "El trabajo dura más de lo que conviene tener abierta una petición. Más Timeout no cambia el límite de la API, el arranque en frío no explica 47 segundos y la API HTTP también corta, a los 30."}
+  ]
+ },
+ "puente": "Ahora mide tu propia función con varios tamaños de memoria y provoca el corte de la API para reconocerlo en los registros."
+}

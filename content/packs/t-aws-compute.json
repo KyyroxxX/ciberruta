@@ -1,0 +1,47 @@
+{
+ "t": "EC2, autoescalado, balanceo, contenedores y Lambda",
+ "why": "Todo programa necesita un sitio donde ejecutarse. Según el que elijas, tú parcheas más o menos, pagas de una forma u otra y cambia lo que tienes que vigilar. Es la primera decisión de casi cualquier proyecto en AWS.",
+ "min": 45,
+ "kind": "aprender",
+ "lesson": "```flow\nUsuarios -> Balanceador -> Grupo de autoescalado -> Instancias en 2 zonas\n```\n\n**De más control a menos trabajo**\n\n| Opción | Tú gestionas | Úsala para |\n|---|---|---|\n| EC2 (máquina virtual) | Sistema, parches, programa | Control total, software que se instala |\n| Contenedores en EC2 | Las máquinas y los contenedores | Muchos contenedores con ajustes propios |\n| Contenedores en Fargate | Solo el contenedor | Contenedores sin servidores que cuidar |\n| Lambda | Solo el código | Tareas cortas que responden a un evento |\n\n**Familias de EC2**: el nombre `c7g.large` se lee familia `c`, generación `7`, procesador `g`, tamaño `large`.\n\n| Familia | Destaca en | Ejemplo de uso |\n|---|---|---|\n| Uso general (`t`, `m`) | Equilibrio | Web, pruebas |\n| Cómputo (`c`) | Procesador | Procesar vídeo, cálculo |\n| Memoria (`r`, `x`) | RAM | Bases de datos en memoria |\n| Almacenamiento (`i`, `d`) | Disco local rápido | Grandes lecturas y escrituras |\n| Acelerada (`g`, `p`) | GPU | IA, gráficos |\n\n**Autoescalado** (*Auto Scaling*): fijas mínimo, deseado y máximo. Añade instancias si sube la carga, las quita si baja y sustituye las averiadas. Eso es elasticidad.\n\n**Balanceador** (*Elastic Load Balancing*): una sola dirección que reparte el tráfico entre las instancias sanas de varias zonas.\n\n**Contenedores**: ECR guarda las imágenes. ECS las ejecuta con el sistema propio de AWS, más sencillo. EKS lo hace con Kubernetes, si ya lo usas o quieres algo estándar. Fargate no es un rival: es dónde se ejecutan ECS o EKS sin servidores.\n\n```\nGrupo de autoescalado: web\n mínimo 2 | deseado 2 | máximo 6 | zonas a, b\n10:00 CPU media 38 %  -> 2 instancias\n12:05 CPU media 81 %  -> lanza 2 (total 4)\n12:40 i-0b2 no responde a la prueba de salud -> la sustituye\n16:30 CPU media 22 %  -> retira 2 (total 2)\n```\n\n> [!warning] Error típico: guardar sesiones o archivos dentro de la instancia. El autoescalado la borra cuando sobra y se pierden.",
+ "deep": [
+  "Hay tres balanceadores que debes distinguir. El de aplicación (ALB) entiende HTTP y reparte por ruta o dominio. El de red (NLB) trabaja con TCP y UDP, con muchísimo tráfico y dirección fija. El de puerta de enlace (GWLB) reparte tráfico entre cortafuegos virtuales de otros fabricantes.",
+  "Vertical u horizontal: escalar en vertical es usar una máquina mayor, con parada y un límite. En horizontal es añadir máquinas iguales, que es lo que hace el autoescalado. Para ello la aplicación no debe guardar estado local: sesiones en una caché o base de datos y archivos en S3 o EFS.",
+  "El autoescalado puede reaccionar a una métrica (mantener la CPU al 50 %), seguir un horario o prever la demanda. Aunque el mínimo sea igual al máximo aporta valor: si una instancia falla la prueba de salud, lanza otra. Reparte además entre zonas para resistir la caída de una.",
+  "Lambda cobra por peticiones y por tiempo de ejecución, con un tramo gratis cada mes. Tiene un tiempo máximo por invocación: los temarios antiguos dicen 15 minutos y AWS lo ha ampliado, así que consulta la cuota vigente. Para trabajos de horas usa contenedores, EC2 o AWS Batch.",
+  "Otros servicios que se confunden: Elastic Beanstalk monta por ti servidores, balanceador y escalado a partir de tu código. Lightsail ofrece servidores sencillos con precio mensual. AWS Batch reparte miles de trabajos por lotes. Outposts lleva hardware de AWS a tu edificio.",
+  "La elección cambia tu parte de seguridad. En EC2 parcheas el sistema y proteges el acceso; en Fargate, la imagen y su rol; en Lambda, el código, las dependencias y los permisos. Menos servidores no es cero riesgo: una función con permisos de administrador es un objetivo excelente.",
+  "Señales de alarma: instancias grandes o con GPU que nadie pidió, un grupo de autoescalado con un máximo enorme recién cambiado o una función nueva con permisos amplios. En un incidente, recuerda que el autoescalado puede borrar la instancia comprometida: sácala del grupo antes de analizarla.",
+  "La instancia pide sus permisos a un servicio interno de metadatos. Exige su versión 2 (IMDSv2), que complica robar esas credenciales a través de una web vulnerable. Da a cada instancia un rol propio y nunca guardes claves de acceso dentro."
+ ],
+ "res": ["aws-free", "aws-sb"],
+ "predict": "Una web tiene un solo servidor grande. Los lunes va lenta y de noche casi no se usa. ¿Comprarías uno mayor o pondrías varios pequeños? Escribe qué pasaría en cada caso si el servidor se rompe.",
+ "do": [
+  "Lee cinco nombres de instancia (`t3.micro`, `c7g.large`, `r6i.xlarge`, `i4i.large`, `g5.xlarge`) y separa familia, generación y tamaño. Di para qué usarías cada una y compruébalo en la página pública de tipos de instancia.",
+  "Asigna EC2, ECS con Fargate, EKS o Lambda a seis cargas inventadas: miniaturas de fotos al subirlas, un programa antiguo de escritorio, una API en contenedores de un equipo pequeño, una plataforma que ya usa Kubernetes, un cálculo de ocho horas y un aviso diario. Justifica cada una en una línea.",
+  "En tu cuenta de pruebas, crea una función Lambda en Python desde la consola con el ejemplo «hola mundo», ejecútala con un evento de prueba y mira duración y memoria usada. Entra en el tramo gratuito. Borra la función, su grupo de registros y el rol de IAM que la consola creó con ella al acabar.",
+  "Lanza una instancia pequeña incluida en tu plan gratuito, sin abrir puertos a Internet. El asistente propone abrir SSH a todo el mundo: desmárcalo. Mira en qué zona está, su tipo y su rol (vacío si no le asignaste uno). Termínala el mismo día (terminar, no parar) y comprueba que su disco también se ha borrado. Una instancia encendida gasta crédito o dinero.",
+  "Dibuja una web con balanceador, autoescalado mínimo 2 y máximo 6 y dos zonas. Es diseño: no lo crees, el balanceador cobra por hora. Explica qué ocurre si cae una zona, si sube la carga y si una instancia se cuelga.",
+  "Escribe una guía de una página: «qué opción de cómputo elijo». Incluye un árbol de decisión, qué parcheas tú en cada caso y una situación en la que cada opción sería mala idea."
+ ],
+ "check": [
+  "Asocias cada familia de EC2 con un uso y lees el nombre de una instancia.",
+  "Explicas qué aporta el balanceador y qué aporta el autoescalado por separado.",
+  "Distingues ECR, ECS, EKS y Fargate sin tratarlos como competidores.",
+  "No queda encendido nada de lo que has creado en la práctica."
+ ],
+ "explain": "Explica a un equipo que viene de servidores propios cómo trabajan juntos el balanceador y el autoescalado, cuándo pasarías de EC2 a contenedores o a Lambda y qué tareas de seguridad siguen siendo suyas en cada opción.",
+ "cards": [
+  ["¿Qué hace un balanceador de carga?", "Reparte las peticiones entre servidores sanos de varias zonas, con una sola dirección para el usuario."],
+  ["¿Qué hace un grupo de autoescalado?", "Ajusta el número de instancias entre un mínimo y un máximo, y sustituye las que fallan."],
+  ["¿Qué familia eliges para procesar vídeo?", "Optimizada para cómputo, porque el trabajo depende sobre todo de la potencia del procesador."],
+  ["¿Qué familia eliges para una base de datos en memoria?", "Optimizada para memoria, porque necesita mucha RAM en relación con el procesador."],
+  ["¿Qué es Fargate?", "Una forma de ejecutar contenedores de ECS o EKS sin crear ni parchear servidores."],
+  ["¿Cuándo eliges EKS en lugar de ECS?", "Cuando tu equipo ya trabaja con Kubernetes o necesita sus herramientas y su portabilidad."],
+  ["¿Para qué sirve ECR?", "Para guardar las imágenes de contenedor que después ejecutan ECS, EKS u otros servicios."],
+  ["¿Cuándo encaja Lambda?", "En tareas cortas que se disparan por un evento y no necesitan un servidor siempre encendido."],
+  ["¿En qué se diferencian ALB y NLB?", "ALB reparte según el contenido HTTP; NLB reparte conexiones TCP o UDP con alto rendimiento."],
+  ["¿Qué te da Elastic Beanstalk?", "Subes tu código y crea por ti servidores, balanceador, escalado y vigilancia de la aplicación."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

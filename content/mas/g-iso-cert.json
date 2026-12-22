@@ -1,0 +1,47 @@
+{
+   "cards" : [
+      [
+         "¿Qué contesta un empleado si no sabe la respuesta al auditor?",
+         "Que no lo sabe y quién lo lleva; inventar crea contradicciones y un hallazgo que quizá no existía."
+      ],
+      [
+         "¿Qué diferencia una apelación de una queja en certificación?",
+         "La apelación pide revisar una decisión sobre la certificación; la queja trata del trato o del servicio recibido."
+      ],
+      [
+         "¿Qué tres datos pides cuando te comunican un hallazgo?",
+         "El requisito incumplido, la evidencia observada y por qué esa evidencia no cumple el requisito."
+      ]
+   ],
+   "exam" : [
+      {
+         "a" : 3,
+         "cert" : "pecb-iso-27001-li",
+         "d" : "audit-preparation",
+         "lvl" : 2,
+         "o" : [
+            "Aceptar el hallazgo y presentar las actas en el seguimiento anual",
+            "Pedir a la entidad que cambie de auditor antes de seguir",
+            "Esperar al certificado y presentar entonces una apelación formal",
+            "Mostrarlas cuanto antes, sin esperar a que acabe la auditoría"
+         ],
+         "q" : "El auditor anota que no hay revisión de accesos. Tú tienes las actas, pero nadie se las enseñó. ¿Qué haces?",
+         "why" : "La evidencia existente puede cambiar el hallazgo mientras la auditoría sigue abierta. Esperar complica algo sencillo, y cambiar de auditor no tiene motivo: trabajó con lo que se le enseñó."
+      },
+      {
+         "a" : 0,
+         "cert" : "pecb-iso-27001-li",
+         "d" : "audit-preparation",
+         "lvl" : 1,
+         "o" : [
+            "Practicar cómo explica cada uno su trabajo y dónde está su evidencia",
+            "Hacer que memorice las cláusulas de la norma y sus números",
+            "Elegir un único portavoz que conteste por todos los departamentos",
+            "Repartir respuestas escritas para que todos digan lo mismo"
+         ],
+         "q" : "¿Cuál es la mejor forma de preparar al personal para las entrevistas de la fase 2?",
+         "why" : "Se evalúa si el sistema funciona en el trabajo diario, y eso lo cuenta quien lo hace. Memorizar, recitar o delegar en un portavoz oculta la realidad y suele levantar sospechas."
+      }
+   ],
+   "mas" : "**Preparar a las personas.** El auditor hablará con gente que no sabe qué es un SGSI: se espera que conozca **su** trabajo. Ensaya con entrevistas de diez minutos, no con guiones aprendidos.\n\n| Qué ayuda | Qué perjudica |\n|---|---|\n| Contestar a lo preguntado y enseñar el registro | Hablar de más o adivinar |\n| «No lo sé, lo lleva Marta; te la presento» | Inventar una respuesta |\n| Contar cómo se hace de verdad | Recitar el procedimiento |\n| Saber dónde está la política y cómo avisar de un incidente | Fabricar un registro la víspera: es falsear pruebas |\n\nNombra un **guía** por auditor: acompaña, localiza evidencias y toma nota de cada petición. No contesta por el entrevistado. Reserva sala, accesos y suplentes para quien falte.\n\n**Si no estás de acuerdo con un hallazgo.** Pide siempre tres cosas: requisito, evidencia y razón del incumplimiento.\n\n```flow\nAclarar en el momento -> Aportar evidencia -> Reunión de cierre -> Apelar a la entidad -> Organismo acreditador\n```\n\n```text\nHallazgo:  «No se revisan los accesos» (A.5.18)\nRequisito: la política pide revisión trimestral\nRespuesta: actas de enero y abril, fechadas y con bajas aplicadas\nResultado: retirado; queda como observación la falta de un índice\n```\n\n- Se discute el hecho, no a la persona. «Siempre lo hemos hecho así» no es evidencia.\n- Lo no resuelto queda anotado en el cierre como opinión divergente.\n- Una **apelación** pide revisar una decisión, como denegar el certificado. Una **queja** se refiere al trato o al servicio. Ambas las resuelve gente que no participó en la auditoría.\n- Recurrir no debe perjudicarte, pero no para el reloj: sigue preparando la acción correctiva por si se confirma."
+}

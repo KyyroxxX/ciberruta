@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás revisar el plan de un SGSI y encontrar lo que está en mal orden, sin horas o sin independencia.",
+ "mira": "",
+ "caso": {
+  "t": "Un plan que promete octubre",
+  "intro": "Te incorporas como jefa de proyecto al SGSI de Laboratorios Tejeda, una empresa inventada. El plan ya está dibujado y dirección ha prometido a un cliente la certificación en octubre. Revísalo antes de confirmarlo.",
+  "files": [
+   {"name": "cronograma-2026.csv", "text": "id;tarea;inicio;fin;responsable;horas\nP1;Análisis de brechas;ene;ene;consultora;40\nP2;Alcance y política;feb;feb;resp. SGSI;60\nP3;Declaración de aplicabilidad;mar;mar;resp. SGSI;40\nP4;Análisis y tratamiento de riesgos;abr;abr;resp. SGSI;120\nP5;Implantar controles;may;sep;dueños de proceso;400\nP6;Auditoría de certificación;oct;oct;entidad externa;-\nP7;Auditoría interna;nov;nov;resp. SGSI;50\nP8;Revisión por la dirección;dic;dic;dirección;10"},
+   {"name": "equipo-y-brechas.txt", "text": "DEDICACIÓN\nResp. SGSI: 50 % de su jornada = 80 horas al mes\nDueños de proceso: 6 personas, 15 horas al mes cada una\n\nBRECHAS EN CLÁUSULAS\n4 Contexto         PARCIAL   falta documentar el alcance\n5 Liderazgo        PARCIAL   política sin aprobar\n6 Planificación    NO        sin método de riesgos\n7 Soporte          PARCIAL   documentos sin versiones\n8 Operación        PARCIAL   controles sin registros\n9 Evaluación       NO        sin auditoría ni revisión\n10 Mejora          PARCIAL   se corrige sin analizar causas"}
+  ],
+  "q": [
+   {"q": "¿Qué tarea está antes que otra de la que depende su contenido, en la primera mitad del año? Escribe su id.", "a": ["P3", "p 3"], "h": "¿De dónde salen los controles que se justifican en la SoA?", "e": "La SoA (P3) se apoya en el tratamiento de riesgos (P4). Hecha antes, habría que rehacerla."},
+   {"q": "¿Cuántas horas le faltan al responsable del SGSI en abril?", "a": ["40", "40 horas", "40 h", "cuarenta"], "h": "Compara las horas de P4 con su dedicación mensual.", "e": "P4 pide 120 horas y dispone de 80. O dura mes y medio, o alguien más ayuda."},
+   {"q": "¿Qué problema tiene P7, además de la fecha?", "o": ["Que 50 horas son demasiadas para una auditoría interna", "Que debería hacerla la misma entidad que certifica", "Que audita quien ha diseñado e implantado el sistema", "Que la norma exige hacerla antes de la política"], "a": ["Que audita quien ha diseñado e implantado el sistema"], "h": "¿Quién hizo P2, P3 y P4?", "e": "El responsable del SGSI revisaría su propio trabajo. Vale una persona de otra área con formación o alguien externo, pero no la entidad que certifica."},
+   {"q": "¿Pueden los dueños de proceso hacer P5 en el tiempo previsto?", "o": ["Sí: tienen 450 horas entre mayo y septiembre y necesitan 400", "Sí, pero solo si la consultora aporta otras 200 horas", "No: tienen 90 horas entre mayo y septiembre y necesitan 400", "No: tienen 360 horas entre mayo y septiembre y necesitan 400"], "a": ["Sí: tienen 450 horas entre mayo y septiembre y necesitan 400"], "h": "Personas por horas al mes por número de meses.", "e": "6 personas por 15 horas son 90 al mes, y de mayo a septiembre hay 5 meses: 450. Cabe, con poco margen para el verano."},
+   {"q": "¿Qué le dices a dirección sobre octubre?", "o": ["Que se mantiene, si la auditoría interna se hace después", "Que se retrasa: antes van la auditoría interna y la revisión", "Que se mantiene, si se reduce la SoA a la mitad de controles", "Que se adelanta a septiembre para ganar margen con el cliente"], "a": ["Que se retrasa: antes van la auditoría interna y la revisión"], "h": "Mira la cláusula 9 y el orden de P6, P7 y P8.", "e": "La entidad pedirá la auditoría interna, la revisión y registros de funcionamiento. Al cliente se le puede ofrecer el plan aprobado y una fecha realista."}
+  ]
+ },
+ "puente": "Has corregido el plan de otro proyecto. Ahora haz tu análisis de brechas y un cronograma en el que las horas de cada persona cuadren."
+}

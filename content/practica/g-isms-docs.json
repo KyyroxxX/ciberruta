@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás revisar la política, los objetivos y el índice de documentos de un SGSI y señalar qué no resistiría una auditoría.",
+ "mira": "",
+ "caso": {
+  "t": "Papeles bonitos, preguntas incómodas",
+  "intro": "Preparas la auditoría interna de Viveros Alcor, una empresa inventada. Hoy, 20 de mayo de 2026, revisas la política, los objetivos y el índice de documentos.",
+  "files": [
+   {"name": "politica-y-objetivos.txt", "text": "POLÍTICA DE SEGURIDAD v1.0 · Aprobada por: Dirección general\n1. Protegemos la información de clientes, empleados y proveedores\n   de acuerdo con nuestra actividad de venta de plantas.\n2. Dirección fija cada año los objetivos de seguridad.\n3. Cumplimos las leyes, los contratos y la norma ISO/IEC 27001.\nPublicada en el portal del empleado y disponible para clientes.\n\nOBJETIVOS 2026\nOS-1  Restaurar con éxito el 100 % de las pruebas trimestrales.\n      Hoy: 75 %. Resp.: Sistemas. Plazo: dic. 2026. Mide: acta.\nOS-2  Mejorar mucho la concienciación de la plantilla.\n      Resp.: RR. HH. Plazo: dic. 2026.\nOS-3  Revisar los accesos de las 12 aplicaciones críticas.\n      Hoy: 4. Resp.: dueños. Plazo: sep. 2026. Mide: actas."},
+   {"name": "indice-documental.csv", "text": "codigo;titulo;tipo;version;aprobado;proxima_revision\nPOL-01;Política de seguridad;documento;1.0;2026-01-15;2027-01\nPR-04;Altas y bajas de usuarios;documento;2.1;2025-09-10;2026-09\nPR-07;Copias de seguridad;documento;1.3;2025-02-01;2026-02\nES-02;Configuración mínima de portátiles;especificación;1.0;;2026-12\nRG-11;Acta de prueba de restauración T1;registro;1.0;2026-03-30;-\nRG-12;Acta de prueba de restauración T4 2025;registro;2.0;2025-12-19;-\nEX-01;Manual del fabricante de copias;externo;8.2;-;2026-10\n\nNota en RG-12: «v2: se cambia el resultado de FALLO a CORRECTO»"}
+  ],
+  "q": [
+   {"q": "¿Qué objetivo no se puede medir? Escribe su código.", "a": ["OS-2", "os2"], "h": "Busca el que no tiene dato de partida ni forma de evaluarlo.", "e": "«Mejorar mucho» no dice cuánto ni cómo se comprueba. Serviría, por ejemplo, pasar la tasa de avisos del 8 % al 25 %."},
+   {"q": "¿Qué documento tiene la revisión vencida? Escribe su código.", "a": ["PR-07", "pr07"], "h": "Compara la última columna con la fecha de hoy.", "e": "Debía revisarse en febrero de 2026. PR-04 vence en septiembre."},
+   {"q": "¿Qué especificación está en uso sin aprobación? Escribe su código.", "a": ["ES-02", "es02"], "h": "Hay una fecha en blanco.", "e": "Un documento se aprueba antes de usarlo. Sin eso, nadie puede exigir esa configuración."},
+   {"q": "¿Qué compromiso obligatorio falta en la política?", "o": ["El de mejorar de forma continua el sistema de gestión", "El de contratar cada año una auditoría externa", "El de detallar las contraseñas de cada aplicación", "El de cumplir los requisitos legales y contractuales"], "a": ["El de mejorar de forma continua el sistema de gestión"], "h": "La norma pide dos compromisos. ¿Cuál lees en el punto 3 y cuál no está?", "e": "El punto 3 cubre los requisitos y el 2 da el marco de objetivos. Falta la mejora continua. Las contraseñas no van en una política de este nivel."},
+   {"q": "¿Cuál es el hallazgo más grave del índice?", "o": ["Que el manual del fabricante figure como documento externo", "Que se haya modificado el resultado de un registro", "Que los registros no tengan fecha de próxima revisión", "Que la política tenga todavía su primera versión"], "a": ["Que se haya modificado el resultado de un registro"], "h": "¿Qué diferencia hay entre un documento y un registro?", "e": "RG-12 decía FALLO y ahora dice CORRECTO: la prueba ha dejado de serlo. Una corrección se añade aparte, con fecha, autor y motivo. Lo demás es normal."}
+  ]
+ },
+ "puente": "Has encontrado los huecos en los papeles de otros. Ahora escribe tu política de una página, saca de ella tres objetivos y ponles control de versiones."
+}

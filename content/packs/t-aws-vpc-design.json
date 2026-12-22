@@ -1,0 +1,48 @@
+{
+ "t": "VPC multicapa: NAT, endpoints, PrivateLink, peering y Transit Gateway",
+ "why": "Una red mal planificada se paga cada mes y se arrastra durante años: rangos que se solapan, tráfico a S3 que pasa por un NAT de pago o una zona que deja sin salida a las demás. Aquí aprendes a elegir cada pieza por seguridad, disponibilidad y coste.",
+ "min": 60,
+ "kind": "proyecto",
+ "lesson": "```flow\nPlan de direcciones -> Subredes por capa y zona -> Salida con NAT -> Endpoints -> Conexión entre VPC\n```\n\n**1. Plan de direcciones.** Una subred vive en una sola zona. Repite cada capa en dos o más zonas y deja hueco para crecer:\n\n```\nVPC tienda-prod  10.20.0.0/16     (10.21.0.0/16 queda reservado)\ncapa      zona a          zona b          ruta por defecto\npública   10.20.0.0/24    10.20.1.0/24    internet gateway\napp       10.20.16.0/20   10.20.32.0/20   NAT de su misma zona\ndatos     10.20.4.0/24    10.20.5.0/24    ninguna\n```\n\n**2. Salida a Internet (IPv4)**\n\n| Opción | Si cae una zona | Coste |\n|---|---|---|\n| Un NAT gateway para todas | Si es la suya, nadie sale | Menos horas, pero pagas el tráfico entre zonas |\n| Un NAT gateway por zona | Solo se ve afectada esa zona | Más horas, sin cruce entre zonas |\n| NAT gateway regional | Se extiende solo a las zonas con carga | Sin subred pública que mantener |\n| Instancia NAT | Depende de ti | Barata en pruebas; la parcheas tú |\n\n**3. Acceso privado y conexión**\n\n| Necesitas | Elige | Por qué |\n|---|---|---|\n| S3 o DynamoDB desde la VPC | Endpoint de tipo gateway | Es una ruta y no tiene coste adicional |\n| Otros servicios de AWS, o S3 desde la sede | Endpoint de interfaz (PrivateLink) | IP privada en tu subred; pagas por hora, zona y GB |\n| Publicar tu servicio a otras VPC | PrivateLink tras un NLB | Expone un servicio, no la red; admite rangos solapados |\n| Unir dos o tres VPC | Peering | Sin cuota por hora; no es transitivo |\n| Unir muchas VPC y sedes | Transit Gateway | Un centro con tablas de rutas; pagas por conexión y GB |\n| Una persona entra en la red | Client VPN | Túnel cifrado a la VPC |\n| Una persona usa una aplicación | Verified Access | Sin VPN; evalúa identidad y equipo en cada petición |\n\n**4. Política de endpoint.** Limita qué se puede hacer por esa puerta:\n\n```\n{\"Statement\": [{\n  \"Effect\": \"Allow\", \"Principal\": \"*\",\n  \"Action\": [\"s3:GetObject\", \"s3:PutObject\"],\n  \"Resource\": \"arn:aws:s3:::tienda-facturas/*\"\n}]}\n```\n\nNo concede permisos por sí sola: la identidad y el bucket también tienen que permitirlo.\n\n> [!warning] Error típico: mandar las copias a S3 por el NAT gateway. Pagas cada GB procesado cuando un endpoint de tipo gateway lo haría sin coste adicional.",
+ "deep": [
+  "El NAT gateway cobra por hora y por GB procesado, y el tráfico entre zonas se cobra aparte en cada sentido. Antes de elegir, mira el volumen: con poco tráfico y un entorno de pruebas, un solo NAT basta; en producción, uno por zona da disponibilidad y evita el cruce.",
+  "Peering no es transitivo ni presta sus puertas: si A está unida a B, B no puede usar el NAT, la VPN, el Direct Connect ni el endpoint de tipo gateway de A. Es la trampa más repetida en preguntas de diseño, y la señal de que hace falta Transit Gateway o PrivateLink.",
+  "Con n VPC unidas todas entre sí por peering hacen falta n(n-1)/2 conexiones y rutas en ambos extremos: 10 VPC son 45. Transit Gateway deja una conexión por VPC, y con varias tablas de rutas separas producción de desarrollo aunque compartan el centro.",
+  "Los rangos solapados impiden el peering y rompen el enrutado por Transit Gateway. Un registro central (IPAM) evita el problema; si ya existe, PrivateLink conecta un servicio concreto porque el consumidor solo ve una IP de su propia subred.",
+  "En una red global, cada región tiene su Transit Gateway y se unen por peering entre ellos con rutas estáticas. El tráfico viaja por la red de AWS, pero la transferencia entre regiones se paga: acerca los datos a quien los usa en vez de cruzarla en cada petición.",
+  "Si inspeccionas el tráfico con un cortafuegos con estado detrás de Transit Gateway, activa el modo appliance en la conexión de esa VPC. Sin él, la ida y la vuelta pueden pasar por zonas distintas y el cortafuegos descarta sesiones legítimas.",
+  "Cierra el círculo en el bucket: una política que deniegue el acceso si `aws:SourceVpce` no es tu endpoint impide usar credenciales robadas desde fuera. Pruébala antes en un bucket de laboratorio, porque también puede dejarte fuera a ti y a la consola.",
+  "La capa de datos sin ruta por defecto no es un descuido: un servidor de base de datos comprometido no puede sacar datos directamente a Internet. Las actualizaciones y los registros llegan por endpoints, y así cada salida tiene un motivo escrito."
+ ],
+ "res": ["aws-free", "aws-sb"],
+ "predict": "Tres VPC: A unida a B y B unida a C por peering. B tiene un NAT gateway y un endpoint de S3. ¿Puede A llegar a C? ¿Puede A usar el endpoint de B? Escribe tu respuesta y el motivo antes de seguir.",
+ "do": [
+  "Dibuja en papel una VPC /16 con tres capas en dos zonas: seis subredes sin solapes, un rango reservado para crecer y la ruta por defecto de cada capa. Está bien cuando otra persona puede decir, sin preguntarte, qué subred sale a Internet y cuál no.",
+  "En tu cuenta de pruebas, con la alerta de presupuesto activa, crea esa VPC con sus subredes y tablas de rutas, sin NAT gateway: la VPC, las subredes y las rutas no tienen coste. Comprueba con `aws ec2 describe-route-tables` que la capa de datos solo tiene la ruta local.",
+  "Crea un bucket con un archivo de prueba y una función Lambda conectada a dos subredes privadas que lea ese archivo, todo en la misma región. Su rol necesita `AWSLambdaVPCAccessExecutionRole` y `s3:GetObject` y `s3:PutObject` sobre el bucket; sube el tiempo máximo a 15 segundos, porque el de serie es de 3. Sin NAT ni endpoint, la llamada debe agotar el tiempo. Anota el error: es el síntoma que verás en el trabajo.",
+  "Añade un endpoint de tipo gateway para S3 y asócialo a la tabla de rutas de esas subredes (no tiene coste adicional). Repite la llamada hasta que lea el archivo, y localiza en la tabla la ruta nueva, cuyo destino es una lista de prefijos.",
+  "Cambia la política del endpoint para permitir solo `s3:GetObject` en tu bucket. Comprueba que leer funciona y que escribir devuelve acceso denegado aunque el rol de la función lo permita.",
+  "Ejercicio de diseño, sin crear nada porque se cobra: una empresa tiene 12 VPC, dos sedes y un proveedor con el mismo rango que una de ellas. Elige peering, Transit Gateway o PrivateLink para cada conexión y justifica cada una con un requisito.",
+  "Borra la función, su rol y sus registros, el endpoint, el bucket y la VPC. Las interfaces de red de Lambda pueden tardar un rato en desaparecer: si la VPC no se deja borrar, espera y repite. Escribe una nota de una página con el esquema, la tabla de rutas de cada capa y qué habrías pagado de más mandando 5 TB al mes a S3 por un NAT gateway: qué conceptos se suman, no la cifra."
+ ],
+ "check": [
+  "Ninguna de tus subredes se solapa y cada capa existe en dos zonas.",
+  "La función sin salida a Internet lee el archivo por el endpoint y recibe acceso denegado al escribir.",
+  "Tu diseño de 12 VPC usa al menos dos tipos de conexión y cada uno tiene su motivo.",
+  "No queda ningún recurso de la práctica en la cuenta."
+ ],
+ "explain": "Explica a un compañero cuándo usarías un NAT gateway por zona, un endpoint de tipo gateway, PrivateLink, peering y Transit Gateway, y qué pierdes en seguridad, disponibilidad o dinero si eliges mal en cada caso.",
+ "cards": [
+  ["¿Qué dos servicios admiten un endpoint de tipo gateway?", "Amazon S3 y DynamoDB; se añade como ruta en las tablas elegidas y no tiene coste adicional."],
+  ["¿Por qué poner un NAT gateway en cada zona?", "Para que la caída de una zona no deje sin salida a las demás y evitar tráfico entre zonas."],
+  ["¿Qué significa que el peering no es transitivo?", "Que si A se une a B y B a C, A no llega a C sin una conexión propia."],
+  ["¿Cuándo compensa Transit Gateway frente a peering?", "Cuando hay muchas VPC o sedes que unir y quieres un centro único con tablas de rutas separadas."],
+  ["¿Qué resuelve PrivateLink que peering no puede?", "Conectar con un servicio concreto de otra VPC aunque los rangos de direcciones se solapen entre ellas."],
+  ["¿Qué hace la política de un endpoint?", "Limita qué acciones y recursos se alcanzan por él, sin conceder permisos que falten en IAM o el bucket."],
+  ["¿Cómo llega a S3 en privado un servidor de la sede?", "Por un endpoint de interfaz de S3, porque el de tipo gateway solo sirve dentro de la propia VPC."],
+  ["¿Qué ventaja tiene el NAT gateway regional?", "Se extiende solo a las zonas con carga y no necesita que mantengas una subred pública."],
+  ["¿En qué se diferencian Client VPN y Verified Access?", "Client VPN mete a la persona en la red; Verified Access le abre solo una aplicación tras evaluarla."],
+  ["¿Cuándo es razonable una instancia NAT?", "En pruebas con poco tráfico, si aceptas parchearla tú y que sea un punto único de fallo."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

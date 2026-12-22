@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás cruzar dos campos con chart, tratar los huecos y elegir un gráfico que no esconda lo importante.",
+ "mira": "",
+ "caso": {
+  "t": "Lo que esconde OTHER",
+  "intro": "En Almazara Sur, una empresa inventada, dirección quiere saber quién consume más Internet y en qué. Un compañero ha dejado hecha la búsqueda y propone enviarla tal cual. Te toca revisarla.",
+  "files": [
+   {"name": "busqueda.spl", "text": "index=proxy earliest=-7d@d latest=@d\n| chart limit=3 sum(mb) AS mb OVER departamento BY categoria"},
+   {"name": "resultado.txt", "text": "departamento     correo   nube   video   NULL   OTHER\nAdministración      340    120      80             45\nCompras             410     95             12      30\nDirección           220     60      15           1905\nDiseño              150   2310     640             88\nSoporte             180    130     210    640      70\n\nNota del compañero:\n«Categorías distintas en el proxy esta semana: 17.\nLas celdas vacías las dejo así, ya se entiende.\nDiseño es el que más gasta, y es por la nube: normal, suben\nplanos. No veo nada raro. Propongo un gráfico circular.»"}
+  ],
+  "q": [
+   {"q": "¿Qué departamento tiene casi todo su tráfico en categorías que el informe no nombra?", "a": ["Dirección", "Direccion"], "h": "Compara, en cada fila, la columna OTHER con las demás.", "e": "1905 de sus 2200 MB están en OTHER: es lo más llamativo de la tabla y la nota no lo menciona."},
+   {"q": "¿Qué opción de chart, con su valor, muestra las 17 categorías sin agrupar ninguna?", "a": ["limit=0", "limit = 0", "limit 0"], "h": "Ahora mismo está puesta a 3.", "e": "limit=0 quita el tope de columnas. Quitar OTHER con useother=f sería peor: esos MB desaparecerían sin avisar."},
+   {"q": "Soporte tiene 640 MB en la columna NULL. ¿Qué son?", "o": ["Tráfico que el proxy bloqueó y no llegó a salir", "Tráfico de eventos que no traen el campo categoria", "Tráfico de categorías que no entran en el límite", "Tráfico de equipos que no tienen departamento"], "a": ["Tráfico de eventos que no traen el campo categoria"], "h": "¿Por qué campo se están creando las columnas?", "e": "NULL reúne los eventos sin el campo de división. Hay que averiguar por qué el proxy no los clasificó."},
+   {"q": "¿Qué comando, sin opciones, pondría un 0 en las celdas vacías?", "a": ["fillnull", "| fillnull", "fillnull value=0", "| fillnull value=0"], "h": "Rellena nulos con un valor fijo, no con el de la fila anterior.", "e": "fillnull usa 0 por defecto. Aquí es correcto, porque en una suma de MB el hueco significa que no hubo tráfico."},
+   {"q": "¿Qué envías a dirección?", "o": ["El circular propuesto, porque resume el total de la empresa en una imagen", "Un circular por departamento, para que cada uno vea su propio reparto", "Columnas apiladas por departamento, una vez abierto y explicado OTHER", "Una línea por departamento, porque los datos son de siete días seguidos"], "a": ["Columnas apiladas por departamento, una vez abierto y explicado OTHER"], "h": "Hay dos dimensiones que comparar y ninguna de ellas es el tiempo.", "e": "Las columnas apiladas enseñan quién gasta y en qué. Un circular solo admite una serie, y la tabla no tiene _time para una línea."}
+  ]
+ },
+ "puente": "Ahora crea tus propios datos, provoca un OTHER y un NULL, y comprueba con totales qué desaparece en cada versión."
+}

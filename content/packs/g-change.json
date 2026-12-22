@@ -1,0 +1,48 @@
+{
+ "t": "Gestión de cambios y configuración sin romper la seguridad",
+ "why": "Muchas caídas y muchos agujeros nacen de un cambio bienintencionado y mal preparado. Saber pedir, evaluar y revisar un cambio evita incidentes, y es de lo primero que pide un auditor.",
+ "min": 45,
+ "kind": "practicar",
+ "lesson": "```flow\nSolicitud -> Análisis de impacto -> Aprobación -> Prueba -> Ventana y ejecución -> Verificación o marcha atrás -> Documentar y cerrar\n```\n\n**Tres tipos de cambio**\n\n| Tipo | Ejemplo | Quién aprueba |\n|---|---|---|\n| Estándar | Parche mensual ya ensayado | Aprobado de antemano, con procedimiento |\n| Normal | Nueva regla de cortafuegos | Responsable o comité de cambios (CAB) |\n| Emergencia | Fallo explotado hoy | Grupo reducido; se documenta y revisa después |\n\n**Lo que lleva una solicitud completa**\n\n| Campo | Pregunta que responde |\n|---|---|\n| Motivo y dueño | ¿Por qué y quién responde? |\n| Impacto | ¿Qué deja de funcionar y a quién afecta? |\n| Dependencias | ¿Qué sistemas usan esto? |\n| Seguridad | ¿Abre accesos, puertos o permisos? |\n| Prueba | ¿Qué resultado se vio en preproducción? |\n| Ventana de mantenimiento | ¿Cuándo, cuánto dura, choca con algo? |\n| Marcha atrás | ¿Cómo se vuelve, cuánto tarda, quién lo decide? |\n| Verificación | ¿Cómo se sabe que ha ido bien? |\n\n**Detalles técnicos que rompen cosas**\n\n- Listas de permitidos y bloqueados: una IP olvidada deja fuera a un cliente.\n- Reinicios de servicio, de aplicación o de equipo: suman parada.\n- Sistemas heredados: sin soporte, sin entorno de pruebas y sin quien los conozca.\n- Dependencias ocultas: la nómina que lee la base de datos que vas a mover.\n\n**Gestión de la configuración**: la **línea base** es la configuración aprobada; la **CMDB** guarda los elementos y sus relaciones; el **control de versiones** dice quién cambió qué y permite volver. Desarrollo, pruebas y producción van separados, y quien escribe el cambio no lo aprueba ni lo pasa solo a producción.\n\nExtracto de una solicitud:\n\n```\nCAM-412  Desactivar TLS 1.0 y 1.1 en el portal de clientes\nTipo: normal          Dueña: responsable del portal\nImpacto: no podrán entrar clientes con sistemas antiguos (0,4 %)\nDependencia: terminal de cobro heredado, solo admite TLS 1.0\nPrueba: preproducción 12-05, correcta salvo el terminal\nVentana: domingo 02:00-03:00\nMarcha atrás: restaurar la versión 41 del archivo, 5 min\nDecide volver: jefa de guardia si hay errores a las 02:30\nVerificar: conexión TLS 1.2 y tres compras de prueba\n```\n\nEl terminal heredado no se ignora: se aísla y se registra como excepción con fecha de fin.\n\n> [!warning] Error típico: escribir «Marcha atrás: restaurar la copia» sin haberlo probado ni saber cuánto tarda. Eso es un deseo, no un plan.",
+ "deep": [
+  "El cambio no autorizado es también una señal de intrusión: una regla nueva, un administrador nuevo o un servicio desactivado sin tique. Cruzar los eventos de cambio con el registro de solicitudes convierte un control de gobierno en una detección, y ayuda al SOC a cerrar falsos positivos con evidencia.",
+  "Un cambio de emergencia salta la espera, no el control. Mínimo: aprobación registrada de una persona con autoridad, marcha atrás preparada y revisión posterior en días. Si más de una pequeña parte de los cambios son de emergencia, el auditor concluirá que se usa para esquivar al comité.",
+  "Un auditor no lee la norma y se marcha. Toma la lista de cambios reales del sistema (fechas de despliegue, historial del repositorio) y busca su solicitud. Hacerlo al revés, de solicitudes a sistema, solo prueba que lo aprobado se hizo; nunca encontraría un cambio sin pedir.",
+  "En ISO/IEC 27001:2022 encajan tres controles del Anexo A: 8.9 gestión de la configuración, 8.31 separación de entornos y 8.32 gestión de cambios. La cláusula 6.3 habla de otra cosa: los cambios del propio sistema de gestión, que también deben planificarse.",
+  "Llevar un control de seguridad a producción es un cambio más y falla por personas: piloto con un grupo, criterios de éxito y de parada, formación y aviso, procedimiento para excepciones, y traspaso a operación con dueño, métrica y soporte. Sin traspaso, el control se degrada en meses y nadie lo nota.",
+  "La gestión de versiones agrupa cambios probados juntos y etiquetados; el despliegue los activa. Separarlos permite hacerlo por fases: unos pocos equipos, medir, ampliar. Cambio directo es barato y arriesgado; en paralelo es seguro y caro; por fases limita cuánta gente sufre el fallo.",
+  "Si hay datos por medio, volver no es solo restaurar el programa: lo que los usuarios grabaron después del cambio puede perderse. Fija un punto de no retorno, concilia registros antes y después (número y totales) y decide de antemano qué ocurre con lo intermedio.",
+  "La deriva de configuración es la distancia entre la línea base y la realidad. Se mide con escaneos de configuración o infraestructura como código. Cada diferencia acaba en una de tres salidas: se corrige, se aprueba como nueva línea base o se registra como excepción con caducidad."
+ ],
+ "res": ["cis-controls", "nist-csf"],
+ "predict": "Vas a cambiar la IP de un servidor de archivos un viernes a las 17:00. Escribe cinco cosas que podrían dejar de funcionar, a quién avisarías y qué te haría volver atrás.",
+ "do": [
+  "Crea una carpeta con el archivo de configuración de un servicio de tu laboratorio (por ejemplo, nginx o SSH) y ponla bajo Git. El primer commit es tu línea base: etiquétalo `base-1`.",
+  "Elige un cambio real de seguridad para ese servicio y escribe su solicitud con los ocho campos de la lección, en menos de una página, antes de tocar nada.",
+  "Ejecuta el cambio en una rama, valida la sintaxis con la opción propia del servicio (`nginx -t` o `sshd -t`), aplícalo y pasa tu lista de verificación hasta tener una evidencia por punto.",
+  "Provoca un fallo a propósito y ejecuta la marcha atrás con Git. Cronométrala y compara con el tiempo que habías escrito; corrige la solicitud si mentía.",
+  "Modifica el archivo a mano, sin solicitud. Detecta la deriva con `git diff base-1` y decide por escrito: corregir, aprobar o excepción con fecha.",
+  "Haz de comité: evalúa tres cambios inventados (abrir RDP a un proveedor, parchear el correo hoy por un fallo explotado, actualizar el antivirus como cada mes). Clasifícalos por tipo y escribe tu decisión y tus condiciones.",
+  "Redacta el procedimiento de cambios de una empresa inventada de 40 personas en una página: tipos, quién aprueba, ventana, emergencia, marcha atrás y qué registro queda para el auditor."
+ ],
+ "check": [
+  "Tu solicitud permite a otra persona ejecutar el cambio y volver atrás sin preguntarte.",
+  "Mediste la marcha atrás y el tiempo escrito coincide con el real.",
+  "Encontraste tu cambio sin autorizar comparando con la línea base.",
+  "En tu procedimiento nadie aprueba su propio cambio, ni siquiera en una emergencia."
+ ],
+ "explain": "Explica cómo un cambio aprobado por todos puede dejar la empresa menos segura, qué campo de la solicitud lo habría evitado y cómo descubrirías un cambio que nadie pidió.",
+ "cards": [
+  ["¿Qué distingue un cambio estándar de uno normal?", "El estándar es repetido, de bajo riesgo y está aprobado de antemano; el normal se evalúa y aprueba caso a caso."],
+  ["¿Qué debe incluir una marcha atrás útil?", "Los pasos probados, cuánto tarda, quién decide volver y qué señal o qué hora lo activa."],
+  ["¿Para qué sirve el comité de cambios?", "Para valorar impacto, riesgo y choques entre cambios con las áreas afectadas antes de autorizarlos."],
+  ["¿Qué es una línea base de configuración?", "La configuración aprobada y registrada de un sistema, con la que se compara para detectar desviaciones."],
+  ["¿Qué control no se elimina en un cambio de emergencia?", "La aprobación registrada de alguien con autoridad y la revisión completa después de aplicarlo."],
+  ["¿Cómo busca un auditor cambios no autorizados?", "Parte de los cambios reales del sistema y comprueba si cada uno tiene su solicitud aprobada."],
+  ["¿Por qué separar desarrollo, pruebas y producción?", "Para que un error o una persona sola no llegue a los datos reales sin pasar por una comprobación."],
+  ["¿Qué problema plantea un sistema heredado ante un cambio?", "Puede depender de protocolos antiguos sin soporte; se aísla y se registra como excepción con fecha de fin."],
+  ["¿Qué aporta la CMDB al análisis de impacto?", "Muestra qué elementos dependen del que se va a cambiar, para saber qué se rompe y a quién avisar."],
+  ["¿Qué es la deriva de configuración?", "La diferencia que aparece entre la línea base aprobada y el estado real por cambios no controlados."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

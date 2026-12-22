@@ -1,0 +1,49 @@
+{
+ "t": "Portales externos, Microsoft 365 y MFA: evaluar y detectar",
+ "why": "La mayoría de las empresas tiene su puerta principal en Internet: correo, VPN y acceso a la nube. Evaluarla bien exige no bloquear a nadie, saber leer los intentos y proponer un MFA que resista el phishing.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nInventario de portales -> Reglas y límites -> Comprobar -> Leer el registro -> Contener -> Endurecer\n```\n\n**Antes de tocar un acceso**: cuentas autorizadas, intentos máximos por cuenta, espera entre rondas, horario y teléfono de contacto. Probar una contraseña en muchas cuentas (spraying) puede bloquear a media empresa.\n\n**Lo que dice Entra ID** (código en el registro de inicios de sesión):\n\n| Código | Significa | Lectura |\n|---|---|---|\n| 50034 | La cuenta no existe | Alguien adivina nombres |\n| 50126 | Usuario o contraseña incorrectos | Repetido en muchas cuentas: spraying |\n| 50053 | Cuenta bloqueada o IP maliciosa | Se superó el límite |\n| 50076 | Hace falta MFA | **La contraseña era correcta** |\n| 500121 | No se completó el MFA | Rechazado, caducado o mal configurado: mira el detalle |\n| 53003 | Bloqueado por acceso condicional | La política funcionó |\n\n**Cómo se rodea un MFA débil**\n\n| Vía | Señal | Freno |\n|---|---|---|\n| Fatiga de avisos | Muchas peticiones denegadas | Número a teclear, límite de avisos |\n| Intermediario de sesión | Sesión válida desde un sitio nuevo | Llaves FIDO2 o passkeys |\n| Código de dispositivo | Ese flujo en un usuario de oficina | Bloquearlo por política |\n| Protocolo antiguo | Cliente sin MFA posible | Desactivar la autenticación heredada |\n\n**Otros hallazgos externos habituales**: VPN con IKE en modo agresivo y clave compartida, servidor de correo que reenvía para cualquiera, RDP o paneles publicados y TLS antiguo.\n\n```\n08:01-08:09  50126  212 cuentas, 1 intento cada una  203.0.113.9\n08:07        50076  p.lago                           203.0.113.9\n08:31        éxito  p.lago  MFA aprobado             203.0.113.9\n```\n\nNo es un fallo aislado: es una cuenta tomada tras un spraying. El 50076 avisó 24 minutos antes de que se aprobara el acceso.\n\n> [!warning] Error típico: cambiar solo la contraseña. La sesión robada puede seguir viva: hay que revocarla y revisar métodos MFA, reglas de correo y aplicaciones autorizadas.",
+ "deep": [
+  "Una passkey o una llave FIDO2 firma para el dominio verdadero, por eso no funciona en una página intermediaria. El SMS, el código de seis cifras y la aprobación en el móvil se pueden reenviar en tiempo real.",
+  "Quien roba una sesión no necesita la contraseña ni el segundo factor. Respuesta mínima: revocar sesiones, restablecer la credencial, revisar métodos MFA añadidos, reglas de reenvío y permisos concedidos a aplicaciones.",
+  "El flujo de código de dispositivo existe para pantallas sin teclado. Microsoft recomienda bloquearlo donde no haga falta mediante acceso condicional; se revisa antes quién lo usa, por ejemplo salas de reuniones.",
+  "Que un portal responda distinto a una cuenta existente y a otra inexistente permite enumerar usuarios. Se corrige con el mismo mensaje, el mismo código y un tiempo de respuesta parecido.",
+  "El bloqueo de cuentas mal ajustado se convierte en denegación de servicio. Entra ID aplica un bloqueo inteligente que distingue ubicaciones conocidas; en un OWA propio, la protección hay que ponerla delante.",
+  "En IKEv1 con modo agresivo y clave compartida, un tercero puede obtener material para atacar la clave sin conexión. La corrección es IKEv2 con certificados, no una clave algo más larga.",
+  "El almacenamiento en la nube también es un portal: un contenedor de Azure Blob o un bucket de Google Cloud con acceso anónimo se comprueba en la configuración y se cierra bloqueando el acceso público en toda la cuenta o el proyecto.",
+  "En ATT&CK, el spraying es T1110.003, la fatiga de avisos T1621 y el intermediario T1557. Los intentos no interactivos van en un registro distinto de los interactivos: mirar solo uno deja un punto ciego."
+ ],
+ "res": ["mitre"],
+ "predict": "Un usuario tiene contraseña y aprobación en el móvil. ¿De qué tres maneras podría un atacante entrar igualmente? Escríbelas y tacha las que una llave de seguridad impediría.",
+ "do": [
+  "Redacta las reglas para evaluar un portal ficticio: cuentas, intentos por hora, horario, parada y contacto. Deben permitir calcular que nadie quedará bloqueado.",
+  "Abre la actividad de inicio de sesión de tu propia cuenta de correo, clasifica diez entradas y cierra las sesiones que no reconozcas.",
+  "Crea un archivo con 40 inicios sintéticos que imiten un spraying con una cuenta tomada. Escribe la consulta que localiza la cuenta y compruébala.",
+  "Compara tres métodos MFA de tus cuentas según resistan o no a un intermediario. Activa una passkey en al menos una cuenta propia.",
+  "Practica fallos de inicio de sesión en los laboratorios de autenticación de PortSwigger Academy, y por cada uno escribe la corrección en una frase.",
+  "Diseña en papel cinco políticas de acceso condicional: MFA resistente para administradores, bloqueo de autenticación heredada, de código de dispositivo, por riesgo y cuenta de emergencia excluida.",
+  "Escribe un plan de respuesta de una página para una cuenta tomada, con orden, responsable y comprobación de cada paso."
+ ],
+ "check": ["Tus reglas fijan un número de intentos por debajo del bloqueo.", "Explicas por qué 50076 es más grave que 50126.", "Tu consulta encuentra la cuenta tomada sin señalar los fallos normales.", "El plan de respuesta revoca sesiones además de cambiar la contraseña."],
+ "explain": "Explica a una dirección por qué «ya tenemos MFA» puede no ser suficiente, qué tipo resiste el phishing y qué cambiarías primero.",
+ "cards": [
+  ["¿Por qué 50076 merece atención inmediata?", "Porque indica que la contraseña era correcta y solo faltaba superar el segundo factor."],
+  ["¿Cómo se reconoce un spraying en el registro?", "Muchas cuentas distintas con uno o dos fallos cada una, desde el mismo origen y periodo."],
+  ["¿Por qué una passkey resiste a un intermediario?", "Porque la firma está ligada al dominio verdadero y no sirve en la página del atacante."],
+  [
+   "¿Qué hay que hacer además de cambiar la contraseña?",
+   "Revocar las sesiones y revisar métodos MFA, reglas de correo y permisos dados a aplicaciones."
+  ],
+  ["¿Qué frena la fatiga de avisos?", "Pedir que se teclee un número, limitar los avisos y enseñar a denunciar los inesperados."],
+  ["¿Para qué existe el código de dispositivo?", "Para iniciar sesión en aparatos sin teclado; donde no se necesita, conviene bloquearlo."],
+  ["¿Qué riesgo tiene evaluar contraseñas sin límites pactados?", "Bloquear cuentas de empleados y provocar una interrupción real en la empresa del cliente."],
+  ["¿Cómo se corrige la enumeración de usuarios en un portal?", "Respondiendo igual en mensaje, código y tiempo exista o no la cuenta que se prueba."],
+  [
+   "¿Qué problema tiene IKE en modo agresivo con clave compartida?",
+   "Expone datos que permiten atacar la clave sin conexión; se corrige con IKEv2 y certificados."
+  ],
+  ["¿Qué es un servidor de correo con retransmisión abierta?", "Uno que acepta y reenvía correo de cualquiera, y acaba usado para enviar fraude."]
+ ],
+ "tpl": "01-triage-de-alerta"
+}

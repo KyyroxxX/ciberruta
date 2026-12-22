@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás elegir qué hacer con cada aplicación en una migración y revisar el resultado con los seis pilares.",
+ "mira": "",
+ "caso": {
+  "t": "La migración de la mutua",
+  "intro": "Ayudas a una mutua ficticia a salir de su centro de datos antes de fin de año. Tienes el inventario de aplicaciones y las respuestas que dio el equipo en la revisión de la primera que ya se movió.",
+  "files": [
+   {"name": "inventario.txt", "text": "APP        USO              SITUACION\ncitas      diario, 300 p.   Funciona bien. No hay tiempo de tocar el código.\n                            MySQL propio; se quiere dejar de administrarlo.\ncorreo     diario, 300 p.   Servidor propio, cae cada semana. Dirección acepta\n                            contratar un servicio por suscripción.\nboletin    sin accesos      Última conexión hace 14 meses. Sin responsable.\nrayos      diario, 6 p.     Conectada por cable a una máquina de la clínica.\n                            El fabricante no tiene versión para la nube.\nwebpub     diario, público  Servidor sin personalizar. Se puede copiar tal cual."},
+   {"name": "revision-webpub.txt", "text": "Herramienta: AWS Well-Architected Tool     Carga: webpub\nP1  ¿Cómo se despliegan los cambios?      Por plantilla, con revisión\nP2  ¿Quién entra en la cuenta?            6 personas, todas con el mismo\n                                          usuario administrador\nP3  ¿Cómo se recupera ante un fallo?      Copias diarias. Restauración probada\n                                          en marzo: 25 minutos\nP4  ¿Tamaño de los servidores?            Uso medio de CPU: 6 %\nP5  ¿Se mide el impacto ambiental?        Todavía no"}
+  ],
+  "q": [
+   {"q": "¿Qué aplicación hay que retirar?", "a": ["boletin", "boletín"], "h": "Mira la última vez que alguien la usó.", "e": "Lleva 14 meses sin accesos y no tiene responsable. Migrarla sería pagar por algo que nadie usa."},
+   {"q": "¿Qué aplicación hay que retener de momento?", "a": ["rayos"], "h": "Una depende de algo físico que no se puede llevar a la nube.", "e": "Está atada a una máquina de la clínica y no existe versión para la nube."},
+   {"q": "¿Qué estrategia encaja con «citas»?", "o": ["Realojar: servidor y MySQL tal como están", "Refactorizar: reescribirla sin servidores", "Replataformar: misma aplicación, MySQL en RDS", "Recomprar: cambiarla por un producto SaaS"], "a": ["Replataformar: misma aplicación, MySQL en RDS"], "h": "No se puede tocar el código, pero hay una parte que quieren dejar de administrar.", "e": "El código no cambia y RDS se ocupa del mantenimiento de la base de datos. Realojarla dejaría el MySQL en sus manos."},
+   {"q": "En la revisión, ¿qué respuesta es el riesgo de seguridad más urgente? Escribe su código.", "a": ["P2"], "h": "Una respuesta impide saber quién hizo cada cosa.", "e": "Compartir un administrador quita la trazabilidad y da a todos el máximo permiso."},
+   {"q": "Los servidores usan un 6 % de CPU. ¿Qué pilares mejoran más si reduces su tamaño?", "o": ["Seguridad y fiabilidad", "Costes y sostenibilidad", "Excelencia operativa y seguridad", "Fiabilidad y excelencia operativa"], "a": ["Costes y sostenibilidad"], "h": "Piensa en quién paga la capacidad ociosa y en la energía que consume.", "e": "Quitar capacidad ociosa reduce la factura y el consumo. No cambia los accesos ni la recuperación."}
+  ]
+ },
+ "puente": "Ahora inventa tu propia empresa, reparte sus aplicaciones entre las 7 R y revisa una en la herramienta de AWS."
+}

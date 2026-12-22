@@ -1,0 +1,48 @@
+{
+ "t": "Rastro del usuario en Windows: LNK, Jump Lists y navegadores",
+ "why": "Cuando preguntan «¿abrió el archivo?», «¿usó un USB?» o «¿de dónde salió esa descarga?», la respuesta suele estar en accesos directos, listas de saltos e historiales que Windows y el navegador crean sin que nadie se lo pida.",
+ "min": 75,
+ "kind": "practicar",
+ "lesson": "```flow\nUsuario abre algo -> Windows y navegador lo anotan -> Recogida con KAPE -> Lectura con visores -> Línea de tiempo\n```\n\nRutas dentro de `C:\\Users\\<usuario>\\AppData\\`:\n\n| Artefacto | Ubicación | Responde a |\n|---|---|---|\n| LNK | `Roaming\\Microsoft\\Windows\\Recent\\` | Qué se abrió, desde qué ruta y qué volumen |\n| Jump Lists | `Recent\\AutomaticDestinations\\` y `CustomDestinations\\` | Con qué programa y qué archivos recientes |\n| Chrome | `Local\\Google\\Chrome\\User Data\\Default\\` | Visitas, búsquedas, descargas |\n| Edge | `Local\\Microsoft\\Edge\\User Data\\Default\\` | Igual que Chrome |\n| Firefox | `Roaming\\Mozilla\\Firefox\\Profiles\\<perfil>\\` | Igual, con otros nombres |\n\n**Un LNK, por dentro**\n\n| Dato | Significa |\n|---|---|\n| Creación del propio LNK | Primera vez que se abrió ese nombre |\n| Modificación del LNK | Última vez que se abrió |\n| Ruta, tamaño y fechas del destino | Cómo era el archivo al abrirlo, aunque ya no exista |\n| Tipo de unidad y número de serie | Si estaba en un USB y en cuál |\n\n| | Chrome y Edge | Firefox |\n|---|---|---|\n| Historial | `History` | `places.sqlite` |\n| Descargas | tabla `downloads` de `History` | anotaciones en `places.sqlite` |\n| Cookies | `Network\\Cookies` | `cookies.sqlite` |\n| Caché | `Cache\\Cache_Data` | `cache2`, en `Local` |\n| Hora | microsegundos desde **1601** | microsegundos desde **1970** |\n\n```powershell\n# Consola de administrador, desde un USB de herramientas\n.\\kape.exe --tsource C: --tdest E:\\Caso\\PC07 --target KapeTriage --vhdx PC07\n\nLECmd.exe -d E:\\Caso\\LNK --csv E:\\Caso\\csv\nJLECmd.exe -d E:\\Caso\\LNK --csv E:\\Caso\\csv\n```\n\nKAPE tiene dos mitades: **Targets** (qué archivos copia) y **Modules** (qué programas los procesan, con `--msource`, `--mdest` y `--module`). Lee también archivos bloqueados.\n\n| Tarea | Con ventanas |\n|---|---|\n| Jump Lists | JumpList Explorer |\n| Capturar y ver historiales | Browser History Capturer y Browser History Viewer |\n| Cualquier `.sqlite` | DB Browser for SQLite |\n\n> [!warning] Error típico: decir «copió el archivo al USB» por un LNK. El LNK prueba que se **abrió** desde esa unidad, no cómo llegó allí.",
+ "deep": [
+  "Los LNK de `Recent` los crea el Explorador al abrir documentos con doble clic o desde un diálogo. Lo abierto desde una consola o por un programa automático no suele dejar LNK: su ausencia no prueba que no se abriera.",
+  "Un LNK se identifica por el nombre del destino. Si se abren dos `factura.pdf` de carpetas distintas, el segundo puede reutilizar el mismo acceso directo y pisar la ruta anterior. Contrasta con la Jump List, que conserva cada entrada.",
+  "El nombre de cada Jump List es un AppID que identifica al programa; JLECmd lo traduce. Las automáticas las mantiene Windows y las personalizadas, la propia aplicación. Sobreviven aunque se desinstale el programa o se borre el documento.",
+  "Las bases SQLite escriben antes en un archivo `-wal`. Si copias solo `History` pierdes lo último, y si abres el original, lo modificas. Copia el conjunto, incluidos `-wal` y `-shm`, y trabaja sobre la copia.",
+  "Confundir las épocas da fechas absurdas o desplazadas más de tres siglos. Chrome: `datetime(visit_time/1000000-11644473600,'unixepoch')`. Firefox: `datetime(visit_date/1000000,'unixepoch')`. El resultado sale en UTC en ambos casos.",
+  "Chrome conserva unos 90 días de historial; pasado ese plazo quedan la caché, las cookies o los marcadores. El modo incógnito no guarda historial en disco, pero siguen existiendo el archivo descargado, el DNS y el proxy.",
+  "Un archivo descargado suele llevar el flujo `Zone.Identifier` con `ZoneId=3` (Internet) y, a menudo, la URL de origen. Léelo con `Get-Content archivo -Stream Zone.Identifier`. Se pierde al pasar por un USB con FAT o exFAT.",
+  "Revisa la licencia de KAPE antes de usarlo: su documentación permite uso público, educativo, de investigación e interno, y desde enero de 2026 no ofrece uso comercial en redes de terceros. Con `--tflush` borra antes la carpeta de destino: nunca apuntes a otro caso."
+ ],
+ "res": ["win-eval", "sans-cheat", "cyberdefenders"],
+ "predict": "Abres `plan.docx` desde un USB, lo cierras, borras el archivo y retiras el USB. ¿Qué crees que quedará en el equipo? Escribe tres datos concretos que esperas encontrar y dónde.",
+ "do": [
+  "En tu Windows de laboratorio, abre con doble clic un documento de prueba desde el disco y otro desde un USB (o un disco virtual VHDX). Abre el segundo otra vez diez minutos después y apunta las horas exactas.",
+  "Copia la carpeta `Recent` a una carpeta de caso y procésala con LECmd. Comprueba que la creación y la modificación del LNK coinciden con tus dos aperturas, y anota tipo de unidad y número de serie.",
+  "Contrasta el número de serie con `vol E:` y borra el documento y su acceso visible. Repite el análisis y anota qué sobrevive.",
+  "Procesa las Jump Lists con JLECmd o JumpList Explorer hasta encontrar los dos documentos y el programa que los abrió.",
+  "Visita tres páginas y descarga un archivo inofensivo con Chrome o Edge y con Firefox. Cierra los navegadores, copia los perfiles y consulta las visitas con las dos fórmulas de fecha hasta que las horas cuadren.",
+  "Descarga KAPE del sitio oficial (uso educativo), lista los objetivos con `--tlist` y recoge solo `LNKFilesAndJumpLists` de tu máquina virtual. Revisa el registro de copia y localiza qué archivos estaban bloqueados.",
+  "Escribe una línea de tiempo de ocho filas con hora UTC, hecho, artefacto y nivel de certeza. Marca al menos un hecho que los datos sugieren y no demuestran."
+ ],
+ "check": [
+  "Las horas del LNK coinciden con las que apuntaste al abrir.",
+  "Conviertes bien una hora de Chrome y una de Firefox.",
+  "Has trabajado siempre sobre copias, con su `-wal` si existía.",
+  "Tu línea de tiempo distingue «abrió» de «copió» y de «descargó»."
+ ],
+ "explain": "Explica cómo demostrarías que una persona abrió un documento desde un USB que ya no está, qué dato aporta cada artefacto y qué no podrías afirmar solo con ellos.",
+ "cards": [
+  ["¿Qué indica la fecha de creación de un LNK en `Recent`?", "La primera vez que el usuario abrió un archivo con ese nombre desde el Explorador de Windows."],
+  ["¿Qué indica la fecha de modificación de un LNK en `Recent`?", "La última vez que se abrió ese archivo, no la última vez que se cambió su contenido."],
+  ["¿Cómo revela un LNK el uso de un USB?", "Guarda el tipo de unidad y el número de serie del volumen donde estaba el archivo abierto."],
+  ["¿Qué aporta una Jump List frente a un LNK?", "Relaciona los archivos abiertos con el programa concreto que los abrió, identificado por su AppID."],
+  ["¿Qué diferencia hay entre Targets y Modules en KAPE?", "Los Targets definen qué archivos se copian y los Modules qué programas los procesan después."],
+  ["¿Dónde guarda Chrome las visitas y las descargas?", "En la base SQLite llamada `History`, dentro de la carpeta del perfil de cada usuario."],
+  ["¿Dónde guarda Firefox el historial de navegación?", "En la base `places.sqlite` del perfil, junto a los marcadores y las anotaciones de descargas."],
+  ["¿Desde qué fecha cuentan el tiempo Chrome y Firefox?", "Chrome cuenta microsegundos desde el año 1601 y Firefox los cuenta desde el año 1970."],
+  ["¿Por qué hay que copiar también el archivo `-wal`?", "Porque puede contener las últimas escrituras que aún no se han volcado a la base SQLite."],
+  ["¿Prueba un LNK que alguien copió un archivo a un USB?", "No, solo prueba que se abrió desde esa unidad; la copia hay que demostrarla con otros datos."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

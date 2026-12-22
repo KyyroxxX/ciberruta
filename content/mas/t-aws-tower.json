@@ -1,0 +1,43 @@
+{
+ "cards": [
+  [
+   "¿Qué diferencia hay entre desviación e infracción en Control Tower?",
+   "La infracción señala un recurso que incumple; la desviación, que el propio control o la zona se modificó por fuera."
+  ],
+  [
+   "¿Cómo se reparte una SCP propia con Control Tower?",
+   "Con CfCT: el manifiesto indica el archivo de la política y las OU, y se aplica desde el repositorio."
+  ]
+ ],
+ "exam": [
+  {
+   "a": 0,
+   "cert": "aws-security-specialty",
+   "d": "security-foundations-and-governance",
+   "lvl": 2,
+   "o": [
+    "Volver a registrar la OU desde Control Tower",
+    "Crear una SCP nueva con el mismo contenido",
+    "Mover las 30 cuentas a otra OU registrada",
+    "Desactivar y activar AWS Config en cada cuenta"
+   ],
+   "q": "Llega un aviso de desviación `SCP_DETACHED_FROM_OU` sobre una OU de 30 cuentas. Alguien separó la política desde la consola de Organizations. ¿Cuál es la reparación más rápida?",
+   "why": "Registrar de nuevo la OU restaura los controles gestionados. Una SCP creada a mano queda fuera de la gestión, mover cuentas añade otra desviación y Config no interviene en controles preventivos."
+  },
+  {
+   "a": 3,
+   "cert": "aws-security-specialty",
+   "d": "security-foundations-and-governance",
+   "lvl": 3,
+   "o": [
+    "Los controles optativos de la biblioteca, uno a uno",
+    "La consola de Organizations en cada cuenta nueva",
+    "Account Factory, con una plantilla por cada equipo",
+    "CfCT, con un manifiesto que apunte a esa OU"
+   ],
+   "q": "Una empresa con Control Tower quiere aplicar su propia SCP y una regla de Config a todas las cuentas de Workloads, incluidas las que se creen, con cambios revisados en un repositorio. ¿Qué usa?",
+   "why": "CfCT despliega políticas y plantillas a las OU desde un repositorio y reacciona al alta de cuentas. La biblioteca no contiene controles propios, la consola es manual y Account Factory crea cuentas, no reparte políticas."
+  }
+ ],
+ "mas": "**Controles: elegir, activar y mantener**\n\nEl tipo dice *cómo* actúa un control. La **orientación** dice *quién decide*:\n\n| Orientación | Para qué | Activación |\n|---|---|---|\n| Obligatorio | Proteger lo que monta Control Tower: su bucket de logs, sus roles | Automática; desde la zona de aterrizaje 4.0 ya no viene puesta por defecto |\n| Muy recomendado | Buenas prácticas, como no trabajar con el usuario raíz | Tú, por OU |\n| Optativo | Restricciones que dependen de tu empresa | Tú, por OU |\n\n**Activar en una OU registrada**: en la consola, `Enable control`; como código:\n\n```yaml\nType: AWS::ControlTower::EnabledControl\nProperties:\n  ControlIdentifier: arn:aws:controltower:eu-west-1::control/AWS-GR_RESTRICT_ROOT_USER\n  TargetIdentifier: arn:aws:organizations::111122223333:ou/o-ejemplo1234/ou-ab12-pruebas1\n```\n\nAlcanza a todas las cuentas de la OU. Empieza por Policy Staging y sigue por Workloads.\n\n**Controles propios**, si la biblioteca no trae el tuyo:\n\n| Quieres | Escribes | Lo repartes con |\n|---|---|---|\n| Impedir | SCP o RCP | Customizations for AWS Control Tower (CfCT) |\n| Detectar | Regla de Config | CfCT, como plantilla de CloudFormation |\n| Frenar un despliegue | Hook de CloudFormation | Igual |\n\nCfCT lee un `manifest.yaml` de tu repositorio y lo aplica también a las cuentas nuevas:\n\n```yaml\nresources:\n  - name: solo-regiones-aprobadas\n    resource_file: policies/regiones.json\n    deploy_method: scp\n    deployment_targets:\n      organizational_units: [Workloads]\n```\n\n**Desviación**: alguien cambió por fuera lo que Control Tower gestiona. La consola la marca y sale un aviso, uno solo por desviación: hasta la zona 3.x, por SNS a la cuenta de auditoría; desde la 4.0, como evento de EventBridge en la cuenta de administración, y tú creas la regla que lo reparte.\n\n| Qué pasó | Aviso | Reparación |\n|---|---|---|\n| Editaron una SCP gestionada | `SCP_UPDATED` | `Re-register OU` |\n| La separaron de la OU | `SCP_DETACHED_FROM_OU` | `Re-register OU` |\n| Cambiaron una RCP o declarativa | `CONTROL_INEFFECTIVE` | `ResetEnabledControl` |\n| Movieron una cuenta de OU | `ACCOUNT_MOVED_BETWEEN_OUS` | `Update account`; la inscripción automática evita la próxima |\n| Tocaron recursos de la zona | Aviso en la consola | `Reset` en `Landing zone settings` |\n\n`Re-register OU` sirve hasta 1000 cuentas; con más, actualiza la zona.\n\nAntes de reparar, busca en CloudTrail quién lo hizo (`UpdatePolicy`, `DetachPolicy`, `MoveAccount`). Si era una necesidad real, conviértela en excepción escrita; si no, volverá a ocurrir. Y no confundas: un control detectivo **en infracción** señala un recurso mal configurado; una **desviación**, que el propio control está roto."
+}

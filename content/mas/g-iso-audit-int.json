@@ -1,0 +1,61 @@
+{
+   "cards" : [
+      [
+         "¿Qué concede el estatuto de auditoría?",
+         "Propósito, autoridad y responsabilidad de la función, con derecho de acceso a registros, sistemas y personas."
+      ],
+      [
+         "¿Por qué la auditoría interna depende funcionalmente del comité?",
+         "Para que el área auditada no pueda decidir su plan, su presupuesto ni el cese del responsable."
+      ],
+      [
+         "¿Qué haces si un área te niega el acceso a sus registros?",
+         "Mostrar el estatuto, escalar al comité y dejarlo escrito como limitación al alcance de la auditoría."
+      ]
+   ],
+   "exam" : [
+      {
+         "a" : 3,
+         "cert" : "isaca-cisa",
+         "d" : "auditing-process",
+         "lvl" : 2,
+         "o" : [
+            "Que el director de TI firme una declaración de imparcialidad anual",
+            "Que el auditor complete más formación técnica en los sistemas de TI",
+            "Que los informes se publiquen en la intranet para darles más visibilidad",
+            "Que la dependencia funcional pase al comité de auditoría o al consejo"
+         ],
+         "q" : "El responsable de auditoría de sistemas depende del director de TI, que aprueba su plan y su presupuesto. ¿Qué recomendación es prioritaria?",
+         "why" : "El auditado controla a quien le audita, y eso se corrige cambiando la dependencia. Una declaración, más formación o más visibilidad dejan intacto el conflicto."
+      },
+      {
+         "a" : 0,
+         "cert" : "isaca-cisa",
+         "d" : "auditing-process",
+         "lvl" : 1,
+         "o" : [
+            "El estatuto de auditoría",
+            "El plan anual de auditoría",
+            "La carta de representación",
+            "El informe de auditoría previo"
+         ],
+         "q" : "¿Qué documento otorga a la función de auditoría su autoridad general y su derecho de acceso a la información?",
+         "why" : "El estatuto, aprobado al máximo nivel, define propósito, autoridad y responsabilidad. El plan dice qué se auditará, la carta de representación recoge afirmaciones de la dirección y el informe comunica resultados."
+      },
+      {
+         "a" : 1,
+         "cert" : "comptia-security-plus",
+         "d" : "security-program-management-and-oversight",
+         "lvl" : 2,
+         "o" : [
+            "Ejecutar las pruebas técnicas sobre los sistemas que se van a auditar",
+            "Supervisar la auditoría y proteger su independencia de la gestión",
+            "Corregir las no conformidades que aparecen en los informes",
+            "Redactar las políticas de seguridad que después se auditan"
+         ],
+         "q" : "¿Cuál es la función principal de un comité de auditoría?",
+         "why" : "El comité supervisa: aprueba planes, recibe resultados y respalda al auditor. Probar es tarea del auditor, corregir es del área afectada y redactar políticas corresponde a la gestión."
+      }
+   ],
+   "mas" : "**Con qué permiso audita el auditor.** Su autoridad sale de dos piezas:\n\n| Pieza | Qué es | Qué aporta |\n|---|---|---|\n| **Estatuto de auditoría** | Documento aprobado al máximo nivel | Propósito, autoridad, responsabilidad y acceso a registros, personas y locales |\n| **Comité de auditoría** | Grupo del consejo, con mayoría de miembros ajenos a la gestión | Aprueba el plan, recibe los informes y protege la independencia |\n\nEl estatuto sirve para todas las auditorías; un trabajo concreto usa un **plan**, o una **carta de encargo** si es externo.\n\n**A quién rinde cuentas.** La línea *funcional* va al comité: plan, presupuesto, nombramiento y cese del responsable. La *administrativa*, como vacaciones o gastos, puede ir a dirección general. Si el auditor depende del director de TI y audita TI, hay un conflicto.\n\n```text\nESTATUTO DE AUDITORÍA INTERNA - Logística Peñalara (ficticia)\nAutoridad:      acceso sin restricciones a registros, sistemas y personal\nDependencia:    funcional, Comité de Auditoría; administrativa, Dir. General\nIndependencia:  no diseña ni opera los controles que audita\nLimitaciones:   toda negativa de acceso se comunica al Comité\nAprobado por:   Consejo · Revisión anual\n```\n\n**Si te niegan un acceso**, enseña el estatuto; si continúa, escala y déjalo escrito como limitación al alcance.\n\nEn una pyme sin consejo, el papel del comité lo hace la dirección o el órgano de administración. ISO 27001 no exige ni comité ni estatuto con ese nombre, pero sí objetividad, imparcialidad y que los resultados lleguen a la dirección pertinente.\n\n**Dos preguntas para cada control:** *¿funciona como está escrito?* se responde con una prueba funcional; *¿lo hace así la gente cuando nadie mira?*, con observación y muestreo."
+}

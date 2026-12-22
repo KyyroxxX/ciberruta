@@ -1,0 +1,48 @@
+{
+ "t": "Extraer campos con el Field Extractor",
+ "why": "Muchos logs llegan como texto corrido y Splunk no sabe qué parte es la IP. El Field Extractor crea el campo una vez y lo deja disponible para todo el equipo, sin repetir un `rex` en cada búsqueda ni escribir la expresión a mano.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nElegir evento de muestra -> Elegir método -> Marcar o renombrar campos -> Validar -> Guardar con permisos\n```\n\nSe abre desde **Extract New Fields** (al final de la barra de campos), desde **Event Actions > Extract Fields** en un evento, o en **Settings > Fields > Field extractions**. Cada extracción queda atada a un `sourcetype` o a un `source`.\n\n| | Expresión regular | Delimitadores |\n|---|---|---|\n| Datos | Texto libre: syslog, mensajes | Columnas fijas: CSV, exportaciones |\n| Condición | Un patrón reconocible | Mismo separador y **misma posición** en todos los eventos |\n| Pasos | Select Fields y Validate | Rename Fields |\n| Tú haces | Resaltas el valor y le das nombre | Eliges espacio, coma, tabulador, barra u otro, y renombras `field1`, `field2`… |\n| Texto obligatorio | Sí, uno por extracción | No |\n| Nombre al guardar | Propone los campos separados por comas | Vacío: lo pones tú |\n\n**Cómo mejorar una extracción por regex**, de menos a más:\n\n| Síntoma en la vista previa | Remedio |\n|---|---|\n| Eventos válidos en **Non-Matches** | Añade uno como segundo evento de muestra |\n| Extrae de eventos que no tocan | **Required text**: solo se aplica si el evento contiene ese texto |\n| Un valor marcado está mal | En Validate, pulsa su X: es un contraejemplo |\n| Nada de eso basta | **Edit the Regular Expression** a mano |\n\n```text\nEvento:  May 12 08:03:10 gw1 vpnd[812]: login failed for j.mora from 203.0.113.45\nMarcas:  j.mora -> user      203.0.113.45 -> src_ip\nExiges:  login failed\nRegex:   login failed for (?P<user>\\S+) from (?P<src_ip>\\S+)\nPrueba:  sourcetype=vpn_lab | stats count BY user src_ip\n```\n\n| Permiso | Quién ve el campo |\n|---|---|\n| Owner (por defecto) | Solo tú |\n| App | Quien use esa aplicación |\n| All apps | Todos |\n\n> [!warning] Error típico: dar por buena la extracción porque acierta en el evento de muestra. Mira siempre **Non-Matches** y la pestaña de valores de cada campo: ahí aparecen los que se han colado.",
+ "deep": [
+  "Editar la expresión a mano te saca del asistente: en cuanto previsualizas un cambio desaparece el botón para volver, y desde ahí solo se guarda. Agota antes las muestras, el texto obligatorio y los contraejemplos.",
+  "Si dos tipos de mensaje llevan el mismo dato en sitios distintos, haz dos extracciones con el mismo nombre de campo y distinto texto obligatorio. Una sola regex que lo cubra todo suele ser frágil y extraer basura.",
+  "Los delimitadores cuentan columnas, no entienden significado. Si un evento trae un campo menos, todo lo que va detrás se desplaza y el estado acaba dentro de `user` sin ningún error. En ese caso toca regex con texto obligatorio.",
+  "La vista previa muestra por defecto los primeros 1.000 eventos. Un formato que aparece una vez al día no estará ahí: amplía la muestra a 10.000 o a 24 horas antes de guardar.",
+  "Son extracciones en tiempo de búsqueda: no cambian lo indexado, se aplican también a los datos antiguos y se pueden corregir. `rex` hace lo mismo solo dentro de una búsqueda; úsalo para probar y el asistente para lo que vaya a quedarse.",
+  "Se guardan en `props.conf`; las de delimitadores usan además `transforms.conf`. Por eso, al compartir una de delimitadores, la documentación avisa de que hay que mover a mano su parte de `transforms.conf`. Si a tus compañeros no les sale el campo, mira ahí.",
+  "Para cambiarla después: Settings > Fields > Field extractions. Ahí editas la expresión, los permisos o la borras. Quien no tenga permiso de escritura solo podrá verla. Avisa antes: las alertas que usan ese campo cambian con ella.",
+  "Un campo mal extraído es un riesgo de seguridad: si el atacante controla parte del texto (un nombre de usuario con ` from 10.0.0.1` dentro), puede falsear la IP extraída. Ancla la expresión en partes que escribe el sistema, no el usuario."
+ ],
+ "res": ["splunk-courses", "splunk-dl"],
+ "predict": "Un log separado por barras trae seis columnas, pero los accesos rechazados solo traen cinco porque no incluyen el usuario. Si extraes por delimitadores usando un acceso correcto como muestra, ¿qué valor tendrá `user` en los rechazados?",
+ "do": [
+  "Crea un archivo de 40 líneas con mensajes de una VPN inventada: accesos correctos, fallidos y líneas de configuración con la palabra `from` seguida de una ruta. Súbelo a tu Splunk con el sourcetype `vpn_lab` hasta que lo veas en una búsqueda.",
+  "Abre el asistente desde un evento con **Event Actions > Extract Fields**, elige expresión regular y marca usuario e IP. Antes de guardar, busca en la vista previa un valor que no sea una IP.",
+  "Añade el texto obligatorio que lo arregla. Comprueba la pestaña de valores de `src_ip` hasta que solo contenga direcciones y guarda la extracción.",
+  "Crea otro archivo con barras verticales y seis columnas, incluye tres líneas con cinco, y súbelo como `acceso_lab`. Extrae por delimitadores, renombra las columnas y encuentra las tres líneas con **Non-Matches**.",
+  "Resuelve esas tres líneas con una segunda extracción por regex y texto obligatorio, hasta que `stats count BY estado` cuadre con el total de líneas del archivo.",
+  "Localiza tus extracciones en Settings, cambia una a permiso App y entra con un segundo usuario de laboratorio (si tu licencia lo permite) para comprobar qué campos ve. Si no puedes, revisa en la lista la columna de permisos.",
+  "Escribe una nota de entrega: método elegido para cada fuente y por qué, expresión final, eventos que no cubre y cómo sabrías que un cambio de formato la ha roto."
+ ],
+ "check": [
+  "Eliges método mirando varios eventos, no uno solo.",
+  "Ningún valor de `src_ip` en tu laboratorio es una ruta o un texto.",
+  "La suma por estado coincide con el número real de líneas.",
+  "Sabes encontrar, editar y compartir una extracción ya guardada."
+ ],
+ "explain": "Explica cómo decides entre expresión regular y delimitadores, para qué sirve el texto obligatorio y qué comprobarías antes de compartir una extracción con todo el equipo.",
+ "cards": [
+  ["¿Cuándo conviene el método de delimitadores?", "Cuando todos los eventos usan el mismo separador y cada dato ocupa siempre la misma posición."],
+  ["¿Cuándo conviene el método de expresión regular?", "Cuando el evento es texto libre, como syslog, o cuando las columnas no son iguales en todos."],
+  ["¿Qué hace el texto obligatorio (`Required text`)?", "Limita la extracción a los eventos que contienen ese texto; solo se permite uno por extracción."],
+  ["¿Qué haces si hay eventos válidos en `Non-Matches`?", "Añadir uno de ellos como muestra adicional para que el asistente amplíe la expresión regular."],
+  ["¿Para qué sirve un contraejemplo en el paso Validate?", "Para señalar un valor mal extraído y que el asistente corrija la expresión que ha generado."],
+  ["¿Qué ocurre al editar la expresión regular a mano?", "Sales del flujo del asistente y, tras previsualizar el cambio, ya no puedes volver atrás."],
+  ["¿Quién ve un campo recién creado con el asistente?", "Solo su propietario, hasta que cambie el permiso a App o a All apps."],
+  ["¿Qué paso es exclusivo del método de delimitadores?", "Rename Fields, donde eliges el separador y cambias los nombres provisionales field1, field2 y siguientes."],
+  ["¿A qué queda asociada una extracción de campos?", "A un sourcetype o a un source concreto, no al índice ni a una búsqueda guardada."],
+  ["¿Afecta una extracción nueva a los datos ya indexados?", "Sí, porque se aplica en tiempo de búsqueda y no modifica lo que hay guardado."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

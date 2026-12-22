@@ -1,0 +1,43 @@
+{
+ "cards": [
+  [
+   "¿Qué ocurre al cerrar un caso de incidente en Defender?",
+   "Se resuelve también el incidente relacionado y, con él, todas sus alertas que seguían activas."
+  ],
+  [
+   "¿En qué tres categorías se agrupan los estados propios?",
+   "New, Open y Closed: puedes añadir estados con nombre propio, pero siempre dentro de una de ellas."
+  ]
+ ],
+ "exam": [
+  {
+   "a": 2,
+   "cert": "microsoft-sc-200",
+   "d": "respond-to-security-incidents",
+   "lvl": 2,
+   "o": [
+    "Reabrir el más grave y añadirle las tareas",
+    "Combinar los tres incidentes en un caso de incidente",
+    "Crear un caso genérico y enlazar incidentes e indicador",
+    "Crear una regla de aviso para nuevos incidentes parecidos"
+   ],
+   "q": "Tras resolver tres incidentes con el mismo origen, el equipo debe seguir una mejora con tareas, plazo y un indicador asociado. Los incidentes deben seguir cerrados. ¿Qué haces en Defender?",
+   "why": "El caso genérico sigue trabajo fuera de la respuesta y admite enlaces, tareas y plazo. Reabrir o combinar altera incidentes ya cerrados, y el aviso no organiza el trabajo."
+  },
+  {
+   "a": 0,
+   "cert": "microsoft-sc-200",
+   "d": "manage-a-security-operations-environment",
+   "lvl": 2,
+   "o": [
+    "`Alerts (manage)`",
+    "`Core security settings (manage)`",
+    "`Security data basics (read)`",
+    "`Core security settings (read)`"
+   ],
+   "q": "Una analista debe crear casos genéricos y asignar tareas, pero no cambiar plantillas ni plazos. ¿Qué permiso unificado de Defender le das?",
+   "why": "Con `Alerts (manage)` se crean y gestionan casos genéricos. El de ajustes con gestión permite cambiar plantillas y plazos, y los de lectura no permiten crear."
+  }
+ ],
+ "mas": "**Lo mismo, en el portal de Defender** (`Cases`)\n\nSi tu empresa usa Defender o Sentinel, la gestión de casos ya viene dentro. Hay dos tipos:\n\n| | Caso de incidente | Caso genérico |\n|---|---|---|\n| Nace | De la correlación: cada incidente aparece en `Cases` > `Incident` | A mano: `Cases` > `Generic` > `Create` |\n| Sirve para | Responder a un ataque | Lo que queda después o afecta a varios: una caza, una mejora |\n| Urgencia | Gravedad | Prioridad |\n| Al cerrarlo | Resuelve el incidente y sus alertas activas | Termina solo ese seguimiento |\n\n**Preparar el terreno** (administración, en `Case management settings`)\n\n- **Estados propios**, dentro de tres categorías fijas: New, Open y Closed. Por ejemplo, en Open: «Esperando a sistemas».\n- **Plazos (SLA)**: cuándo arranca el reloj, cuándo se pausa y cuándo avisa. Pausarlo en «Esperando a sistemas» evita culpar al SOC de una espera ajena.\n- **Campos propios**: «¿Hay datos personales?», obligatorio.\n\n**Un ejemplo.** El incidente 5120, robo de cuenta, está resuelto, pero deja trabajo:\n\n```text\nCASO GENÉRICO  Cerrar la puerta del incidente 5120\nPrioridad: alta     Asignado a: N. Ferrer     Vence: 29-05-2026 14:00\nEstado: Esperando a sistemas\nTareas    1 Bloquear autenticación antigua   sistemas  27-05  en curso\n          2 Buscar el dominio en 30 días     SOC       26-05  cerrada\n            Nota de cierre: 2 buzones más; incidente 5133\nEnlaces   Incidentes 5120 y 5133 · Indicador acceso-portal.example\nAdjuntos  consulta_30d.csv\n```\n\n1. `Create`: nombre, prioridad, responsable, plazo y descripción.\n2. `Linked objects` > `Incidents` > `Link incidents`, y luego `Indicators` > `Add` (versión preliminar).\n3. `Tasks` > `Add task`: responsable, fecha y, al cerrarla, **nota con el resultado**.\n4. `Attachments` > `Upload`. Los comentarios guardan las decisiones.\n5. `Manage case` para cambiar el estado. Cada cambio queda en el historial.\n\n**Quién puede** (permisos unificados de Defender)\n\n| Quiere, en un caso genérico | Necesita |\n|---|---|\n| Verlo | `Security data basics (read)` |\n| Crearlo y gestionarlo | `Alerts (manage)` |\n| Tocar estados, campos y plazos | `Core security settings (manage)` |\n\nLos casos de incidente heredan los permisos del incidente. Nada de esto existe en Sentinel dentro del portal de Azure. Para medir, la tabla `SecurityCaseEvent` guarda la actividad de los casos."
+}

@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás leer un informe de costes, encontrar el gasto sin dueño y elegir la herramienta que evita que se repita.",
+ "mira": "",
+ "caso": {
+  "t": "La factura que nadie reconoce",
+  "intro": "Una productora ficticia tiene tres cuentas en AWS Organizations. La factura de abril ha subido y cada equipo dice que no es suya. Te pasan un extracto del informe de costes y uso y los mensajes del grupo.",
+  "files": [
+   {"name": "informe-abril.csv", "text": "linea,cuenta,servicio,tipo_de_uso,coste,user:Proyecto\n1,ventas,EC2,EUS2-BoxUsage,120.00,web\n2,ventas,EC2,EUS2-DataTransfer-Out-Bytes,95.00,web\n3,ventas,S3,EUS2-TimedStorage-ByteHrs,30.00,\n4,datos,EC2,EUS2-EU-AWS-Out-Bytes,64.00,informes\n5,datos,EC2,EUS2-DataTransfer-Regional-Bytes,22.00,informes\n6,datos,RDS,EUS2-InstanceUsage,88.00,informe\n7,pruebas,EC2,EUS2-BoxUsage,41.00,\n8,pruebas,EBS,EUS2-EBS:VolumeUsage,14.00,\n\nLeyenda: Out-Bytes = salida a Internet; EUS2-EU-AWS-Out = de España\na otra región; Regional = entre zonas; vacío = sin etiqueta"},
+   {"name": "mensajes.txt", "text": "Vera (web): «Casi todo nuestro tráfico son los mismos vídeos\n             descargados una y otra vez desde el servidor.»\nIker (datos): «El proyecto se llama informes. Mandamos la copia\n             a otra región porque lo exige el contrato.»\nLúa (pruebas): «Apagamos las máquinas el día 9. Ya no gastan nada.»\nDirección: «Queremos enterarnos ANTES de pasarnos, no después.\n             Y que nadie pueda crear máquinas sin proyecto.»"}
+  ],
+  "q": [
+   {"q": "¿Cuánto suma el gasto sin etiqueta?", "a": ["85", "85,00", "85.00", "85 €", "85 euros"], "h": "Suma las líneas con la última columna vacía.", "e": "Líneas 3, 7 y 8: 30 + 41 + 14 = 85."},
+   {"q": "¿Qué número de línea tiene un valor de etiqueta mal escrito?", "a": ["6", "linea 6", "línea 6"], "h": "Compara cada valor con el nombre que da Iker.", "e": "Pone «informe» en lugar de «informes». En los informes saldrá como si fuera otro proyecto."},
+   {"q": "Lúa apagó las máquinas el día 9. ¿Qué línea de la cuenta pruebas seguirá costando dinero en mayo si no hace nada más?", "a": ["8", "linea 8", "línea 8"], "h": "Uno de sus dos recursos existe aunque la máquina esté parada.", "e": "El disco EBS se paga por su tamaño hasta que se borra. La línea 7 solo cuenta horas encendidas."},
+   {"q": "¿Qué medida reduce mejor la línea 2?", "o": ["Pasar la instancia a otra zona de la región", "Servir los vídeos con CloudFront desde S3", "Copiar los vídeos a una segunda región", "Reservar la instancia durante un año"], "a": ["Servir los vídeos con CloudFront desde S3"], "h": "Es salida a Internet, y el contenido se repite.", "e": "CloudFront guarda copias cerca del usuario y el paso de S3 a CloudFront no se cobra. Reservar abarata la línea 1, no la 2."},
+   {"q": "¿Qué combinación cumple lo que pide Dirección?", "o": ["Cost Explorer cada mes y una política de etiquetas", "Informe de costes diario y un correo a los equipos", "Pricing Calculator y etiquetas generadas por AWS", "Presupuesto con aviso por previsión y una SCP"], "a": ["Presupuesto con aviso por previsión y una SCP"], "h": "Una petición habla de avisar antes; la otra, de impedir.", "e": "La previsión avisa antes de llegar al límite y la SCP deniega crear sin etiqueta. Una política de etiquetas no rechaza todo lo que llega sin ella."}
+  ]
+ },
+ "puente": "Ahora pon tu propio presupuesto, escribe tu norma de etiquetas y pruébala con un bucket vacío."
+}

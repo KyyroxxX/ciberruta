@@ -1,0 +1,48 @@
+{
+ "t": "Automatizar en Sentinel: reglas y playbooks con Logic Apps",
+ "why": "Asignar, etiquetar, consultar una IP y avisar se repite cientos de veces por semana. Automatizarlo bien devuelve horas al turno; automatizarlo mal aísla el servidor equivocado a las tres de la mañana.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nIncidente creado o actualizado -> Condiciones -> Regla de automatización -> Acciones o playbook -> Comentario en el incidente\n```\n\n**Dos piezas distintas**\n\n| | Regla de automatización | Playbook |\n|---|---|---|\n| Qué es | Un ajuste de Sentinel | Un flujo de Azure Logic Apps |\n| Hace | Asignar, cambiar estado o gravedad, etiquetar, añadir tareas, cerrar, **lanzar playbooks** | Consultar APIs, avisar en Teams, abrir tiques, bloquear cuentas |\n| Coste | Sin coste propio | Logic Apps cobra por uso |\n\n**Anatomía de una regla** (página `Automation`)\n\n| Parte | Opciones |\n|---|---|\n| Disparador | Incidente creado, incidente actualizado o alerta creada |\n| Condiciones | Regla que lo originó, gravedad, etiqueta, entidad… Al actualizar: «cambió a» |\n| Acciones | Se ejecutan en el orden de la lista |\n| Caducidad | La regla se desactiva sola en esa fecha |\n| Orden | Número: las reglas van **una tras otra**, y cada una ve lo que cambió la anterior |\n\nEjemplo: cerrar solo el ruido de una prueba autorizada\n\n```\nDisparador:  incidente creado\nSi:          nombre de la regla contiene \"Escaneo de puertos\"\n             e IP es igual a 10.20.0.15\nEntonces:    etiqueta \"prueba-autorizada-mayo\"\n             cerrar como positivo benigno, con comentario\nCaduca:      15/05/2026 23:59      Orden: 1\n```\n\n**Un playbook por dentro**\n\n| Paso | Conector |\n|---|---|\n| 1. Disparador **Microsoft Sentinel incident** | Recibe incidente, alertas y entidades |\n| 2. Entities - Get IPs | Saca las IP para recorrerlas |\n| 3. HTTP o conector de inteligencia | Consulta la reputación |\n| 4. Condición | ¿Es maliciosa? |\n| 5. Add comment to incident | Deja escrito el resultado |\n\nTambién hay disparadores de alerta y de entidad, este último para lanzarlo a mano sobre una cuenta o una IP.\n\n**Quién necesita qué permiso**\n\n| Quién | Rol |\n|---|---|\n| Persona que crea playbooks | Logic App Contributor |\n| Persona que los lanza a mano | Microsoft Sentinel Playbook Operator |\n| Sentinel, para lanzarlos desde reglas | Microsoft Sentinel Automation Contributor en el grupo de recursos del playbook |\n| La **identidad administrada** del playbook | Reader si solo lee; Responder si comenta o cambia el incidente |\n\n> [!warning] Error típico: conectar el playbook con la cuenta de una persona. Cuando se va o cambia la contraseña, la automatización se para. Usa identidad administrada.",
+ "deep": [
+  "El orden cambia el resultado. Si la regla 2 asigna incidentes de gravedad alta y la 3 sube la gravedad, ese incidente nunca se asigna: la 2 ya pasó. Pon primero las que modifican y después las que deciden.",
+  "Las reglas de incidente creado se ejecutan todas antes que las de incidente actualizado, y cada disparador tiene su propia cola. Si dos comparten número, el orden entre ellas es aleatorio.",
+  "Para evitar bucles, usa en las reglas de actualización la condición «actualizado por» y excluye los cambios hechos por otra regla o playbook. Si no, un comentario automático puede disparar otra vez la automatización.",
+  "En el portal de Defender, varios cambios sobre un incidente en 5 o 10 minutos llegan a Sentinel como uno solo, con el último valor. Un flujo que dependa de pasar por cada estado intermedio fallará a ratos.",
+  "Una regla de automatización espera a cada playbook dos minutos como mucho y sigue. Si la acción siguiente depende de su resultado, no la pongas en la regla: métela dentro del playbook.",
+  "Si un playbook sale en gris al elegirlo, Sentinel no tiene permiso en su grupo de recursos. Se concede en `Manage playbook permissions` y hace falta ser Owner. Ojo: a partir de ahí cualquier regla puede lanzar cualquier playbook de ese grupo.",
+  "Cerrar en automático es cómodo y peligroso: un atacante que se parezca al ruido queda oculto. Condiciones estrechas, fecha de caducidad, etiqueta y revisión semanal de lo cerrado. La automatización nunca debe borrar el rastro.",
+  "Un playbook que aísla o bloquea es un arma de doble filo. Regla práctica: enriquecer y avisar, siempre automático; contener, automático solo en puestos y con confianza alta; en servidores críticos, aprobación humana con un mensaje de Teams o correo."
+ ],
+ "res": [],
+ "predict": "Tienes una regla que asigna los incidentes graves a la guardia y otra que sube a grave cualquiera que toque un servidor. ¿En qué orden las pones y qué pasa si te equivocas?",
+ "do": [
+  "Escribe en una hoja las acciones que repites, o repetiría un analista, en diez incidentes de tipos distintos. Marca cada una como regla de automatización, playbook o decisión humana, con el motivo.",
+  "Diseña cuatro reglas de automatización con disparador, condiciones, acciones, orden y caducidad. Pasa por ellas cinco incidentes inventados, a mano y paso a paso, y anota el estado final de cada uno.",
+  "Cambia el orden de dos de esas reglas y repite el ejercicio. Terminas cuando encuentras un incidente que acaba distinto y sabes explicar por qué.",
+  "En el repositorio público Azure-Sentinel de GitHub, dentro de `Solutions`, busca una carpeta `Playbooks` y abre un azuredeploy.json. Localiza el disparador, las conexiones, si usa identidad administrada y qué acciones tocan el incidente. Dibuja el flujo.",
+  "Construye el mismo flujo gratis en local con Shuffle (código abierto, sobre Docker) o con un script corto: recibe un JSON con un incidente inventado, saca la IP, decide con una lista tuya y devuelve el comentario que se añadiría. Pruébalo con una IP limpia y otra maliciosa.",
+  "Opcional, con suscripción de Azure: crea el playbook en plan Consumption con identidad administrada, dale Sentinel Responder y lánzalo a mano sobre un incidente de prueba. Logic Apps puede cobrar unos céntimos aunque estés en la prueba de Sentinel: borra el grupo de recursos al terminar.",
+  "Documenta tu playbook: qué hace, permisos que usa, qué pasa si falla la API externa, quién aprueba la contención y cómo se deshace."
+ ],
+ "check": [
+  "Para cada tarea repetitiva sabes decir si basta una regla o hace falta un playbook.",
+  "Has encontrado un caso en el que el orden de las reglas cambia el resultado.",
+  "Tus reglas que cierran incidentes tienen caducidad y condiciones estrechas.",
+  "Tu flujo deja siempre un comentario, también cuando algo falla."
+ ],
+ "explain": "Explica a tu responsable qué automatizarías la primera semana, qué dejarías con aprobación humana y qué permisos necesita cada pieza para no crear una puerta trasera.",
+ "cards": [
+  ["¿Qué diferencia hay entre regla de automatización y playbook?", "La regla cambia el incidente y coordina; el playbook es un flujo de Logic Apps que actúa fuera."],
+  ["¿Qué rol necesita Sentinel para lanzar playbooks desde reglas?", "Microsoft Sentinel Automation Contributor sobre el grupo de recursos donde se guarda cada playbook."],
+  ["¿Qué rol necesita un playbook que comenta incidentes?", "Su identidad administrada debe tener Microsoft Sentinel Responder, porque comentar es una acción de escritura."],
+  ["¿Por qué importa el número de orden de las reglas?", "Porque se ejecutan en secuencia y cada una evalúa el incidente tal como lo dejó la anterior."],
+  ["¿Cómo se silencia el ruido de una prueba autorizada?", "Con una regla que cierre y etiquete esos incidentes, de condiciones estrechas y con fecha de caducidad."],
+  ["¿Qué ventaja tiene la identidad administrada?", "El playbook usa permisos propios y no depende de la cuenta ni la contraseña de nadie."],
+  ["¿Qué disparador conviene para la mayoría de playbooks?", "El de incidente, porque entrega juntas las alertas, las entidades y las propiedades del caso."],
+  ["¿Por qué un playbook aparece en gris al elegirlo?", "Porque Sentinel no tiene permiso sobre su grupo de recursos y debe concederlo un Owner."],
+  ["¿Qué evita la condición «actualizado por»?", "Que los cambios de otra automatización vuelvan a disparar la regla y se cree un bucle."],
+  ["¿Qué acción conviene dejar con aprobación humana?", "La contención de servidores críticos, porque un error corta el servicio a toda la empresa."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

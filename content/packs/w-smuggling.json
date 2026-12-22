@@ -1,0 +1,55 @@
+{
+ "t": "Cuando dos servidores leen distinto una petición",
+ "why": "Casi toda web tiene un proxy delante y un servidor detrás. Si no se ponen de acuerdo sobre dónde acaba una petición, los restos de una se pegan a la siguiente, que puede ser de otra persona.",
+ "min": 75,
+ "kind": "aprender",
+ "lesson": "```flow\nCliente -> Proxy mide el cuerpo -> Conexión compartida -> Servidor mide distinto -> Sobra un trozo -> Se une a la siguiente petición\n```\n\nHTTP/1.1 tiene dos formas de decir cuánto mide el cuerpo: `Content-Length` (**CL**, un número) y `Transfer-Encoding: chunked` (**TE**, por trozos con un cero final). Si llegan las dos, cada servidor puede creer a una distinta.\n\n| Nombre | El proxy usa | El servidor usa |\n|---|---|---|\n| CL.TE | Content-Length | Transfer-Encoding |\n| TE.CL | Transfer-Encoding | Content-Length |\n| TE.TE | TE, pero uno no lo reconoce | TE |\n| H2.CL / H2.TE | HTTP/2 | HTTP/1.1, tras convertirla |\n| CL.0 | Content-Length | Ignora el cuerpo |\n\n**HTTP/2** lleva la longitud en su propio formato y no es ambiguo. El peligro aparece cuando el proxy lo **convierte** a HTTP/1.1 para hablar con el servidor.\n\n**Consecuencias**: saltarse reglas del proxy, mezclar respuestas entre usuarios, capturar peticiones ajenas o envenenar la caché.\n\n**Cómo se ve en los registros**\n\n```\nproxy     10:20:01  POST /buscar    cliente A   200\nproxy     10:20:02  GET  /inicio    cliente B   404\nservidor  10:20:01  POST /buscar                200\nservidor  10:20:02  GET  /admin/x               404\n```\n\nEl proxy nunca vio `/admin/x`. El servidor sí, y la respuesta le llegó al cliente B.\n\n**Correcciones, por orden**\n\n1. HTTP/2 **de extremo a extremo**, también hasta el servidor.\n2. Rechazar con 400 cualquier petición que traiga CL y TE a la vez o una longitud no válida, y cerrar la conexión.\n3. Actualizar proxy y servidor, y probarlos **juntos**.\n4. Si no hay otra salida, no reutilizar la conexión con el servidor.\n\n> [!warning] Error típico: probarlo en una web con tráfico real. El trozo sobrante cae sobre la petición de otro usuario: solo en laboratorio o con un plan firmado.",
+ "deep": [
+  "La norma HTTP/1.1 vigente (RFC 9112) dice que Transfer-Encoding prevalece sobre Content-Length y que una petición con ambas puede ser un intento de ataque. Por eso rechazarla es correcto y no una manía.",
+  "Un tiempo de espera anormal es una pista, no una prueba: el servidor aguarda datos que el proxy no envía. Se confirma con una respuesta diferente, repetible, y siempre con peticiones propias en el laboratorio.",
+  "La conversión de HTTP/2 a HTTP/1.1 puede introducir cabeceras nuevas si el proxy admite saltos de línea dentro de un valor. Debe validar nombres y valores antes de escribirlos en el otro formato.",
+  "Sin reutilizar conexiones con el servidor se evita que el resto afecte a otro usuario, pero cuesta rendimiento y no cubre todas las variantes. Es una mitigación temporal mientras se corrige.",
+  "Existe la variante del lado del cliente: el navegador de la víctima envía la petición y se desincroniza su propia conexión. La causa es la misma, un servidor que ignora el cuerpo en ciertas rutas.",
+  "Un WAF delante no garantiza nada: es otro servidor que interpreta, y puede ser parte del desacuerdo. Cada elemento de la cadena se incluye en la prueba.",
+  "Para investigar hacen falta registros de **los dos** lados con un identificador común de petición. Si el servidor ve peticiones sin pareja en el proxy, la hipótesis gana mucha fuerza.",
+  "La extensión HTTP Request Smuggler y el escáner de Burp ayudan a encontrar el desacuerdo. PortSwigger menciona esa extensión entre las útiles para el examen, y se practica en sus laboratorios."
+ ],
+ "res": ["portswigger"],
+ "predict": "El proxy cree que una petición termina en el byte 50 y el servidor de detrás, en el 30. ¿Qué hará el servidor con los 20 que sobran? Escríbelo.",
+ "do": [
+  "Dibuja una petición HTTP/1.1 con cuerpo y marca dónde termina según CL y según TE. Explica el cero final de los trozos.",
+  "Haz inventario de una arquitectura propia o inventada: cada proxy, CDN, WAF y servidor, con su versión de HTTP en cada tramo. Marca dónde se convierte.",
+  "Resuelve en PortSwigger Academy los laboratorios básicos de CL.TE y TE.CL, y uno de HTTP/2. Rellena para cada uno la tabla de la lección.",
+  "Monta un proxy y un servidor actuales en Docker, añade un identificador de petición y compara los dos registros línea a línea.",
+  "Escribe una consulta que encuentre peticiones que están en el servidor y no en el proxy. Pruébala con un registro sintético de 30 líneas.",
+  "Configura tu proxy para rechazar peticiones ambiguas y guarda la respuesta 400 que lo demuestra.",
+  "Redacta un hallazgo para dirección: riesgo para los usuarios, sin tecnicismos, y tres correcciones ordenadas."
+ ],
+ "check": ["Dibujas CL.TE y TE.CL sin mirar y sin confundirlos.", "Tu consulta encuentra la petición sin pareja en el registro sintético.", "Señalas en qué tramo se pierde HTTP/2.", "Tu hallazgo propone eliminar la ambigüedad antes que mitigarla."],
+ "explain": "Explica por qué dos servidores correctos por separado pueden ser peligrosos juntos, y por qué la solución es rechazar lo ambiguo y no intentar interpretarlo.",
+ "cards": [
+  ["¿Cuál es la causa del request smuggling?", "Dos servidores de la misma cadena calculan de forma distinta dónde termina una petición."],
+  [
+   "En CL.TE, ¿qué cabecera usa el proxy?",
+   "Content-Length, mientras que el servidor de detrás se guía por Transfer-Encoding y ve otro final."
+  ],
+  ["¿Qué hace el servidor con los bytes que le sobran?", "Los toma como el principio de la siguiente petición que llegue por la misma conexión."],
+  ["¿Es ambigua la longitud en HTTP/2?", "No, va en su propio formato; el riesgo surge cuando un proxy la convierte a HTTP/1.1."],
+  ["¿Qué debe hacerse con una petición que trae CL y TE?", "Rechazarla con un error 400 y cerrar la conexión, en vez de elegir una de las dos."],
+  ["¿Qué registro delata un caso en producción?", "Peticiones que aparecen en el servidor y no tienen pareja en el registro del proxy."],
+  [
+   "¿Cuál es la corrección preferible?",
+   "Usar HTTP/2 de extremo a extremo, sin convertir las peticiones antes de llegar al servidor."
+  ],
+  ["¿Por qué no se prueba en una web con tráfico?", "Porque el resto de tu petición puede mezclarse con la de un usuario real."],
+  [
+   "¿Un WAF elimina el problema?",
+   "No necesariamente, es otro intérprete en la cadena y también puede medir la petición de forma distinta."
+  ],
+  [
+   "¿Qué indica una espera larga durante la prueba?",
+   "Una posible discrepancia, que debe confirmarse con un resultado distinto y repetible antes de informarla."
+  ]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

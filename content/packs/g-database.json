@@ -1,0 +1,47 @@
+{
+ "t": "Bases de datos para auditores",
+ "why": "Todo lo que importa a una empresa termina en una tabla. Si sabes leer su estructura, sus permisos y sus registros, puedes comprobar por ti mismo lo que otros te cuentan, y ver quién podría cambiarlo sin que se note.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nModelo -> Tablas y claves -> Reglas de integridad -> Permisos -> Registro -> Auditoría con consultas\n```\n\n| Modelo | Cómo guarda | Típico en |\n|---|---|---|\n| Relacional | Tablas unidas por claves, SQL | Contabilidad, clientes |\n| Documental | Fichas flexibles | Catálogos, web |\n| Clave-valor | Un nombre y su valor | Sesiones, caché |\n| Grafo | Nodos y relaciones | Fraude, redes |\n| Jerárquico | Árbol | Sistemas antiguos, directorios |\n\n**Integridad: reglas que la base hace cumplir sola**\n\n| Regla | Significa | Si falta |\n|---|---|---|\n| Clave primaria | Cada fila es única y con identificador | Duplicados |\n| Clave ajena | La factura apunta a un cliente que existe | Facturas huérfanas |\n| Restricción de dominio | Importe > 0, fecha válida | Datos imposibles |\n\n**Normalizar** es guardar cada hecho una sola vez: sin listas dentro de una celda (1FN), sin datos que dependan de media clave (2FN) ni de otro campo que no es la clave (3FN). Si la dirección del cliente está en cada pedido, algún día habrá dos distintas.\n\n**Transacción (ACID)**: o se hace entera o no se hace (atomicidad), respeta las reglas (consistencia), no se mezcla con otras (aislamiento) y perdura tras un apagón (durabilidad).\n\n**Concurrencia**: dos personas editan la misma fila. Sin bloqueo se pierde un cambio; con bloqueos cruzados, las dos esperan para siempre (interbloqueo) y el sistema cancela una.\n\n| Función del administrador (DBA) | Control que la acompaña |\n|---|---|\n| Crear y cambiar tablas | Cambio aprobado |\n| Dar permisos | Lo aprueba el dueño del dato |\n| Copias y restauración | Prueba periódica |\n| Ajustar rendimiento | Nada de datos reales fuera |\n| Leerlo y modificarlo todo | Registro enviado donde el DBA no pueda borrarlo |\n\nEjemplo: tres consultas de auditor (tablas inventadas).\n\n```sql\n-- Facturas sin cliente\nSELECT f.id FROM facturas f\nLEFT JOIN clientes c ON c.id = f.cliente_id\nWHERE c.id IS NULL;\n\n-- La misma factura pagada dos veces\nSELECT factura_id, COUNT(*) FROM pagos\nGROUP BY factura_id HAVING COUNT(*) > 1;\n\n-- Quien crea y aprueba el mismo pago\nSELECT id, importe FROM pagos WHERE creado_por = aprobado_por;\n```\n\n> [!warning] Error típico: revisar solo los usuarios de la aplicación. Quien entra directo a la base de datos se salta todos los controles del programa.",
+ "deep": [
+  "La aplicación suele conectarse con una sola cuenta, así que la base registra «app» en todo. Para saber quién hizo algo hay que propagar el usuario real o cruzar con el registro de la aplicación. Si esa cuenta es dueña de las tablas, un fallo de inyección SQL da el control completo: debe tener solo los permisos que usa.",
+  "Permisos: se dan a roles y no a personas, y el privilegio peligroso no siempre se llama administrador. Busca quién puede conceder a otros (GRANT OPTION), quién hereda por pertenecer a un rol y qué tiene PUBLIC, que es todo el mundo. Las vistas permiten enseñar solo algunas columnas o filas sin dar acceso a la tabla.",
+  "Normalizar tiene coste: más uniones y consultas más lentas. Por eso los almacenes de datos para informes se desnormalizan a propósito. Como auditor no lo marques como fallo; pregunta de dónde se cargan, cada cuánto y si cuadran con el origen. El riesgo está en que alguien corrija el informe y no el dato.",
+  "El aislamiento tiene niveles. Con uno bajo puedes leer datos que otra transacción aún no ha confirmado (lectura sucia) o ver valores distintos en dos lecturas seguidas. Con el más alto hay más esperas. En procesos de dinero interesa saber qué nivel se usa y por qué se eligió.",
+  "Integridad referencial al borrar: rechazar, borrar en cascada o dejar vacío. La cascada es cómoda y peligrosa, porque eliminar un cliente puede llevarse sus facturas sin avisar. Muchos sistemas marcan como inactivo en vez de borrar; entonces comprueba que lo inactivo no siga apareciendo ni se conserve para siempre.",
+  "Controles sobre el DBA: cuenta personal, nunca compartida; acceso por un salto con sesión grabada; registros enviados fuera al momento; alertas por consultas masivas, cambios de permisos o apagado de la auditoría. No puedes quitarle el poder que necesita, así que lo compensas con visibilidad y con otra persona que mire.",
+  "Cifrar la base en disco protege si roban el disco o la copia, no frente a quien entra con permiso ni frente a la aplicación. Para que ni el DBA vea un dato hace falta cifrar la columna desde la aplicación y guardar la clave en otro sitio. Pregunta siempre contra quién protege cada cifrado.",
+  "Al extraer datos para auditar, pide acceso de solo lectura, guarda la consulta exacta y la hora, y concilia el total con un informe conocido antes de analizar. Si te entregan un archivo ya hecho, comprueba que está completo: el filtro que alguien aplicó con buena intención puede esconder justo lo que buscas."
+ ],
+ "res": [],
+ "predict": "Una tabla de pagos tiene las columnas «creado_por» y «aprobado_por», y la aplicación impide que sean la misma persona. ¿Cómo podría existir aun así una fila con el mismo nombre en las dos? Escribe dos formas.",
+ "do": [
+  "Instala DB Browser for SQLite, que es gratuito, o usa sqlite3. Crea las tablas clientes, facturas y pagos con claves primarias y ajenas, y activa las claves ajenas con PRAGMA foreign_keys = ON.",
+  "Intenta meter una factura de un cliente inexistente y un importe negativo. Ajusta las restricciones hasta que la base rechace los dos casos por sí misma.",
+  "Carga 20 filas inventadas en cada tabla. Desactiva las claves ajenas y ensucia los datos: una factura huérfana, un pago doble y un pago creado y aprobado por la misma persona.",
+  "Ejecuta las tres consultas de la lección, adaptadas a tus tablas, hasta encontrar los tres casos. Escribe una cuarta que detecte pagos cuyo importe no coincide con el de la factura.",
+  "Prueba una transacción: empieza con BEGIN, cambia dos saldos, cancela con ROLLBACK y comprueba que nada cambió. Repite con COMMIT y explica qué habría pasado sin transacción si se corta la luz en medio.",
+  "Escribe el programa de auditoría de una base de datos en una página: ocho comprobaciones sobre permisos, administrador, integridad, copias y registro, con la prueba que pedirías en cada una."
+ ],
+ "check": [
+  "La base rechaza sola la factura huérfana y el importe negativo.",
+  "Tus consultas encuentran los errores que metiste y ninguno más.",
+  "Sabes decir qué letra de ACID falla en un apagón a medias.",
+  "Tu programa incluye al menos dos controles sobre el administrador."
+ ],
+ "explain": "Explica por qué auditar solo la aplicación no basta y qué tres cosas mirarías en la base de datos si te dieran una hora.",
+ "cards": [
+  ["¿Qué garantiza una clave ajena?", "Que un registro solo pueda apuntar a otro que existe, de modo que no queden filas huérfanas."],
+  ["¿Qué persigue la normalización de tablas?", "Guardar cada hecho una sola vez para evitar copias que acaben diciendo cosas distintas."],
+  ["¿Qué significa que una transacción es atómica?", "Que se completan todas sus operaciones o no se aplica ninguna, sin estados a medias."],
+  ["¿Qué es un interbloqueo?", "Dos transacciones que se esperan mutuamente por recursos bloqueados, hasta que el sistema cancela una."],
+  ["¿Dónde deben guardarse los registros de un administrador de base de datos?", "En un sistema aparte al que ese administrador no tenga acceso de escritura ni de borrado."],
+  ["¿Qué riesgo tiene que la aplicación use una sola cuenta?", "La base no distingue qué persona hizo cada acción si no se traslada o registra su identidad."],
+  ["¿Contra qué protege cifrar la base de datos en disco?", "Contra el robo del soporte o de la copia, pero no contra quien entra con permisos."],
+  ["¿Cuándo es aceptable una base sin normalizar?", "En almacenes de informes, si se cargan de un origen fiable y sus totales se concilian."],
+  ["¿Para qué usa vistas un control de acceso?", "Para mostrar solo ciertas filas o columnas sin conceder permiso sobre la tabla completa."],
+  ["¿Qué comprobación haces antes de analizar una extracción?", "Conciliar número de filas e importes con una fuente conocida para confirmar que está completa."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

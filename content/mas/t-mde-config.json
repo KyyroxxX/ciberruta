@@ -1,0 +1,47 @@
+{
+ "cards": [
+  [
+   "¿Qué pasa si dos directivas de filtrado web afectan al mismo equipo?",
+   "Se aplica la más restrictiva en cada categoría: basta con que una la bloquee para que quede bloqueada."
+  ],
+  [
+   "¿Qué hace Intune con dos directivas ASR que chocan en una regla?",
+   "Deja fuera solo la regla en conflicto y aplica al equipo la suma de las demás."
+  ],
+  [
+   "¿Qué grupo necesita un equipo de Defender no inscrito en Intune?",
+   "Un grupo de equipos de Entra ID, porque a esos dispositivos no les llegan asignaciones a usuarios."
+  ]
+ ],
+ "exam": [
+  {
+   "a": 3,
+   "cert": "microsoft-sc-200",
+   "d": "manage-a-security-operations-environment",
+   "lvl": 2,
+   "o": [
+    "Quitar la categoría de la directiva y auditarla",
+    "Añadir otra directiva que no bloquee esa categoría",
+    "Excluir una carpeta de la investigación automática",
+    "Crear un indicador de permitir para ese dominio"
+   ],
+   "q": "Bloqueas la categoría de redes sociales con filtrado web en el grupo Puestos. Marketing necesita una única red social. ¿Cuál es el cambio más ajustado?",
+   "why": "El indicador de permitir prevalece sobre el filtrado y abre solo ese dominio. Quitar la categoría la abre entera, con dos directivas gana la que bloquea y la exclusión de carpeta no trata de webs."
+  },
+  {
+   "a": 0,
+   "cert": "microsoft-sc-200",
+   "d": "manage-a-security-operations-environment",
+   "lvl": 3,
+   "o": [
+    "Asignarla a un grupo que contenga los tres servidores",
+    "Esperar 24 horas a la siguiente sincronización",
+    "Crear la misma directiva desde el portal de Defender",
+    "Subir la prioridad del grupo de dispositivos en Defender"
+   ],
+   "q": "Asignas una directiva de antivirus al grupo de usuarios Contabilidad. Los equipos inscritos en Intune la reciben; tres servidores incorporados a Defender for Endpoint, no inscritos, no. ¿Qué haces?",
+   "why": "En equipos gestionados solo por Defender (con la gestión de ajustes de seguridad activada), las asignaciones deben apuntar a grupos de equipos. Esperar no cambia el destino, el portal desde el que se crea da igual y el rango de grupos de Defender no reparte directivas."
+  }
+ ],
+ "mas": "**El menú Rules, pieza a pieza** (`Settings` > `Endpoints`)\n\n| Ajuste | Qué decides | Cuidado |\n|---|---|---|\n| Web content filtering | Categorías bloqueadas por grupo de equipos | Actívalo antes en las funciones avanzadas. Lo no bloqueado se audita. Tarda hasta 2 horas |\n| Automation uploads | Extensiones que se envían a la nube para analizarlas | Un documento sospechoso puede llevar datos personales |\n| Automation folder exclusions | Carpetas que ignora la investigación automática | Vale para todos los equipos, y live response tampoco puede leerlas |\n\n- **Filtrado web**: si dos directivas afectan al mismo equipo, gana la más restrictiva en cada categoría. Una página concreta se abre con un indicador de permitir. Fuera de Edge depende de la protección de red en modo bloqueo.\n- **Exclusión de carpeta**: añade extensión y nombre de archivo. `C:\\Copias\\` entera es un escondite; `C:\\Copias\\agente.exe`, no. El antivirus sigue analizándola.\n\n**Reglas que etiquetan equipos** (`Settings` > `Microsoft Defender XDR` > `Asset Rule Management`): una condición pone la etiqueta y la quita cuando deja de cumplirse.\n\n```text\nRegla:     servidores-criticos\nSi:        el nombre empieza por SRV-  y  el dominio es lab.example\nEntonces:  etiqueta critico        (hasta 1 hora en verse)\n```\n\nEsa etiqueta alimenta el grupo de dispositivos «Servidores críticos»: un servidor nuevo entra solo.\n\n**Directivas de seguridad de endpoint**\n\nSe crean en Intune o en Defender (`Endpoint security policies`) y son las mismas en ambos sitios.\n\n1. `Create new policy`, plataforma y plantilla.\n2. Ajustes. 3. Asignación a grupos de Entra ID, con `Include` o `Exclude`. 4. Guardar.\n\n| Plantilla | Primer ajuste sensato |\n|---|---|\n| Antivirus | Protección en tiempo real y en la nube |\n| Firewall | Activo en los tres perfiles, entrada bloqueada |\n| EDR | Incorporar equipos al servicio |\n| ASR | Reglas en auditoría para el piloto |\n\nUn equipo incorporado a Defender pero no inscrito en Intune necesita activada la gestión de ajustes de seguridad de Defender, y solo recibe directivas asignadas a **grupos de equipos**.\n\n**Conflictos**: si dos directivas dan valores distintos al mismo ajuste, puede no aplicarse ninguno. En ASR se suman las reglas que no chocan y solo queda fuera la que choca.\n\n**¿Se aplica?** La directiva muestra su estado por equipo. En la ficha del equipo, `Security policies` dice cuáles recibe y `Policy sync` fuerza la descarga, unos 10 minutos. Remata en el propio equipo:\n\n```powershell\nGet-MpPreference | Select-Object AttackSurfaceReductionRules_Ids, AttackSurfaceReductionRules_Actions\n```"
+}

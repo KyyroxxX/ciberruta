@@ -1,0 +1,47 @@
+{
+ "t": "Pruebas de auditoría: muestreo y analítica de datos",
+ "why": "Nadie revisa diez mil cambios uno a uno. Con una muestra bien elegida puedes afirmar algo sobre todos, y con los datos completos encuentras en minutos lo que una muestra nunca vería. Hay que saber cuándo usar cada cosa.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nObjetivo -> Población completa -> Método -> Tamaño -> Elegir al azar -> Probar -> Proyectar -> Concluir\n```\n\n**Dos preguntas distintas**\n\n| Prueba | Pregunta | Ejemplo |\n|---|---|---|\n| De cumplimiento | ¿El control funcionó? | ¿Los cambios llevan aprobación? |\n| Sustantiva | ¿El dato es correcto? | ¿El saldo de clientes es real? |\n\nSi los controles funcionan, puedes hacer menos pruebas sustantivas. Si fallan, más.\n\n**Cómo elegir**\n\n| Método | Cómo | Permite proyectar |\n|---|---|---|\n| Aleatorio simple | Todos tienen la misma opción | Sí |\n| Sistemático | Uno de cada 20, con inicio al azar | Sí, si no hay un patrón |\n| Estratificado | Por grupos: grandes, medianos | Sí |\n| A criterio | Los que huelen raro | No: solo hablas de esos |\n\n**Qué se mide**\n\n- **Atributos**: sí o no. Da un porcentaje de fallos. Típico en cumplimiento.\n- **Variables**: euros o cantidades. Da un importe estimado. Típico en sustantivas.\n- **Descubrimiento**: basta un caso para actuar. Típico en fraude.\n\n**Qué mueve el tamaño de la muestra**\n\n| Si sube… | La muestra |\n|---|---|\n| La confianza que quieres | Crece |\n| El error que esperas encontrar | Crece |\n| El error que toleras | Baja |\n| La población (ya grande) | Casi no cambia |\n\nEjemplo: cambios sin aprobar en Norvia Logística (ficticia).\n\n```text\nPoblación 2 400 cambios · Muestra 60 al azar · Confianza 95 %\nError tolerable: 5 %\n\nFallos en la muestra   Factor (95 %)   Límite = factor / 60\n        0                  3,00               5,0 %   vale\n        1                  4,75               7,9 %   no vale\n        2                  6,30              10,5 %   no vale\n```\n\nCon 1 fallo ves un 1,7 %, pero el error real **podría llegar** al 7,9 %. No puedes afirmar que esté por debajo del 5 %.\n\n**Analítica: mirar todos**\n\n| Busca | Encuentra |\n|---|---|\n| Duplicados | Factura pagada dos veces |\n| Saltos en la numeración | Documentos borrados |\n| Importes justo bajo el límite | Compras partidas |\n| Cruce de tablas | Empleado con la cuenta de un proveedor |\n| Fechas y horas raras | Apuntes en festivo |\n\n> [!warning] Error típico: comparar el fallo de la muestra con lo tolerable y ya está. Falta el margen: lo que no has visto también cuenta.",
+ "deep": [
+  "Hay dos errores posibles al muestrear. Riesgo de aceptación incorrecta: dices que el control funciona y no es así; es el peligroso. Riesgo de rechazo incorrecto: dices que falla y funciona; cuesta trabajo de más. El coeficiente de confianza es lo contrario del riesgo de muestreo que aceptas: con un 95 % asumes un 5 %.",
+  "El muestreo no estadístico es legítimo si lo dices. Sirve para poblaciones pequeñas, casos de riesgo o una primera mirada, pero el resultado describe lo revisado y no la población. Una muestra «al azar» elegida a dedo no es aleatoria: la gente evita sin querer los extremos. Usa un generador con semilla y guárdala.",
+  "El factor de la tabla procede de la distribución de Poisson, redondeado al alza, y es una aproximación válida si la muestra es pequeña frente a la población. Para poblaciones de decenas de casos hay métodos exactos. No memorices más factores: recuerda que con cero fallos y un 95 % de confianza el límite es aproximadamente 3 dividido entre el tamaño.",
+  "En variables, la estimación por media multiplica el promedio de la muestra por la población; la de diferencias proyecta el error medio; estratificar reduce la dispersión y con ella el tamaño. El muestreo por unidad monetaria da más opción a los importes grandes: va bien para exageraciones y mal para lo que se omitió o vale cero.",
+  "Un fallo encontrado no se tira porque «es un caso aislado». Averigua la causa: si es de una persona, un periodo o un sistema, amplía ahí. Si falta el documento de un elemento elegido, cuenta como fallo; sustituirlo por otro que sí lo tenga vicia la muestra entera.",
+  "Antes de analizar datos, prueba la extracción: origen, consulta, periodo, número y suma conciliados con otra fuente, campos sin vacíos inesperados, tipos correctos. Trabaja sobre copia, guarda la huella del original y el guion con cada paso, para que otro obtenga lo mismo. Sin eso, tu mejor hallazgo cae en la primera pregunta.",
+  "Las técnicas asistidas por ordenador (CAAT) incluyen software de auditoría, consultas propias, datos de prueba, una entidad ficticia dentro del sistema real y módulos que marcan operaciones al ocurrir. Auditoría continua la hace el auditor; la supervisión continua la hace la gestión. Si gestión ya vigila, el auditor comprueba esa vigilancia y no la repite.",
+  "Una anomalía no es un fraude. La ley de Benford dice que en muchos conjuntos naturales el primer dígito 1 aparece cerca del 30 %, pero no vale para importes con tope, precios fijos ni números asignados. Trata cada resultado como pregunta: descarta errores de datos, busca explicación legítima y solo entonces pide documentos."
+ ],
+ "res": [],
+ "predict": "De 60 cambios revisados, uno no tenía aprobación. El máximo aceptable es un 5 % de fallos. ¿Dirías que el control funciona? Escribe tu respuesta y tu porqué antes de leer la lección.",
+ "do": [
+  "Genera en una hoja 1 000 cambios numerados y marca 80 como «sin aprobar» con posiciones aleatorias. Oculta la columna: esa es la verdad que intentarás estimar.",
+  "Saca una muestra aleatoria de 60 con la función de números al azar. Cuenta los fallos, calcula el porcentaje y el límite con la tabla de la lección. ¿Contiene el 8 % real?",
+  "Repite la muestra veinte veces y apunta cada resultado. Cuenta cuántas veces habrías dicho por error que el control cumplía con un 5 % tolerable y ponlo en relación con la confianza del 95 %.",
+  "Crea 200 pagos con número, proveedor, factura, fecha e importe. Esconde un duplicado, dos saltos de numeración y tres compras partidas bajo un límite de aprobación de 5 000 euros.",
+  "Encuéntralos con fórmulas, tabla dinámica o SQL, sin repasar a ojo. Guarda cada fórmula con una línea que diga qué busca y qué podría explicar un resultado inocente.",
+  "Escribe el papel de trabajo de las dos pruebas: objetivo, población y cómo comprobaste que está completa, método, tamaño, resultado, límite y conclusión en una frase."
+ ],
+ "check": [
+  "Calculas el límite superior con 0, 1 y 2 fallos para cualquier tamaño de muestra.",
+  "Sabes decir por qué una muestra a criterio no permite hablar de toda la población.",
+  "Tus fórmulas encuentran todo lo escondido y otra persona puede repetirlas.",
+  "Tu conclusión menciona el error tolerable y no solo el porcentaje visto."
+ ],
+ "explain": "Explica a un jefe de Sistemas por qué un solo cambio sin aprobar entre 60 no te permite decir que el control funciona, aunque «solo sea uno».",
+ "cards": [
+  ["¿Qué distingue una prueba de cumplimiento de una sustantiva?", "La de cumplimiento comprueba si un control funcionó; la sustantiva comprueba si un dato o saldo es correcto."],
+  ["¿Cuándo se usa muestreo por atributos?", "Cuando la respuesta es sí o no y se quiere estimar qué porcentaje de casos incumple."],
+  ["¿Cuándo se usa muestreo por variables?", "Cuando se quiere estimar una cantidad, como el importe total o el error de un saldo."],
+  ["¿Qué ocurre con la muestra si toleras menos error?", "Tiene que crecer, porque necesitas más pruebas para afirmar un límite más exigente."],
+  ["¿Qué limita a una muestra elegida a criterio?", "Que sus resultados solo describen los casos revisados y no se pueden proyectar a la población."],
+  ["¿Qué es el riesgo de aceptación incorrecta?", "Concluir que un control o saldo es correcto cuando en la población hay más error del tolerable."],
+  ["¿Qué límite da una muestra con cero fallos al 95 %?", "Aproximadamente tres dividido entre el tamaño: con sesenta casos, un cinco por ciento como máximo."],
+  ["¿Qué haces si falta el documento de un elemento elegido?", "Contarlo como fallo; cambiarlo por otro que sí lo tenga falsea el resultado de la muestra."],
+  ["¿En qué se diferencian auditoría y supervisión continuas?", "La auditoría continua la realiza el auditor; la supervisión continua es un control de la propia gestión."],
+  ["¿Qué se comprueba antes de analizar una población entera?", "Que la extracción está completa y sin alterar, conciliando número y total con otra fuente."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

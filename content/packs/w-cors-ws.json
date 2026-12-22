@@ -1,0 +1,55 @@
+{
+ "t": "Confianza entre orígenes: CORS y WebSockets",
+ "why": "El navegador separa las webs entre sí, y cada empresa abre excepciones para que sus aplicaciones hablen. Una excepción mal escrita deja que una página ajena lea datos con la sesión de tu usuario.",
+ "min": 75,
+ "kind": "practicar",
+ "lesson": "```flow\nPágina de otro origen -> Petición con sesión -> ¿Qué origen acepta el servidor? -> Navegador entrega o bloquea -> Corregir la lista\n```\n\n**Origen** = esquema + dominio + puerto. La política del mismo origen deja **enviar** muchas peticiones a otra web, pero no **leer** la respuesta. CORS es el permiso para leerla. Relaja una protección: nunca la añade.\n\n| Respuesta del servidor | Lectura |\n|---|---|\n| `Allow-Origin: *` sin credenciales | Correcto si los datos son públicos |\n| `*` con credenciales | El navegador lo rechaza |\n| Origen fijo y credenciales | Correcto si ese origen es de confianza |\n| **Refleja el origen recibido** y credenciales | Grave: cualquiera lee con la sesión |\n| Acepta `null` y credenciales | Grave: se puede fabricar ese origen |\n| Comprueba solo el final del nombre | Grave: `malejemplo.test` acaba igual |\n\n**WebSocket**: conexión abierta en ambos sentidos. Empieza con una petición HTTP que lleva las cookies, y **CORS no se aplica**. Si el servidor no mira `Origin` ni pide un token, otra web puede abrir la conexión con la sesión de la víctima (secuestro entre sitios).\n\n**Código revisado**:\n\n```\n# Inseguro: devuelve lo que llega\nresp[\"Access-Control-Allow-Origin\"] = req.headers[\"Origin\"]\nresp[\"Access-Control-Allow-Credentials\"] = \"true\"\n\n# Corregido: comparación exacta con una lista\nPERMITIDOS = {\"https://app.ejemplo.test\", \"https://panel.ejemplo.test\"}\norigen = req.headers.get(\"Origin\")\nif origen in PERMITIDOS:\n    resp[\"Access-Control-Allow-Origin\"] = origen\n    resp[\"Access-Control-Allow-Credentials\"] = \"true\"\nresp[\"Vary\"] = \"Origin\"\n```\n\n**En WebSocket**: comprobar `Origin` al abrir, exigir un token ligado a la sesión, y validar **cada mensaje** como cualquier entrada de usuario. Si un mensaje pide un pedido ajeno, la conexión legítima no lo autoriza.\n\n> [!warning] Error típico: usar CORS como control de acceso. Un programa que no es un navegador lo ignora; la autorización se comprueba en el servidor.",
+ "deep": [
+  "`Vary: Origin` evita que una caché guarde la respuesta de un origen permitido y se la entregue a otro. Si falta, aparecen errores intermitentes y, en el peor caso, permisos que no tocaban.",
+  "Confiar en un subdominio hereda sus fallos: un XSS en `foro.ejemplo.test` permite leer la API que confía en él. La lista de orígenes se revisa cuando se retira un subdominio, no solo cuando se añade.",
+  "La cookie `SameSite=Lax` no viaja en peticiones de fondo desde otro sitio, así que limita el daño. Pero dos subdominios del mismo dominio registrable son el **mismo sitio**, y ahí no protege.",
+  "SameSite tampoco sustituye al token contra CSRF. Un token bien hecho está ligado a la sesión, se exige siempre y se rechaza si falta: muchos fallos son validarlo solo cuando viene o aceptar el de otro usuario.",
+  "La consulta previa (`OPTIONS`) no protege las peticiones simples: un formulario clásico se envía sin preguntar. CORS decide quién lee, no quién ejecuta una acción.",
+  "En un WebSocket, el fallo suele estar en los mensajes: identificadores de otro usuario, texto que se pinta sin escapar o acciones sin comprobar permisos. Se revisan con las mismas preguntas que una API.",
+  "En los registros, un secuestro de WebSocket se ve como una apertura con código 101 y un `Origin` ajeno. Muchas aplicaciones no guardan esa cabecera: registrarla es una mejora barata.",
+  "Un token de sesión en la URL del WebSocket acaba en registros e historiales. Es mejor enviarlo en el primer mensaje o usar un valor de un solo uso que caduque en segundos."
+ ],
+ "res": ["portswigger", "owasp-wstg"],
+ "predict": "Una API responde con «se permite cualquier origen» y sin credenciales. ¿Es un fallo grave? ¿Y si refleja el origen que recibe y además admite cookies? Decide antes de leer.",
+ "do": [
+  "Abre las herramientas del navegador en una aplicación propia y anota origen, credenciales y cabeceras CORS de cinco peticiones.",
+  "Monta dos servidores locales en puertos distintos y comprueba qué se puede leer entre ellos sin CORS, con `*` y con lista exacta.",
+  "Resuelve los laboratorios de CORS de PortSwigger Academy y clasifica cada uno con una fila de la tabla de la lección.",
+  "Resuelve los laboratorios de WebSockets de PortSwigger Academy. Anota en cada uno si falló la apertura o la validación del mensaje.",
+  "Escribe la función corregida y cinco pruebas: origen bueno, ajeno, `null`, uno que termina igual y uno que empieza igual. Solo debe pasar el primero.",
+  "Añade el `Origin` al registro de aperturas de un WebSocket propio y una alerta para los que no estén en la lista.",
+  "Redacta un hallazgo de CORS con el dato expuesto concreto, la corrección y la prueba posterior."
+ ],
+ "check": ["Explicas la diferencia entre enviar una petición y leer su respuesta.", "Tus cinco pruebas dan un permitido y cuatro rechazados.", "Señalas por qué CORS no protege un WebSocket.", "Tu hallazgo nombra un dato real expuesto, no solo una cabecera."],
+ "explain": "Explica qué protege la política del mismo origen, qué cambia CORS y por qué un WebSocket necesita su propia comprobación del origen.",
+ "cards": [
+  [
+   "¿Qué tres partes forman un origen?",
+   "El esquema, el dominio y el puerto; si cambia una sola, el navegador lo trata como otro origen."
+  ],
+  ["¿Qué permite CORS?", "Que una página de otro origen lea la respuesta, algo que el navegador bloquea por defecto."],
+  ["¿Por qué es grave reflejar el origen con credenciales?", "Porque cualquier web puede leer los datos usando la sesión del usuario que la visita."],
+  ["¿Qué hace el navegador ante * con credenciales?", "Rechaza entregar la respuesta, porque esa combinación no está permitida por el estándar."],
+  [
+   "¿Por qué no se debe aceptar el origen null?",
+   "Porque una página ajena puede provocarlo y obtendría el mismo permiso que un origen legítimo."
+  ],
+  ["¿Protege CORS la apertura de un WebSocket?", "No, el servidor debe comprobar la cabecera Origin y exigir un token ligado a la sesión."],
+  ["¿Para qué sirve Vary: Origin?", "Para que una caché no entregue a un origen la respuesta que se preparó para otro distinto."],
+  [
+   "¿Cómo se compara un origen correctamente?",
+   "Por igualdad exacta contra una lista, nunca buscando si empieza, termina o contiene un texto."
+  ],
+  ["¿Por qué SameSite no protege entre subdominios?", "Porque comparten dominio registrable y el navegador los considera el mismo sitio."],
+  [
+   "¿Qué hay que validar en un WebSocket ya abierto?",
+   "Cada mensaje: formato, permisos sobre el objeto pedido y escape del texto antes de mostrarlo."
+  ]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

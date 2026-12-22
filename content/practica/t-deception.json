@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás colocar un señuelo, separar a quien lo toca por oficio de quien no debería y tirar del hilo hasta el equipo comprometido.",
+ "mira": "",
+ "caso": {
+  "t": "Cinco toques a los señuelos en una noche",
+  "intro": "Eres analista de guardia. Esta mañana hay cinco alertas de señuelos internos. Tienes el inventario reservado de señuelos y las tareas programadas de sistemas.",
+  "files": [
+   {"name": "alertas-senuelos-2026-05-14.txt", "text": "id  hora      senuelo        tipo       origen      detalle\nA1  01:00:12  srv-nas-02     honeypot   10.4.9.15   SYN a 40 puertos en 3 s\nA2  02:30:05  claves_ti.xlsx honeyfile  10.4.9.22   lectura, cuenta svc_copias, proceso bkagent.exe\nA3  03:12:41  claves_ti.xlsx honeyfile  10.4.3.57   lectura, cuenta e.sanz, proceso explorer.exe\nA4  03:19:08  adm_legacy     cuenta     10.4.3.57   inicio fallido en SRV-FILE01\nA5  03:26:50  srv-nas-02     honeypot   10.4.3.57   SSH, usuario adm_legacy\n\nOtros datos: e.sanz ficho su salida ayer a las 18:04.\nPC-3057 (10.4.3.57) es su portatil, encendido en la oficina."},
+   {"name": "contexto-reservado.txt", "text": "SENUELOS\nsrv-nas-02      honeypot SSH/HTTP en la red de servidores. Sin salida.\nclaves_ti.xlsx  honeyfile en \\\\SRV-FILE01\\TI. Contiene, falsas,\n                las credenciales de adm_legacy.\nadm_legacy      cuenta canario. Sin grupos. Nadie la usa.\n\nTAREAS CONOCIDAS\n10.4.9.15  escaner de vulnerabilidades  jueves 01:00-02:00\n10.4.9.22  copias (svc_copias, bkagent.exe)  diario 02:30\n\n14-05-2026 es jueves."}
+  ],
+  "q": [
+   {"q": "¿Qué dos alertas son actividad conocida? Escribe los dos ids separados por una coma.", "a": ["A1, A2", "A1,A2", "A2, A1", "A2,A1", "A1 y A2", "A1 A2"], "h": "Compara origen, cuenta, proceso y hora con las tareas conocidas.", "e": "El escáner y las copias coinciden en todos los datos. Se exceptúan con una regla estrecha, no apagando el señuelo."},
+   {"q": "¿Qué IP hay que investigar?", "a": ["10.4.3.57"], "h": "Es el origen común de las alertas que no encajan.", "e": "Tres señuelos distintos en quince minutos desde el portátil de alguien que se fue a las 18:04."},
+   {"q": "¿Qué demuestra que la lectura del archivo y el intento de las 03:19 son de la misma acción?", "o": ["Que las dos ocurren de madrugada y fuera del horario de oficina", "Que las credenciales de adm_legacy solo están escritas en ese archivo", "Que SRV-FILE01 es un servidor donde trabaja el equipo de sistemas", "Que el inicio de sesión falló y por tanto la clave era inventada"], "a": ["Que las credenciales de adm_legacy solo están escritas en ese archivo"], "h": "¿De dónde pudo sacar ese nombre de usuario?", "e": "El archivo es el cebo y la cuenta, el anzuelo. Usar un dato que solo existe en el señuelo enlaza los dos hechos, además del mismo origen."},
+   {"q": "¿Qué conclusión puedes escribir ya en el caso?", "o": ["El usuario e.sanz está robando contraseñas del departamento de TI", "El servidor srv-nas-02 está comprometido y hay que reconstruirlo", "PC-3057 o la sesión de e.sanz se usan sin que conste quién lo hace", "Es una prueba del escáner que ha salido de su horario habitual"], "a": ["PC-3057 o la sesión de e.sanz se usan sin que conste quién lo hace"], "h": "Separa lo que ves de lo que supones sobre la persona.", "e": "Hay actividad desde ese equipo con esa cuenta. Que fuera la persona, alguien con su sesión o un malware está por demostrar."},
+   {"q": "¿Cuál es la mejor primera acción?", "o": ["Aislar PC-3057 con el EDR y guardar evidencias antes de apagarlo", "Escribir a e.sanz por correo para preguntarle por el archivo señuelo", "Retirar los tres señuelos para que el intruso no siga avanzando", "Dejarlo actuar una semana más para conocer mejor sus técnicas"], "a": ["Aislar PC-3057 con el EDR y guardar evidencias antes de apagarlo"], "h": "Hay que frenar sin perder la memoria y sin revelar el señuelo.", "e": "El aislamiento corta el avance y conserva el equipo encendido. El correo podría leerlo el intruso y revelaría el señuelo."}
+  ]
+ },
+ "puente": "Ahora monta tus propios señuelos, tócalos tú, crea un falso positivo y ajusta la excepción sin quedarte ciego."
+}

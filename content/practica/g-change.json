@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás revisar una solicitud de cambio, encontrar lo que falta y decidir si sale, espera o se rechaza.",
+ "mira": "",
+ "caso": {
+  "t": "Un cambio urgente que no lo era",
+  "intro": "Representas a seguridad en el comité de cambios de una distribuidora inventada. Te llega esta solicitud el jueves 28 de mayo de 2026. Tienes también la ficha del servidor y el calendario.",
+  "files": [
+   {"name": "solicitud-CAM-530.txt", "text": "CAM-530  Restringir el acceso a la base de datos de pedidos\nSolicita:     T. Mora (sistemas)\nAprueba:      T. Mora\nTipo:         emergencia\nMotivo:       «Lo pidió auditoría en febrero; quiero cerrarlo ya.»\nCambio:       en SRV-DB02, permitir el puerto 5432 solo desde\n              10.4.7.11 (web de pedidos). Resto, bloqueado.\nPrueba:       en preproducción el 26-05, correcta\nVentana:      domingo 31-05, 22:00 a 23:00\nImpacto:      ninguno\nMarcha atrás: «Quitar la regla.» 2 min. Decide: T. Mora\nVerificación: abrir la web y hacer un pedido de prueba"},
+   {"name": "cmdb-SRV-DB02.txt", "text": "Elemento: SRV-DB02   Servicio: base de datos de pedidos\nDueña del dato: C. Vidal (operaciones)\nConexiones entrantes registradas\n  10.4.7.11   web de pedidos            continuo\n  10.4.7.30   facturación               día 31, 22:30\n  10.4.9.22   copias de seguridad       diario 03:00\nPreproducción: solo incluye la web de pedidos\n\nCALENDARIO\n31-05  22:30  Cierre mensual de facturación (no se puede mover)\n01-06  08:00  Apertura de almacén\n07-06  22:00  Ventana libre"}
+  ],
+  "q": [
+   {"q": "¿Qué IP dejaría de poder hacer copias de seguridad con esta regla?", "a": ["10.4.9.22"], "h": "Compara la regla con las conexiones registradas en la ficha.", "e": "La regla solo permite 10.4.7.11. Las copias fallarían a las 03:00 y nadie lo vería hasta necesitarlas."},
+   {"q": "¿Por qué la prueba en preproducción salió bien?", "o": ["Porque la regla se escribió con un error que la dejó sin efecto", "Porque allí no existen facturación ni copias que puedan fallar", "Porque se hizo dos días antes de que empezara la ventana real", "Porque la persona que la ejecutó conocía bien el sistema"], "a": ["Porque allí no existen facturación ni copias que puedan fallar"], "h": "Mira qué incluye el entorno de pruebas.", "e": "Un entorno que no reproduce las dependencias da un verde que no significa nada para ellas."},
+   {"q": "¿Qué fallo de control hay en la aprobación?", "o": ["El comité no puede aprobar cambios que afecten a bases de datos", "Falta la firma de la empresa auditora que pidió la medida", "Un cambio de red tiene que aprobarlo siempre la dirección general", "La misma persona solicita, aprueba y decide la marcha atrás"], "a": ["La misma persona solicita, aprueba y decide la marcha atrás"], "h": "Lee las tres líneas donde aparece un nombre.", "e": "No hay separación de funciones ni participa la dueña del dato, que habría avisado del cierre mensual."},
+   {"q": "¿Qué fecha del calendario propondrías para ejecutar el cambio? Escribe día y mes (dd-mm).", "a": ["07-06", "7-6", "07/06", "7/6", "7 de junio", "07-06-2026"], "h": "Evita el cierre mensual y busca una ventana sin nada previsto.", "e": "El 31-05 a las 22:30 coincide con un cierre que no se puede mover. El 07-06 está libre y da tiempo a corregir la regla."},
+   {"q": "¿Qué decides como comité?", "o": ["Devolverlo como cambio normal, con las tres IP y otro aprobador", "Aprobarlo como emergencia, porque lo pidió una auditoría en febrero", "Rechazarlo para siempre, porque la base de datos ya funciona bien", "Aprobarlo y avisar a facturación de que esa noche no habrá cierre"], "a": ["Devolverlo como cambio normal, con las tres IP y otro aprobador"], "h": "La medida es buena. ¿Es urgente? ¿Está bien preparada?", "e": "Limitar el acceso reduce el riesgo y debe hacerse, pero algo pedido hace tres meses no es una emergencia: se corrige el impacto y se verifica también con facturación y copias."}
+  ]
+ },
+ "puente": "Ahora escribe tu propia solicitud, ejecútala en tu laboratorio y cronometra la marcha atrás de verdad."
+}

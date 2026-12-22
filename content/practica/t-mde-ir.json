@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás reconstruir lo que pasó en un equipo, comprobar qué sigue activo y actuar en el orden correcto.",
+ "mira": "",
+ "caso": {
+  "t": "El visor de facturas de PC-FAC03",
+  "intro": "Es 21 de mayo de 2026. Defender avisa a las 11:20 de «conexión sospechosa» en PC-FAC03. Tienes la línea de tiempo filtrada, la página del archivo y lo que devolvió live response a las 11:40.",
+  "files": [
+   {"name": "timeline.txt", "text": "10:55:02  chrome.exe      crea      C:\\Users\\r.vidal\\Downloads\\visor_facturas.exe\n10:57:30  explorer.exe    lanza     visor_facturas.exe\n10:57:34  visor_fact...   crea      C:\\ProgramData\\Sync\\syncsvc.exe\n10:57:36  visor_fact...   lanza     schtasks.exe /create /tn SyncTask /tr C:\\ProgramData\\Sync\\syncsvc.exe /sc hourly\n10:58:10  OneDrive.exe    conecta   198.51.100.20:443\n11:05:44  MsMpEng.exe     analiza   C:\\Users\\r.vidal\\Documents\n11:19:51  syncsvc.exe     conecta   203.0.113.60:8443\n11:20:03  ALERTA          Conexion sospechosa (syncsvc.exe)\n11:21:15  Teams.exe       conecta   198.51.100.44:443"},
+   {"name": "archivo_y_live.txt", "text": "PAGINA DE ARCHIVO: syncsvc.exe\nFirma: ninguna    Visto por primera vez: 19/05/2026 16:12    Equipos (30 dias): 3\n  PC-FAC01   19/05 16:12\n  PC-FAC03   21/05 10:57\n  PC-ALM02   21/05 11:08\n\nLIVE RESPONSE 11:40 (rol: basico)\nC:\\> processes -name syncsvc.exe\n  PID 5120   syncsvc.exe   usuario r.vidal\nC:\\> scheduledtasks SyncTask\n  SyncTask   cada hora   C:\\ProgramData\\Sync\\syncsvc.exe\nC:\\> remediate file C:\\ProgramData\\Sync\\syncsvc.exe\n  Error: no tienes permiso para este comando"}
+  ],
+  "q": [
+   {"q": "¿Qué archivo ejecutó la persona y dio origen a todo?", "a": ["visor_facturas.exe", "C:\\Users\\r.vidal\\Downloads\\visor_facturas.exe"], "h": "Empieza antes de la alerta y sigue el proceso padre.", "e": "Se descargó a las 10:55 y se ejecutó a las 10:57. La alerta señala a syncsvc.exe, que es su consecuencia."},
+   {"q": "¿Qué nombre tiene la tarea que lo volverá a arrancar?", "a": ["SyncTask"], "h": "Mira el comando schtasks.", "e": "Se ejecuta cada hora. Si solo matas el proceso, volverá."},
+   {"q": "¿Qué equipo fue el primero en tener syncsvc.exe?", "a": ["PC-FAC01"], "h": "El que avisa no tiene por qué ser el paciente cero.", "e": "Lo tiene desde el 19 de mayo, dos días antes. Hay que investigar los tres equipos, no solo el que alertó."},
+   {"q": "¿Por qué falló el último comando?", "o": ["Porque el archivo está en uso por el proceso 5120", "Porque el equipo no estaba aislado de la red", "Porque los scripts sin firmar están bloqueados", "Porque remediate exige live response avanzado"], "a": ["Porque remediate exige live response avanzado"], "h": "Fíjate en el rol de la sesión.", "e": "El nivel básico mira y descarga. Aquí además ha venido bien: todavía no se había recogido la muestra."},
+   {"q": "¿Qué orden de actuación es el correcto?", "o": ["Borrar syncsvc.exe en los tres equipos, aislarlos y recoger el paquete", "Aislar los tres, recoger paquete y muestra, bloquear los hashes y remediar", "Aislar PC-FAC03, remediarlo y vigilar los otros dos durante una semana", "Apagar los tres equipos y reinstalarlos esa misma tarde sin más análisis"], "a": ["Aislar los tres, recoger paquete y muestra, bloquear los hashes y remediar"], "h": "Alcance completo y pruebas antes que limpieza.", "e": "Aislar corta el control remoto sin perder la conexión con Defender. Después se recoge, se bloquea en toda la empresa y se eliminan archivo y tarea."}
+  ]
+ },
+ "puente": "Ahora crea tu propia cadena inofensiva en una máquina virtual, reconstruye su línea de tiempo y arma el paquete a mano."
+}

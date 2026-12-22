@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás decidir con datos qué máquina de EC2 sobra, cuál está mal elegida y cómo comprar cada una.",
+ "mira": "",
+ "caso": {
+  "t": "Reducir la factura sin romper nada",
+  "intro": "Una editorial inventada quiere gastar menos en EC2. Te dan el inventario con el uso máximo de los últimos 30 días y lo que ha contado cada responsable. La propuesta actual es «bajar a la mitad todo lo que tenga la CPU por debajo del 20 %».",
+  "files": [
+   {"name": "inventario.txt", "text": "nombre       tipo          vCPU  mem GiB  CPU máx  mem máx  horario\nweb-1        m6i.2xlarge      8       32     61 %     58 %  siempre\nweb-2        m6i.2xlarge      8       32     59 %     57 %  siempre\nbuscador     m6i.2xlarge      8       32     12 %     94 %  siempre\nintranet     m6i.4xlarge     16       64      9 %     11 %  siempre\npruebas-1    m6i.xlarge       4       16     35 %     40 %  siempre\nportadas     c6i.4xlarge     16       32     98 %     35 %  noches\nmaquetas     m6i.2xlarge      8       32     44 %     51 %  siempre"},
+   {"name": "responsables.txt", "text": "web-1, web-2  Estables desde hace dos años. En otoño quizá pasen\n              a Graviton o a Fargate; aún no está decidido.\nbuscador      Guarda el índice entero en memoria.\nintranet      Se mide bien, no hay picos anuales.\npruebas-1     Solo se usa de lunes a viernes, de 8:00 a 20:00.\nportadas      Genera miles de imágenes. Si se corta, sigue por\n              la última imagen guardada. Hay margen hasta las 9:00.\nmaquetas      Programa con licencia por núcleo físico, ya pagada."}
+  ],
+  "q": [
+   {"q": "La propuesta de bajar a la mitad rompería un servidor. ¿Cuál?", "a": ["buscador"], "h": "De los que tienen la CPU por debajo del 20 %, mira la otra columna.", "e": "buscador usa el 94 % de 32 GiB: con la mitad de memoria no cabe el índice. intranet, en cambio, sí puede bajar."},
+   {"q": "¿A qué familia pasarías ese servidor? Escribe solo la letra.", "a": ["R", "familia R", "r"], "h": "Le sobra CPU y le falta memoria.", "e": "La familia R da el doble de memoria por vCPU que la M: con 4 vCPU ya tendría 32 GiB, y con 8 tendría 64."},
+   {"q": "¿Qué porcentaje de horas de cómputo ahorras apagando pruebas-1 fuera de su horario? Redondea sin decimales.", "a": ["64", "64 %", "64%"], "h": "Horas que se usa a la semana, entre las 168 que tiene.", "e": "12 × 5 = 60 horas de 168: se usa el 36 % y se ahorra el 64 %. El disco se sigue pagando."},
+   {"q": "¿Qué compra conviene a web-1 y web-2?", "o": ["EC2 Instance Savings Plan de tres años en la familia M", "Spot, con las dos instancias en la misma zona", "Compute Savings Plan por el gasto estable de las dos", "Hosts dedicados, para asegurar siempre su capacidad"], "a": ["Compute Savings Plan por el gasto estable de las dos"], "h": "Son estables, pero ¿qué puede cambiar en otoño?", "e": "El Compute Savings Plan sigue valiendo si cambian de familia o pasan a Fargate. El de instancia ata a la familia M, y Spot dejaría la web expuesta a interrupciones."},
+   {"q": "¿Qué pareja de decisiones es correcta para portadas y maquetas?", "o": ["portadas bajo demanda con la mitad de vCPU; maquetas en Spot de noche", "portadas en Spot con progreso guardado; maquetas en host dedicado", "portadas en Lambda, una sola ejecución; maquetas en Fargate", "portadas en host dedicado; maquetas con Compute Savings Plan"], "a": ["portadas en Spot con progreso guardado; maquetas en host dedicado"], "h": "Una tolera cortes; la otra depende de contar núcleos físicos.", "e": "portadas reanuda donde iba y tiene margen: es la carga ideal para Spot. La licencia por núcleo físico necesita un host dedicado para poder contarlos y aprovecharla."}
+  ]
+ },
+ "puente": "Ahora haz tu propio inventario de diez servidores y defiende cada cambio con un dato, empezando por lo que se puede apagar."
+}

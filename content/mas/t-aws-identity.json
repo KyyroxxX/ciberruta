@@ -1,0 +1,43 @@
+{
+ "cards": [
+  [
+   "¿Por qué se usa BoolIfExists al denegar sin MFA?",
+   "Porque las claves de acceso no incluyen aws:MultiFactorAuthPresent, y con Bool la denegación no se les aplicaría."
+  ],
+  [
+   "¿Dónde se exige MFA a un empleado de Identity Center?",
+   "En los ajustes de autenticación de Identity Center o, si hay un proveedor externo, en ese proveedor."
+  ]
+ ],
+ "exam": [
+  {
+   "a": 1,
+   "cert": "aws-security-specialty",
+   "d": "identity-and-access-management",
+   "lvl": 3,
+   "o": [
+    "Cambiar el valor de la condición de `false` a `true`",
+    "Usar `BoolIfExists` en lugar de `Bool` en la condición",
+    "Mover la denegación a la política de confianza del rol",
+    "Activar MFA en modo `Always-on` en Identity Center"
+   ],
+   "q": "Una política deniega todo con `\"Bool\": {\"aws:MultiFactorAuthPresent\": \"false\"}`. En la consola funciona, pero un usuario sin MFA sigue borrando objetos desde la CLI con su clave de acceso. ¿Qué corriges?",
+   "why": "Con claves de acceso la clave de condición no existe, y `Bool` no coincide. `BoolIfExists` también deniega cuando falta. Con `true` se bloquearía a quien sí usa MFA, no hay ningún rol implicado e Identity Center no gobierna usuarios de IAM."
+  },
+  {
+   "a": 3,
+   "cert": "aws-security-specialty",
+   "d": "identity-and-access-management",
+   "lvl": 2,
+   "o": [
+    "La política del rol autenticado, con `aws:MultiFactorAuthPresent`",
+    "El grupo de identidades, para que rechace a los invitados",
+    "La política de contraseñas, con más longitud y caducidad",
+    "La configuración de MFA a `ON`, con TOTP como factor"
+   ],
+   "q": "Una app usa un grupo de usuarios de Cognito con MFA en `OPTIONAL` y el inicio de sesión gestionado. Meses después casi nadie tiene segundo factor. Seguridad exige que lo tengan todos. ¿Qué cambias?",
+   "why": "Con `ON` el inicio de sesión gestionado obliga a registrar un factor. La condición de IAM no hace que Cognito lo pida, los invitados son otro asunto y una contraseña larga sigue siendo un solo factor."
+  }
+ ],
+ "mas": "**Exigir MFA de verdad: en cada caso se configura en un sitio**\n\n| Quién entra | Dónde se exige |\n|---|---|\n| Usuario de IAM | Condición en su política de identidad |\n| Quien asume un rol desde un usuario de IAM | Condición en la política de confianza del rol |\n| Empleado | Identity Center, o el IdP externo si lo hay |\n| Cliente de una app | Grupo de usuarios de Cognito |\n\n**1. Usuario de IAM**: sin MFA, solo puede registrarlo.\n\n```json\n{ \"Effect\": \"Deny\",\n  \"NotAction\": [\"iam:CreateVirtualMFADevice\", \"iam:EnableMFADevice\",\n    \"iam:ListMFADevices\", \"iam:ListVirtualMFADevices\",\n    \"iam:GetMFADevice\", \"iam:GetUser\", \"sts:GetSessionToken\"],\n  \"Resource\": \"*\",\n  \"Condition\": { \"BoolIfExists\": { \"aws:MultiFactorAuthPresent\": \"false\" } } }\n```\n\nUn `Deny` no concede nada: otra sentencia debe permitirle gestionar su propio MFA.\n\n**2. Política de confianza**: solo asume el rol quien trae MFA.\n\n```json\n{ \"Effect\": \"Allow\",\n  \"Principal\": { \"AWS\": \"arn:aws:iam::111122223333:root\" },\n  \"Action\": \"sts:AssumeRole\",\n  \"Condition\": { \"Bool\": { \"aws:MultiFactorAuthPresent\": \"true\" } } }\n```\n\n| Petición | Clave en el contexto | `Deny` + `Bool` false | `Deny` + `BoolIfExists` false |\n|---|---|---|---|\n| Consola con MFA | `true` | Pasa | Pasa |\n| Consola sin MFA | `false` | Bloquea | Bloquea |\n| Clave de acceso | No existe | **Pasa** | Bloquea |\n\nPor eso en un `Deny` se usa `BoolIfExists`. En la línea de comandos, la persona pide antes una sesión con `aws sts get-session-token --serial-number … --token-code …`.\n\n**3. Identity Center**: las sesiones federadas no llevan esa clave, así que la denegación anterior dejaría fuera a todos. Se exige en `Settings` > `Authentication` > `Multi-factor authentication`:\n\n- **Cuándo pedirlo**: `Always-on` (siempre) o `Context-aware` (permite confiar en un dispositivo y saltárselo).\n- **Si no tiene dispositivo**: registrarlo al entrar, código por correo (más débil), bloquear o dejar pasar.\n\nCon un IdP externo esa sección no aparece: el MFA se configura allí.\n\n**4. Cognito**: `OFF`, `OPTIONAL` u `ON`.\n\n```bash\naws cognito-idp set-user-pool-mfa-config --user-pool-id eu-west-1_Ejemplo \\\n  --software-token-mfa-configuration Enabled=true --mfa-configuration ON\n```\n\nCon `ON`, el inicio de sesión gestionado guía el registro del segundo factor. Con `OPTIONAL` no lo ofrece: tu app tiene que proponerlo. A quien entra con una red social, el MFA se lo pide su proveedor."
+}

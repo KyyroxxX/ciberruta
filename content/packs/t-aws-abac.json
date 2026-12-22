@@ -1,0 +1,48 @@
+{
+ "t": "Permisos que escalan en AWS: ABAC, límites, Access Analyzer y Verified Permissions",
+ "why": "Con cien equipos no puedes escribir cien políticas ni revisar permisos a ojo. Las etiquetas, los límites y el análisis automático permiten delegar sin perder el control, siempre que nadie pueda cambiarse la etiqueta.",
+ "min": 75,
+ "kind": "practicar",
+ "lesson": "```flow\nEtiqueta de la persona = Etiqueta del recurso -> Permitido\nDelegar -> Límite de permisos -> Crear rol -> Access Analyzer -> Recortar lo que sobra\n```\n\n**Las cuatro condiciones de etiquetas**\n\n| Clave | Etiqueta de |\n|---|---|\n| `aws:PrincipalTag/x` | Quien llama (rol, usuario o sesión) |\n| `aws:ResourceTag/x` | El recurso que ya existe |\n| `aws:RequestTag/x` | La que se envía al crear o etiquetar |\n| `aws:TagKeys` | Los nombres de etiqueta de la petición |\n\n**Una política para todos los equipos**\n\n```\n[{ \"Sid\": \"SoloLoMio\", \"Effect\": \"Allow\",\n   \"Action\": [\"ec2:StartInstances\", \"ec2:StopInstances\"],\n   \"Resource\": \"arn:aws:ec2:*:*:instance/*\",\n   \"Condition\": { \"StringEquals\": { \"aws:ResourceTag/equipo\":\n     \"${aws:PrincipalTag/equipo}\" } } },\n { \"Sid\": \"NoTocarEtiqueta\", \"Effect\": \"Deny\",\n   \"Action\": [\"ec2:CreateTags\", \"ec2:DeleteTags\"],\n   \"Resource\": \"arn:aws:ec2:*:*:instance/*\",\n   \"Condition\": {\n     \"ForAnyValue:StringEquals\": { \"aws:TagKeys\": [\"equipo\"] },\n     \"StringNotEquals\": { \"ec2:CreateAction\": \"RunInstances\" } } }]\n```\n\n**Que nadie se cambie la etiqueta**\n\n- Persona: deniega `iam:TagRole`, `iam:TagUser` y `sts:TagSession` salvo al proveedor de identidad.\n- Recurso: deniega cambiar `equipo`, como arriba, y exige `aws:RequestTag/equipo` al crear.\n- Organización: una SCP lo impone a todas las cuentas.\n\n**Tres techos distintos**\n\n| | Se pone en | Sirve para |\n|---|---|---|\n| Límite de permisos | Usuario o rol | Delegar la creación de roles |\n| Política de sesión | Una sesión concreta | Recortar un rol amplio para una tarea |\n| SCP | Cuenta o unidad | Norma de toda la organización |\n\nNinguno concede: lo efectivo es la intersección con la política de identidad.\n\n**Access Analyzer de principio a fin**\n\n| Análisis | Encuentra | Arreglo |\n|---|---|---|\n| Externo | Recursos accesibles desde fuera de tu zona de confianza | Quitar principal o archivar si es intencionado |\n| Interno | Quién de dentro llega a un recurso crítico | Recortar políticas |\n| Sin uso | Roles, claves y permisos no utilizados | Aplicar la política recomendada |\n| Validación y comprobaciones | Errores o acceso nuevo antes de desplegar | Detener el pipeline |\n\n**Amazon Verified Permissions** decide dentro de **tu** aplicación, no en AWS:\n\n```\npermit(principal, action == Action::\"editar\", resource)\nwhen { resource.autor == principal };\n```\n\n> [!warning] Error típico: usar ABAC sin proteger la etiqueta. Si puedo ponerme `equipo=finanzas`, tengo los permisos de finanzas.",
+ "deep": [
+  "Si falta la etiqueta en la persona, la variable no se resuelve y el permiso no se concede; pero un `Deny` con `StringNotEquals` sí se aplica cuando falta la clave. Escribe pruebas para tres casos: coincide, no coincide y no existe. No todos los servicios admiten condiciones por etiqueta: consúltalo en la referencia de autorización.",
+  "Las etiquetas de sesión llegan al asumir el rol, desde SAML, OIDC o la llamada, y ganan a las del rol. La confianza debe permitir `sts:TagSession` y conviene limitar valores con `aws:RequestTag`. Las transitivas acompañan a los roles encadenados y no se pueden sustituir. Identity Center puede enviarlas como atributos.",
+  "Delegar con límites exige cuatro reglas: crear roles solo si `iam:PermissionsBoundary` es el tuyo, no poder quitar ni cambiar el límite, no poder editar la política que lo define y restringir los nombres o rutas (`role/equipos/web/*`). Si falta una, el delegado crea un rol sin techo y se asciende.",
+  "Una política de recurso que nombra directamente a la sesión o al usuario puede dar acceso sin pasar por el límite de permisos en la misma cuenta. La denegación explícita sí se aplica siempre. Por eso un límite no sustituye a la revisión de buckets, claves y colas: compruébalo con el simulador y con una llamada real.",
+  "Prueba de políticas en tres pasos: el simulador de IAM evalúa identidad, límite y SCP; `aws sts assume-role --policy` crea una sesión recortada para probar sin tocar el rol; CloudTrail confirma lo ocurrido. El simulador no cubre todas las condiciones ni políticas de recurso de otras cuentas: la llamada real manda.",
+  "La zona de confianza define qué es externo: con la cuenta, otra cuenta tuya aparece como hallazgo; con la organización, no. El análisis externo es gratuito y va por región; el interno y el de accesos sin uso son de pago. El analizador no lee el contenido ni mira el tráfico: razona sobre políticas.",
+  "Generar una política desde CloudTrail da un borrador con lo usado hasta 90 días. No incluye tareas anuales ni planes de recuperación. Añádelas a mano, despliega con una alarma de `AccessDenied` y conserva la anterior unos días. Las comprobaciones en el pipeline responden «¿esta versión concede algo nuevo?».",
+  "Verified Permissions separa la decisión del código: tu API pregunta si esta persona puede hacer esta acción sobre este objeto y recibe permitir o denegar, con denegación por defecto y prioridad de `forbid`. Define un esquema y valida las políticas contra él. Autentica Cognito u otro proveedor: aquí solo se autoriza."
+ ],
+ "res": ["aws-iam", "aws-free"],
+ "predict": "Un equipo puede crear roles si les pone el límite «LimiteWeb», y también puede editar cualquier política gestionada de la cuenta. ¿Está contenido? Escribe cómo se saltaría el techo y qué permiso le quitarías.",
+ "do": [
+  "En tu cuenta de pruebas crea dos roles con las etiquetas `equipo=web` y `equipo=datos` y una sola política ABAC de lectura sobre parámetros de Parameter Store (gratis). Crea dos parámetros etiquetados y comprueba los cuatro cruces.",
+  "Intenta saltarte el control: cambia la etiqueta de un parámetro y la de tu rol desde esos roles. Añade las denegaciones necesarias hasta que ambos intentos fallen.",
+  "Crea un límite de permisos que solo admita S3 y CloudWatch, y un rol delegado que pueda crear roles únicamente con ese límite y bajo `/equipos/web/`. Crea uno con `AdministratorAccess` y comprueba que no puede listar usuarios.",
+  "Asume un rol amplio con una política de sesión que solo permita leer un prefijo. Compara lo que puedes hacer con y sin ella.",
+  "Activa el analizador externo (gratis) y comparte un tema SNS vacío con otra cuenta tuya o, si no la tienes, usa la vista previa de acceso. Corrige el hallazgo y comprueba que pasa a resuelto. No publiques datos reales.",
+  "Escribe en Cedar tres políticas para una aplicación de documentos: lectura por equipo, edición por autor y prohibición de borrar lo archivado. Haz una tabla de seis peticiones con el resultado esperado.",
+  "Borra roles, políticas, parámetros, tema y analizador. Redacta el estándar de etiquetas de una empresa: nombres, valores, quién las pone, cómo se protegen y qué se hace si faltan."
+ ],
+ "check": [
+  "Los cuatro cruces de equipo y recurso dan el resultado esperado.",
+  "Ninguno de tus roles puede cambiarse la etiqueta ni la de un recurso ajeno.",
+  "Un rol con `AdministratorAccess` y tu límite sigue sin tocar IAM.",
+  "Sabes qué análisis de Access Analyzer usar en cuatro situaciones."
+ ],
+ "explain": "Explica cómo dejarías que veinte equipos creen sus propios roles sin pedir permiso a seguridad, cómo evitarías que se den más de lo debido y cómo encontrarías seis meses después lo que ya no usan.",
+ "cards": [
+  ["¿Qué compara una política ABAC típica?", "La etiqueta de quien llama con la del recurso, para permitir solo cuando ambos valores coinciden."],
+  ["¿Qué clave mira la etiqueta que se envía al crear un recurso?", "`aws:RequestTag`, que permite exigir o limitar el valor antes de que el recurso exista."],
+  ["¿Qué rompe un diseño basado en etiquetas?", "Que alguien pueda cambiar su propia etiqueta o la del recurso para que coincidan."],
+  ["¿Concede permisos un límite de permisos?", "No, solo marca el máximo; hace falta además una política que permita la acción."],
+  ["¿Qué condición obliga a poner un límite al crear roles?", "`iam:PermissionsBoundary`, comparada con el ARN de la política que actúa como techo."],
+  ["¿Para qué sirve una política de sesión?", "Para recortar los permisos de un rol durante una sesión concreta sin modificar el rol."],
+  ["¿Qué busca el análisis de acceso externo?", "Recursos cuya política permite entrar a alguien de fuera de la zona de confianza definida."],
+  ["¿Qué limitación tiene una política generada desde CloudTrail?", "Solo refleja lo usado en el periodo analizado y omite tareas poco frecuentes, como la recuperación."],
+  ["¿Qué prevalece cuando el rol y la sesión tienen la misma etiqueta?", "La de sesión, por eso hay que controlar quién puede enviarla y con qué valores."],
+  ["¿Qué decide Amazon Verified Permissions?", "Si un usuario de tu aplicación puede hacer una acción sobre un objeto, según políticas escritas en Cedar."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás elegir qué se audita este año con horas limitadas y detectar quién no debe hacer cada auditoría.",
+ "mira": "",
+ "caso": {
+  "t": "460 horas para seis áreas",
+  "intro": "Preparas el plan de auditoría de sistemas de 2027 en Calzados Ordesa, una empresa inventada. El comité de auditoría lo vota en junio. Tienes las reglas del estatuto, el universo auditable y al equipo.",
+  "files": [
+   {"name": "estatuto-extracto.txt", "text": "E1  El plan lo aprueba el comité de auditoría.\nE2  Primero entran las auditorías obligatorias por ley o contrato.\nE3  Después, las áreas de riesgo inherente alto cuyo control sea\n    débil o no se haya evaluado nunca.\nE4  Nadie audita un área en la que trabajó en los últimos 12 meses.\nE5  Auditoría tiene acceso a toda la información del encargo.\n\nEQUIPO Y HORAS PARA 2027: 460\nL. Cano   dirige Pagos; pasa a Auditoría en enero de 2027\nP. Roca   experiencia en tiendas en línea; nunca ha trabajado allí\nT. Vives  formación en protección de datos"},
+   {"name": "universo-auditable.csv", "text": "id;area;riesgo_inherente;control;ultima;obligatoria;horas\nA1;Pagos a proveedores;alto;débil;2023;no;160\nA2;Web corporativa;bajo;fuerte;2025;no;80\nA3;Nóminas;medio;medio;2024;no;120\nA4;Accesos al sistema de gestión;alto;fuerte;2025;no;140\nA5;Protección de datos;medio;medio;2024;sí;100\nA6;Nueva tienda en línea;alto;sin evaluar;nunca;no;180\n\nCorreo del director comercial (A6):\n«La tienda acaba de abrir. Mejor no la auditéis hasta 2028,\nque aún hay cosas sin terminar y saldría mal en el informe»."}
+  ],
+  "q": [
+   {"q": "¿Qué área entra la primera, sea cual sea su riesgo? Escribe su id.", "a": ["A5", "a 5"], "h": "Aplica la regla E2.", "e": "Protección de datos es obligatoria este año. El riesgo se usa para ordenar las demás."},
+   {"q": "¿Cuántas horas suman las tres áreas que deben entrar según E2 y E3?", "a": ["440", "440 horas", "440 h"], "h": "Una por obligación y dos por riesgo alto con control débil o sin evaluar.", "e": "A5 (100), A1 (160) y A6 (180) suman 440 y caben en 460. A4 tiene riesgo alto, pero su control es fuerte y se auditó hace poco."},
+   {"q": "¿Quién no puede auditar Pagos en 2027? Escribe el apellido.", "a": ["Cano", "L. Cano", "l cano"], "h": "Lee E4 y el historial del equipo.", "e": "La habrá dirigido hasta enero de 2027, dentro de los 12 meses. Conocerla bien no compensa la falta de objetividad."},
+   {"q": "¿Qué respondes al director comercial?", "o": ["Que se retrasa a 2028, porque el área aún no está preparada", "Que se mantiene, y que sus dudas se incluirán en el alcance", "Que se mantiene, pero el informe no citará lo que falte", "Que se cambia por A2, que tiene el control más fuerte"], "a": ["Que se mantiene, y que sus dudas se incluirán en el alcance"], "h": "¿Es un motivo para no auditar o una señal de que hay riesgo?", "e": "Una tienda abierta con cosas sin terminar es más riesgo, no menos. Prometer silencio incumple el código ético, y cambiar de área por presión rompe el plan por riesgo."},
+   {"q": "Si no hay horas para A4, ¿qué debes hacer?", "o": ["Informar al comité de que queda fuera y del riesgo que supone", "Auditarla en la mitad de horas y no mencionarlo en el plan", "Dejarla fuera sin más, porque su control figura como fuerte", "Pedir al jefe de Accesos que firme que todo está en orden"], "a": ["Informar al comité de que queda fuera y del riesgo que supone"], "h": "¿Quién aprueba el plan y qué necesita saber para hacerlo?", "e": "El comité decide con toda la información, también con lo que no se cubre. Ocultar el recorte o sustituirlo por una firma le da una seguridad falsa."}
+  ]
+ },
+ "puente": "Has defendido un plan por riesgo ante una presión. Ahora construye el universo de tu empresa inventada, recórtalo y escribe lo que dejas fuera."
+}

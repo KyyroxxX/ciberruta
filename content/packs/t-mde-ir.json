@@ -1,0 +1,48 @@
+{
+ "t": "Investigar un equipo con Defender: línea de tiempo y live response",
+ "why": "Una alerta de equipo se resuelve contestando a tres cosas: qué pasó, qué sigue activo y hasta dónde llegó. Defender te da la película completa y las manos para actuar a distancia.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nAlerta -> Línea de tiempo -> Evidencias -> Aislar -> Recoger -> Remediar -> Liberar\n```\n\n**1. La línea de tiempo** (página del equipo > `Timeline`)\n\n| Herramienta | Para qué |\n|---|---|\n| Rango de fechas | Empieza 15 minutos antes de la alerta |\n| Filtros | Por tipo: procesos, red, archivos, registro, técnicas |\n| Árbol de procesos | Quién lanzó a quién |\n| Bandera en un evento | Construir tu cronología y filtrarla después con `Flagged events` |\n| Técnicas (icono azul) | Actividad ya asociada a ATT&CK |\n| `Hunt for related events` | Abre la consulta en Advanced hunting |\n\nCronología que buscas:\n\n```\n10:02:11  outlook.exe    crea      factura.zip\n10:02:40  explorer.exe   lanza     wscript.exe factura.js\n10:02:43  wscript.exe    lanza     powershell.exe -enc ...\n10:02:47  powershell.exe conecta   203.0.113.60:443\n10:03:05  powershell.exe crea      C:\\Users\\Public\\upd.exe\n10:03:20  upd.exe        escribe   HKCU\\...\\Run\\Updater\n```\n\n**2. Las evidencias, una a una**\n\n| Entidad | Pregunta clave |\n|---|---|\n| Archivo | **Prevalencia**: ¿en cuántos equipos está y desde cuándo? Firma y detecciones |\n| IP o dominio | ¿Qué otros equipos han hablado con ella? |\n| Usuario | ¿En qué otros equipos ha entrado? |\n\nCon un `.exe` o `.dll` desconocido, `Deep analysis` lo ejecuta en un entorno aislado y devuelve un informe.\n\n**3. Acciones, de menos a más**\n\n| Acción | Efecto | Se deshace |\n|---|---|---|\n| Collect investigation package | ZIP con el estado del equipo | No hace falta |\n| Stop and quarantine file | Para y pone en cuarentena en los equipos donde se vio | Restaurando el archivo |\n| Indicador de bloqueo | Impide que se ejecute en toda la empresa | Borrándolo |\n| Restrict app execution | Solo corre lo firmado por Microsoft | `Remove app restrictions` |\n| Isolate device | Corta la red, salvo la conexión con Defender | `Release from isolation` |\n| Contain device | Los demás equipos dejan de hablar con uno **no gestionado** | Quitando la contención |\n\nTodo queda en el centro de actividades con tu comentario.\n\n**4. Live response**: consola remota\n\n| Comandos | Nivel |\n|---|---|\n| `processes`, `connections`, `persistence`, `scheduledtasks`, `findfile`, `getfile` | Básico: mirar y descargar |\n| `run`, `putfile`, `analyze`, `remediate`, `undo` | Avanzado: ejecutar y corregir |\n\n```\npersistence\nfileinfo C:\\Users\\Public\\upd.exe\ngetfile C:\\Users\\Public\\upd.exe\nremediate file C:\\Users\\Public\\upd.exe\n```\n\n> [!warning] Error típico: remediar antes de recoger. Si borras primero, pierdes la muestra y la prueba. Aísla, recoge y después limpia.",
+ "deep": [
+  "El paquete de investigación trae arranques automáticos, tareas, servicios, procesos, conexiones, ARP y DNS, sesiones SMB, Prefetch, temporales, usuarios y el registro de seguridad. Abre primero el resumen `CollectionSummaryReport`: dice qué falló al recoger.",
+  "Prefetch demuestra que un programa se ejecutó aunque ya lo hayan borrado. La carpeta de arranques automáticos y la de tareas responden a «¿volverá al reiniciar?». Empieza por esas tres.",
+  "La línea de tiempo muestra 30 días por defecto y, con la retención normal, guarda 90. Se exporta en tramos de hasta siete días: hazlo pronto si el caso acabará en un informe o en un juzgado.",
+  "Prevalencia no es inocencia. Un archivo en un solo equipo merece atención; uno en 300 puede ser una actualización o un ransomware ya repartido. Mira también el primer avistamiento y si coincide con el incidente.",
+  "Parar y poner en cuarentena actúa solo donde el archivo se vio en los últimos 30 días. Para que no se ejecute en el resto, añade un indicador con el hash. Los archivos firmados por Microsoft no se pueden poner en cuarentena así.",
+  "El aislamiento se levanta solo a los siete días y se reintenta durante tres si el equipo está apagado. Aislar un servidor Hyper-V deja sin red a todas sus máquinas virtuales. Con el aislamiento selectivo mantienes canales como Teams.",
+  "Live response hay que activarlo en las funciones avanzadas, y para servidores aparte. Los comandos básicos y los avanzados son permisos distintos: un analista de primer nivel puede mirar sin poder borrar.",
+  "Los scripts sin firmar están bloqueados por defecto en live response, y conviene dejarlo así. `remediate` sobre un proceso puede eliminar también su archivo. Todo lo que tecleas queda en el registro de comandos de la sesión."
+ ],
+ "res": ["sysmon", "win-events", "win-eval"],
+ "predict": "Ves en un equipo un programa que se ejecutó, conectó fuera y ya no está en el disco. ¿Qué tres sitios te dirían que existió?",
+ "do": [
+  "En una máquina virtual Windows con Sysmon, haz una acción inofensiva en cadena: un `.bat` que lance PowerShell, cree un archivo en `C:\\Users\\Public` y una tarea programada que abra el Bloc de notas.",
+  "Reconstruye la línea de tiempo con los eventos 1, 3, 11 y 13 de Sysmon. Terminas cuando tengas seis líneas con hora, proceso padre, acción y objetivo.",
+  "Monta tu propio paquete de investigación con PowerShell: procesos, conexiones, tareas, servicios, claves Run, usuarios y Prefetch, cada uno en su archivo, y un resumen con lo que ha fallado.",
+  "Repite cinco comandos de live response con su equivalente en PowerShell (`processes` con `Get-Process`, `connections` con `Get-NetTCPConnection`…). Haz la tabla.",
+  "Practica una investigación de equipo en KC7: identifica el paciente cero, el archivo, su hash, a dónde conectó y en cuántos equipos más está. Es gratis y sus tablas de procesos se parecen a las de Defender.",
+  "Para cada acción de la lección, escribe en qué caso la usarías, a quién avisarías y cómo se deshace. Incluye el servidor de nóminas en día de pago.",
+  "Limpia tu máquina virtual y redacta el informe: cronología, evidencias con hash, alcance, acciones en orden y por qué das el equipo por limpio."
+ ],
+ "check": [
+  "Tu cronología empieza antes de la alerta y enlaza cada proceso con su padre.",
+  "Sabes qué carpeta del paquete abrir para responder a una pregunta concreta.",
+  "Eliges entre cuarentena, indicador, restricción, aislamiento y contención con un motivo.",
+  "Recoges antes de borrar, siempre."
+ ],
+ "explain": "Explica a una compañera nueva los primeros veinte minutos con un equipo sospechoso: qué miras, qué recoges, qué cortas y a quién llamas.",
+ "cards": [
+  ["¿Desde qué momento lees la línea de tiempo?", "Desde unos minutos antes de la alerta, porque el origen casi siempre es anterior al aviso."],
+  ["¿Para qué sirven las banderas en los eventos?", "Para marcar los importantes y filtrar después solo tu cronología del ataque, también al exportarla."],
+  ["¿Qué demuestra Prefetch en el paquete?", "Que un programa se ejecutó en ese equipo, aunque su archivo ya no esté en el disco."],
+  ["¿Qué diferencia hay entre aislar y contener?", "Aislar corta la red de un equipo gestionado; contener hace que los demás ignoren uno no gestionado."],
+  ["¿Qué permite ejecutar Restrict app execution?", "Solo los archivos firmados por Microsoft, hasta que alguien quite la restricción desde la página."],
+  ["¿Qué te dice la prevalencia de un archivo?", "En cuántos equipos de la organización se ha visto y desde qué fecha, para medir su alcance."],
+  ["¿Para qué sirve Deep analysis?", "Para ejecutar un exe o una dll en un entorno aislado y obtener un informe de comportamiento."],
+  ["¿Qué comando de live response lista la persistencia?", "El comando persistence, que muestra los métodos conocidos de arranque automático en equipos Windows."],
+  ["¿Qué permiso exige el comando remediate?", "El de live response avanzado, porque modifica el equipo; el básico solo permite mirar y descargar."],
+  ["¿Por qué recoger antes de remediar?", "Porque al borrar el archivo pierdes la muestra, su hash y la prueba de lo ocurrido."]
+ ],
+ "tpl": "02-informe-de-incidente"
+}

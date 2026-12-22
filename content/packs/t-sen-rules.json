@@ -1,0 +1,48 @@
+{
+ "t": "Reglas analíticas, NRT, anomalías y cobertura MITRE",
+ "why": "Una buena consulta no protege a nadie hasta que se ejecuta sola, agrupa bien sus alertas y alguien sabe qué ataques deja fuera. Eso es configurar detecciones.",
+ "min": 60,
+ "kind": "aprender",
+ "lesson": "```flow\nConsulta KQL -> Programación -> Umbral -> Entidades -> Alertas -> Incidente -> Cobertura MITRE\n```\n\n**Qué tipo de regla elegir**\n\n| Tipo | Cómo trabaja | Úsala para |\n|---|---|---|\n| Programada (Scheduled) | Cada 5 min a 14 días, sobre un periodo que eliges | Casi todo: umbrales, cruces, líneas base |\n| NRT | Cada minuto, sobre lo recién ingerido. Sin umbral. Máximo 50 reglas | Eventos raros y graves |\n| Inteligencia de amenazas | Cruza tus registros con indicadores de Microsoft. No editable | Dominios, IP y URL maliciosas |\n| Anomalía | Aprende lo normal. **No crea alertas**: escribe en la tabla `Anomalies` | Dar contexto a otras reglas |\n| ML Behavior Analytics | Modelo de Microsoft para SSH y RDP raros. No editable | Accesos remotos anómalos |\n| Fusion | Une señales débiles en un ataque por fases | Solo fuera del portal de Defender; allí lo hace su motor de correlación |\n\n**Crear una regla programada** (`Analytics` > `Create` > `Scheduled query rule`)\n\n```kql\nSigninLogs\n| where ResultType in (\"0\", \"50126\")\n| summarize Fallos = countif(ResultType == \"50126\"),\n            Exitos = countif(ResultType == \"0\")\n          by UserPrincipalName, IPAddress\n| where Fallos >= 20 and Exitos > 0\n```\n\n| Ajuste | Ejemplo | Por qué |\n|---|---|---|\n| Ejecutar cada / mirar los últimos | 1 h / 1 h | El periodo nunca puede ser menor que la frecuencia: habría huecos |\n| Umbral | Más de 0 resultados | La consulta ya filtra |\n| Entidades | Cuenta = `UserPrincipalName`, IP = `IPAddress` | Sin ellas no hay investigación ni correlación |\n| Agrupar eventos | Una alerta por evento | Un usuario por alerta; tope de 150 |\n| Agrupar alertas | Si coinciden todas las entidades, 5 h | Menos incidentes repetidos |\n| Supresión | Parar tras una alerta, hasta 24 h | Evita la avalancha |\n| MITRE | T1110 | Cuenta para la cobertura |\n\nAntes de guardar, `Test with current data` simula las últimas 50 ejecuciones.\n\n**Ajustar una anomalía**: la de serie no se edita. Se duplica, se cambia el umbral de la copia, que corre en modo `Flighting` junto a la original en `Production`, se comparan y se promociona la mejor.\n\n**Cobertura** (`Threat management` > `MITRE ATT&CK`): la matriz pinta por técnica tus reglas programadas y NRT activas. El menú de reglas **simuladas** enseña lo que cubrirías activando plantillas.\n\n> [!warning] Error típico: dar una técnica por cubierta porque su casilla tiene color. Solo dice que hay una regla etiquetada, no que tenga datos ni que funcione.",
+ "deep": [
+  "Los datos llegan tarde. Si un evento de las 9:50 se ingiere a las 10:15, una regla de una hora sobre una hora no lo ve nunca: no estaba a las 10 y a las 11 ya queda fuera. Amplía el periodo con el retraso y filtra por `ingestion_time() > ago(1h)` para no repetir alertas.",
+  "Las reglas programadas esperan cinco minutos desde su hora para dar margen a la ingesta. Las NRT solo dos, porque miran la hora de ingesta y no `TimeGenerated`. Por eso son más precisas con fuentes algo lentas, aunque no sirven si el retraso pasa de 12 horas.",
+  "En modo una alerta por evento, una programada da 149 alertas y la número 150 resume el resto; una NRT llega a 30. Si tu consulta devuelve miles de filas, el problema es la consulta: resume antes con `summarize`.",
+  "En el portal de Defender la correlación manda: puede juntar alertas de reglas distintas y poner otro nombre al incidente. Tampoco existe ahí la opción de reabrir incidentes cerrados, y las reglas de Microsoft security quedan desactivadas.",
+  "Microsoft recomienda ya las detecciones personalizadas de Defender como forma preferente de crear reglas nuevas, también sobre datos de Sentinel. Las analíticas siguen en uso y en el examen: aprende ambas y sabe cuándo elegir cada una.",
+  "UEBA es distinto de las reglas de anomalía. Crea perfiles por entidad y puntúa eventos en `BehaviorAnalytics` con `InvestigationPriority`, de 0 a 10. En `Anomalies`, `AnomalyScore` va de 0 a 1. Activarlo exige elegir fuentes, como Entra ID.",
+  "Una anomalía sola casi nunca merece alerta. Lo potente es exigirla como condición: 'inicio de sesión desde país nuevo' más 'usuario presente en `Anomalies` ese día' sube la confianza sin perder el caso.",
+  "Las reglas de plantilla no se actualizan solas. Cuando su autor las mejora aparece la etiqueta `Update` y decides tú si aplicas el cambio. Si editaste la consulta, compara antes: puedes perder tus exclusiones."
+ ],
+ "res": ["mitre", "navigator"],
+ "predict": "Una regla se ejecuta cada hora y mira la última hora. Un registro de las 9:50 llega a Sentinel a las 10:15. ¿Lo verá la ejecución de las 10? ¿Y la de las 11?",
+ "do": [
+  "En el repositorio público Azure-Sentinel de GitHub, entra en `Solutions`, elige una solución (por ejemplo Windows Security Events) y abre tres archivos YAML de su carpeta `Analytic Rules`. Localiza en cada una queryFrequency, queryPeriod, triggerThreshold, tactics, relevantTechniques y entityMappings, y explica con una frase por qué crees que eligieron esos valores.",
+  "En un clúster gratuito de Azure Data Explorer, crea con `datatable` unos 40 inicios de sesión de cuatro usuarios: uno con muchos fallos y un éxito, otro con muchos fallos y ninguno. Ejecuta la consulta de la lección hasta que solo salga el primero.",
+  "Añade a tu tabla una columna con la hora de ingesta y retrasa dos eventos 25 minutos. Filtra por la hora del evento, simula las ejecuciones de las 10 y de las 11, y demuestra que esos eventos se pierden. Corrígelo ampliando el periodo y filtrando por ingesta.",
+  "Haz una hoja con los ajustes de tu regla: frecuencia, periodo, umbral, entidades, agrupación de eventos y de alertas, supresión, gravedad y técnica. Calcula cuántas alertas e incidentes saldrían con tus datos en dos agrupaciones distintas.",
+  "En ATT&CK Navigator, marca en verde cinco técnicas con regla y con datos, en amarillo tres con plantilla disponible pero sin activar y en rojo tres sin datos. Escribe cuál activarías primero.",
+  "Opcional, con suscripción de Azure: despliega Microsoft Sentinel Training Lab, el laboratorio oficial de GitHub con datos grabados, y haz los ejercicios de cobertura MITRE y de ajuste de umbral. Usa un workspace nuevo para aprovechar la prueba de 31 días y borra el grupo de recursos al acabar.",
+  "Documenta tu regla con la plantilla de detección: qué busca, qué no ve, falsos positivos, prueba realizada y qué hace el analista en los primeros cinco minutos."
+ ],
+ "check": [
+  "Eliges tipo de regla para cinco casos y justificas cada uno en una línea.",
+  "Has demostrado con datos el hueco por retraso de ingesta y su corrección.",
+  "Sabes predecir cuántos incidentes crea una regla según su agrupación.",
+  "Tu mapa separa técnicas con regla y datos de las que solo tienen una etiqueta."
+ ],
+ "explain": "Explica a un compañero por qué no conviene hacer todas las reglas NRT, qué ganas y qué pierdes frente a una programada, y qué papel juegan las anomalías si no generan alertas.",
+ "cards": [
+  ["¿Cada cuánto se ejecuta una regla NRT?", "Cada minuto, sobre los eventos ingeridos en el minuto anterior y sin umbral configurable."],
+  ["¿Qué pasa si el periodo consultado es menor que la frecuencia?", "Habría huecos sin vigilar, y por eso el asistente no permite guardar esa configuración."],
+  ["¿Dónde se ven los resultados de una regla de anomalía?", "En la tabla Anomalies, porque estas reglas no generan alertas ni incidentes por sí mismas."],
+  ["¿Para qué sirve mapear entidades en una regla?", "Para que cuentas, equipos e IP aparezcan en el incidente y permitan correlacionar e investigar."],
+  ["¿Cómo se ajusta una anomalía de serie?", "Se duplica, se cambia la copia en modo Flighting y se promociona si mejora a la original."],
+  ["¿Qué ocurre con Fusion al usar el portal de Defender?", "Que queda desactivada y su trabajo lo hace el motor de correlación de Defender XDR."],
+  ["¿Qué muestra la cobertura simulada en la página MITRE?", "Las técnicas que cubrirías si activaras las detecciones disponibles que aún no has configurado."],
+  ["¿Qué hace la supresión en una regla programada?", "Detiene la consulta durante un tiempo, hasta 24 horas, después de que genere una alerta."],
+  ["¿Cómo se evita perder eventos que llegan con retraso?", "Ampliando el periodo consultado y filtrando por la hora de ingesta para no duplicar alertas."],
+  ["¿Qué agrupación junta alertas del mismo usuario y la misma IP?", "La que une en un incidente las alertas en las que coinciden todas las entidades mapeadas."]
+ ],
+ "tpl": "09-documentar-deteccion"
+}

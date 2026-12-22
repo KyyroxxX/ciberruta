@@ -1,0 +1,48 @@
+{
+ "t": "Claves con requisitos especiales en AWS: CloudHSM, importadas, externas y multirregión",
+ "why": "Casi todo se resuelve con KMS normal. Cuando un contrato o una norma pide controlar el origen de la clave, un equipo dedicado o cifrar entre máquinas, elegir mal significa pagar de más o perder los datos para siempre.",
+ "min": 75,
+ "kind": "practicar",
+ "lesson": "```flow\nRequisito -> ¿Quién crea la clave? -> ¿Dónde vive? -> ¿Quién responde si se pierde? -> Elegir opción -> Plan de rotación\n```\n\n**De menos a más control (y más trabajo)**\n\n| Opción | La clave vive en | Si se pierde |\n|---|---|---|\n| Clave KMS normal | HSM de AWS | AWS la protege |\n| Material importado | HSM de AWS, copia tuya fuera | La repones tú con el mismo material |\n| Almacén en CloudHSM | Tu clúster dedicado | Respondes tú: copias y varias zonas |\n| Almacén externo (XKS) | Tu gestor, fuera de AWS | Todo depende de ti y de tu red |\n| CloudHSM directo | Tu clúster, con PKCS#11 o JCE | AWS no puede recuperarla |\n\n**Rotar, caducar y borrar**\n\n| Tipo de clave | Rotación automática | Bajo demanda | Borrado inmediato |\n|---|---|---|---|\n| KMS simétrica | Sí, 90 a 2560 días | Sí | No: espera de 7 a 30 días |\n| Importada simétrica | No | Sí, importando material nuevo | Sí, el material |\n| Asimétrica o HMAC | No: clave nueva y alias | No | No |\n| CloudHSM o externa | No: clave nueva y alias | No | Desconectar corta el uso |\n\n**Importar material**\n\n```\naws kms create-key --origin EXTERNAL\naws kms get-parameters-for-import --key-id $K \\\n  --wrapping-algorithm RSAES_OAEP_SHA_256 \\\n  --wrapping-key-spec RSA_3072 --output json > p.json\n# Llegan en base64 y valen 24 horas (jq viene en CloudShell)\njq -r .PublicKey p.json | base64 -d > publica.der\njq -r .ImportToken p.json | base64 -d > token.bin\nopenssl pkeyutl -encrypt -in material.bin -out envuelto.bin \\\n  -inkey publica.der -keyform DER -pubin \\\n  -pkeyopt rsa_padding_mode:oaep \\\n  -pkeyopt rsa_oaep_md:sha256 -pkeyopt rsa_mgf1_md:sha256\n# FECHA: futura y a 365 días como máximo\naws kms import-key-material --key-id $K \\\n  --encrypted-key-material fileb://envuelto.bin \\\n  --import-token fileb://token.bin \\\n  --expiration-model KEY_MATERIAL_EXPIRES \\\n  --valid-to \"$FECHA\"\n```\n\nAl caducar, la clave queda en `PendingImport` y nada se descifra hasta reimportar **el mismo** material.\n\n**Multirregión**: misma clave e identificador `mrk-…` en varias regiones. Cifras en una y descifras en otra; políticas, alias y permisos van por separado.\n\n**Cifrado de datos**\n\n| Dónde | Cómo |\n|---|---|\n| Antes de enviar | Cifrado en cliente: AWS solo ve datos cifrados |\n| S3 | SSE-S3, SSE-KMS, DSSE-KMS (dos capas); SSE-C desactivado por defecto |\n| EBS y RDS | Al crear; para cambiar, copia de la instantánea con otra clave |\n| Entre nodos de EMR | Configuración de seguridad con TLS |\n| Entrenamiento en SageMaker AI | Cifrado entre contenedores |\n| Entre instancias o nodos de EKS | Nitro en tipos compatibles; TLS mutuo entre pods |\n\n> [!warning] Error típico: importar una clave sin guardar copia segura. Si caduca o se borra y no la tienes, los datos se pierden y AWS no puede ayudarte.",
+ "deep": [
+  "Importar no da portabilidad: un texto cifrado por KMS lleva su propio formato y no se descifra fuera aunque tengas el material. Sirve para demostrar el origen de la clave, conservar una copia y poder borrarla al momento. Si buscas descifrar fuera de AWS, usa cifrado en cliente con una biblioteca y claves tuyas.",
+  "CloudHSM es un clúster de un solo cliente en tu VPC, validado FIPS 140 de nivel 3. Sus usuarios (administrador y usuario criptográfico) no son de IAM y AWS no puede restablecerlos. Con un solo HSM no hay alta disponibilidad: usa al menos dos en zonas distintas. Cobra por hora aunque no se use.",
+  "En un almacén externo, cada operación viaja a tu gestor a través de un proxy. Si tarda o no responde, fallan S3, EBS o la base de datos que dependan de esa clave. Da un corte total bajo tu control, al precio de menos disponibilidad. AWS lo recomienda solo si una norma exige la clave fuera.",
+  "Las claves multirregión ayudan en recuperación ante desastres, tablas globales y firma en varias regiones. La rotación se gestiona en la principal y llega a las réplicas. No las uses por costumbre: copiar material a otra región amplía dónde se puede descifrar. S3 trata la réplica como otra clave y vuelve a cifrar al replicar.",
+  "El borrado de una clave KMS es irreversible y tiene espera porque los datos quedan ilegibles. Antes, desactívala, busca en CloudTrail su último uso y pon una alarma si alguien intenta usarla en `PendingDeletion`. Revisa instantáneas antiguas: no aparecen en CloudTrail hasta que se restauran.",
+  "Nitro cifra el tráfico entre instancias compatibles de la misma región sin cambiar la aplicación, pero no si pasa por un balanceador o Transit Gateway. Los controles de cifrado de VPC lo comprueban: en modo monitor muestran el estado en los flow logs y en modo obligatorio impiden recursos que permitan texto claro.",
+  "Un volumen de EBS no cambia de clave ni se cifra en caliente: instantánea, copia con la clave nueva y volumen nuevo. Activa el cifrado por defecto en cada región. En RDS ocurre lo mismo con la instancia, y en tránsito se obliga con un parámetro como `rds.force_ssl` más la verificación del certificado en el cliente.",
+  "En EMR el cifrado se define en una configuración de seguridad: S3, discos locales con LUKS y tránsito entre nodos con certificados. En SageMaker el cifrado entre contenedores puede alargar el entrenamiento distribuido. Los certificados internos se emiten con AWS Private CA y los públicos con ACM: cada uno caduca y se vigila."
+ ],
+ "res": ["aws-free", "aws-iam"],
+ "predict": "Importas una clave con caducidad el 31 de mayo y cifras una base de datos. El 1 de junio nadie ha renovado nada. ¿Qué deja de funcionar, se han perdido los datos y qué harías primero?",
+ "do": [
+  "Dibuja un árbol de decisión con cuatro preguntas (origen, equipo dedicado, clave fuera de AWS, varias regiones) que termine en una opción de la primera tabla. Pruébalo con cuatro casos inventados.",
+  "En tu cuenta de pruebas crea una clave con origen externo, genera 256 bits con `openssl rand 32 > material.bin` e impórtalos con caducidad de un día (la clave cuesta alrededor de un dólar al mes, prorrateado). Cifra y descifra un texto corto.",
+  "Borra el material con `delete-imported-key-material`, comprueba el estado `PendingImport` y el error al descifrar. Reimporta el mismo material y verifica que el texto vuelve. Prueba después con uno distinto y anota el rechazo.",
+  "Crea una clave simétrica normal (otro dólar al mes, y la primera y la segunda rotación suman un dólar cada una, todo prorrateado), activa la rotación con 180 días y lanza una bajo demanda. Comprueba que un texto cifrado antes se sigue descifrando y explica por qué.",
+  "Crea un volumen pequeño sin cifrar (céntimos), haz una instantánea y cópiala con tu clave. Activa el cifrado por defecto en la región y comprueba que el siguiente volumen nace cifrado.",
+  "Diseña el cifrado en tránsito de un clúster de EMR o de EKS: cada conexión, qué la cifra, quién emite el certificado y cómo demostrarías que no hay texto claro.",
+  "Programa el borrado de las claves con 7 días de espera y elimina volúmenes e instantáneas. Redacta un plan de claves de una página: tipo, dueño, copia, rotación, caducidad, alarma y qué pasa si se pierde."
+ ],
+ "check": [
+  "Recuperaste el texto al reimportar el mismo material y no con otro.",
+  "Sabes qué tipos de clave no admiten rotación automática y qué se hace en su lugar.",
+  "Tu árbol solo lleva a CloudHSM o a claves externas cuando hay un requisito que lo exige.",
+  "Tu plan dice quién responde si se pierde cada clave."
+ ],
+ "explain": "Explica a la dirección de una empresa que pide «llevar nuestras propias claves» las tres formas de hacerlo en AWS, qué ganan con cada una, qué riesgo nuevo asumen y cuál elegirías si solo tienen que demostrar que la clave la generaron ellos.",
+ "cards": [
+  ["¿Qué ocurre cuando caduca el material importado en KMS?", "La clave queda inutilizable en `PendingImport` hasta que se vuelve a importar exactamente el mismo material."],
+  ["¿Admite rotación automática una clave con material importado?", "No, pero la simétrica se puede rotar bajo demanda importando material nuevo en la misma clave."],
+  ["¿Cómo se rota una clave asimétrica de KMS?", "Creando otra clave y cambiando el alias o la aplicación, porque no tiene rotación gestionada."],
+  ["¿Qué comparte una clave multirregión entre regiones?", "El material y el identificador, pero no la política, los alias ni los permisos concedidos."],
+  ["¿Cuándo tiene sentido un almacén de claves externo?", "Cuando una norma exige que la clave permanezca fuera de AWS y se acepta depender de tu propia disponibilidad."],
+  ["¿Puede AWS recuperar un usuario perdido de CloudHSM?", "No, los usuarios y las claves del clúster son solo del cliente y no dependen de IAM."],
+  ["¿Qué hace DSSE-KMS?", "Aplica dos capas independientes de cifrado en el servidor a cada objeto de S3, para normas que lo exigen."],
+  ["¿Cómo cambias la clave de un volumen de EBS existente?", "Con una instantánea, su copia cifrada con la clave nueva y un volumen creado a partir de ella."],
+  ["¿Qué tráfico cifra Nitro automáticamente?", "El directo entre instancias compatibles de la misma región, no el que atraviesa un balanceador."],
+  ["¿Qué gana el cifrado en cliente frente al del servidor?", "Que AWS nunca recibe los datos en claro, a cambio de que tú gestiones claves y biblioteca."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

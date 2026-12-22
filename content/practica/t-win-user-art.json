@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás demostrar qué abrió un usuario, desde qué unidad y de dónde lo descargó, sin afirmar de más.",
+ "mira": "",
+ "caso": {
+  "t": "La tarifa que salió en un USB",
+  "intro": "En Cerámicas Olmo, una empresa inventada, la competencia tiene una tarifa interna. Un comercial, d.pardo, dice que nunca la abrió fuera del servidor. Tienes lo recogido con KAPE de su equipo, PC07. Todas las horas están en UTC.",
+  "files": [
+   {"name": "lnk-y-jumplist.txt", "text": "LECmd: carpeta Recent de d.pardo\n\n[1] tarifa_2026.xlsx.lnk\n    LNK creado:      2026-05-12 17:41:08\n    LNK modificado:  2026-05-12 17:52:30\n    Destino:         E:\\varios\\tarifa_2026.xlsx   (18432 bytes)\n    Unidad:          Removable    Serie: 7C2A91EF\n[2] agenda.docx.lnk\n    LNK creado:      2026-03-02 08:15:44\n    LNK modificado:  2026-05-12 08:03:12\n    Destino:         C:\\Users\\d.pardo\\Documents\\agenda.docx\n    Unidad:          Fixed        Serie: 1A44C0D2\n\nJLECmd: Jump List de Microsoft Excel\n  E:\\varios\\tarifa_2026.xlsx              última: 2026-05-12 17:52:30\n  \\\\srv-fich\\comercial\\tarifa_2026.xlsx   última: 2026-05-12 17:33:51"},
+   {"name": "navegador-chrome.txt", "text": "Tabla de visitas (visit_time sin convertir)\n13423047249000000   intranet.olmo.example/inicio\n13423081770000000   correo.example/redactar\n\nReferencia calculada por un compañero:\n13423047249000000 = 2026-05-12 08:14:09\n\nTabla de descargas del 12/05: (sin filas)\nModo incógnito: no se puede saber desde el historial"}
+  ],
+  "q": [
+   {"q": "¿Cuál es el número de serie de la unidad extraíble desde la que se abrió la tarifa?", "a": ["7C2A91EF", "7C2A-91EF"], "h": "Busca la entrada cuya unidad es Removable.", "e": "Con ese número se puede comprobar si un USB concreto es el que se conectó."},
+   {"q": "¿A qué hora se abrió la tarifa por primera vez desde el USB? (HH:MM:SS)", "a": ["17:41:08", "17:41"], "h": "¿Qué fecha del propio LNK indica la primera apertura?", "e": "La creación del LNK marca la primera apertura y su modificación, a las 17:52:30, la última."},
+   {"q": "La segunda visita de Chrome es 34521 segundos posterior a la primera. ¿A qué hora fue? (HH:MM:SS)", "a": ["17:49:30", "17:49"], "h": "34521 segundos son 9 horas, 35 minutos y 21 segundos. Súmalos a 08:14:09.", "e": "Estaba redactando un correo a las 17:49:30, entre las dos aperturas desde el USB. Interesa pedir los registros del correo."},
+   {"q": "d.pardo afirma que nunca abrió la tarifa fuera del servidor. ¿Qué dicen los datos?", "o": ["La confirman: la Jump List muestra la ruta del servidor", "La contradicen: LNK y Jump List muestran la ruta E:\\", "No dicen nada: el archivo del USB ya no está disponible", "La confirman: no hay descargas en Chrome ese día"], "a": ["La contradicen: LNK y Jump List muestran la ruta E:\\"], "h": "Dos artefactos distintos coinciden en una ruta.", "e": "Ambos registran la apertura desde una unidad extraíble con su sesión. No hace falta tener el USB para demostrarlo."},
+   {"q": "¿Qué conclusión puedes firmar?", "o": ["d.pardo copió la tarifa al USB y la envió a la competencia", "d.pardo envió la tarifa por correo a las 17:49 desde Chrome", "Con su cuenta se abrió la tarifa desde un USB; el envío no consta", "No se puede concluir nada, porque pudo usar el modo incógnito"], "a": ["Con su cuenta se abrió la tarifa desde un USB; el envío no consta"], "h": "Separa lo que registran los artefactos de lo que parece lógico.", "e": "Está probada la apertura. La copia y el envío son hipótesis razonables que necesitan los registros del servidor de archivos y del correo."}
+  ]
+ },
+ "puente": "Ahora crea tú el rastro con un USB de prueba, apunta las horas y comprueba si los artefactos te dan la razón."
+}

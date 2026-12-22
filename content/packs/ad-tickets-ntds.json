@@ -1,0 +1,46 @@
+{
+ "t": "Tickets de servicio falsos, NTDS y DCOM: detectar y mitigar",
+ "why": "Son tres formas de aprovechar un privilegio ya conseguido en Active Directory. Todas usan funciones legítimas de Windows, así que se detectan por lo que falta o lo que no encaja, no por una firma.",
+ "min": 75,
+ "kind": "aprender",
+ "lesson": "```flow\nPrivilegio previo -> Función legítima -> Registro que aparece -> Registro que falta -> Contener -> Corregir la causa\n```\n\n| Técnica | Qué necesita | Qué permite |\n|---|---|---|\n| **Silver ticket** | El secreto de una cuenta de servicio | Entrar en **ese** servicio como cualquiera |\n| **Copia de NTDS** | Control del controlador o de su copia | Los hashes de **todo** el dominio |\n| **DCOM** | Administración en el equipo remoto | Ejecutar a través de un objeto COM |\n\n**Qué mirar**\n\n| Técnica | Aparece | Falta o no encaja |\n|---|---|---|\n| Silver ticket | 4624 tipo 3 con Kerberos en el servidor | 4769 en el controlador |\n| NTDS | 8222 (instantánea creada), 4688 de `ntdsutil` o `vssadmin`, ESENT 325 y 327 (base creada y separada; registro Aplicación) | Ventana de copia autorizada y ruta habitual de la base |\n| DCOM | Tráfico al 135 y a un puerto alto, 4624 tipo 3 | Una consola de administración que lo explique |\n\nEl 4769 se guarda en el controlador cuando se **pide** un ticket de servicio. El falso se fabrica fuera, así que el controlador no se entera.\n\n```\nAPP-03   10:12  4624  tipo 3  Kerberos  usuario: j.arce   origen: 10.8.2.40\nDC-01    00:00-10:12  4769 para APP-03  usuario: j.arce    0 resultados\nDC-02    00:00-10:12  4769 para APP-03  usuario: j.arce    0 resultados\n```\n\nSe miran **todos** los controladores y una ventana amplia: un ticket normal dura unas diez horas y pudo pedirse por la mañana.\n\n**Correcciones**: cuentas de servicio administradas (gMSA), que cambian solas su contraseña larga; pocos administradores de dominio; copias del controlador protegidas como el controlador; y cortafuegos entre equipos de usuario.\n\n> [!warning] Error típico: buscar un silver ticket solo en el controlador. La prueba está en el servidor atacado y en la ausencia del otro lado.",
+ "deep": [
+  "Golden y silver se diferencian por el secreto: el primero usa el de `krbtgt` y vale para todo el dominio; el segundo, el de una cuenta de servicio y vale para ese servicio. ATT&CK los recoge como T1558.001 y T1558.002.",
+  "El PAC es la parte del ticket que dice quién eres y a qué grupos perteneces. Microsoft ha reforzado su firma y validación en varias fases, así que mantener controladores y clientes actualizados reduce lo que admite un ticket falso.",
+  "Tras un silver ticket se cambia el secreto de la cuenta de servicio afectada. Si es la cuenta de un equipo, hay que restablecer su contraseña de máquina; cambiar la del usuario suplantado no sirve, porque nunca se usó.",
+  "El archivo NTDS.dit está bloqueado mientras el servicio funciona, por eso se recurre a instantáneas. Los eventos ESENT salen también con otras bases de Windows: lo que delata es un `ntds.dit` fuera de su carpeta. Además hace falta la clave de arranque del registro SYSTEM: si salen los dos juntos, se da por comprometido el dominio entero.",
+  "Quien puede leer la copia de seguridad o el disco virtual de un controlador tiene lo mismo que un administrador de dominio, sin tocarlo. Operadores de copia y administradores del hipervisor pertenecen al nivel más protegido.",
+  "La extracción de NTDS es T1003.003 y DCSync es T1003.006. Se parecen en el resultado, pero dejan rastros distintos: la primera, en el disco del controlador; la segunda, en peticiones de replicación (4662) desde un equipo que no es controlador.",
+  "En DCOM (T1021.003), el programa hijo nace de un proceso del sistema y no de la sesión de quien lo lanzó: `mmc.exe` creado por `svchost.exe` con la opción `-Embedding` y que abre una consola es muy sospechoso.",
+  "Desde marzo de 2023, Windows exige más autenticación en DCOM sin poder desactivarlo. Los eventos 10036 a 10038 del registro del sistema señalan aplicaciones que no cumplen: suelen ser programas antiguos y hay que revisarlos, no ignorarlos."
+ ],
+ "res": ["mitre", "win-events"],
+ "predict": "Un ticket de servicio falsificado nunca se pidió al controlador de dominio. ¿Qué registro esperas ver en el servidor y cuál echarás en falta en el controlador? Escríbelo.",
+ "do": [
+  "En tu dominio de laboratorio, activa la auditoría de tickets de servicio y entra en una carpeta compartida. Encuentra el par 4769 en el controlador y 4624 en el servidor.",
+  "Mide lo normal: durante una hora de uso, comprueba qué accesos no tienen su 4769 y explica cada uno por caché o por falta de auditoría.",
+  "Haz una copia legítima del estado del sistema de tu controlador de laboratorio y anota qué eventos deja. Esa es la línea base de tu regla de instantáneas.",
+  "Crea una cuenta gMSA para un servicio de prueba y comprueba quién puede leer su contraseña y cada cuánto cambia.",
+  "Practica las técnicas solo en el módulo de Active Directory de HTB Academy, TryHackMe u OffSec. Por cada una, anota qué registro la habría delatado.",
+  "Escribe tres reglas: acceso Kerberos sin petición previa, instantánea en un controlador fuera de horario y consola hija de un objeto DCOM. Pruébalas con datos sintéticos.",
+  "Redacta el plan de respuesta para «NTDS copiado»: qué se cambia, en qué orden y por qué el secreto de `krbtgt` se cambia dos veces."
+ ],
+ "check": ["Localizas el par 4769 y 4624 de un mismo acceso en menos de cinco minutos.", "Tu regla de instantáneas no salta con la copia autorizada.", "Explicas qué secreto hay que cambiar tras un silver ticket.", "Tu plan trata el robo de NTDS como compromiso de todo el dominio."],
+ "explain": "Explica por qué un silver ticket no aparece en el controlador de dominio, qué comparación lo delata y qué cambio en las cuentas de servicio le quita el valor.",
+ "cards": [
+  ["¿Qué secreto hace falta para un silver ticket?", "El de la cuenta que ejecuta el servicio, no el de krbtgt ni el del usuario suplantado."],
+  ["¿Qué registro falta cuando se usa un silver ticket?", "El 4769 del controlador, porque ese ticket nunca se le llegó a solicitar."],
+  ["¿Por qué hay que mirar todos los controladores y varias horas?", "Porque el ticket pudo pedirse antes y a cualquiera de ellos, y seguir siendo válido."],
+  ["¿Qué aporta una gMSA frente a un silver ticket?", "Una contraseña larga y aleatoria que cambia sola, difícil de obtener y con vida limitada."],
+  ["¿Qué dos piezas permiten leer los hashes de NTDS?", "El archivo NTDS.dit y la clave de arranque que se guarda en el registro SYSTEM."],
+  [
+   "¿Qué indica el evento 8222 en un controlador?",
+   "Que se ha creado una instantánea de volumen; fuera de la copia autorizada debe investigarse."
+  ],
+  ["¿Por qué se protege tanto la copia de un controlador?", "Porque quien la lee obtiene los secretos del dominio sin tocar el servidor en marcha."],
+  ["¿Qué hace falta para ejecutar por DCOM en otro equipo?", "Permisos de administración allí y alcanzar el puerto 135 más un puerto alto dinámico."],
+  ["¿Qué cadena de procesos delata un abuso de DCOM?", "Una consola lanzada por mmc.exe, creado a su vez por svchost.exe con la opción -Embedding."],
+  ["¿Qué se cambia tras confirmar un silver ticket?", "La contraseña de la cuenta de servicio afectada, además de investigar cómo se obtuvo."]
+ ],
+ "tpl": "09-documentar-deteccion"
+}

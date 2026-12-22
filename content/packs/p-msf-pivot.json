@@ -1,0 +1,58 @@
+{
+ "t": "Pivotar en un laboratorio: diseño, rastro y cómo cerrarlo",
+ "why": "Un equipo con dos redes puede unir zonas que la empresa cree separadas. Entender cómo se forma ese puente permite demostrarlo en un laboratorio, reconocerlo en los registros y cerrarlo de verdad.",
+ "min": 75,
+ "kind": "practicar",
+ "lesson": "```flow\nEquipo de pruebas -> Intermedio con dos redes -> Red interna -> Registro en cada tramo -> Cerrar -> Comprobar\n```\n\n**Tres formas de llegar a la otra red**\n\n| Forma | Quién la usa | Qué deja |\n|---|---|---|\n| Ruta en el framework | Solo sus módulos | Conexiones que nacen del intermedio |\n| Proxy SOCKS | Programas externos | Una sesión larga y muchos destinos |\n| Reenvío de un puerto | Un servicio concreto | Un puerto nuevo en escucha |\n\n- La ruta de Metasploit vive en el framework: tu sistema no la conoce. Para otros programas hace falta el proxy.\n- SOCKS lleva conexiones TCP completas. Un `ping` o un escaneo SYN a través de él da resultados falsos.\n- El servidor final ve la IP del **intermedio**. Tu IP solo aparece en el primer tramo.\n\n**Rastro por herramienta**\n\n| Herramienta | Señal en el equipo intermedio |\n|---|---|\n| `netsh` (portproxy) | `netsh interface portproxy show all` no está vacío |\n| `ssh.exe`, Plink | Proceso con opciones de reenvío y sesión larga |\n| Socat, Netcat | Puerto en escucha de un programa no instalado |\n| Túnel ICMP o DNS | Volumen o ritmo anormal para ese protocolo |\n\nLectura de un registro de red:\n\n```\nORIGEN       DESTINO         PROCESO     DURACIÓN\n10.30.1.20   10.30.9.5:443   ssh.exe     4 h 12 min\n10.30.1.20   10.40.0.11:445  ssh.exe     3 s\n10.30.1.20   10.40.0.12:445  ssh.exe     3 s\n```\n\nUna conexión larga hacia fuera y muchas cortas hacia dentro, con el mismo proceso: es un pivote.\n\n**Cierre**: quitar la segunda red si sobra, filtrar entre zonas por destino y puerto, y limitar la salida.\n\n> [!warning] Error típico: borrar el reenvío y dar el caso por cerrado. Si el equipo sigue tocando dos redes sin filtro, el camino continúa abierto.",
+ "deep": [
+  "En ATT&CK, el proxy es T1090 y el túnel de protocolo es T1572. Conviene detectar la conducta y no el nombre del programa: un equipo de usuario que abre conexiones a decenas de servidores internos es raro con cualquier herramienta.",
+  "Las reglas de `portproxy` de Windows sobreviven a un reinicio, porque se guardan en el registro. Se listan durante la respuesta y se comparan con lo autorizado; en un equipo de usuario, lo normal es que no haya ninguna.",
+  "En un servidor SSH, `AllowTcpForwarding no` impide el reenvío para usuarios corrientes, pero la propia documentación advierte de que quien tiene una consola puede usar su propio reenviador. Es una capa, no la segmentación.",
+  "Netcat es una navaja: escucha, conecta, transfiere y puede encadenarse como relé. Para el defensor importa que un proceso desconocido escuche o conecte, y que el relé une dos conexiones en el mismo equipo.",
+  "Los scripts de recursos de Metasploit repiten órdenes en el mismo orden. En un proyecto sirven para documentar y reproducir; el riesgo es automatizar algo fuera de alcance, así que se revisan como cualquier código.",
+  "Un túnel sobre HTTPS no se lee sin inspección, pero se delata por duración, destino poco común y reparto de bytes. Los datos de flujo bastan para sospechar sin descifrar nada.",
+  "Durante la contención, aislar el intermedio corta el paso y conserva la memoria. Apagarlo borra las conexiones activas, que son la mejor prueba de hasta dónde se llegó.",
+  "El alcance también manda aquí: llegar a una red nueva no la incluye en el encargo. Se anota que es alcanzable, se avisa y se espera confirmación escrita."
+ ],
+ "res": ["mitre", "wireshark", "virtualbox"],
+ "predict": "Desde un equipo intermedio llegas a una red interna. ¿Qué IP de origen verá el servidor final: la tuya o la del intermedio? ¿Y qué verá el cortafuegos? Dibújalo antes de seguir.",
+ "do": [
+  "Dibuja y monta en VirtualBox tres máquinas y dos redes internas, con una en medio que toque ambas. Comprueba que la primera no llega a la tercera directamente.",
+  "Captura con Wireshark en la máquina final mientras el intermedio la visita. Anota qué IP de origen aparece y compárala con tu predicción.",
+  "Practica rutas y reenvíos desde el framework solo en el laboratorio de pivoting de INE, HTB Academy o TryHackMe. Por cada paso, apunta qué registro esperarías ver.",
+  "En tu Windows de laboratorio, crea un reenvío de prueba con `netsh` entre dos puertos propios, localízalo con el comando de listado, bórralo y confirma que la lista queda vacía.",
+  "Escribe una regla que avise cuando un equipo de usuario contacte con más de diez destinos internos por un mismo puerto en cinco minutos. Pruébala con tráfico propio.",
+  "Cierra el paso con reglas entre las dos redes que solo admitan lo necesario. Repite la prueba y demuestra con el registro que se deniega.",
+  "Entrega un informe de una página: dibujo, evidencia por tramo, causa, corrección y prueba posterior."
+ ],
+ "check": ["Tu dibujo indica origen, destino y puerto en cada tramo.", "Explicas por qué un `ping` a través de SOCKS no demuestra nada.", "La lista de reenvíos termina vacía o con entradas justificadas.", "El cierre se demuestra con una conexión denegada en el registro."],
+ "explain": "Explica con un dibujo cómo un equipo con dos redes rompe la segmentación, qué registro lo muestra en cada tramo y qué dos cambios lo impiden.",
+ "cards": [
+  ["¿Qué IP de origen ve el servidor final en un pivote?", "La del equipo intermedio, porque es quien abre la conexión dentro de la red interna."],
+  ["¿A quién sirve una ruta añadida en Metasploit?", "Solo a los módulos del framework; el resto de programas necesita un proxy para usarla."],
+  ["¿Por qué falla un ping a través de SOCKS?", "Porque el proxy transporta conexiones TCP y el ping utiliza ICMP, que no pasa por él."],
+  [
+   "¿Cómo se listan los reenvíos de netsh?",
+   "Con netsh interface portproxy show all, cuya salida debería estar vacía en un equipo de usuario."
+  ],
+  [
+   "¿Qué patrón de red delata un pivote?",
+   "Una conexión larga hacia fuera y muchas cortas hacia dentro, desde el mismo equipo y proceso."
+  ],
+  [
+   "¿Qué limita AllowTcpForwarding no?",
+   "El reenvío del servidor SSH, aunque quien tenga consola podría usar otro programa para lograrlo."
+  ],
+  ["¿Por qué se aísla y no se apaga el equipo intermedio?", "Para cortar el paso y conservar la memoria y las conexiones activas como evidencia."],
+  [
+   "¿Qué haces al descubrir una red alcanzable fuera de alcance?",
+   "Anotarla, avisar al cliente y esperar confirmación escrita antes de enviarle ningún paquete más."
+  ],
+  [
+   "¿Cuál es la corrección de fondo de un pivote?",
+   "Eliminar la segunda conexión innecesaria o filtrar entre zonas solo lo que cada servicio necesita."
+  ],
+  ["¿Cómo se sospecha de un túnel cifrado sin descifrarlo?", "Por su duración, un destino poco habitual y un volumen que no encaja con el uso normal."]
+ ],
+ "tpl": "09-documentar-deteccion"
+}

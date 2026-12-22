@@ -1,0 +1,83 @@
+{
+   "cards" : [
+      [
+         "¿Qué diferencia un activo primario de uno de soporte?",
+         "El primario es la información o el proceso con valor propio; el de soporte lo almacena, transmite o ejecuta."
+      ],
+      [
+         "¿Cuándo eliges tokenizar en vez de enmascarar?",
+         "Cuando un proceso autorizado necesita recuperar el valor original, que queda guardado en una bóveda separada."
+      ],
+      [
+         "¿Qué debe incluir un certificado de destrucción?",
+         "Número de serie del soporte, fecha, método empleado y quién lo hizo, para cruzarlo con el inventario."
+      ],
+      [
+         "¿Qué controles mínimos pide una hoja de cálculo crítica?",
+         "Dueño, acceso limitado, fórmulas bloqueadas, control de versiones y revisión de los cambios por otra persona."
+      ],
+      [
+         "¿Por qué cuesta más proteger el dato no estructurado?",
+         "Porque no tiene campos fijos: hay que descubrir qué contiene cada archivo antes de poder clasificarlo."
+      ]
+   ],
+   "exam" : [
+      {
+         "a" : 2,
+         "cert" : "comptia-security-plus",
+         "d" : "security-architecture",
+         "lvl" : 2,
+         "o" : [
+            "Cifrado completo del disco",
+            "Tokenización con bóveda",
+            "Enmascarado de datos",
+            "Segmentación de la red"
+         ],
+         "q" : "Un centro de soporte solo debe ver los cuatro últimos dígitos de la tarjeta. ¿Qué técnica encaja?",
+         "why" : "Basta con mostrar una parte y nadie necesita recuperar el resto en esa pantalla. La tokenización sustituye el valor para poder recuperarlo, el cifrado de disco no actúa con la sesión abierta y la segmentación no cambia lo que se ve."
+      },
+      {
+         "a" : 0,
+         "cert" : "isaca-cisa",
+         "d" : "operations-resilience",
+         "lvl" : 2,
+         "o" : [
+            "Cruzar los números de serie dados de baja con los certificados de borrado",
+            "Leer el procedimiento de baja aprobado y vigente en la intranet",
+            "Preguntar al técnico si formatea todos los equipos antes de retirarlos",
+            "Comprobar que los equipos ya no figuran en el directorio activo"
+         ],
+         "q" : "Auditando la retirada de portátiles, ¿qué prueba da más seguridad de que los datos se eliminaron?",
+         "why" : "El cruce demuestra equipo por equipo que se hizo. El procedimiento es diseño, la respuesta es un testimonio y además formatear no basta, y la baja en el directorio no dice nada del disco."
+      },
+      {
+         "a" : 3,
+         "cert" : "pecb-iso-27001-li",
+         "d" : "fundamentals",
+         "lvl" : 1,
+         "o" : [
+            "El servidor donde se aloja la aplicación de pedidos",
+            "El técnico que administra la base de datos",
+            "La red que conecta el almacén con la oficina",
+            "El proceso de gestión de pedidos y su información"
+         ],
+         "q" : "En el inventario de un SGSI, ¿cuál de estos es un activo primario?",
+         "why" : "Información y procesos son los activos con valor propio. El servidor, el personal y la red son activos de soporte: importan por lo que sostienen."
+      },
+      {
+         "a" : 1,
+         "cert" : "comptia-security-plus",
+         "d" : "security-architecture",
+         "lvl" : 1,
+         "o" : [
+            "Una tabla de clientes con columnas fijas",
+            "Grabaciones de llamadas de atención al cliente",
+            "Un registro de pagos en una base relacional",
+            "Un inventario exportado con campos definidos"
+         ],
+         "q" : "¿Cuál de estos conjuntos es dato no estructurado?",
+         "why" : "El audio no sigue un esquema de campos: hay que analizarlo para saber qué contiene. Las otras tres opciones tienen filas y columnas con significado conocido."
+      }
+   ],
+   "mas" : "**Activo primario y de soporte.** Los *primarios* son la información y los procesos: lo que de verdad vale. Los de *soporte* son equipos, programas, redes, personas y locales que los sostienen. Se valora el primario y se protege el de soporte.\n\n**De la compra a la destrucción**\n\n| Etapa | Control |\n|---|---|\n| Compra | Requisitos de seguridad, fin de soporte y licencia antes de firmar |\n| Asignación | Persona responsable, configuración base, alta en el inventario |\n| Uso | Revisión, parches y licencias: ni de menos (incumples) ni de más (pagas) |\n| Baja | Devolución, borrado, retirada de licencias y del inventario |\n| Destrucción | Certificado con número de serie, fecha y método |\n\nFormatear no es borrar. NIST SP 800-88 distingue *clear* (sobrescribir), *purge* (resiste técnicas de laboratorio; incluye el borrado criptográfico) y *destroy* (el soporte queda inservible). Elige según el dato y según si el equipo sale de la empresa.\n\n**Proteger el dato según su estado**\n\n| Estado | Ejemplo | Protección |\n|---|---|---|\n| En reposo | Disco, copia | Cifrado, permisos |\n| En tránsito | Correo, API | TLS, VPN |\n| En uso | Memoria, pantalla | Mínimo privilegio, entornos aislados |\n\n- **Enmascarar** oculta parte del valor (`****4821`) y no pretende recuperarlo.\n- **Tokenizar** lo cambia por otro sin relación; el original queda en una bóveda aparte. Útil si hay que recuperarlo.\n- **Soberanía:** manda la ley del país donde está el dato, y a veces la del proveedor. Anota región y sede.\n\n**Hojas de cálculo críticas.** Si una decide pagos, trátala como aplicación:\n\n```text\nHC-04 Comisiones.xlsm   Dueño: Finanzas   Impacto: alto\nFalta: fórmulas bloqueadas, control de versiones, segunda revisión\nSalida: controles en 30 días; pasar al ERP este año\n```\n\n**Estructurado o no.** El dato *estructurado* vive en campos fijos (la tabla de pedidos): se protege por columna y se busca con una consulta. El *no estructurado* no tiene esquema (contratos en PDF, correos, fotos, audios): primero hay que descubrir qué contiene, y ahí suelen esconderse los DNI.\n\n**Secreto y alto secreto** son niveles de Estado, no de empresa. En la UE, *secreto* implica perjuicio grave si se revela y *alto secreto*, excepcionalmente grave; exigen habilitación personal. Tu «Restringido» no equivale a ellos: si un contrato público trae ese material, mandan sus reglas."
+}

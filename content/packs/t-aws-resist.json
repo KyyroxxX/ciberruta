@@ -1,0 +1,48 @@
+{
+ "t": "Datos que resisten en AWS: Object Lock, copias contra ransomware, firma y enmascarado",
+ "why": "Quien entra con permisos de administrador borra primero las copias. Aquí montas datos que ni un administrador puede eliminar, código que no se ejecuta sin firma y registros que no enseñan datos personales.",
+ "min": 75,
+ "kind": "practicar",
+ "lesson": "```flow\nDatos -> Copia diaria -> Bóveda bloqueada -> Copia en otra cuenta -> Prueba de restauración -> Prueba escrita\nCódigo -> Firma -> Verificación al desplegar | Log -> Enmascarar -> Lectura con permiso\n```\n\n**Inmutable de verdad**\n\n| Mecanismo | Protege | ¿Alguien puede saltárselo? |\n|---|---|---|\n| Object Lock, gobernanza | Versiones de S3 | Sí, con `s3:BypassGovernanceRetention` |\n| Object Lock, cumplimiento | Versiones de S3 | Nadie, tampoco root, hasta la fecha |\n| Retención legal | Versiones de S3, sin fecha | Quien tenga permiso para quitarla |\n| Vault Lock de AWS Backup | Puntos de recuperación | Cumplimiento: nadie tras el periodo de gracia |\n| Vault Lock de Glacier | Archivo histórico en almacenes antiguos | Nadie una vez completado |\n| Bloqueo de instantáneas | Instantáneas de EBS | Según el modo |\n\nGlacier con almacenes propios ya no admite clientes nuevos: hoy usas las clases Glacier de S3 con Object Lock.\n\n```\naws s3api put-object-lock-configuration --bucket pruebas-ir \\\n  --object-lock-configuration '{\n    \"ObjectLockEnabled\": \"Enabled\",\n    \"Rule\": { \"DefaultRetention\": {\n      \"Mode\": \"GOVERNANCE\", \"Days\": 1 } } }'\n\naws backup put-backup-vault-lock-configuration \\\n  --backup-vault-name boveda-segura \\\n  --min-retention-days 35 --max-retention-days 365 \\\n  --changeable-for-days 3\n```\n\n`changeable-for-days` activa el modo cumplimiento: pasado ese plazo no hay marcha atrás. Sin él, es gobernanza.\n\n**Qué servicio de copia**\n\n| Necesidad | Servicio |\n|---|---|\n| Varios servicios, cuentas y regiones con una política | AWS Backup |\n| Solo instantáneas de EBS y AMI por etiqueta | Data Lifecycle Manager |\n| Mover archivos desde la oficina o entre almacenamientos | DataSync |\n| Otra copia viva de objetos | Replicación de S3 |\n\n**Contra ransomware**: 3 copias, otra cuenta, bóveda bloqueada, clave distinta y restauración probada.\n\n**Integridad del código**: AWS Signer firma el paquete y Lambda lo comprueba al desplegar. `Warn` avisa; `Enforce` bloquea.\n\n**Enmascarar en CloudWatch Logs**\n\n```\n{ \"Name\": \"ocultar\", \"Version\": \"2021-06-01\", \"Statement\": [\n { \"Sid\": \"auditar\", \"DataIdentifier\": [\n   \"arn:aws:dataprotection::aws:data-identifier/EmailAddress\"],\n   \"Operation\": { \"Audit\": { \"FindingsDestination\": {} } } },\n { \"Sid\": \"ocultar\", \"DataIdentifier\": [\n   \"arn:aws:dataprotection::aws:data-identifier/EmailAddress\"],\n   \"Operation\": { \"Deidentify\": { \"MaskConfig\": {} } } } ] }\n```\n\nSolo quien tenga `logs:Unmask` ve el valor.\n\n> [!warning] Error típico: tener las copias en la misma cuenta y con la misma clave. El atacante borra datos, copias y clave en una sola sesión.",
+ "deep": [
+  "Object Lock protege la versión, no el nombre: se puede subir una versión nueva cifrada por el atacante o poner un marcador de borrado. La buena sigue debajo y se recupera. Necesita versionado y puede activarse en buckets existentes, pero los objetos anteriores no quedan retenidos hasta que se lo aplicas, por ejemplo con S3 Batch Operations.",
+  "El modo cumplimiento también te ata a ti: un año de retención por error son doce meses de factura, y la única salida anticipada es cerrar la cuenta. Prueba en gobernanza con un día. Limita quién puede fijar retenciones con `s3:object-lock-remaining-retention-days`, porque un atacante podría usarlas para dispararte el coste.",
+  "Una bóveda bloqueada comprueba la retención de cada copia: si el plan pide menos del mínimo o más del máximo, la tarea falla. Ajusta los planes antes de bloquear y pon alarma a las tareas fallidas. Si un punto se guarda sin caducidad y la bóveda está en cumplimiento, no podrás borrarlo.",
+  "La bóveda aislada lógicamente guarda copias siempre bloqueadas y se comparte con una cuenta de recuperación mediante RAM: restauras aunque pierdas la cuenta original. Añade aprobación de varias personas para recuperar el acceso. Es distinta de una bóveda normal en otra cuenta, que depende de sus permisos y de su clave.",
+  "Copiar a otra cuenta con AWS Backup exige misma organización, copia entre cuentas activada, política de acceso en la bóveda de destino y clave KMS propia compartida: con una clave gestionada por AWS la copia de varios servicios falla. En destino se cifra con otra clave, para que perder la primera no arrastre las copias.",
+  "Una copia no probada es una suposición. Las pruebas de restauración de AWS Backup restauran con calendario y borran lo creado; añade una validación que consulte datos reales. Mide cuánto tardas (RTO) y cuánto pierdes (RPO). Tras un ransomware elige un punto anterior a la entrada, no el último.",
+  "Con Signer, la configuración de firma de Lambda acepta solo perfiles aprobados y comprueba también las capas. Vale para paquetes zip; las imágenes se firman en ECR. Solo se comprueba al desplegar: lo que ya estaba dentro sigue. Revocar un perfil impide usar sus firmas. Separa quién firma de quién despliega.",
+  "El enmascarado de CloudWatch Logs afecta a eventos nuevos y a la lectura: el dato original sigue almacenado. Mejor no escribirlo. La protección de mensajes de SNS (auditar, enmascarar o bloquear) ya no admite clientes nuevos: la alternativa es una Lambda que limpie el mensaje entre dos temas, por ejemplo con Bedrock Guardrails."
+ ],
+ "res": ["aws-free", "nist-csf"],
+ "predict": "Un bucket tiene Object Lock en modo cumplimiento. Un atacante con permisos de administrador sobrescribe todos los objetos con versiones cifradas. ¿Has perdido los datos? ¿Qué verás al listar el bucket y qué harías?",
+ "do": [
+  "Crea un bucket con Object Lock y retención de gobernanza de un día. Sube un archivo, sobrescríbelo y bórralo; después intenta borrar la primera versión con su identificador. Anota qué permitió S3 y qué rechazó. No uses el modo cumplimiento en pruebas largas: no podrás borrar.",
+  "Intenta de nuevo el borrado con la opción `--bypass-governance-retention` y escribe una política que impida ese permiso a todos menos a un rol. Comprueba que vuelve a fallar.",
+  "Diseña con AWS Backup la protección de una base de datos y un bucket: frecuencia, retención, bóveda, segunda cuenta, clave y prueba de restauración. Compara la retención del plan con los límites de la bóveda.",
+  "Haz una copia bajo demanda de un volumen pequeño, restáuralo y comprueba un archivo conocido. Mide el tiempo y borra lo creado (cuesta céntimos por GB y mes).",
+  "Crea un perfil de Signer y una Lambda con comprobación de firma en `Enforce`. Despliega un paquete firmado y otro sin firmar. Guarda el error del segundo.",
+  "Aplica la política de la lección a un grupo de logs, escribe un correo inventado (se cobra por GB analizado: aquí, casi nada) y léelo con y sin permiso `logs:Unmask`. Comprueba qué pasa con un evento anterior a la política.",
+  "Borra función, perfil, grupo y copias; el bucket, cuando venza la retención. Redacta un plan de recuperación de una página ante ransomware: qué se protege, dónde, quién puede borrar, RTO, RPO y fecha de la próxima prueba."
+ ],
+ "check": [
+  "Recuperaste el archivo original después de sobrescribirlo y borrarlo.",
+  "Tu diseño sobrevive a la pérdida total de la cuenta de producción.",
+  "Lambda rechazó el paquete sin firma.",
+  "Sabes decir qué modo de bloqueo no puede deshacer ni la cuenta raíz."
+ ],
+ "explain": "Explica a la dirección cómo se recuperaría la empresa si un atacante tomara la cuenta de producción con permisos de administrador, qué no podría borrar, cuánto tardaríais y cómo sabéis que la copia funciona.",
+ "cards": [
+  ["¿Quién puede borrar una versión en modo cumplimiento antes de su fecha?", "Nadie, ni siquiera la cuenta raíz; hay que esperar a que venza la retención."],
+  ["¿Qué permiso permite saltarse el modo gobernanza?", "`s3:BypassGovernanceRetention`, que además hay que indicar expresamente en la petición de borrado."],
+  ["¿Impide Object Lock subir otra versión del mismo objeto?", "No, protege la versión existente; la nueva queda encima y la original se puede recuperar."],
+  ["¿Qué convierte un Vault Lock de AWS Backup en definitivo?", "Que venza el periodo de gracia del modo cumplimiento, configurado con un mínimo de tres días."],
+  ["¿Qué aporta una bóveda aislada lógicamente?", "Copias siempre bloqueadas que se pueden compartir y restaurar desde otra cuenta si se pierde la original."],
+  ["¿Cuándo basta con Data Lifecycle Manager?", "Cuando solo necesitas automatizar instantáneas de EBS e imágenes AMI seleccionadas por etiquetas."],
+  ["¿Qué diferencia hay entre `Warn` y `Enforce` en la firma de Lambda?", "`Warn` permite desplegar y avisa; `Enforce` impide desplegar un paquete sin firma válida."],
+  ["¿Qué ve quien lee un log enmascarado sin permiso especial?", "Asteriscos en lugar del dato sensible, porque solo `logs:Unmask` permite mostrar el valor original."],
+  ["¿Enmascara CloudWatch Logs los eventos ya guardados?", "No, la política solo se aplica a los eventos que llegan después de activarla."],
+  ["¿Por qué copiar a otra cuenta con otra clave?", "Para que perder o ceder la cuenta y la clave de producción no arrastre también las copias."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

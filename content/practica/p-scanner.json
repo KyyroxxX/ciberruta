@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás decir si un escaneo es fiable, descartar lo falso con pruebas y elegir qué se arregla primero.",
+ "mira": "",
+ "caso": {
+  "t": "El servidor «limpio» y otros tres engaños",
+  "intro": "Una empresa inventada de etiquetado te pasa su último escaneo interno, autorizado y hecho por su equipo. Quieren saber qué arreglar esta semana y por qué se paró una máquina.",
+  "files": [
+   {"name": "escaneo-resumen.txt", "text": "Escaneo: interno, martes 12-05-2026, 10:00-10:50\nRango: 10.4.7.0/24 y 10.4.8.0/24   Velocidad: máxima\n\nEQUIPO     CREDENCIALES     ALTAS+CRÍTICAS\n10.4.7.20  yes              1\n10.4.7.22  yes              1\n10.4.7.31  no (104410)      0\n10.4.8.9   no se aportaron  0\n\nF1 10.4.7.20 CRÍTICA Apache < 2.4.53 (CVE-2022-22720)\n   Evidencia: cabecera Server: Apache/2.4.52 (Ubuntu)\nF2 10.4.7.22 CRÍTICA Apache Log4j 2 (CVE-2021-44228)\n   Evidencia: /opt/informes/lib/log4j-core-2.14.1.jar\nF3 10.4.7.22 MEDIA   Certificado TLS autofirmado\n   Evidencia: emisor = asunto = informes.lab.test\n\nIncidencia 10:12: la etiquetadora 10.4.8.9 dejó de responder.\nHubo que reiniciarla a mano. Línea parada 25 minutos."},
+   {"name": "comprobaciones.txt", "text": "[10.4.7.20]$ dpkg -l apache2 | tail -1\nii  apache2  2.4.52-1ubuntu4.12  amd64\n[10.4.7.20]$ zcat /usr/share/doc/apache2/changelog.Debian.gz | grep 22720\n    - CVE-2022-22720\n\nFICHA DE ACTIVOS\n10.4.7.20  web interna de turnos\n10.4.7.22  informes para clientes, publicada en Internet\n10.4.7.31  servidor de archivos, contraseñas cambiadas en abril\n10.4.8.9   etiquetadora de 2011, sin soporte del fabricante\nCVE-2021-44228 figura en el catálogo KEV de CISA."}
+  ],
+  "q": [
+   {"q": "¿Qué hallazgo es un falso positivo? Escribe su código.", "a": ["F1"], "h": "Uno se basa solo en la cabecera del servidor. Mira qué dice el paquete.", "e": "La distribución corrigió el fallo sin subir de 2.4.52. Se cierra con la versión del paquete y su registro de cambios como prueba."},
+   {"q": "¿Qué equipo parece sano solo porque el escáner no pudo entrar con la contraseña dada? Escribe su IP.", "a": ["10.4.7.31"], "h": "Busca el equipo con credenciales aportadas pero fallidas.", "e": "104410 indica inicio fallido. Las contraseñas cambiaron en abril: hay que actualizar la cuenta y repetir, porque ese cero no significa nada."},
+   {"q": "¿Qué hallazgo se corrige primero? Escribe su código.", "a": ["F2"], "h": "Junta explotación conocida, exposición y fiabilidad de la evidencia.", "e": "Archivo vulnerable localizado en el disco, servicio publicado en Internet y CVE en KEV. No hace falta explotarlo para actuar."},
+   {"q": "Además de actualizar Log4j en 10.4.7.22, ¿qué tarea no puede faltar?", "o": ["Cambiar el certificado autofirmado antes de tocar la biblioteca", "Volver a escanearlo sin credenciales para bajar la gravedad", "Revisar sus registros por si ya fue atacado, y reescanear", "Pedir a los clientes que dejen de usar la aplicación un mes"], "a": ["Revisar sus registros por si ya fue atacado, y reescanear"], "h": "Es un fallo explotado masivamente en un equipo expuesto desde hace tiempo.", "e": "El parche cierra la puerta pero no echa a quien entró. Después, el reescaneo demuestra que el arreglo ha funcionado."},
+   {"q": "¿Cómo tratas la red 10.4.8.0/24 en el próximo escaneo?", "o": ["Igual que ahora, avisando a producción de que puede haber una parada", "Con credenciales de administrador para que las pruebas sean más suaves", "Se elimina del inventario, porque sus equipos ya no tienen soporte", "De forma pasiva, y activa solo en parada acordada y a baja velocidad"], "a": ["De forma pasiva, y activa solo en parada acordada y a baja velocidad"], "h": "La máquina es de 2011 y cayó con un escaneo a velocidad máxima en horario de trabajo.", "e": "Los equipos frágiles se observan sin enviarles tráfico. Siguen en el inventario y, al no tener parche, se aíslan en su segmento."}
+  ]
+ },
+ "puente": "Ahora escanea tu laboratorio con y sin credenciales, falla una a propósito y demuestra qué hallazgos son ciertos."
+}

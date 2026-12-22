@@ -1,0 +1,47 @@
+{
+   "cards" : [
+      [
+         "¿Por qué es un hallazgo que un DNS permita AXFR a cualquiera?",
+         "Entrega la zona completa, con nombres y direcciones internas, a quien solo debería poder hacer consultas sueltas."
+      ],
+      [
+         "¿Qué es un open relay de correo?",
+         "Un servidor SMTP que reenvía mensajes de desconocidos hacia terceros, útil para spam y suplantación, y que acaba en listas negras."
+      ],
+      [
+         "Un usuario tiene control total en el recurso SMB y solo lectura en NTFS. ¿Qué puede hacer por red?",
+         "Solo leer: por red se aplica el permiso más restrictivo de los dos, no la suma de ambos."
+      ]
+   ],
+   "exam" : [
+      {
+         "a" : 1,
+         "cert" : "offsec-oscp",
+         "d" : "enumeration",
+         "lvl" : 2,
+         "o" : [
+            "Es un open relay; hay que limitar los dominios de destino admitidos",
+            "Permite enumerar usuarios; hay que uniformar respuestas y limitar intentos",
+            "Es el comportamiento normal del protocolo en cualquier servidor; no hay nada que recomendar",
+            "Filtra la zona DNS; hay que restringir las transferencias a secundarios"
+         ],
+         "q" : "En un laboratorio, un servidor SMTP contesta 250 ante unos buzones y 550 ante otros. ¿Qué conclusión y qué recomendación van en el informe?",
+         "why" : "La diferencia de códigos distingue buzones reales de inexistentes. Un open relay se demostraría con reenvío entre dominios ajenos, y la zona DNS no interviene en esas respuestas."
+      },
+      {
+         "a" : 2,
+         "cert" : "giac-gcih",
+         "d" : "incident-handling",
+         "lvl" : 2,
+         "o" : [
+            "Cifrar con SMB 3 los recursos compartidos del servidor de ficheros",
+            "Cambiar la contraseña de todos los usuarios del departamento afectado",
+            "Bloquear el puerto 445 entrante en los puestos con el cortafuegos local",
+            "Mover el servidor de ficheros a otra subred con las mismas reglas"
+         ],
+         "q" : "Tras un incidente con movimiento lateral por SMB entre portátiles, ¿qué medida corta mejor esa vía sin afectar a los servidores de ficheros?",
+         "why" : "Los portátiles no suelen necesitar recibir SMB, así que cerrar esa entrada elimina el camino. Cifrar protege el contenido en tránsito, pero no impide conectarse; las otras dos medidas dejan la vía abierta."
+      }
+   ],
+   "mas" : "**Correo y nombres también hablan de más**\n\n| Servicio | Qué puede revelar | Cómo se corrige |\n|---|---|---|\n| SMTP (25, 587) | Usuarios válidos, si el servidor contesta distinto a un buzón que existe (250) y a uno que no (550) | Desactivar `VRFY` y `EXPN`, respuestas uniformes y límite de intentos |\n| SMTP mal configurado | Reenvía correo de cualquiera a cualquiera (*open relay*) | Aceptar solo dominios propios o usuarios autenticados |\n| DNS (53) | Toda la zona, si permite una transferencia (AXFR) a cualquiera | Limitar AXFR a los servidores secundarios y firmarla con TSIG |\n\nLas consultas DNS normales viajan por UDP; la transferencia de zona usa TCP. Un AXFR pedido por un equipo que no es secundario ya merece una alerta.\n\n**Endurecer SMB, de una vez**\n\n- Retira SMBv1 y exige firma. Cifra con SMB 3 los recursos sensibles.\n- Bloquea el 445 hacia internet y también entre puestos de usuario: casi nunca lo necesitan.\n- Quita `Todos` y `Usuarios autenticados` de los recursos. Cuenta el permiso más restrictivo entre el del recurso y el NTFS.\n- Cierra el acceso anónimo y la cuenta de invitado.\n\n```powershell\n# En tu servidor de laboratorio\nSet-SmbServerConfiguration -EnableSMB1Protocol $false -RequireSecuritySignature $true\nSet-SmbShare -Name nominas -EncryptData $true\nGet-SmbShareAccess -Name nominas      # ¿quién entra de verdad?\n```\n\nAntes de aplicarlo, busca impresoras y equipos viejos que aún dependan de SMBv1 o no sepan firmar."
+}

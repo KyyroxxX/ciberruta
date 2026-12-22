@@ -1,0 +1,47 @@
+{
+ "t": "Proyectos de TI: viabilidad, control y papel del auditor",
+ "why": "Los proyectos no fracasan de golpe: avisan durante meses en el coste, el plazo y las actas. Saber leer esas señales te permite pedir una decisión a tiempo en lugar de explicar el desastre después.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nIdea -> Viabilidad -> Caso de negocio -> Aprobar -> Planificar -> Ejecutar y controlar -> Cerrar -> Medir beneficios\n```\n\n**Antes de gastar: viabilidad**\n\n| Tipo | Pregunta |\n|---|---|\n| Técnica | ¿Se puede hacer con lo que tenemos o podemos comprar? |\n| Operativa | ¿La gente lo usará y sabrá mantenerlo? |\n| Económica | ¿Devuelve más de lo que cuesta? |\n| Legal y de plazo | ¿Se puede, y a tiempo? |\n\n**VAN** (valor actual neto): lo que ganas en euros de hoy, porque un euro futuro vale menos. Si es positivo, compensa. **TIR**: la rentabilidad que deja el VAN en cero; se compara con el mínimo que pide la empresa.\n\n```text\nInversión 100 000 EUR · beneficio 45 000 EUR/año · 3 años · tasa 8 %\n\nAño 1   45 000 / 1,08      =  41 667\nAño 2   45 000 / 1,08^2    =  38 580\nAño 3   45 000 / 1,08^3    =  35 722\nVAN     115 969 - 100 000  =  15 969 EUR   compensa\n```\n\n**Durante: tres datos y dos divisiones (valor ganado)**\n\n| Sigla | Qué es | Ejemplo |\n|---|---|---|\n| PV | Lo que debía estar hecho, en euros | 60 000 |\n| EV | Lo que está hecho de verdad, en euros | 48 000 |\n| AC | Lo que se ha gastado | 64 000 |\n| CPI = EV / AC | Coste: por debajo de 1, gastas de más | 0,75 |\n| SPI = EV / PV | Plazo: por debajo de 1, vas tarde | 0,80 |\n\nCon un presupuesto de 120 000 EUR y ese CPI, el final apunta a 120 000 / 0,75 = **160 000 EUR**.\n\n**Ruta crítica**: la cadena de tareas más larga. Fija la duración del proyecto; si una de ellas se retrasa un día, el proyecto también. Las demás tienen **holgura**.\n\n| Quién | Responde de |\n|---|---|\n| Patrocinador | Dinero, objetivo y beneficio |\n| Comité del proyecto | Decidir cambios, seguir o parar |\n| Jefe de proyecto | Alcance, plazo, coste y riesgos |\n| Usuarios | Requisitos y aceptación |\n| Oficina de proyectos (PMO) | Método común y visión de conjunto |\n\n**Auditor**: observa, avisa y comprueba. No dirige ni aprueba.\n\n> [!warning] Error típico: medir el avance por el dinero gastado. Llevar gastado el 60 % no dice nada de lo que está terminado.",
+ "deep": [
+  "La estructura cambia el poder del jefe de proyecto. En una funcional manda cada departamento; en una matricial lo comparte con los jefes de área; en una orientada a proyectos manda él. Si todo depende de personas que obedecen a otro, el retraso no se arregla con más reuniones, sino con un patrocinador que decida prioridades.",
+  "Alcance, plazo y coste están atados: mover uno mueve otro, y el que cede en silencio es la calidad. El crecimiento del alcance se frena con una línea base aprobada y un proceso de cambios que diga cuánto cuesta y cuánto retrasa cada petición. Sin ese proceso, cada «es solo un botón» acaba en meses.",
+  "VAN y TIR pueden elegir proyectos distintos cuando el tamaño es diferente: un proyecto pequeño puede tener más TIR y menos euros. Para decidir entre dos excluyentes manda el VAN. El plazo de recuperación es fácil de explicar, pero ignora lo que ocurre después y, en su versión simple, el valor del dinero en el tiempo.",
+  "Los beneficios necesitan un dueño en negocio, un punto de partida medido antes de empezar y una fecha para comprobarlos. Si nadie midió cuánto se tardaba antes, nadie podrá demostrar el ahorro. El patrocinador responde de ellos aunque el proyecto terminara en plazo y presupuesto.",
+  "Estimar bien es dar rangos y decir en qué se basan. Técnicas: descomponer en tareas pequeñas (EDT), comparar con proyectos parecidos, contar tamaño funcional o usar tres valores (optimista, probable y pesimista). PERT los combina como (O + 4·M + P) / 6. Una cifra única sin supuestos es un deseo.",
+  "Comprimir el calendario tiene dos vías. Añadir recursos a la ruta crítica (crashing) sube el coste. Hacer en paralelo tareas que iban seguidas (fast tracking) sube el riesgo de rehacer. Reforzar una tarea con holgura no acorta nada. Tras comprimir, recalcula: la ruta crítica puede haber cambiado.",
+  "Señales que un auditor busca pronto: semáforo siempre verde y rojo de golpe al final, tareas al 90 % durante semanas, riesgos sin dueño ni cambios desde el inicio, comités sin decisiones, usuarios que no asisten. Pide entregables aceptados y no porcentajes: o el usuario lo ha aceptado o no está.",
+  "Parar también es una decisión correcta. Lo ya gastado no se recupera y no cuenta: solo importa si lo que falta por gastar rinde más que su coste. Por eso el caso de negocio se revisa en cada puerta entre fases, con criterios de continuar escritos de antemano. Seguir porque ya se ha invertido mucho es la trampa del coste hundido."
+ ],
+ "res": [],
+ "predict": "Un proyecto lleva gastado el 70 % del dinero y su jefe dice que «va por el 70 %». Escribe las dos preguntas que harías para saber si es verdad.",
+ "do": [
+  "Elige un proyecto inventado, como implantar un gestor de contraseñas en 120 personas. Responde las cuatro preguntas de viabilidad con un dato en cada una y escribe cuál lo tumbaría.",
+  "Calcula en una hoja su VAN a tres años con la función de valor actual y luego a mano, sin ella. Deben coincidir. Sube la tasa hasta que el VAN sea cero: esa es la TIR.",
+  "Divide el proyecto en 8-10 tareas con duración y dependencia. Dibuja la red, calcula la ruta crítica y la holgura de las demás hasta que puedas decir qué tarea no se puede retrasar.",
+  "Simula el control en mitad del proyecto: inventa PV, EV y AC, calcula CPI, SPI y coste final previsto, y escribe en una frase qué le dirías al patrocinador.",
+  "Haz el registro de riesgos del proyecto con seis entradas: causa, efecto, dueño, respuesta y señal que avisa de que está ocurriendo.",
+  "Escribe un informe de auditoría de media página sobre tu proyecto a mitad de camino: situación, dos riesgos, la decisión que hace falta y quién debe tomarla."
+ ],
+ "check": [
+  "Tu VAN a mano y el de la hoja coinciden.",
+  "Puedes decir qué tareas forman la ruta crítica y cuánta holgura tiene cada una de las otras.",
+  "Calculas el coste final previsto a partir del CPI sin mirar la fórmula.",
+  "Tu informe pide una decisión concreta a una persona concreta."
+ ],
+ "explain": "Explica a un directivo por qué conviene parar un proyecto en el que ya se han gastado 200 000 euros, sin usar las palabras «coste hundido».",
+ "cards": [
+  ["¿Qué significa un VAN positivo?", "Que los beneficios, traídos a euros de hoy, superan la inversión y el proyecto crea valor."],
+  ["¿Con qué se compara la TIR de un proyecto?", "Con la rentabilidad mínima que exige la empresa; si no la alcanza, el proyecto no compensa."],
+  ["¿Qué indica un CPI de 0,8?", "Que cada euro gastado produce solo ochenta céntimos de trabajo terminado: hay sobrecoste."],
+  ["¿Qué indica un SPI menor que 1?", "Que se ha terminado menos trabajo del previsto a esa fecha y el proyecto va retrasado."],
+  ["¿Cómo se estima el coste final con el ritmo actual?", "Dividiendo el presupuesto total entre el CPI, si se supone que el rendimiento seguirá igual."],
+  ["¿Qué es la ruta crítica de un proyecto?", "La cadena de tareas más larga; cualquier retraso en una de ellas retrasa la fecha final."],
+  ["¿Quién responde de que se logren los beneficios?", "El patrocinador, desde negocio, aunque el jefe de proyecto entregue en plazo y en presupuesto."],
+  ["¿Cómo se frena el crecimiento descontrolado del alcance?", "Con una línea base aprobada y un proceso que valore coste y plazo de cada cambio."],
+  ["¿Qué hace el auditor en un proyecto y qué no?", "Revisa controles y avisa de riesgos con independencia; no dirige, no aprueba y no diseña."],
+  ["¿Por qué lo ya gastado no debe pesar al decidir si seguir?", "Porque no se recupera; solo importa si lo que falta por invertir rinde más que su coste."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás comparar un proyecto con la arquitectura aprobada y decidir si pasa, se corrige o necesita una excepción.",
+ "mira": "",
+ "caso": {
+  "t": "Un proyecto que no miró el plano",
+  "intro": "Formas parte del comité de arquitectura de Farmacias Ebrosol, una cadena inventada. Marketing trae un proyecto para fidelizar clientes. Compáralo con el catálogo y con la arquitectura de referencia.",
+  "files": [
+   {"name": "arquitectura-de-referencia.txt", "text": "REGLAS PARA APLICACIONES NUEVAS (v3, vigente)\nR1  Toda capacidad de negocio tiene una sola aplicación maestra.\nR2  Los usuarios internos entran por el acceso único corporativo.\nR3  Un dato que cruza de dominio pasa por la pasarela de integración.\nR4  La base de datos nunca se expone fuera de su dominio.\nR5  Los registros de acceso se envían al repositorio central.\n\nDOMINIOS:  Clientes | Tienda | Corporativo | Terceros"},
+   {"name": "catalogo-aplicaciones.csv", "text": "id;aplicacion;capacidad;dominio;fin_soporte\nAP-01;Gestor de clientes;Datos de clientes;Clientes;2029-12\nAP-02;Caja de tienda;Venta en mostrador;Tienda;2028-06\nAP-03;Contabilidad;Finanzas;Corporativo;2027-03\nAP-04;Portal del empleado;Recursos humanos;Corporativo;2025-11\nAP-05;Pasarela de integración;Intercambio de datos;Corporativo;2030-01"},
+   {"name": "proyecto-fideliza.txt", "text": "Aplicación en la nube de una agencia (dominio Terceros)\n- Guarda su propia ficha de cliente: nombre, teléfono y compras.\n- El personal de marketing entra con el acceso único corporativo.\n- La agencia lee cada noche la base de datos de AP-01 por su puerto,\n  abierto en el cortafuegos solo para la IP 203.0.113.40.\n- Los registros de acceso se envían al repositorio central."}
+  ],
+  "q": [
+   {"q": "¿Qué aplicación del catálogo sigue en uso sin soporte? Hoy es mayo de 2026. Escribe su id.", "a": ["AP-04", "ap04", "ap 04"], "h": "Compara la columna fin_soporte con la fecha de hoy.", "e": "El soporte de AP-04 terminó en noviembre de 2025. No es parte del proyecto, pero el comité debe apuntarla para retirarla."},
+   {"q": "El proyecto guarda su propia ficha de cliente. ¿Qué regla incumple con eso?", "a": ["R1", "regla 1", "la R1"], "h": "¿Qué aplicación ya tiene esa capacidad?", "e": "AP-01 es la maestra de clientes. Dos fichas acaban con datos distintos, y un borrado pedido por un cliente se haría en una sola."},
+   {"q": "¿Qué dos reglas incumple la lectura nocturna de la base de datos?", "o": ["R2 y R5", "R3 y R4", "R1 y R2", "R4 y R5"], "a": ["R3 y R4"], "h": "Mira por dónde sale el dato y qué queda abierto hacia otro dominio.", "e": "El dato cruza de Clientes a Terceros sin pasar por la pasarela y la base de datos queda accesible desde fuera de su dominio. Filtrar por IP no cambia eso."},
+   {"q": "¿Qué decisión tomas en el comité?", "o": ["Aprobarlo: el puerto solo admite una dirección IP conocida", "Aprobarlo con excepción permanente, porque marketing tiene prisa", "Devolverlo: datos mínimos de AP-01 por la pasarela y sin segunda ficha", "Rechazarlo del todo: ningún tercero debe tratar datos de clientes"], "a": ["Devolverlo: datos mínimos de AP-01 por la pasarela y sin segunda ficha"], "h": "Hay partes del proyecto que ya cumplen. ¿Qué habría que cambiar para que cumpliera todo?", "e": "El objetivo de negocio es válido y R2 y R5 ya se cumplen. Con la pasarela y AP-01 como maestra desaparecen los tres incumplimientos, sin prohibir trabajar con terceros."}
+  ]
+ },
+ "puente": "Has usado el plano de otra empresa para juzgar un proyecto. Ahora dibuja el tuyo y escribe seis reglas que sirvan para decir sí o no."
+}

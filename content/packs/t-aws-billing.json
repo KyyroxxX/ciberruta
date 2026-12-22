@@ -1,0 +1,47 @@
+{
+ "t": "Facturación, presupuestos, etiquetas y transferencia de datos",
+ "why": "La factura es el registro más completo de lo que hay encendido. Saber leerla sirve para no pagar de más, para repartir el gasto entre equipos y para descubrir recursos que nadie reconoce, que a veces son de un intruso.",
+ "min": 45,
+ "kind": "practicar",
+ "lesson": "```flow\nEstimar -> Etiquetar -> Poner presupuesto -> Analizar -> Corregir\n```\n\n**Una herramienta para cada momento**\n\n| Herramienta | Pregunta que contesta |\n|---|---|\n| Pricing Calculator | ¿Cuánto costará, antes de crearlo? |\n| AWS Budgets | ¿Me avisas si paso, o voy a pasar, de X? |\n| Cost Explorer | ¿En qué se ha ido el dinero y qué se prevé? |\n| Informe de costes y uso (CUR) | ¿Cuál es cada línea, por hora y recurso? |\n| Detección de anomalías de coste | ¿Hay un gasto raro que no esperaba? |\n\n**Varias cuentas, una factura**: con AWS Organizations, la cuenta de gestión paga todo. El uso se suma, así que llegas antes a los descuentos por volumen y se comparten las reservas. No tiene coste extra.\n\n**Etiquetas de asignación**: pares clave-valor (`Proyecto = web`) para repartir el gasto.\n\n| Tipo | Quién la pone | Ejemplo |\n|---|---|---|\n| Definida por ti | Tu equipo | `Proyecto`, `Entorno` |\n| Generada por AWS | AWS | `aws:createdBy` |\n\nPonerlas no basta: hay que **activarlas** en la consola de facturación para que salgan en los informes.\n\n**Lo que cuesta mover datos**\n\n| Movimiento | Coste habitual |\n|---|---|\n| De Internet a AWS | Gratis |\n| De AWS a Internet | Se paga por GB, con un tramo gratis al mes |\n| Entre regiones | Paga la región que envía |\n| Entre zonas de una región | Suele pagarse en los dos sentidos |\n| De S3 a otro servicio de su región | Gratis |\n\n**Lo que cuesta guardar**: en S3 pagas GB al mes, peticiones y, en las clases frías, recuperar los datos. Cuanto más barato es guardar, más caro o lento es sacar. En EBS pagas el tamaño del disco aunque el servidor esté parado.\n\n```\nservicio  tipo_de_uso                coste   user:Proyecto\nEC2       BoxUsage                   120,00  web\nEC2       DataTransfer-Out-Bytes      95,00  web\nEBS       VolumeUsage                 14,00  (vacío)\n```\n\n> [!warning] Error típico: creer que un presupuesto corta el gasto. Por defecto solo avisa, y con horas de retraso.",
+ "deep": [
+  "Budgets avisa por gasto real o previsto, por correo o SNS. También puede ejecutar acciones, como aplicar una política que impida crear más recursos. Sus datos se actualizan pocas veces al día, así que nunca es un freno inmediato. Avisa además si usas poco tus reservas o Savings Plans.",
+  "Cost Explorer sirve para ver tendencias, agrupar por servicio, cuenta o etiqueta y prever los meses siguientes. El CUR es el detalle completo en un bucket de S3, que se consulta con Athena o un panel. Primero mira Cost Explorer; baja al CUR cuando necesites la línea exacta.",
+  "Una etiqueta de coste cuenta desde que se activa y puede tardar unas 24 horas en verse; para meses anteriores hay que pedir un relleno (*backfill*), y solo vale si el recurso ya la llevaba. Solo la cuenta de gestión, o una cuenta que no esté en una organización, las activa. Las claves y valores distinguen mayúsculas: `Web` y `web` son dos proyectos.",
+  "Una estrategia de etiquetas empieza corta: propietario, entorno, proyecto, centro de coste y clasificación del dato. Sirve para algo más que la factura: saber a quién llamar en un incidente, filtrar copias o decidir permisos. Nunca pongas datos personales en ellas, porque no van cifradas.",
+  "Una política de etiquetas de Organizations fija cómo se escriben las claves y qué valores valen, e informa de lo que no cumple. No obliga por sí sola a que toda petición lleve etiqueta. Para rechazar creaciones sin ella se usa una SCP que deniega si `aws:RequestTag/Proyecto` no existe.",
+  "Tag Editor busca recursos de varias regiones y corrige etiquetas en bloque. Un grupo de recursos reúne todo lo que comparte etiquetas o una pila de CloudFormation, y permite trabajar con ello como conjunto, por ejemplo al aplicar parches. Es la forma de pasar de miles de recursos a unas pocas aplicaciones.",
+  "Trucos para pagar menos tráfico: servir a Internet desde CloudFront (de S3 a CloudFront no se cobra), dejar juntos los sistemas que hablan mucho y usar endpoints de puerta de enlace para S3 y DynamoDB en vez de pasar por una NAT, que cobra por hora y por GB procesado.",
+  "Señales de intrusión en la factura: gasto en una región que no usas, instancias con GPU que nadie pidió o un salto en datos de salida, que puede ser una fuga. Si ves algo así, no lo borres sin más: guarda pruebas, trata las claves como robadas y abre un incidente."
+ ],
+ "res": ["aws-free", "aws-sb"],
+ "predict": "Pones un presupuesto de 10 euros en tu cuenta. Por error dejas encendida una máquina grande el viernes por la noche. ¿Qué hará AWS cuando llegues a 10 euros? Escribe tu apuesta antes de seguir.",
+ "do": [
+  "En tu cuenta de pruebas, crea un presupuesto mensual pequeño con dos avisos por correo: al 50 % del gasto real y al 100 % del previsto. Un presupuesto que solo avisa no cuesta nada. El aviso por gasto previsto no saltará hasta que la cuenta acumule unas cinco semanas de uso: hasta entonces te protege el de gasto real. Has terminado cuando lo veas en la lista de AWS Budgets.",
+  "Abre Cost Explorer desde la consola (la web es gratuita; su API cobra por petición, no la uses). Agrupa el gasto por servicio y luego por región. Si la cuenta es nueva y sale vacío, vuelve al día siguiente.",
+  "Escribe tu norma de etiquetas: cinco claves, valores permitidos, quién las pone y un ejemplo correcto y otro incorrecto de cada una. Decide si usas mayúsculas y no lo cambies nunca.",
+  "Crea un bucket de S3 vacío con esas etiquetas, búscalo con Tag Editor y crea un grupo de recursos que lo incluya. Borra después el grupo y el bucket. Un bucket vacío no genera coste de almacenamiento.",
+  "Con Pricing Calculator, estima guardar 500 GB en S3 Estándar y descargarlos enteros a Internet una vez al mes. Compara qué parte es almacenamiento y qué parte transferencia, y repite con 5 TB.",
+  "Escribe un informe breve con la tabla de la lección ampliada a diez líneas inventadas: gasto por proyecto, gasto sin etiqueta, la línea más sospechosa y dos medidas, una para ahorrar y otra para que nadie cree recursos sin etiqueta."
+ ],
+ "check": [
+  "Eliges entre Pricing Calculator, Budgets, Cost Explorer y CUR según la pregunta que te hagan.",
+  "Tu cuenta tiene un presupuesto con aviso por gasto real y por gasto previsto.",
+  "Dices qué movimientos de datos se pagan y quién los paga, sin mirar la tabla.",
+  "Tu norma de etiquetas explica cómo se vigila y cómo se impide el incumplimiento."
+ ],
+ "explain": "Explica a un equipo de desarrollo cómo se reparte la factura de una organización con varias cuentas, por qué sus recursos deben llevar etiquetas activadas y qué diferencia hay entre avisar de una etiqueta mal puesta e impedir que se cree un recurso sin ella.",
+ "cards": [
+  ["¿Cuándo usas Pricing Calculator?", "Antes de crear nada, para estimar cuánto costará una arquitectura con distintas opciones."],
+  ["¿En qué se diferencian Budgets y Cost Explorer?", "Budgets avisa al cruzar un límite; Cost Explorer permite analizar el gasto pasado y su previsión."],
+  ["¿Qué contiene el informe de costes y uso?", "El detalle más completo, línea a línea, entregado en un bucket de S3 para consultarlo."],
+  ["¿Qué falta tras etiquetar un recurso para ver su coste?", "Activar esa clave como etiqueta de asignación en la consola de facturación y esperar a que aparezca."],
+  ["¿Qué ventaja da la facturación consolidada?", "Una sola factura y el uso sumado de todas las cuentas, con descuentos por volumen compartidos."],
+  ["¿Cuánto cuesta la entrada de datos desde Internet?", "Normalmente nada: lo que se cobra es la salida de datos desde AWS hacia Internet."],
+  ["¿Quién paga la transferencia entre dos regiones?", "Se cobra a la región que envía los datos; la que los recibe no paga por esa entrada."],
+  ["¿Qué hace una política de etiquetas?", "Define claves y valores correctos en toda la organización y muestra qué recursos no los cumplen."],
+  ["¿Cómo impides crear recursos sin una etiqueta?", "Con una SCP que deniega la creación cuando la petición no incluye la etiqueta exigida."],
+  ["¿Qué pasa con un disco EBS si paras el servidor?", "Se sigue cobrando por su tamaño hasta que lo borres, aunque la instancia esté apagada."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

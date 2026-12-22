@@ -17,7 +17,10 @@ export const MODULES = [
   { id: 'm11', t: 'Pentesting web', icon: '🕸️', desc: 'Las vulnerabilidades web que más se encuentran.' },
   { id: 'm12', t: 'Active Directory y post-explotación', icon: '🏰', desc: 'Lo que más pesa en un pentest interno.' },
   { id: 'm13', t: 'GRC: gobierno y gestión de riesgos', icon: '⚖️', desc: 'Decidir qué proteger y cuánto.' },
-  { id: 'm14', t: 'GRC: normativa, auditoría y cumplimiento', icon: '📑', desc: 'ISO 27001, ENS, RGPD, NIS2 y cómo se audita.' }
+  { id: 'm14', t: 'GRC: normativa, auditoría y cumplimiento', icon: '📑', desc: 'ISO 27001, ENS, RGPD, NIS2 y cómo se audita.' },
+  { id: 'm15', t: 'AWS desde la base', icon: '🌤️', desc: 'Qué hay en AWS, para qué sirve y cuánto cuesta. Prepara Cloud Practitioner.' },
+  { id: 'm17', t: 'Microsoft Sentinel y Defender', icon: '🪁', desc: 'La plataforma de Microsoft para el SOC. Prepara SC-200.' },
+  { id: 'm16', t: 'Arquitectura en AWS', icon: '🏗️', desc: 'Elegir bien: seguro, disponible, rápido y barato. Prepara Solutions Architect.' }
 ];
 
 const S = (id, mod, t, min, kind, why, res, doIt, check, predict, explain, cards = [], extra = {}) =>
@@ -435,7 +438,7 @@ S('s33', 'm8', 'Entrevista y currículum', 60, 'practicar',
   [], { tpl: '15-candidatura-a-oferta' }),
 
 /* ---------- M9 ---------- */
-S('s34', 'm9', 'AWS: fundamentos y cuenta segura', 90, 'aprender',
+S('s34', 'm15', 'AWS: fundamentos y cuenta segura', 90, 'aprender',
   'Cloud security es una de las especializaciones mejor pagadas. Empieza sin gastar y sin sustos.',
   ['aws-sb', 'aws-free', 'aws-iam'], [
     'Crea una cuenta de AWS y activa MFA en el usuario raíz.',
@@ -448,7 +451,7 @@ S('s34', 'm9', 'AWS: fundamentos y cuenta segura', 90, 'aprender',
    ['¿Qué es el usuario raíz?', 'La cuenta original con permisos totales: se protege con MFA y no se usa a diario.']],
   { tpl: '12-nota-de-estudio' }),
 
-S('s35', 'm9', 'IAM y privilegio mínimo', 75, 'practicar',
+S('s35', 'm15', 'IAM y privilegio mínimo', 75, 'practicar',
   'La mayoría de incidentes cloud nacen de permisos de más.',
   ['aws-iam', 'flaws'], [
     'Lee las buenas prácticas de IAM.',
@@ -462,7 +465,7 @@ S('s35', 'm9', 'IAM y privilegio mínimo', 75, 'practicar',
   [['Privilegio mínimo', 'Dar solo los permisos imprescindibles para la tarea, durante el tiempo necesario.']],
   { tpl: '13-laboratorio-write-up', portfolio: true }),
 
-S('s36', 'm9', 'CloudTrail y GuardDuty', 75, 'practicar',
+S('s36', 'm15', 'CloudTrail y GuardDuty', 75, 'practicar',
   'CloudTrail es el "log de seguridad" de AWS: aprender a leerlo es el equivalente a los Event IDs.',
   ['aws-ct', 'aws-gd'], [
     'Crea y borra un recurso sin coste, como un bucket vacío. El historial de eventos de CloudTrail ya viene activado.',
@@ -476,7 +479,7 @@ S('s36', 'm9', 'CloudTrail y GuardDuty', 75, 'practicar',
   [['CloudTrail', 'Servicio que registra las llamadas a la API de AWS (quién, qué, cuándo, desde dónde).']],
   { tpl: '13-laboratorio-write-up', portfolio: true }),
 
-S('s37', 'm9', 'Plan de certificaciones AWS', 30, 'aprender',
+S('s37', 'm15', 'Plan de certificaciones AWS', 30, 'aprender',
   'Elegir bien y en orden evita gastar dinero y tiempo.',
   ['aws-sb'], [
     'Revisa el orden: Cloud Practitioner, Solutions Architect Associate y Security Specialty.',

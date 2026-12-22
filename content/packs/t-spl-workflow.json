@@ -1,0 +1,48 @@
+{
+ "t": "Workflow actions: GET, POST y Search",
+ "why": "En un turno copias la misma IP en cinco sitios: el buscador de reputación, el gestor de tickets, otra búsqueda… Una workflow action convierte ese copia y pega en un clic desde el propio evento, y evita pegar el dato equivocado.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nEvento -> Menú de la acción -> Splunk sustituye $campo$ -> Web externa, ticket u otra búsqueda\n```\n\nSe crean en **Settings > Fields > Workflow actions > New**.\n\n| Tipo | Qué hace | Ejemplo |\n|---|---|---|\n| GET (`link` + `get`) | Abre una URL con valores del evento | Reputación de una IP |\n| POST (`link` + `post`) | Envía argumentos clave-valor a una URL | Abrir un ticket |\n| Search | Lanza otra búsqueda con esos valores | Resto de actividad de esa IP |\n\n| Ajuste común | Para qué |\n|---|---|\n| **Label** | Texto del menú; admite campos: `Reputación de $src_ip$` |\n| **Apply only to the following fields** | Solo aparece si el evento tiene ese campo |\n| **Apply only to the following event types** | Solo en eventos de ese tipo |\n| **Show action in** | Event menu, Fields menus o Both |\n| **Open link in** | Ventana nueva o actual |\n\n**Las tres, configuradas:**\n\n```text\nGET     URI: https://reputacion.example/ip?q=$src_ip$\n        Campos: src_ip\n\nPOST    URI: https://tickets.example/api/nuevo\n        titulo  = IDS $signature$ en $dest$\n        detalle = $_raw$\n        Tipo de evento: ids_alta\n\nSEARCH  Search string: index=proxy src=$src_ip$ | stats count BY url\n        Run in app: search      Open in view: (la actual)\n        Earliest: -24h          Latest: now\n        o bien: mismo intervalo que la búsqueda original\n```\n\n| Escribes | Se envía |\n|---|---|\n| `$url$` | Valor codificado: `a b` pasa a `a%20b` |\n| `$!url$` | Valor tal cual, para cuando el campo ya es una URL completa |\n| `$@field_name$` y `$@field_value$` | Nombre y valor del campo pulsado; solo en menús de campo |\n| `$@sid$` | Identificador del trabajo de búsqueda |\n\n> [!warning] Error típico: dejar vacíos Earliest y Latest en una acción Search. Se ejecuta sobre **todo el tiempo**, y diez analistas haciendo clic pueden saturar el servidor.",
+ "deep": [
+  "Lo que mandas a una web externa sale de tu organización y queda en sus registros. Un GET lleva el dato en la URL, que además se guarda en historiales y proxies. Hash e IP públicas suelen valer; usuarios, nombres internos y `_raw`, no.",
+  "Cada consulta también informa al atacante: abrir su dominio desde tu red revela que lo estás mirando. La acción debe llevar a un servicio de análisis con el dato como parámetro, nunca directamente al sitio sospechoso.",
+  "Si pones varios campos, la acción sale en el menú de cada uno de ellos, pero en el menú del evento solo aparece cuando están presentes **todos**. Es la explicación habitual de «a mí no me sale».",
+  "La codificación protege el enlace: un valor con `&` o `#` rompería la URL o añadiría parámetros. `$!campo$` la desactiva, así que resérvalo para campos que controlas; si el valor lo escribe un atacante, le estás dejando editar tu enlace.",
+  "Los tickets duplicados son el problema clásico del POST: un clic, un envío, sin memoria. Incluye en los argumentos un identificador del evento para que la herramienta de destino pueda reconocer que ya existe.",
+  "Una acción Search es la forma barata de documentar un procedimiento: «si salta esta firma, mira su proxy, su DNS y sus accesos» se convierte en tres clics iguales para todos, con el intervalo correcto ya puesto.",
+  "No es automatización: siempre la dispara una persona desde un evento. Para que ocurra sola hace falta una acción de alerta o un SOAR. Tampoco funciona sobre resultados que ya no tienen el campo, por ejemplo tras un `stats`.",
+  "Son objetos de conocimiento con propietario, app y permisos. Al crearlas eliges **Destination app**; si nadie más la ve, revisa que esté compartida y que los campos y tipos de evento de los que depende también lo estén."
+ ],
+ "res": ["splunk-courses", "splunk-dl"],
+ "predict": "Una acción está limitada a los campos `src_ip` y `user`. Abres un evento que tiene `src_ip` pero no `user`. ¿La verás en el menú del evento? ¿Y en el menú del campo `src_ip`?",
+ "do": [
+  "En tu laboratorio, elige una fuente con una IP extraída. Crea una acción GET llamada `Reputación de $src_ip$` hacia un buscador público que acepte el dato en la URL, limitada a ese campo. Pruébala solo con IP de documentación como 203.0.113.45.",
+  "Mira la barra de direcciones al abrirla y localiza el valor sustituido. Añade a otro evento un campo con espacios y un `&`, crea una acción con él y compara `$campo$` con `$!campo$`.",
+  "Crea una acción Search que busque el resto de eventos de la misma IP en las últimas 24 horas. Compruébalo en el selector de tiempo de la búsqueda que se abre.",
+  "Duplica la acción anterior marcando que use el mismo intervalo que la búsqueda original. Lánzala desde dos búsquedas con intervalos distintos hasta ver la diferencia.",
+  "Prepara un receptor local para el POST: ejecuta `ncat -l 8081` (viene con Nmap) y crea una acción POST a `http://127.0.0.1:8081/ticket` con dos argumentos. Pulsa y lee en la terminal lo que se ha enviado; el navegador se quedará esperando, es normal.",
+  "Limita la acción POST a un tipo de evento tuyo y comprueba, con un evento que lo cumple y otro que no, en cuál aparece.",
+  "Escribe la ficha de tus tres acciones: tipo, destino, datos que salen, a quién se le muestran, intervalo y un motivo para aprobar o rechazar su uso en una empresa."
+ ],
+ "check": [
+  "Has visto con tus ojos qué datos exactos salen en el GET y en el POST.",
+  "Ninguna acción Search tuya se ejecuta sobre todo el tiempo.",
+  "Cada acción aparece solo en los eventos donde tiene sentido.",
+  "Tu ficha indica qué dato sale de la organización y hacia dónde."
+ ],
+ "explain": "Explica qué tipo de workflow action usarías para consultar una reputación, abrir un ticket y ver actividad relacionada, y qué riesgos de privacidad revisarías antes de publicarlas para todo el SOC.",
+ "cards": [
+  ["¿Qué hace una workflow action de tipo GET?", "Abre una URL en la que Splunk ha sustituido valores de campos del evento seleccionado."],
+  ["¿Qué hace una workflow action de tipo POST?", "Envía a una URL varios argumentos clave-valor, por ejemplo para crear un ticket con datos del evento."],
+  ["¿Qué hace una workflow action de tipo Search?", "Lanza una segunda búsqueda usando como filtro los valores del evento que estás mirando."],
+  ["¿Cómo se inserta el valor de un campo en una acción?", "Escribiendo el nombre del campo entre signos de dólar, por ejemplo `$src_ip$`."],
+  ["¿Para qué sirve `$!campo$`?", "Para enviar el valor sin codificar, necesario cuando el campo ya contiene una dirección web completa."],
+  ["¿Qué intervalo usa una acción Search con los tiempos vacíos?", "Busca en todo el tiempo, por lo que conviene fijar un inicio o heredar el intervalo original."],
+  ["¿Cuándo aparece en el menú del evento una acción con varios campos?", "Solo cuando el evento contiene todos los campos indicados en la lista de la acción."],
+  ["¿Dónde funcionan `$@field_name$` y `$@field_value$`?", "Solo en los menús de campo, porque se refieren al campo concreto que se ha pulsado."],
+  ["¿Cómo limitas una acción a ciertas alertas y no a todos los eventos?", "Indicando un tipo de evento en la opción que restringe a qué eventos se aplica."],
+  ["¿Se ejecuta sola una workflow action cuando llega un evento?", "No, siempre la lanza una persona; para automatizar se usan acciones de alerta o un SOAR."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

@@ -16,13 +16,13 @@
  "res": ["aws-ct", "aws-free"],
  "predict": "Creas el filtro y la alarma a las 12:00. El usuario raíz había iniciado sesión a las 11:30 y vuelve a hacerlo a las 12:10. ¿Cuántas veces salta la alarma? ¿Qué información concreta te llega en el correo y cuál tienes que ir a buscar?",
  "do": [
-  "En tu cuenta de pruebas configura tu trail para que envíe los eventos a un grupo de CloudWatch Logs llamado `lab-cloudtrail` y fíjale 7 días de retención con `aws logs put-retention-policy`. La capa gratuita cubre un volumen pequeño de ingesta y algunas alarmas; un trail de laboratorio cabe, pero revisa la facturación.",
+  "En tu cuenta de pruebas configura tu trail multirregión (si lo borraste, crea otro sin cifrado SSE-KMS, que añade una clave de pago) para que envíe los eventos a un grupo de CloudWatch Logs llamado `lab-cloudtrail` y fíjale 7 días de retención con `aws logs put-retention-policy`. La capa gratuita cubre un volumen pequeño de ingesta y algunas alarmas; un trail de laboratorio cabe, pero revisa la facturación.",
   "Crea un tema de SNS, suscribe tu correo con `aws sns subscribe --protocol email` y confirma el enlace que recibes, hasta que `aws sns list-subscriptions-by-topic` muestre un ARN real y no `PendingConfirmation`.",
   "Crea el filtro de métrica y la alarma de la lección. Antes de generar eventos, comprueba el patrón contra datos reales con `aws logs filter-log-events --log-group-name lab-cloudtrail --filter-pattern '<patrón>'`.",
   "Prueba la notificación sin tocar la cuenta raíz: `aws cloudwatch set-alarm-state --alarm-name uso-usuario-raiz --state-value ALARM --state-reason prueba`, hasta recibir el correo.",
   "Prueba de extremo a extremo: inicia sesión en la consola con el usuario raíz de tu propia cuenta de pruebas (con MFA) y cierra sesión. Mide cuántos minutos pasan hasta el correo y localiza el evento con la consulta de Logs Insights de la lección.",
   "Añade una segunda detección para llamadas no autorizadas con el patrón `{ ($.errorCode = \"*UnauthorizedOperation\") || ($.errorCode = \"AccessDenied*\") }` y elige un umbral razonable. Provoca varios errores con un usuario sin permisos hasta que salte, y ajusta el umbral para que una sola equivocación no lo dispare.",
-  "Documenta las dos detecciones: objetivo, patrón, umbral y por qué, tiempo medido hasta el aviso, falsos positivos y qué mirar al recibirla. Borra alarmas, filtros y el tema si no vas a mantenerlos."
+  "Documenta las dos detecciones: objetivo, patrón, umbral y por qué, tiempo medido hasta el aviso, falsos positivos y qué mirar al recibirla. Si no vas a mantenerlo, borra alarmas, filtros, el tema, el grupo de registros y el trail con su bucket: mientras siga activo, la ingesta de registros puede cobrarse."
  ],
  "check": [
   "La alarma pasa a `ALARM` tanto con la prueba manual como con el inicio de sesión real, y recibes el correo en ambos casos.",

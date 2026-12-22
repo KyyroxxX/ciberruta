@@ -1,0 +1,43 @@
+{
+ "cards": [
+  [
+   "¿Por qué el parámetro del agente empieza por AmazonCloudWatch-?",
+   "Porque CloudWatchAgentServerPolicy solo permite a las instancias leer parámetros cuyo nombre lleva ese prefijo."
+  ],
+  [
+   "¿Qué documento de Systems Manager carga la configuración del agente?",
+   "AmazonCloudWatch-ManageAgent, con la acción configure, el origen ssm y el nombre del parámetro."
+  ]
+ ],
+ "exam": [
+  {
+   "a": 2,
+   "cert": "aws-security-specialty",
+   "d": "detection",
+   "lvl": 2,
+   "o": [
+    "Adjuntar a las instancias la política `CloudWatchAgentAdminPolicy`",
+    "Copiar el archivo a mano en cada instancia y reiniciar el agente",
+    "Guardarla con un nombre que empiece por `AmazonCloudWatch-`",
+    "Cambiar el parámetro a `SecureString` con la clave de la cuenta"
+   ],
+   "q": "Has guardado la configuración del agente de CloudWatch en Parameter Store como `config-agente-web`. El agente se instala bien en 40 instancias con `CloudWatchAgentServerPolicy`, pero en todas falla al cargarla por acceso denegado. ¿Cuál es la corrección con menos privilegios?",
+   "why": "La política del servidor solo permite leer parámetros con ese prefijo. La de administración da además escritura a todas las máquinas, copiar a mano no escala y cifrar el parámetro no concede acceso."
+  },
+  {
+   "a": 0,
+   "cert": "aws-security-specialty",
+   "d": "detection",
+   "lvl": 3,
+   "o": [
+    "Una asociación de State Manager dirigida a la etiqueta del grupo",
+    "Un segundo Run Command lanzado por la persona de guardia",
+    "Un filtro de suscripción en el grupo de logs de destino",
+    "Una regla de Config que marque las instancias sin agente"
+   ],
+   "q": "Un grupo de autoescalado crea instancias cada día. El agente de CloudWatch se desplegó una vez con Run Command y las instancias nuevas no envían logs. ¿Qué lo resuelve con menos mantenimiento?",
+   "why": "La asociación aplica la configuración a cada instancia que cumple la etiqueta, también a las futuras. Repetir a mano falla de noche, el filtro actúa sobre logs que ya llegaron y la regla avisa sin instalar nada."
+  }
+ ],
+ "mas": "**El agente de CloudWatch, de una instancia a cien**\n\n```flow\nEscribir JSON -> Probar en una -> Parameter Store -> Instalar por etiqueta -> Configurar -> Comprobar\n```\n\nUn solo archivo dice qué logs y métricas salen de la máquina y a dónde van:\n\n```json\n{\n  \"logs\": { \"logs_collected\": { \"files\": { \"collect_list\": [{\n    \"file_path\": \"/var/log/audit/audit.log\",\n    \"log_group_name\": \"/lab/linux/audit\",\n    \"log_stream_name\": \"{instance_id}\",\n    \"retention_in_days\": 90 }]}}},\n  \"metrics\": {\n    \"append_dimensions\": { \"InstanceId\": \"${aws:InstanceId}\" },\n    \"metrics_collected\": {\n      \"mem\": { \"measurement\": [\"mem_used_percent\"] },\n      \"disk\": { \"measurement\": [\"used_percent\"], \"resources\": [\"/\"] }}}\n}\n```\n\n- **Grupo**: uno por tipo de log, común a todas las máquinas. **Flujo**: uno por instancia, para saber quién habló.\n- **Memoria y espacio en disco** no llegan a CloudWatch sin agente: EC2 no los ve desde fuera.\n- El asistente `amazon-cloudwatch-agent-config-wizard` genera un primer archivo que luego retocas.\n\n**Permisos**\n\n| Quién | Política |\n|---|---|\n| Instancias | `CloudWatchAgentServerPolicy` y `AmazonSSMManagedInstanceCore` |\n| Quien guarda el parámetro | `CloudWatchAgentAdminPolicy` |\n\n**Desplegar a todas las que llevan `Rol=web`**\n\n```bash\naws ssm put-parameter --type String \\\n  --name AmazonCloudWatch-linux-web --value file://agente.json\n\naws ssm send-command --targets Key=tag:Rol,Values=web \\\n  --document-name AWS-ConfigureAWSPackage \\\n  --parameters action=Install,name=AmazonCloudWatchAgent\n\naws ssm send-command --targets Key=tag:Rol,Values=web \\\n  --document-name AmazonCloudWatch-ManageAgent \\\n  --parameters action=configure,mode=ec2,optionalConfigurationSource=ssm,optionalConfigurationLocation=AmazonCloudWatch-linux-web,optionalRestart=yes\n```\n\nEl nombre empieza por `AmazonCloudWatch-` porque la política del servidor solo deja leer parámetros con ese prefijo.\n\n**Comprobar**: `aws ssm list-command-invocations --details` dice en qué máquinas falló, y `aws logs describe-log-streams --log-group-name /lab/linux/audit` debe mostrar un flujo por instancia. Si faltan dos, ya sabes cuáles.\n\nRun Command actúa una vez. Para que las instancias nuevas nazcan configuradas, crea con el mismo documento una **asociación de State Manager** dirigida a la etiqueta.\n\nCuidado con `retention_in_days`: en un grupo que ya existe borra lo más antiguo que ese plazo."
+}

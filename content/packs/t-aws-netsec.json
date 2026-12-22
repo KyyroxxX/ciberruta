@@ -1,0 +1,48 @@
+{
+ "t": "Red segura avanzada en AWS: cortafuegos, DNS, Verified Access y análisis de alcance",
+ "why": "Los grupos de seguridad dicen qué puerto se abre, pero no a qué dominio sale tu servidor ni si un camino olvidado llega a Internet. Con estas piezas controlas la salida, das acceso sin VPN y demuestras qué se alcanza de verdad.",
+ "min": 75,
+ "kind": "practicar",
+ "lesson": "```flow\nCarga en subred aislada -> Transit Gateway -> VPC de inspección -> Network Firewall -> Salida a Internet\nEmpleada -> Identidad y dispositivo -> Verified Access -> Aplicación privada\n```\n\n**Qué filtra cada capa**\n\n| Control | Ve | Para |\n|---|---|---|\n| Grupo de seguridad | IP y puerto, por interfaz | Lo básico, siempre |\n| NACL | IP y puerto, por subred | Denegar un rango |\n| DNS Firewall | Nombre consultado al resolvedor de la VPC | Cortar dominios maliciosos y túneles DNS |\n| Network Firewall | Dominio TLS o HTTP, firmas Suricata, flujo | Salida controlada y prevención de intrusiones |\n| Gateway Load Balancer | Todo, hacia equipos de otro fabricante | Usar tu cortafuegos habitual |\n\n**Segmentar**\n\n- **Pública**: ruta a la puerta de enlace de Internet. Solo balanceadores.\n- **Privada**: sale por NAT o por el cortafuegos.\n- **Aislada**: sin ruta a Internet; llega a AWS por endpoints. Bases de datos.\n- **VPC de inspección**: Transit Gateway envía aquí el tráfico entre VPC y hacia fuera. El modo dispositivo (`appliance mode`) mantiene ida y vuelta por la misma zona.\n\n**Salida solo a dominios permitidos** (orden estricto y acción por defecto `Drop established`: con `Drop all` se corta el saludo TCP y nunca se llega a ver el dominio)\n\n```\npass tls $HOME_NET any -> $EXTERNAL_NET 443 (tls.sni;\n  content:\"repo.ejemplo.test\"; startswith; endswith; nocase;\n  flow:to_server, established; sid:1000001; rev:1;)\n```\n\n**Verified Access**: decide en cada petición, sin VPN.\n\n```\npermit(principal, action, resource)\nwhen {\n  context.idp.groups.contains(\"finanzas\") &&\n  context.equipo.assessment.overall > 70\n};\n```\n\n`idp` y `equipo` son los nombres que das a los proveedores de identidad y de dispositivo. Sin política que permita, se deniega.\n\n**¿Se llega o no se llega?**\n\n| Herramienta | Pregunta |\n|---|---|\n| Reachability Analyzer | ¿Llega A hasta B y, si no, qué lo bloquea? |\n| Network Access Analyzer | ¿Qué caminos existen que no deberían? |\n| Inspector | ¿Qué puertos de mis EC2 se alcanzan desde fuera? |\n| Flow logs | ¿Qué tráfico ha pasado de verdad? |\n\nLos tres primeros analizan la configuración sin enviar paquetes.\n\n> [!warning] Error típico: crear el cortafuegos y no cambiar las rutas. Si la tabla de rutas no apunta a su endpoint, en la ida y en la vuelta, no inspecciona nada.",
+ "deep": [
+  "Network Firewall tiene políticas clásicas y de nueva generación. En las nuevas, un primer motor controla el acceso y deniega por defecto, y un segundo motor busca intrusiones. En las clásicas elige orden estricto: con el orden por acción, las reglas `pass` se evalúan antes que las `drop` y una regla amplia anula tus bloqueos.",
+  "Filtrar por dominio mira el nombre que el cliente declara en TLS (SNI). Un programa malicioso puede mentir: declarar un dominio permitido y conectar con otra IP. Se compensa con DNS Firewall, inspección TLS y reglas por IP. La inspección TLS descifra: exige certificados de confianza en los clientes y excluir tráfico sensible.",
+  "DNS Firewall solo ve consultas que pasan por el resolvedor de Route 53 de la VPC. Un equipo que use otro servidor DNS o DNS cifrado se lo salta: bloquea el puerto 53 saliente y los resolvedores conocidos en Network Firewall. La protección avanzada detecta túneles y dominios generados por algoritmo.",
+  "Si DNS Firewall no responde, por defecto la consulta falla (seguro, pero sin servicio); puedes elegir que continúe. Es una decisión de negocio que se escribe. Empieza las listas en `ALERT`, revisa una semana de registros y pasa a `BLOCK`. Pon la lista de permitidos con prioridad antes que la de bloqueo.",
+  "Transit Gateway segmenta con tablas de rutas: las VPC de producción y de desarrollo se asocian a tablas distintas y no se ven aunque compartan conexión. El cortafuegos puede unirse directamente al Transit Gateway, sin endpoints en tu VPC de inspección. El emparejamiento de VPC, en cambio, no es transitivo.",
+  "Verified Access evalúa identidad y estado del equipo en cada petición y registra la decisión. El grupo aplica una política común y cada endpoint puede añadir la suya: deben permitir las dos. Sirve para aplicaciones web y también para destinos TCP como bases de datos. El grupo de seguridad de la aplicación solo debe aceptar a Verified Access.",
+  "Un ámbito de Network Access Analyzer describe lo prohibido, por ejemplo de cualquier puerta de Internet a cualquier interfaz, con excepciones para el balanceador. Ejecutado con cada cambio, es una prueba de segmentación. Reachability Analyzer sirve para un par concreto y cobra por análisis; el otro, por interfaz analizada.",
+  "Reduce acceso innecesario con datos: cruza puertos abiertos con flow logs de 30 días, cierra los que nadie usa y sustituye rangos por referencias a grupos de seguridad. VPC Block Public Access corta Internet en toda la región con excepciones por VPC o subred, aunque alguien cree una ruta por error."
+ ],
+ "res": ["aws-free", "aws-gd"],
+ "predict": "Un servidor de una subred privada tiene DNS Firewall con el dominio malo.example bloqueado. Un programa se conecta directamente a 203.0.113.80, sin consultar DNS. ¿Lo detiene? ¿Qué capa lo haría?",
+ "do": [
+  "Dibuja una red con dos VPC de carga, una de inspección y Transit Gateway. Escribe las tablas de rutas de ida y vuelta de un servidor que sale a Internet, hasta poder seguir un paquete completo con el dedo.",
+  "Crea una VPC con una subred pública y otra aislada (gratis). Comprueba con las tablas de rutas y sin lanzar nada qué convierte en aislada a la segunda.",
+  "Lanza una instancia de la capa gratuita en cada subred y usa Reachability Analyzer desde la puerta de Internet a cada una (cuesta unos céntimos por análisis). Anota qué componente bloquea el camino y arregla uno a propósito para ver el cambio.",
+  "Crea un grupo de DNS Firewall con un dominio inventado en `ALERT` y asócialo a la VPC (coste muy bajo por consulta). Activa antes el registro de consultas de Resolver hacia CloudWatch Logs. Consulta el dominio desde la instancia, localiza el registro y cambia a `BLOCK`. Comprueba después qué ocurre si preguntas a otro servidor DNS.",
+  "Escribe, sin desplegar porque Network Firewall cobra por hora, cinco reglas: dos dominios permitidos, bloqueo de DNS externo, alerta de SSH saliente y bloqueo de una IP. Explica el orden de evaluación.",
+  "Diseña el acceso de una consultora externa a una aplicación interna con Verified Access: proveedores, política en Cedar, qué pasa si su equipo deja de cumplir y qué queda registrado.",
+  "Borra instancias, asociación, reglas y VPC. Redacta una política de segmentación de una página con una prueba automática para cada norma."
+ ],
+ "check": [
+  "Sigues un paquete de ida y vuelta por tu diagrama y pasa por el cortafuegos en los dos sentidos.",
+  "Reachability Analyzer te dijo qué componente bloqueaba y lo confirmaste.",
+  "Sabes dos formas de saltarse DNS Firewall y cómo cerrarlas.",
+  "Eliges bien entre Reachability Analyzer, Network Access Analyzer y flow logs en tres casos."
+ ],
+ "explain": "Explica cómo impedirías que un servidor comprometido de una subred privada envíe datos fuera, qué ve cada capa, cómo intentaría saltárselas el atacante y cómo demostrarías a un auditor que la segmentación se cumple.",
+ "cards": [
+  ["¿Qué distingue a una subred aislada de una privada?", "La aislada no tiene ninguna ruta hacia Internet, ni siquiera de salida a través de NAT."],
+  ["¿Qué consultas controla DNS Firewall?", "Las que pasan por el resolvedor de Route 53 de la VPC, no las enviadas a otros servidores."],
+  ["¿Qué hace falta para que Network Firewall inspeccione el tráfico?", "Que las tablas de rutas envíen la ida y la vuelta por el endpoint del cortafuegos."],
+  ["¿Por qué activar el modo dispositivo en Transit Gateway?", "Para que ida y vuelta de una conexión pasen por la misma zona y el cortafuegos vea el flujo completo."],
+  ["¿Cuándo usas Gateway Load Balancer?", "Cuando quieres pasar el tráfico por cortafuegos virtuales de otro fabricante y repartir la carga entre ellos."],
+  ["¿Qué responde Reachability Analyzer?", "Si un origen llega a un destino según la configuración y qué componente lo bloquea en caso contrario."],
+  ["¿Qué responde Network Access Analyzer?", "Qué caminos de red incumplen el ámbito definido, aunque no se conozcan de antemano origen y destino."],
+  ["¿Qué comprueba Verified Access en cada petición?", "La identidad de la persona y el estado de su dispositivo frente a políticas escritas en Cedar."],
+  ["¿Qué ocurre en Verified Access si ninguna política permite el acceso?", "Se deniega la petición, porque el comportamiento por defecto es bloquear."],
+  ["¿Qué debilidad tiene filtrar por SNI?", "El cliente declara ese nombre y puede mentir, así que se combina con DNS, IP o inspección TLS."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

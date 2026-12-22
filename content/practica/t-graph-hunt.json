@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás leer caminos de ataque en un grafo, decidir dónde cortarlos y comprobar si alguien los ha recorrido.",
+ "mira": "",
+ "caso": {
+  "t": "¿Hasta dónde llega Eva?",
+  "intro": "Es 19 de mayo de 2026. La cuenta eva.soler ha caído en un phishing. Tienes las relaciones del grafo de exposición, donde la flecha va de quien puede actuar hacia lo que controla, y los inicios de sesión de hoy.",
+  "files": [
+   {"name": "relaciones.txt", "text": "ORIGEN        RELACION               DESTINO        ACTIVO CRITICO\neva.soler     puede iniciar sesion   PC-15          no\neva.soler     miembro de             G-Soporte      no\nG-Soporte     administra             PC-22          no\nG-Soporte     administra             PC-31          no\nPC-22         tiene sesion de        adm-luis       no\nPC-31         tiene sesion de        ona.riba       no\nadm-luis      administra             SRV-DC1        SI\nadm-luis      administra             SRV-NOM01      SI\nona.riba      puede leer             SRV-WEB02      no\nsvc-copias    administra             SRV-NOM01      SI\nSRV-NOM01     tiene sesion de        svc-copias     no"},
+   {"name": "accesos_hoy.txt", "text": "HORA   CUENTA      EQUIPO      TIPO                IP ORIGEN\n08:01  eva.soler   PC-15       Interactivo         -\n08:30  ona.riba    PC-31       Interactivo         -\n09:05  adm-luis    PC-22       Interactivo         -\n09:40  svc-copias  SRV-NOM01   Servicio            -\n10:12  eva.soler   PC-22       Red                 10.20.4.15\n10:20  adm-luis    SRV-WEB02   RemoteInteractive   10.20.9.8\n\nPC-15 = 10.20.4.15     PC-ADM01 (puesto de adm-luis) = 10.20.9.8"}
+  ],
+  "q": [
+   {"q": "¿Por qué cuenta pasa cualquier camino desde eva.soler hasta un activo crítico?", "a": ["adm-luis", "adm luis"], "h": "Sigue las flechas desde G-Soporte.", "e": "Eva pertenece a G-Soporte, que administra PC-22, donde hay una sesión de adm-luis, que administra los dos servidores críticos."},
+   {"q": "¿Cuántos activos críticos distintos alcanza eva.soler?", "a": ["2", "dos"], "h": "Cuenta destinos, no caminos.", "e": "SRV-DC1 y SRV-NOM01, los dos a través de adm-luis."},
+   {"q": "¿Qué acceso de hoy indica que alguien ha empezado a recorrer ese camino?", "o": ["El de ona.riba en PC-31 a las 08:30", "El de adm-luis en SRV-WEB02 a las 10:20", "El de svc-copias en SRV-NOM01 a las 09:40", "El de eva.soler en PC-22 a las 10:12"], "a": ["El de eva.soler en PC-22 a las 10:12"], "h": "Busca un acceso en red desde el equipo de Eva a un nodo del camino.", "e": "Desde PC-15, la cuenta de Eva entra por red en el equipo donde está la sesión del administrador. El de adm-luis sale de su propio puesto."},
+   {"q": "¿Qué cortas primero para dejar a Eva sin camino a los activos críticos?", "o": ["Aislar PC-22 y revocar la sesión y credenciales de adm-luis", "Desactivar la cuenta svc-copias en el servidor de nóminas", "Aislar PC-31 y cerrar la sesión de ona.riba", "Apagar SRV-DC1 hasta que termine la investigación"], "a": ["Aislar PC-22 y revocar la sesión y credenciales de adm-luis"], "h": "Es el tramo que comparten los dos caminos.", "e": "PC-22 y adm-luis son el punto de paso, y ya hay un acceso allí. Además se bloquea a Eva. Apagar el controlador para a toda la empresa."},
+   {"q": "¿Puedes afirmar que el atacante ha entrado en SRV-DC1?", "o": ["Sí, porque el grafo muestra un camino completo hasta él", "No: el grafo muestra que puede, y no hay accesos que lo prueben", "Sí, porque adm-luis ha iniciado sesión hoy en PC-22", "No, porque un controlador de dominio no acepta accesos por red"], "a": ["No: el grafo muestra que puede, y no hay accesos que lo prueben"], "h": "Separa lo posible de lo observado.", "e": "Las relaciones describen permisos, no hechos. En los accesos de hoy no aparece SRV-DC1; hay que revisar más registros antes de cerrar la duda."}
+  ]
+ },
+ "puente": "Ahora dibuja tu propia red, pásala a tablas y encuentra con graph-match el punto donde cortarías."
+}

@@ -1,0 +1,48 @@
+{
+ "t": "Lago de datos en AWS: Kinesis, Glue, Lake Formation, EMR y Redshift",
+ "why": "Una empresa genera clics, logs y ventas sin parar, y alguien tiene que convertirlo en respuestas sin arruinarse ni enseñar datos a quien no debe. Es también la base de un buen almacén de logs de seguridad.",
+ "min": 75,
+ "kind": "practicar",
+ "lesson": "```flow\nFuentes -> Ingesta: Kinesis, Firehose o MSK -> S3 en crudo -> Glue: limpia y pasa a Parquet -> Consulta: Athena o Redshift -> Panel: Quick\nLake Formation -> decide quién ve cada tabla, columna y fila\n```\n\n**Ingesta: ¿cuánto puedes esperar?**\n\n| Necesidad | Servicio | Pista |\n|---|---|---|\n| Reaccionar en segundos, varios lectores, releer | Kinesis Data Streams | Guarda de 24 h a 365 días; orden por fragmento |\n| Solo entregar en S3, Redshift u OpenSearch | Data Firehose | Sin administrar; entrega por lotes de tiempo o tamaño |\n| Ya usas Apache Kafka | MSK | Mismas API y clientes |\n| Archivos cada noche | DataSync o Glue | Por lotes: lo más barato |\n\n**Transformar y consultar**\n\n| Trabajo | Servicio |\n|---|---|\n| ETL sin servidores y catálogo de tablas | Glue |\n| Spark o Hadoop a gran escala, con control | EMR |\n| Cálculo sobre el flujo en vivo | Managed Service for Apache Flink |\n| SQL ocasional sobre S3 | Athena |\n| Informes constantes, muchos JOIN y usuarios | Redshift |\n| Paneles para negocio | Quick (antes QuickSight) |\n\n**Fragmentos de Kinesis (modo provisionado)**: cada uno admite 1 MB/s o 1.000 registros/s de entrada. Manda el mayor.\n\n```\n6.000 eventos/s de 0,5 KB\nPor volumen:   6.000 × 0,5 KB = 3 MB/s   -> 3 fragmentos\nPor registros: 6.000 ÷ 1.000             -> 6 fragmentos\nNecesitas 6\n```\n\n**Pasar a columnas con Athena**\n\n```\nCREATE TABLE ventas_pq\nWITH (format = 'PARQUET', write_compression = 'SNAPPY',\n      partitioned_by = ARRAY['dia'],\n      external_location = 's3://lago-ejemplo/ventas_pq/')\nAS SELECT id, tienda, importe, dia FROM ventas_csv;\n```\n\nParquet lee solo las columnas pedidas y la partición descarta días enteros. Athena suele cobrar por datos leídos: ahorra en cada consulta.\n\n**Permisos:** en Lake Formation concedes `SELECT` por tabla, columna o fila, en vez de repartir rutas de S3.\n\n> [!warning] Error típico: dejar el rol del analista con `s3:GetObject` sobre el bucket. Lee el archivo directamente y se salta los filtros de Lake Formation.",
+ "deep": [
+  "Con más de un consumidor de Kinesis, los 2 MB/s de lectura de cada fragmento se reparten entre todos; la distribución ramificada mejorada (enhanced fan-out) da a cada uno su propio caudal. Una clave de partición con pocos valores crea fragmentos calientes: el promedio va bien y aun así hay limitación.",
+  "Si no puedes prever el tráfico, Kinesis tiene modo bajo demanda: escala solo y cobra por uso. El provisionado compensa con carga estable. La duplicación existe: los consumidores deben ser idempotentes, porque un reintento puede procesar el mismo registro dos veces.",
+  "Firehose convierte JSON a Parquet u ORC al vuelo usando una tabla de Glue; si llega CSV, antes lo pasa a JSON una función Lambda. Un búfer grande crea menos archivos y más eficientes, pero tarda más en entregar. Miles de archivos de pocos KB hacen lenta y cara cualquier consulta posterior.",
+  "Glue rastrea carpetas con crawlers y escribe el esquema en el Data Catalog, que comparten Athena, EMR y Redshift Spectrum. Los marcadores de trabajo (bookmarks) recuerdan qué se procesó ya. Si el formato no cambia, define la tabla a mano: evitas crawlers y tipos mal adivinados.",
+  "En EMR, el nodo principal y los de almacenamiento van en instancias bajo demanda y los de tarea en Spot: si AWS los recupera, solo se repite cálculo. EMR Serverless evita dimensionar. Regla rápida: Glue si quieres ETL sin administrar; EMR si necesitas otro motor, control fino o ya tienes código Hadoop.",
+  "Redshift guarda por columnas y reparte el trabajo entre nodos. Spectrum consulta S3 sin cargar los datos, Serverless no cobra cómputo parado y las integraciones zero-ETL replican Aurora sin montar canalizaciones. No lo uses como base transaccional: las escrituras sueltas y pequeñas son su punto débil.",
+  "Lake Formation puede conceder por etiquetas (`sensibilidad=alta`) en lugar de tabla por tabla y compartir con otras cuentas. Registra la ubicación de S3 y retira el permiso heredado `IAMAllowedPrincipals`, o las concesiones convivirán con el acceso antiguo y no limitarán nada.",
+  "Seguridad de la ingesta: cifrado en reposo con KMS, TLS en tránsito, puntos de enlace de VPC para no salir a Internet y un rol por productor que solo pueda escribir en su flujo. Separa los buckets de crudo, limpio y publicado: el analista solo necesita el último."
+ ],
+ "res": ["aws-free", "aws-ct"],
+ "predict": "Un informe diario lee un CSV de 200 GB para sumar una sola columna de un solo día. ¿Qué dos cambios de formato y orden reducirían lo leído, y a qué parte de esos 200 GB crees que se quedaría?",
+ "do": [
+  "Calcula los fragmentos de Kinesis para tres casos: 2.000 eventos/s de 0,2 KB, 500 eventos/s de 10 KB y 9.000 eventos/s de 1 KB. En cada uno indica si manda el volumen o el número de registros.",
+  "Crea en Python un CSV de un millón de ventas inventadas con 10 columnas y conviértelo a Parquet particionado por día con DuckDB o PyArrow, en tu equipo. Compara el tamaño en disco de ambos.",
+  "Ejecuta en DuckDB la misma suma sobre el CSV y sobre el Parquet, filtrando un día. Usa `EXPLAIN ANALYZE`, anota tiempo y filas leídas, y explica qué ahorro viene de las columnas y cuál de la partición.",
+  "Opcional en AWS, con céntimos de coste: sube una muestra de 50 MB a S3 con menos de 100 días distintos (cada `CREATE TABLE AS` escribe como máximo 100 particiones), crea la tabla `ventas_csv` en Athena y ejecuta la conversión de la lección hacia una carpeta vacía. Compara los datos escaneados antes y después. Borra tablas, bucket y resultados al terminar.",
+  "Dibuja la canalización de una empresa de bicicletas compartidas: posición cada 10 segundos, aviso de robo en menos de 5 segundos, informe diario y archivo de tres años. Pon servicio, formato y retención en cada flecha.",
+  "Haz la matriz de permisos de ese lago: analista, científica de datos, operaciones y auditoría contra tablas, columnas y filas. La posición exacta y el nombre del usuario solo puede verlos un rol. No despliegues EMR ni Redshift: aquí es diseño.",
+  "Escribe el documento de arquitectura en dos páginas: diagrama, cálculo de fragmentos, matriz de permisos, alternativa descartada por coste y tres controles de seguridad de la ingesta."
+ ],
+ "check": [
+  "Calculas fragmentos comprobando volumen y registros, y te quedas con el mayor.",
+  "Muestras con cifras propias cuánto reduce Parquet con particiones.",
+  "Eliges entre Glue, EMR, Athena y Redshift con una frase por caso.",
+  "Tu matriz impide que el analista llegue al dato directamente en S3."
+ ],
+ "explain": "Explica a la directora financiera por qué la misma consulta puede costar cien veces menos cambiando el formato del archivo, y a la persona de protección de datos cómo evitas que un analista vea nombres y posiciones exactas.",
+ "cards": [
+  ["¿Cuándo eliges Kinesis Data Streams en vez de Firehose?", "Cuando varios consumidores deben reaccionar en segundos o volver a leer datos ya recibidos."],
+  ["¿Qué entrada admite un fragmento de Kinesis provisionado?", "1 MB por segundo o 1.000 registros por segundo, lo que se alcance antes."],
+  ["¿Qué servicio eliges si la aplicación ya usa Kafka?", "Amazon MSK, porque mantiene las API y los clientes de Apache Kafka."],
+  ["¿Por qué Parquet abarata las consultas en Athena?", "Porque solo se leen las columnas pedidas, comprimidas, y Athena suele cobrar por datos leídos."],
+  ["¿Qué guarda el Data Catalog de Glue?", "Las definiciones de tablas, esquemas y particiones que usan Athena, EMR y Redshift Spectrum."],
+  ["¿Cuándo prefieres EMR a Glue?", "Cuando necesitas control del clúster, otros motores del ecosistema Hadoop o reutilizar código existente."],
+  ["¿Cuándo prefieres Redshift a Athena?", "Cuando hay informes continuos con muchos usuarios y uniones complejas, no consultas ocasionales."],
+  ["¿Qué aporta Lake Formation frente a una política de S3?", "Permisos por base de datos, tabla, columna y fila, administrados desde un solo sitio."],
+  ["¿Qué nodos de EMR pones en instancias Spot?", "Los de tarea, porque no guardan datos y su pérdida solo obliga a repetir cálculo."],
+  ["¿Qué problema causa un búfer de Firehose muy pequeño?", "Genera miles de archivos diminutos que hacen más lentas y caras las consultas posteriores."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

@@ -1,0 +1,52 @@
+{
+ "t": "Auditar un equipo por dentro: Windows y Linux en paralelo",
+ "why": "Una vez dentro de un equipo, saber mirar vale más que cualquier herramienta. Las mismas ocho preguntas sirven a quien audita, a quien responde a un incidente y a quien endurece el sistema.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nQuién soy -> Qué sistema es -> Quién más hay -> Qué corre -> Con quién habla -> Qué guarda -> Corregir -> Comprobar\n```\n\n| Pregunta | Windows | Linux |\n|---|---|---|\n| ¿Quién soy? | `whoami /all` | `id` |\n| ¿Versión? | `systeminfo` | `cat /etc/os-release`, `uname -r` |\n| ¿Parches? | `Get-HotFix` | gestor de paquetes |\n| ¿Cuentas? | `Get-LocalUser` | `getent passwd` |\n| ¿Administradores? | `Get-LocalGroupMember` | `getent group sudo` |\n| ¿Procesos? | `Get-Process` | `ps aux` |\n| ¿Red? | `Get-NetTCPConnection`, `route print` | `ss -tunap`, `ip route` |\n| ¿Nombres? | `drivers\\etc\\hosts` | `/etc/hosts`, `/etc/resolv.conf` |\n\n**Qué buscas en las respuestas**: cuentas que administran sin motivo, programas que escuchan en toda la red, parches que faltan y rutas hacia redes que este equipo no debería alcanzar.\n\n**Dónde quedan secretos por descuido**\n\n- Historial: `~/.bash_history` y el archivo `ConsoleHost_history.txt` de PSReadLine.\n- Variables de entorno, scripts de copia, configuraciones web y archivos `.bak`.\n- Claves SSH y bases `.kdbx` de KeePass: su fuerza depende de la frase de paso.\n\n**Formato de hash en `/etc/shadow`**\n\n| Prefijo | Algoritmo | Lectura |\n|---|---|---|\n| `$y$` | yescrypt | Actual y costoso |\n| `$6$` | SHA-512 crypt | Aceptable |\n| `$1$` | MD5 crypt | Obsoleto: cambiar |\n| `!` o `*` | Sin contraseña válida | Acceso por clave bloqueado |\n\nEjemplo de lectura:\n\n```\n$ ss -tlnp\nLISTEN 0 128 0.0.0.0:22       sshd\nLISTEN 0 80  127.0.0.1:3306   mariadbd\nLISTEN 0 50  0.0.0.0:8081     java\n```\n\nMariaDB solo escucha en local: correcto. El 8081 está abierto a toda la red: ¿quién lo pidió y qué publica? Si nadie lo necesita, se cierra y se comprueba desde otro equipo que ya no responde.\n\n> [!warning] Error típico: lanzar una herramienta automática y entregar su salida. Señala cientos de cosas; el trabajo es decidir cuáles son un riesgo aquí y comprobar su corrección.",
+ "deep": [
+  "winPEAS y LinPEAS son listas de comprobación automáticas: ahorran tiempo y hacen ruido. Muchos EDR las detectan, y sus colores indican interés, no vulnerabilidad. Quien sabe hacer las preguntas a mano puede trabajar aunque no pueda ejecutarlas.",
+  "`Get-HotFix` no lista todas las actualizaciones posibles y la versión de compilación dice más. En Linux, el número de paquete engaña: las distribuciones corrigen fallos sin subir la versión principal, así que se compara con el aviso de la distribución.",
+  "Una tabla de rutas con dos redes o una conexión guardada a otra subred indica que el equipo hace de puente. En una auditoría eso se informa como fallo de segmentación, aunque nadie lo haya aprovechado.",
+  "KeePass deriva la clave maestra con una función costosa, por lo que una frase larga resiste y una palabra corta no. La recomendación es doble: frase larga y proteger el archivo como si ya fuera un secreto.",
+  "Una clave SSH sin frase de paso es una contraseña en un archivo. Se inventaría con su huella, se limita en `authorized_keys` y se rota si apareció donde no debía.",
+  "La enumeración también se detecta: varios comandos de descubrimiento seguidos por una cuenta de servicio son una señal clásica (ATT&CK T1082, T1087, T1049). Aislados no dicen nada; en ráfaga y bajo un servicio web, sí.",
+  "El historial de PowerShell conserva órdenes aunque se cierre la ventana. PSReadLine intenta no guardar líneas con palabras sensibles, pero no reconoce todos los casos: el secreto no debe escribirse en la línea.",
+  "Leer un secreto en una auditoría obliga a cuidarlo: se anota dónde estaba y a qué da acceso, se tapa en la captura y se pide su rotación. Borrar la línea sin rotar no arregla nada."
+ ],
+ "res": ["gtfobins", "lolbas", "hacktricks"],
+ "predict": "De estos sitios, ¿dónde crees que aparecen más contraseñas en claro: historial de comandos, archivos de configuración o variables de entorno? Escríbelo y compruébalo en tu laboratorio.",
+ "do": [
+  "Prepara un Windows de evaluación y un Linux en VirtualBox, con instantánea previa. Responde las ocho preguntas en ambos y rellena una tabla de dos columnas.",
+  "Crea descuidos a propósito: una clave inventada en un script, otra en una variable y otra en el historial. Pide a alguien que los esconda por ti y encuéntralos todos.",
+  "Lista los puertos en escucha de los dos equipos y escribe junto a cada uno quién lo necesita. Cierra o limita uno que sobre y comprueba que ya no responde desde fuera.",
+  "Mira el prefijo de los hashes de tu Linux de laboratorio, di qué algoritmo usa cada cuenta y cuáles no admiten contraseña.",
+  "Crea una clave SSH con frase de paso y otra sin ella. Documenta la diferencia, añade la frase a la segunda y comprueba que ahora la pide.",
+  "Completa una sala gratuita de enumeración de Linux o Windows en TryHackMe y anota qué pregunta de las ocho resolvió cada paso.",
+  "Entrega un informe con cinco correcciones: hallazgo, riesgo, cambio y la salida que demuestra que quedó aplicado."
+ ],
+ "check": ["Respondes las ocho preguntas en ambos sistemas sin herramienta automática.", "Sabes decir qué puertos escuchan solo en local y cuáles en toda la red.", "Cada corrección tiene una prueba de antes y otra de después.", "Ningún secreto aparece completo en tus capturas."],
+ "explain": "Explica qué ocho preguntas haces al entrar en un equipo, cómo las respondes en Windows y en Linux y qué dejarías por escrito para que el administrador lo corrija.",
+ "cards": [
+  ["¿Qué significa que MariaDB escuche en 127.0.0.1?", "Que solo acepta conexiones del propio equipo y no es accesible directamente desde la red."],
+  ["¿Qué indica el prefijo $1$ en /etc/shadow?", "Que usa MD5 crypt, un algoritmo obsoleto y rápido de atacar que conviene sustituir."],
+  [
+   "¿Dónde guarda PowerShell el historial entre sesiones?",
+   "En el archivo ConsoleHost_history.txt que mantiene PSReadLine dentro del perfil de cada usuario."
+  ],
+  [
+   "¿Por qué engaña la versión de un paquete de Linux?",
+   "Porque la distribución puede aplicar el arreglo de seguridad sin cambiar el número de versión principal."
+  ],
+  ["¿Qué revela una tabla de rutas con dos redes internas?", "Que el equipo conecta ambas zonas y podría saltarse la segmentación prevista entre ellas."],
+  ["¿De qué depende la resistencia de una base de KeePass robada?", "De la frase maestra y del coste configurado para derivar la clave a partir de ella."],
+  ["¿Qué se hace con una clave SSH privada encontrada sin frase?", "Documentar a qué da acceso, retirarla, rotarla y exigir una frase de paso en adelante."],
+  ["¿Qué significa un ! en el campo de contraseña de shadow?", "Que la cuenta no puede entrar con contraseña, aunque quizá sí con una clave SSH."],
+  ["¿Por qué no basta con borrar un secreto del historial?", "Porque pudo copiarse antes; hay que rotarlo y cambiar la costumbre que lo dejó escrito."],
+  [
+   "¿Qué patrón delata una enumeración en los registros?",
+   "Muchos comandos de descubrimiento en pocos segundos, lanzados por una cuenta que nunca los usa."
+  ]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

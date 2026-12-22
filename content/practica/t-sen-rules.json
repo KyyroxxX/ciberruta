@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás configurar una regla que no deje huecos ni inunde al turno, y leer qué técnicas cubres de verdad.",
+ "mira": "",
+ "caso": {
+  "t": "Una regla ruidosa y con un punto ciego",
+  "intro": "El turno se queja de que una regla abre demasiados incidentes y, aun así, se le escapó un acceso. Tienes su configuración, el resultado de la última ejecución y un resumen de la página MITRE ATT&CK.",
+  "files": [
+   {"name": "regla.txt", "text": "Nombre: Contrasena adivinada           Tipo: Scheduled\nEjecutar cada: 1 hora                  Mirar los ultimos: 1 hora\nUmbral: mas de 0 resultados\nEventos: una alerta por cada evento    Agrupar alertas: desactivado\nEntidades: Account = Usuario, IP = Ip  Tecnica: T1110\n\nRESULTADO DE LA EJECUCION DE LAS 10:00\nUsuario   Ip              Aplicacion  Fallos  Exitos\nl.vega    203.0.113.50    Correo      31      1\nl.vega    203.0.113.50    VPN         22      1\nl.vega    203.0.113.50    Nominas     25      1\nd.soto    203.0.113.50    Correo      28      1\nd.soto    203.0.113.50    VPN         24      1\nr.cano    198.51.100.8    Correo      40      1\n\nACCESO QUE SE ESCAPO\nTimeGenerated 09:50   hora de ingesta 10:15   usuario p.gil"},
+   {"name": "mitre.txt", "text": "TECNICA  REGLAS ACTIVAS  PLANTILLAS SIN ACTIVAR  FUENTE DE DATOS\nT1110    1               2                       conectada\nT1098    0               3                       conectada\nT1021    0               4                       sin conectar\nT1562    1               0                       sin datos desde hace 20 dias\n\nREGLA DE ANOMALIA: 'Descargas inusuales' (de serie, en Production)\nAnomalias al dia: 180. Utiles tras revisar una muestra: 4."}
+  ],
+  "q": [
+   {"q": "Según la configuración de la regla, ¿cuántos incidentes crea esa ejecución?", "a": ["6", "seis"], "h": "Una alerta por evento y ninguna agrupación de alertas.", "e": "Seis filas dan seis alertas y, sin agrupar, cada alerta abre su incidente."},
+   {"q": "¿Cuántos crearía si agrupas las alertas cuando coinciden todas las entidades?", "a": ["3", "tres"], "h": "Las entidades son usuario e IP. La aplicación no cuenta.", "e": "Hay tres parejas distintas: l.vega y d.soto con la misma IP, y r.cano con otra."},
+   {"q": "¿Qué cambio habría detectado el acceso de p.gil sin repetir alertas?", "o": ["Ejecutar cada 2 horas y seguir mirando solo la última hora", "Subir el umbral y activar la supresión durante 24 horas", "Mirar las últimas 2 horas y filtrar por hora de ingesta", "Agrupar todos los eventos en una sola alerta por ejecución"], "a": ["Mirar las últimas 2 horas y filtrar por hora de ingesta"], "h": "A las 10:00 el evento no había llegado. A las 11:00 su hora ya queda fuera.", "e": "El periodo más largo alcanza al evento retrasado y la hora de ingesta evita que los demás salgan dos veces."},
+   {"q": "¿Qué técnica sin reglas puedes empezar a cubrir hoy solo activando plantillas?", "a": ["T1098"], "h": "Hace falta que haya plantillas y también datos.", "e": "Tiene tres plantillas y su fuente está conectada. T1021 necesita antes conectar los datos."},
+   {"q": "¿Qué haces con la regla de anomalía?", "o": ["Editar el umbral de la regla de serie y dejarla en producción", "Duplicarla, subir el umbral de la copia y comparar resultados", "Desactivarla, porque un 98 % de ruido no tiene arreglo", "Convertir cada anomalía en incidente para revisarlas todas"], "a": ["Duplicarla, subir el umbral de la copia y comparar resultados"], "h": "La de serie no se puede modificar, pero sí hay un modo de pruebas.", "e": "La copia corre en Flighting junto a la original. Si reduce el ruido y conserva los casos útiles, se promociona."}
+  ]
+ },
+ "puente": "Ahora escribe tu propia regla con datos inventados, provoca el retraso de ingesta y dibuja tu cobertura en Navigator."
+}

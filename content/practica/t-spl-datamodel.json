@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás montar un modelo de datos con su jerarquía y sus campos, y comprobar en Pivot que no pierde eventos.",
+ "mira": "",
+ "caso": {
+  "t": "Al modelo le falta un ataque",
+  "intro": "En Puertos del Este, una empresa inventada, m.ferrer hace en Pivot el informe diario de accesos con un modelo suyo. El turno de noche dice que «salen menos fallos externos que en los logs». Te pasan el diseño del modelo y nueve eventos para comprobarlo a mano.",
+  "files": [
+   {"name": "modelo.txt", "text": "Modelo: Accesos_pte      Permiso: privado (m.ferrer)      Acelerado: no\n\nAccesos      raíz de eventos      sourcetype=vpn_pte\n  Fallidos   hijo de Accesos      action=failure\n    Externos hijo de Fallidos     NOT src=10.*\nSesiones     raíz de transacción  grupo: Accesos, por user, máx. 8h\n\nCampos de Accesos, en este orden:\n  user      Auto-Extracted\n  src       Auto-Extracted, IPv4, Required (en los tres conjuntos)\n  action    Auto-Extracted\n  equipo    Lookup        entrada: clave -> salida: nombre_equipo\n  clave     Eval          lower(user).\"@\".src\n  Country   Geo IP        sobre src"},
+   {"name": "eventos.txt", "text": "id  sourcetype  user      src            action\n1   vpn_pte     ana.ruiz  10.4.1.20      success\n2   vpn_pte     j.mora    203.0.113.45   failure\n3   vpn_pte     j.mora    203.0.113.45   failure\n4   vpn_pte     c.leal    10.4.1.31      failure\n5   vpn_pte     admin     (sin campo)    failure\n6   vpn_pte     p.rey     198.51.100.31  success\n7   vpn_pte     root      203.0.113.80   failure\n8   web_pte     j.mora    203.0.113.45   failure\n9   vpn_pte     m.soto    10.4.1.44      success"}
+  ],
+  "q": [
+   {"q": "¿Qué búsqueda representa el conjunto Externos, sin contar las marcas de los campos?", "o": ["sourcetype=vpn_pte (action=failure OR NOT src=10.*)", "action=failure NOT src=10.*", "sourcetype=vpn_pte action=failure NOT src=10.*", "sourcetype=vpn_pte NOT src=10.*"], "a": ["sourcetype=vpn_pte action=failure NOT src=10.*"], "h": "Sube por la jerarquía hasta la raíz sumando restricciones.", "e": "Cada hijo hereda las restricciones de todos sus antecesores y añade la suya."},
+   {"q": "¿Cuántos eventos muestra Pivot en Externos?", "a": ["3", "tres", "3 eventos"], "h": "Aplica las tres restricciones y después la marca Required.", "e": "Los eventos 2, 3 y 7. El 8 es de otro sourcetype, el 4 es interno y el 5 no trae src."},
+   {"q": "¿Qué id de evento falta en el modelo por culpa de la marca Required?", "a": ["5", "id 5", "el 5"], "h": "Required descarta los eventos que no tienen el campo.", "e": "Es un fallo contra admin sin origen registrado: justo el que alguien debería mirar. Con src opcional sí aparecería."},
+   {"q": "El campo «equipo» sale siempre vacío. ¿Por qué?", "o": ["Porque un Lookup no puede estar en un conjunto raíz", "Porque se calcula antes que «clave», que es su entrada", "Porque «clave» debería ser un campo Auto-Extracted", "Porque Geo IP bloquea los campos que tiene encima"], "a": ["Porque se calcula antes que «clave», que es su entrada"], "h": "Los campos se procesan de arriba abajo.", "e": "Cuando se ejecuta el Lookup, clave aún no existe. Basta con subir el Eval por encima."},
+   {"q": "Quieren que todo el turno lo use y que vaya más rápido. ¿Qué haces?", "o": ["Acelerarlo ya y compartirlo cuando termine de construirse", "Convertir Accesos en raíz de búsqueda con stats y acelerar", "Acelerar solo Sesiones, porque es el conjunto más pesado", "Corregir src y clave, compartir el modelo y luego acelerarlo"], "a": ["Corregir src y clave, compartir el modelo y luego acelerarlo"], "h": "Mira el permiso actual y qué conjuntos admiten aceleración.", "e": "Un modelo privado no se puede acelerar, y ni las transacciones ni una búsqueda con stats se benefician. Primero que sea correcto, después rápido."}
+  ]
+ },
+ "puente": "Ahora construye tu modelo, cuenta los eventos de cada conjunto por dos vías y no lo compartas hasta que cuadren."
+}

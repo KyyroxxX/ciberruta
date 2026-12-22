@@ -1,0 +1,48 @@
+{
+ "t": "Mover datos a AWS: DataSync, Transfer Family, Storage Gateway y Snow",
+ "why": "Llevar datos a la nube no es solo copiar: hay una fecha límite, una línea que ya se usa y datos que no deben viajar en claro. Con una cuenta de servilleta y cuatro preguntas sabrás qué método llega a tiempo y cuál no.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\n¿Quién envía? -> Un tercero por SFTP: Transfer Family -> Tu almacén: ¿una vez o siempre?\nSe copia y se olvida -> DataSync\nSe sigue usando en local -> Storage Gateway\nLa línea no llega a tiempo -> Más línea o envío físico\n```\n\n| Necesidad | Servicio | Detalle que decide |\n|---|---|---|\n| Migrar o sincronizar carpetas NFS, SMB, HDFS u objetos | DataSync | Verifica la integridad, copia solo cambios, se programa |\n| Que un proveedor siga subiendo por SFTP, FTPS, FTP o AS2 | Transfer Family | Escribe en S3 o EFS sin servidor propio |\n| Carpeta local cuyos archivos viven en S3 | S3 File Gateway | NFS o SMB con caché local |\n| Discos iSCSI locales con respaldo en AWS | Volume Gateway | `cached`: datos en S3; `stored`: datos en local |\n| Sustituir cintas sin cambiar el programa de copias | Tape Gateway | Cintas virtuales que acaban en Glacier |\n| Usuarios lejanos que suben a un bucket | S3 Transfer Acceleration | Entra por el borde más cercano |\n| Datos que llegan sin parar, en segundos | Kinesis o Firehose | Se ve en la sesión del lago de datos |\n\n**¿Llega la línea a tiempo?**\n\n`días = TB × 8.000.000 ÷ (Mbps × uso) ÷ 86.400`\n\n```\nDatos: 50 TB   Línea: 1.000 Mbps   Uso real: 80 %\n50 × 8.000.000 = 400.000.000 Mb\n400.000.000 ÷ 800 = 500.000 s ÷ 86.400 = 5,8 días\n\nMisma carga con 100 Mbps al 80 %: 58 días\n```\n\n**Si no llega:**\n\n- Direct Connect temporal a través de un partner, con DataSync encima.\n- Envío físico. La familia **Snow** (Snowball Edge) ya no admite clientes nuevos; AWS remite a Data Transfer Terminal, un local donde llevas tus discos, o a partners. En el examen puede seguir saliendo como respuesta para «muchos TB y poca línea».\n\n**Seguridad de la entrada**\n\n- DataSync y Storage Gateway cifran con TLS y admiten puntos de enlace de VPC.\n- SFTP, FTPS o AS2 si hay Internet de por medio. FTP va en claro: solo dentro de la VPC.\n- Un rol de IAM por carga, limitado a su prefijo.\n\n> [!warning] Error típico: montar Storage Gateway para una migración de una sola vez. Es una puerta permanente con caché; para copiar y cerrar, DataSync.",
+ "deep": [
+  "DataSync necesita un agente (una máquina virtual) cuando un extremo es tu centro de datos. Entre servicios de AWS de la misma cuenta no hace falta, y tampoco entre S3 y el almacén de objetos de otra nube. Varios agentes en una ubicación aceleran, pero no dan alta disponibilidad: si uno cae, la tarea no arranca.",
+  "Una migración sin parada larga se hace en tres pasadas: copia completa con el sistema en uso, una o varias incrementales y un corte breve en solo lectura para la última diferencia. Limita el ancho de banda en horario laboral: la causa habitual de queja es que la copia deja sin red a la oficina.",
+  "Volume Gateway `cached` guarda el dato principal en S3 y deja en local lo más usado: ahorra cabina. `stored` guarda todo en local y envía instantáneas: baja latencia para todo el conjunto. Pregunta clave del examen: ¿dónde debe vivir el original?",
+  "FSx File Gateway ya no admite clientes nuevos y Data Transfer Terminal está limitado a clientes con soporte Enterprise. Antes de proponer un servicio de transferencia comprueba su disponibilidad: un diseño que depende de algo que no puedes contratar no es un diseño.",
+  "Transfer Family valida usuarios con claves del propio servicio, con un directorio o con tu proveedor de identidad mediante Lambda o API Gateway. A cada usuario se le asigna un rol y una carpeta raíz lógica: sin esa restricción, un proveedor podría listar los archivos de otro.",
+  "La frecuencia decide el patrón: por lotes si basta con la noche (DataSync programado), microlotes si bastan minutos (Firehose) y flujo continuo si hay que reaccionar en segundos (Kinesis). El tiempo real cuesta más; si nadie mira el dato hasta mañana, no lo pagues.",
+  "Para el atacante, estos servicios son una vía de salida cómoda: DataSync mueve terabytes a un bucket ajeno con tráfico legítimo hacia AWS. Vigila en CloudTrail `CreateTask`, `StartTaskExecution` y la creación de ubicaciones nuevas, y limita destinos con SCP o políticas de punto de enlace (T1537).",
+  "Coste: subir a S3 desde Internet no se cobra como transferencia, pero sí las peticiones, el servicio que copia y la línea. Millones de archivos diminutos cuestan más y tardan más que los mismos teras en archivos grandes; empaquetarlos antes de enviar suele ser la mejor optimización."
+ ],
+ "res": ["aws-free", "aws-sb"],
+ "predict": "Tienes 20 TB, una línea de 200 Mbps que se usa a medias durante el día y dos semanas de plazo. Sin calcular todavía: ¿llegas? Escribe sí o no, y después haz la cuenta.",
+ "do": [
+  "Mide tu propia línea con una prueba de velocidad y calcula cuánto tardarías en subir 1 TB y 10 TB al 70 % de uso. Repite con una línea de 10 Gbps y apunta a partir de qué volumen cambia tu decisión.",
+  "Haz una hoja de cálculo con la fórmula de la lección, con teras, Mbps y porcentaje de uso como entradas. Compruébala con los dos ejemplos de la lección: debe devolver 5,8 y 58 días.",
+  "Simula una migración en tu equipo: crea una carpeta con 200 archivos de prueba y súbela a un bucket propio con `aws s3 sync`. Cambia tres archivos, repite el comando y comprueba que solo viajan esos tres. Es la idea de copia incremental.",
+  "Verifica la integridad: calcula el hash SHA-256 de cinco archivos en origen, descárgalos a otra carpeta y compara. Escribe qué paso equivalente hace DataSync por ti. Después vacía y borra el bucket.",
+  "Elige servicio para seis encargos inventados: proveedor con SFTP, copias en cinta, carpeta de oficina sin espacio, 300 TB en un mes con 500 Mbps, clientes que suben vídeo desde tres continentes y réplica nocturna de un NFS. Justifica cada uno en una línea.",
+  "Diseña sobre papel la entrada segura del encargo SFTP: protocolo, autenticación, rol, carpeta de cada proveedor, cifrado y qué evento de CloudTrail revisarías. No despliegues un servidor de Transfer Family para practicar: se cobra por hora mientras existe.",
+  "Escribe el plan de migración de una página para los 300 TB: cálculo, método, ventana de corte, comprobación de integridad, plan B si la línea falla y quién aprueba el corte."
+ ],
+ "check": [
+  "Tu hoja de cálculo reproduce los dos resultados de la lección.",
+  "Distingues con un ejemplo cuándo toca DataSync, Storage Gateway y Transfer Family.",
+  "Tu plan incluye corte breve, verificación de integridad y alternativa si no llega la línea.",
+  "Sabes decir qué servicios de esta sesión no aceptan clientes nuevos y qué usarías en su lugar."
+ ],
+ "explain": "Explica a la dirección por qué no conviene copiar 300 TB por la línea actual, qué opciones hay, cuánto tarda cada una y cómo se comprueba al final que no se ha perdido ni alterado ningún archivo.",
+ "cards": [
+  ["¿Qué servicio copia un NFS local a EFS verificando la integridad?", "DataSync, con un agente en tu red que envía solo los cambios en cada pasada."],
+  ["¿Qué servicio deja a un proveedor seguir usando su cliente SFTP?", "Transfer Family, que recibe por SFTP y escribe directamente en S3 o EFS."],
+  ["¿Cuándo eliges S3 File Gateway?", "Cuando la oficina necesita una carpeta con caché local y los archivos deben vivir en S3."],
+  ["¿Dónde está el dato principal en un Volume Gateway `cached`?", "En S3; en local solo queda una copia de los datos usados con más frecuencia."],
+  ["¿Qué resuelve Tape Gateway?", "Sustituye la biblioteca de cintas física por cintas virtuales sin cambiar el programa de copias."],
+  ["¿Cuánto tardan 50 TB por 1 Gbps al 80 %?", "Unos seis días: 400 millones de megabits entre 800 por segundo son 500.000 segundos."],
+  ["¿Qué ocurre con Snowball Edge para clientes nuevos?", "Ya no se puede contratar; AWS remite a DataSync, Data Transfer Terminal o a sus partners."],
+  ["¿Cuándo no hace falta agente de DataSync?", "Al copiar entre servicios de almacenamiento de AWS que están en la misma cuenta."],
+  ["¿Qué problema tiene ofrecer FTP a un tercero?", "Envía credenciales y datos en claro, así que hay que exigir SFTP, FTPS o AS2."],
+  ["¿Qué acelera S3 Transfer Acceleration?", "Las subidas a un bucket desde lugares lejanos, porque entran por la ubicación de borde más cercana."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

@@ -1,0 +1,69 @@
+{
+   "cards" : [
+      [
+         "¿En qué tres estados vigila un DLP los datos?",
+         "En reposo, cuando están almacenados; en tránsito, cuando viajan por la red; y en uso, cuando se copian o imprimen."
+      ],
+      [
+         "¿Qué añade la E de UEBA?",
+         "Que también se perfilan entidades como equipos, aplicaciones y cuentas de servicio, no solamente las personas."
+      ],
+      [
+         "¿Qué demuestra una puntuación alta en UEBA?",
+         "Que esa entidad se aparta de lo habitual y conviene revisarla antes; no demuestra intención ni culpabilidad."
+      ],
+      [
+         "¿Qué tipos de entidad distingue OpenUBA en sus anomalías?",
+         "Usuario, dispositivo, dirección IP y otros, cada anomalía con su puntuación de riesgo de 0 a 100."
+      ],
+      [
+         "¿Qué ventaja da el modelo abierto de OpenUBA?",
+         "Puedes leer el código que puntúa y explicar por qué marcó a una entidad, sin caja negra."
+      ]
+   ],
+   "exam" : [
+      {
+         "a" : 1,
+         "cert" : "comptia-cysa-plus",
+         "d" : "security-operations",
+         "lvl" : 2,
+         "o" : [
+            "Un DLP con patrones de documentos",
+            "UEBA con línea base por entidad",
+            "Un filtro de reputación de dominios",
+            "Un escáner de vulnerabilidades"
+         ],
+         "q" : "Una cuenta de servicio que siempre se conecta a dos servidores accede en una noche a cuarenta. No hay malware ni coincide ninguna firma. ¿Qué herramienta está pensada para destacarlo?",
+         "why" : "Lo anómalo es el comportamiento de una entidad frente a su propia línea base, justo lo que mide UEBA. No consta salida de datos sensibles, dominio sospechoso ni fallo que escanear."
+      },
+      {
+         "a" : 3,
+         "cert" : "isaca-cisa",
+         "d" : "protection-assets",
+         "lvl" : 2,
+         "o" : [
+            "Se desplegó primero en modo aviso",
+            "Las alertas las revisa un equipo reducido",
+            "Las reglas se ajustan cada trimestre",
+            "No se ha definido qué datos son sensibles"
+         ],
+         "q" : "Al auditar un DLP recién implantado, ¿qué hallazgo limita más su eficacia?",
+         "why" : "Sin clasificación, el DLP no sabe qué proteger y sus reglas carecen de base. Empezar avisando y ajustar reglas es buena práctica, y un equipo pequeño es un riesgo menor."
+      },
+      {
+         "a" : 2,
+         "cert" : "comptia-cysa-plus",
+         "d" : "security-operations",
+         "lvl" : 2,
+         "o" : [
+            "Bloquear la cuenta, porque supera 80",
+            "Marcarla como revisada para vaciar la cola",
+            "Abrir el detalle y contrastarlo con los logs",
+            "Reentrenar el modelo con los datos de hoy"
+         ],
+         "q" : "OpenUBA muestra a un usuario con riesgo 91, tipo «statistical_outlier» y estado «new». ¿Qué haces primero?",
+         "why" : "La puntuación dice que se aparta de lo habitual, no por qué. Bloquear sin comprobar puede parar trabajo legítimo, darla por revisada oculta el caso y reentrenar ahora enseñaría al modelo que esto es normal."
+      }
+   ],
+   "mas" : "**DLP: qué dato sale. UEBA: quién se comporta raro**\n\n| | DLP | UEBA |\n|---|---|---|\n| Mira | El contenido y su destino | El comportamiento frente a lo habitual |\n| Detecta | Un archivo con 3000 DNI hacia una nube personal | Un usuario que lee 100 veces más que ayer |\n| Puede bloquear | Sí | Normalmente avisa y puntúa |\n| Se le escapa | Lo cifrado, lo fotografiado, lo que no sabe reconocer | Lo lento, y lo que ya era raro al aprender |\n\nUn DLP vigila el dato en tres estados: **en reposo** (servidores, nube), **en tránsito** (correo, web) y **en uso** (copiar, imprimir, USB). Lo reconoce por patrones, por etiquetas o por huella de documentos concretos. Se despliega primero en modo aviso: bloquear de golpe para a gente que trabaja.\n\n**UEBA puntúa entidades**, no eventos. La *E* incluye equipos, cuentas de servicio y aplicaciones. Cada rareza suma y el total decide el orden de la cola:\n\n```text\nEntidad: n.prieto (Comercial)             últimos 7 días\n  +10  inicio de sesión a las 23:40\n  +25  lectura 12 veces superior a la de su departamento\n  +15  primer uso de un USB en ese equipo\n  +30  DLP: 1 archivo etiquetado «Confidencial» a nube personal\n  Total 80 -> revisar hoy\nEntidad: svc_copias                       Total 5  -> normal para ella\n```\n\nNinguna línea bastaría sola. La puntuación dice a quién mirar primero; no prueba intención, y el caso se verifica con hechos.\n\n**OpenUBA: verlo por dentro.** Es una plataforma UEBA de código abierto. Cada anomalía pertenece a una entidad (usuario, dispositivo, IP u otra) y lleva un riesgo de 0 a 100. Lo calculan **modelos** que puedes leer, por ejemplo uno que aísla lo que se aparta del resto; las **reglas** combinan sus resultados y abren alertas.\n\n```text\nentity id   type    risk score   anomaly type          status\nn.prieto    user    91           statistical_outlier   new\nPC-207      device  62           statistical_outlier   new\n10.4.1.9    ip      14           normal                acknowledged\n```\n\nCómo se lee: su interfaz resalta desde 50 y pone en rojo desde 80. Empieza por `n.prieto`, abre el detalle, mira qué modelo puntuó y busca los hechos en los logs. ¿PC-207 es su equipo? Entonces es un solo caso. `new` significa sin revisar, no confirmado. Y si el modelo aprendió con el ataque ya dentro, lo dará por normal."
+}

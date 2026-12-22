@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás separar quién recibió, quién pulsó y en qué cuenta entraron, y cerrar todas las puertas en orden.",
+ "mira": "",
+ "caso": {
+  "t": "La factura compartida",
+  "intro": "Es 25 de mayo de 2026, 12:00. Alguien denuncia un correo «Factura compartida». Tienes lo que muestra Explorer, los inicios de sesión y la actividad de los buzones. Decide a quién y qué cortar.",
+  "files": [
+   {"name": "explorer.txt", "text": "Remitente: avisos@docs-share.example   Asunto: Factura compartida\nPARA        ENTREGA ORIGINAL   ULTIMA UBICACION   OVERRIDE                          CLIC\na.pons      Inbox              Quarantine         None                              no\nb.gil       Inbox              Inbox              Allowed by user policy            09:31 permitido\nc.mora      Junk               Junk               None                              no\nd.sanz      Inbox              Quarantine         None                              09:40 permitido\ne.luz       Quarantine         Quarantine         None                              no"},
+   {"name": "entra_y_buzon.txt", "text": "INICIOS DE SESION\nHORA   CUENTA   IP              PAIS  MFA                RIESGO\n08:15  a.pons   198.51.100.10   ES    superado           ninguno\n09:33  b.gil    203.0.113.45    NL    superado           alto (token anomalo)\n09:58  d.sanz   198.51.100.10   ES    superado           ninguno\n10:05  c.mora   192.0.2.77      FR    superado           bajo (viaje; esta en Lyon por trabajo)\n10:20  d.sanz   203.0.113.45    NL    no completado      alto\n(198.51.100.10 = salida de la oficina)\n\nBUZONES\n09:37  b.gil    New-InboxRule   \"..\"  mover \"banco, factura\" a Fuentes RSS\n09:44  b.gil    registra metodo MFA: aplicacion en movil nuevo\n10:30  a.pons   crea carpeta \"Mayo\""}
+  ],
+  "q": [
+   {"q": "¿En qué cuenta ha entrado el atacante?", "a": ["b.gil", "b gil"], "h": "Clic, IP nueva, MFA superado y cambios en el buzón.", "e": "Dos minutos después del clic hay un acceso desde 203.0.113.45 con token anómalo, seguido de una regla y un método MFA nuevos."},
+   {"q": "¿Qué otra persona dio su contraseña, aunque no llegaron a entrar?", "a": ["d.sanz", "d sanz"], "h": "Busca la misma IP con un MFA sin completar.", "e": "Pulsó a las 09:40 y a las 10:20 la misma IP intentó entrar con su contraseña. Hay que cambiarla ya, aunque el MFA lo frenara."},
+   {"q": "¿Por qué el correo sigue en la bandeja de b.gil y en otras se retiró?", "o": ["Porque ZAP no actúa sobre mensajes que ya se han abierto", "Porque su propia lista de remitentes seguros lo permitía", "Porque el atacante lo devolvió a la bandeja con una regla", "Porque su buzón no tiene licencia de Defender"], "a": ["Porque su propia lista de remitentes seguros lo permitía"], "h": "Mira la columna OVERRIDE.", "e": "«Allowed by user policy» gana al filtro. Hay que retirar el mensaje a mano y quitar la excepción."},
+   {"q": "Un compañero cambia la contraseña de b.gil y quiere cerrar. ¿Qué queda por hacer antes?", "o": ["Confirmar la cuenta como segura y descartar el riesgo", "Esperar 48 horas por si ZAP retira el mensaje", "Revocar sesiones, quitar la regla y el método MFA nuevo", "Bloquear Países Bajos en el acceso condicional"], "a": ["Revocar sesiones, quitar la regla y el método MFA nuevo"], "h": "¿Qué dejó el atacante que no depende de la contraseña?", "e": "El token sigue vivo, la regla oculta correos y el móvil del atacante sirve para aprobar accesos. Bloquear un país se esquiva con otra IP."},
+   {"q": "¿Qué haces con c.mora?", "o": ["Desactivar la cuenta: hay un acceso desde otro país el mismo día", "Descartarla sin mirar, porque el riesgo es bajo", "Cambiar su contraseña, porque también recibió el correo", "Confirmar el viaje y marcar el acceso como seguro si encaja"], "a": ["Confirmar el viaje y marcar el acceso como seguro si encaja"], "h": "No pulsó, y hay una explicación que se puede comprobar.", "e": "Sin clic, con otra IP y con un viaje conocido, basta verificar por otro canal. Cortar a quien no toca también es un coste."}
+  ]
+ },
+ "puente": "Ahora resuelve un caso de correo en KC7 y revisa tu propia cuenta como si fueras la víctima."
+}

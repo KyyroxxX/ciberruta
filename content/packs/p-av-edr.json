@@ -1,0 +1,49 @@
+{
+ "t": "Cómo detectan un antivirus y un EDR, y qué límites tienen",
+ "why": "Quien sabe qué mira cada capa entiende por qué una prueba se bloqueó, por qué otra no, y qué hay que activar o vigilar para que la próxima no pase desapercibida.",
+ "min": 60,
+ "kind": "aprender",
+ "lesson": "```flow\nArchivo llega -> Firma y reputación -> Emulación -> Se ejecuta -> AMSI -> Comportamiento -> Alerta -> Respuesta\n```\n\n| Capa | Qué mira | Su límite |\n|---|---|---|\n| Firma | Bytes o hash conocidos | No conoce lo nuevo |\n| Heurística | Rasgos sospechosos | Falsos positivos |\n| Reputación en la nube | Antigüedad y difusión | Necesita conexión |\n| Emulación | Conducta en un entorno simulado | Tiempo limitado |\n| AMSI | Contenido de scripts al ejecutarse | Solo programas integrados |\n| Comportamiento (EDR) | Cadenas de procesos, memoria, red | Alguien debe leer la alerta |\n\n- **AMSI** es la interfaz con la que PowerShell, macros de Office y otros motores entregan el contenido al antivirus justo antes de ejecutarlo, ya sin capas de ofuscación. No es un antivirus: solo le enseña el texto.\n- Un **antivirus** decide sobre todo si algo es malo. Un **EDR** además guarda lo ocurrido, para investigar y aislar.\n\n**Eventos de Microsoft Defender Antivirus** (registro *Windows Defender/Operational*):\n\n| ID | Significa |\n|---|---|\n| 1116 | Detectó malware |\n| 1117 | Tomó una acción |\n| 5001 | Protección en tiempo real desactivada |\n| 5007 | Cambió la configuración |\n\nLectura de un caso:\n\n```\n10:02  5007  Nueva exclusión: C:\\Publico\\\n10:03  5001  Protección en tiempo real desactivada\n10:06  Sysmon 1  C:\\Publico\\act.exe  padre: powershell.exe\n10:06  Defender  (sin eventos)\n```\n\nEl silencio de las 10:06 no significa «limpio». Significa que nadie miraba: la alerta buena era la de las 10:02.\n\n**Cómo se cierra**: protección contra alteraciones, exclusiones mínimas y revisadas, reglas de reducción de superficie y aviso si un equipo deja de informar.\n\n> [!warning] Error típico: leer «sin detecciones» como «sin problema». Comprueba primero que el sensor estaba activo, actualizado y enviando datos.",
+ "deep": [
+  "Cambiar un archivo rompe una firma exacta, pero no cambia lo que hace. Por eso la detección duradera apunta a conductas: una aplicación de ofimática que lanza una consola, o un proceso que lee la memoria de LSASS.",
+  "Las exclusiones son el hueco más común y suelen nacer de un problema de rendimiento. Cada una necesita dueño, motivo y fecha de revisión; una carpeta donde cualquiera escribe nunca debería estar excluida.",
+  "La prueba honesta de un antivirus se hace en una máquina aislada, sin envío de muestras del cliente y con consentimiento. Subir un archivo de un cliente a un servicio público puede publicarlo a terceros.",
+  "En un pentest, que el antivirus bloquee algo es un resultado positivo y se informa como control eficaz. Si el objetivo es probar la detección, se acuerda con el cliente un ejercicio conjunto (purple team).",
+  "En Linux, vigila huecos en los registros: archivos de tamaño cero, saltos de hora, servicio de auditoría parado o historial enlazado a `/dev/null`. Enviar los registros a otro servidor permite comparar.",
+  "Un proceso oculto en Linux suele delatarse por contradicción: aparece en una fuente y no en otra. Se compara lo que dicen `ps`, `/proc` y las conexiones de red, mejor aún con herramientas externas al equipo.",
+  "Bloquear la salida a Internet complementa al EDR: aunque algo se ejecute, sin comunicación pierde casi todo su valor. Los servidores deberían tener una lista corta de destinos permitidos.",
+  "Un EDR sin personas que lean alertas registra el incidente, pero no lo detiene. En una entrevista, pregunta quién responde a las tres de la mañana: dice más que la marca del producto."
+ ],
+ "res": ["mitre", "lolbas", "sysmon"],
+ "predict": "Si un antivirus tiene la firma de un archivo y el archivo cambia un solo byte, ¿seguirá detectándolo? ¿Y un EDR que mira el comportamiento? Escribe tu respuesta y el motivo.",
+ "do": [
+  "En una máquina virtual Windows aislada, comprueba el estado con `Get-MpComputerStatus` y anota si están activas la protección en tiempo real y la protección contra alteraciones.",
+  "Crea el archivo de prueba EICAR, que es inofensivo y está pensado para esto. Localiza los eventos 1116 y 1117 y anota ruta, nombre de amenaza y acción.",
+  "Añade una exclusión sobre una carpeta vacía, localiza el evento 5007 que la registra, quítala y comprueba que vuelve a detectar EICAR allí.",
+  "Busca una fila de la tabla de capas en una sala gratuita de TryHackMe sobre antivirus o EDR y resume qué vio esa capa.",
+  "Escribe una regla en Sigma o en tu SIEM que avise de 5001 y de 5007 cuando añade una exclusión. Pruébala con los eventos que acabas de generar.",
+  "En tu Linux de laboratorio, envía los registros a otra máquina, borra una línea en el original y demuestra la diferencia comparando ambos.",
+  "Redacta una nota de una página: capas activas, dos huecos encontrados, cambio propuesto y prueba de que funciona."
+ ],
+ "check": ["Dices qué capa detectó EICAR y con qué evento lo demuestras.", "Tu regla salta con una exclusión nueva y no con el uso normal.", "La máquina termina sin exclusiones y con la protección activa.", "Explicas por qué la ausencia de alertas no prueba nada por sí sola."],
+ "explain": "Explica a una dirección no técnica por qué «tenemos antivirus» no basta, qué añade un EDR y qué tres cosas hay que vigilar para saber que sigue funcionando.",
+ "cards": [
+  ["¿Qué límite tiene una firma exacta?", "Solo reconoce lo que ya se ha visto y falla cuando el archivo cambia lo suficiente."],
+  ["¿Para qué sirve AMSI?", "Entrega al antivirus el contenido de scripts y macros justo antes de que se ejecuten."],
+  [
+   "¿Qué añade un EDR a un antivirus?",
+   "Guarda la actividad del equipo, detecta conductas y permite investigar y aislar a distancia."
+  ],
+  ["¿Qué indica el evento 5001 de Defender?", "Que la protección en tiempo real quedó desactivada, algo que debe avisar de inmediato."],
+  ["¿Qué indica el evento 5007 de Defender?", "Que cambió la configuración del antivirus, por ejemplo al añadirse una nueva exclusión."],
+  ["¿Por qué es peligrosa una exclusión en una carpeta pública?", "Porque cualquiera puede dejar allí un archivo que el antivirus tiene orden de no examinar."],
+  ["¿Cómo interpretas un equipo sin ninguna alerta?", "Compruebas primero que el sensor funciona y envía datos; el silencio puede ser ceguera."],
+  [
+   "¿Por qué no se sube la muestra de un cliente a un servicio público?",
+   "Porque otros usuarios pueden descargarla y con ella salir información confidencial del cliente."
+  ],
+  ["¿Cómo se informa un bloqueo del antivirus en un pentest?", "Como control eficaz, con hora y evento, porque demuestra que una defensa funcionó."],
+  ["¿Qué pista deja un proceso oculto en Linux?", "Una contradicción: aparece en la red o en /proc, pero no en la lista normal."]
+ ],
+ "tpl": "09-documentar-deteccion"
+}

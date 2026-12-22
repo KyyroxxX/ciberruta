@@ -1,0 +1,47 @@
+{
+   "cards" : [
+      [
+         "¿Qué significa allAuthenticatedUsers en Google Cloud Storage?",
+         "Cualquier persona con una cuenta de Google, no solo la gente de tu organización; en la práctica es acceso público."
+      ],
+      [
+         "¿Qué diferencia hay entre los niveles Blob y Container en Azure?",
+         "Blob permite leer objetos cuyo nombre conoces; Container permite además listar todo el contenido de forma anónima."
+      ],
+      [
+         "¿Qué equivale en Azure a una URL prefirmada de S3?",
+         "Una firma de acceso compartido o SAS, que da permisos concretos durante un tiempo a quien tenga el enlace."
+      ]
+   ],
+   "exam" : [
+      {
+         "a" : 0,
+         "cert" : "giac-gcih",
+         "d" : "hacker-exploits",
+         "lvl" : 2,
+         "o" : [
+            "Que lo lee cualquiera con cuenta de Google y hay que limitarlo a un grupo propio",
+            "Que es correcto, porque exige iniciar sesión con la cuenta de la organización",
+            "Que es correcto siempre que los objetos estén cifrados en reposo",
+            "Que solo es un riesgo si el nombre del almacén resulta fácil de adivinar"
+         ],
+         "q" : "Un almacén de Google Cloud concede lectura a `allAuthenticatedUsers`. El responsable dice que «solo entran empleados». ¿Qué respondes?",
+         "why" : "Ese grupo incluye a cualquier usuario autenticado de Google, sea de donde sea. El cifrado en reposo se deshace al servir el objeto y el nombre no es un control de acceso."
+      },
+      {
+         "a" : 1,
+         "cert" : "isaca-cisa",
+         "d" : "protection-assets",
+         "lvl" : 2,
+         "o" : [
+            "Una captura de la consola hecha por el auditor el mismo día de la visita",
+            "El historial de una regla de configuración sobre todas las cuentas",
+            "La declaración firmada del administrador de la nube",
+            "La política interna que prohíbe los almacenes públicos"
+         ],
+         "q" : "Para auditar que ningún almacén en la nube fue público durante el semestre, ¿qué evidencia es más sólida?",
+         "why" : "El historial cubre el periodo y toda la población. La captura prueba un instante, la declaración es un testimonio y la política describe lo que debería pasar, no lo que pasó."
+      }
+   ],
+   "mas" : "**La misma pregunta en las tres nubes.** Cambian los nombres, no el fallo: ¿quién puede leer esto sin identificarse?\n\n| Qué revisas | AWS S3 | Azure Blob Storage | Google Cloud Storage |\n|---|---|---|---|\n| Freno general al acceso público | Block Public Access | `AllowBlobPublicAccess` en la cuenta | Public access prevention |\n| Quién es «todo el mundo» | `Principal: \"*\"` | Nivel del contenedor: `Blob` o `Container` | `allUsers` y `allAuthenticatedUsers` |\n| Permisos sin ACL sueltas | `BucketOwnerEnforced` | RBAC de Entra ID en vez de claves de cuenta | Uniform bucket-level access |\n| Enlace temporal | URL prefirmada | Firma de acceso compartido (SAS) | URL firmada |\n| Lecturas de objetos | Data events | Registros de recurso | Data Access audit logs; si es público, usage logs |\n\n- `allAuthenticatedUsers` engaña: es cualquiera con cuenta de Google, no tu empresa.\n- En Azure, `Blob` deja leer un objeto si conoces su nombre; `Container` permite además listarlos. La clave de cuenta abre todo.\n\n**Con ojos de auditor.** No basta con «está cerrado hoy»:\n\n```text\nCriterio    Ningún almacén con datos internos admite lectura anónima\nPoblación   Inventario de TODAS las cuentas (contrastado con facturación)\nPrueba 1    Freno general activo a nivel de cuenta u organización\nPrueba 2    Muestra de 15 almacenes: política, cifrado, registro, dueño\nPrueba 3    ¿Quién desactivó el freno en 6 meses y con qué aprobación?\nPrueba 4    Petición sin credenciales a almacenes propios -> debe fallar (403 en S3)\nHallazgo    2 de 15 sin registro de lecturas: no se podría acotar una fuga\n```\n\nUna captura prueba un instante. El historial de una regla de configuración prueba el periodo. Si un almacén debe ser público, pide excepción escrita, dueño y revisión del contenido."
+}

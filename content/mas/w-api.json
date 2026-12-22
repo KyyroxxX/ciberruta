@@ -1,0 +1,47 @@
+{
+   "cards" : [
+      [
+         "¿Qué es la asignación masiva en una API?",
+         "Que el servidor copia al objeto todos los campos recibidos, incluidos los internos que el usuario no debería poder cambiar."
+      ],
+      [
+         "¿Por qué es peligroso aceptar la cabecera jwk de un token?",
+         "Porque quien lo fabrica aporta también la clave con la que se verifica, y la firma siempre parecerá correcta."
+      ],
+      [
+         "¿Qué riesgo tiene mantener viva una versión antigua de la API?",
+         "Que siga accesible sin los controles de autorización que se añadieron solo a la versión nueva."
+      ]
+   ],
+   "exam" : [
+      {
+         "a" : 3,
+         "cert" : "portswigger-bscp",
+         "d" : "server-side",
+         "lvl" : 2,
+         "o" : [
+            "Quitar el campo `rol` del formulario de la interfaz web",
+            "Cifrar el cuerpo de la petición con una clave de sesión",
+            "Devolver el objeto sin la propiedad `rol` en la respuesta del servidor",
+            "Aceptar en el servidor solo una lista cerrada de propiedades"
+         ],
+         "q" : "`PATCH /api/me` guarda cualquier propiedad que coincida con el modelo, incluida `rol`. ¿Qué corrección resuelve la causa?",
+         "why" : "La decisión tiene que estar en el servidor y ser por lista de permitidos. Ocultar el campo en la interfaz o en la respuesta no impide enviarlo, y cifrar no cambia quién lo escribe."
+      },
+      {
+         "a" : 0,
+         "cert" : "portswigger-bscp",
+         "d" : "advanced",
+         "lvl" : 3,
+         "o" : [
+            "Ignorar `jku` o admitir solo direcciones fijadas en la configuración",
+            "Exigir que la dirección de `jku` use HTTPS con un certificado válido y vigente",
+            "Comprobar primero la caducidad `exp` y después descargar la clave",
+            "Aceptar `jku` únicamente cuando el algoritmo declarado sea RS256"
+         ],
+         "q" : "Un servicio verifica los JWT con la clave que indica la dirección `jku` de su cabecera. ¿Qué cambio es correcto?",
+         "why" : "El token no puede elegir su propia clave. HTTPS solo prueba que el sitio del atacante tiene certificado, y ni la caducidad ni el algoritmo impiden que firme con una clave suya."
+      }
+   ],
+   "mas" : "**Asignación masiva.** Muchos frameworks copian todos los campos del JSON recibido al objeto que guardan. Si el objeto tiene campos internos, el cliente puede escribir en ellos.\n\n```text\nModelo Usuario:       nombre, telefono, rol, saldo, verificado\nEl formulario envía:  nombre, telefono\nEl servidor acepta:   todo lo que coincida con el modelo   <- fallo\n\nCorregido, lista de campos permitidos en PATCH /api/me:\n  permitidos = [nombre, telefono]\n  cualquier otro campo -> 400 y evento en el registro\n```\n\nLa pista aparece al comparar: si `GET` devuelve `rol` y `PATCH` acepta un objeto, comprueba si lo ignora. En el OWASP API Top 10 está en la autorización a nivel de propiedad. Pariente cercano es la **contaminación de parámetros**: si uno llega repetido, dos capas pueden leer valores distintos.\n\n**JWT: de dónde sale la clave.** Además del algoritmo, falla *quién elige la clave*:\n\n| Variante | Qué se cree el servidor | Corrección |\n|---|---|---|\n| `jwk` en la cabecera | La clave pública que trae el propio token | Usar solo claves propias |\n| `jku` | Una URL de claves indicada en el token | Lista fija de direcciones |\n| `kid` | Un identificador usado como ruta o consulta | Buscarlo en una tabla cerrada |\n| Secreto HS256 débil | Una palabra que se puede probar sin conexión | Secreto aleatorio de 256 bits o más |\n| Confusión RS256/HS256 | La clave pública como si fuera secreto | Un solo algoritmo por clave |\n\nEl token es entrada del usuario y nada de lo que diga puede decidir cómo se verifica. Alerta ante tokens con `jwk`, `jku` o un `kid` desconocido.\n\n**Documentación oculta.** Busca `/swagger` u `/openapi.json` y versiones antiguas (`/v1`) que sigan vivas sin los controles nuevos."
+}

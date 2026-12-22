@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás elegir el volumen o el sistema de archivos que cumple un requisito con el menor coste, y demostrarlo con cifras.",
+ "mira": "",
+ "caso": {
+  "t": "El disco que se cansa a mediodía",
+  "intro": "Trabajas en la consultora Nerea Cloud. Un cliente, Talleres Bruma, se queja de una base de datos lenta y de una factura de almacenamiento alta. Tienes el inventario de volúmenes y sus requisitos.",
+  "files": [
+   {"name": "volumenes.csv", "text": "nombre,tipo,GiB,estado,uso_y_metricas_de_la_ultima_semana\nvol-arranque,gp3,30,in-use,arranque de Linux; menos de 200 IOPS\nvol-pedidos,gp2,400,in-use,PostgreSQL; pide 2.500 IOPS de 9 a 15 h; BurstBalance 0 % a las 11:40\nvol-logs,gp3,4000,in-use,lectura secuencial nocturna; 180 MiB/s; 90 IOPS\nvol-cache,io2,200,in-use,miniaturas que se regeneran solas; 4.000 IOPS reservadas\nvol-antiguo,gp3,500,available,sin lecturas ni escrituras"},
+   {"name": "requisitos.txt", "text": "R1  Pedidos: 2.500 IOPS estables toda la jornada. No necesita más espacio.\nR2  Logs: solo se leen en secuencia, por la noche. Prima el coste.\nR3  Caché: si se pierde, la aplicación la recrea en diez minutos.\n    La instancia que la usa incluye almacén de instancia NVMe sin usar.\nR4  Nuevo: carpeta de diseño para 60 equipos Windows con permisos de\n    Active Directory. Debe seguir disponible si cae una zona.\nR5  No se cambia el código de ninguna aplicación."}
+  ],
+  "q": [
+   {"q": "¿Cuántas IOPS base tiene vol-pedidos? Escribe solo el número.", "a": ["1200", "1.200", "1200 IOPS", "1.200 IOPS"], "h": "Es gp2: sus IOPS dependen de los gigas.", "e": "400 GiB × 3 = 1.200. Pide 2.500, vive de créditos y a las 11:40 ya no le queda ninguno."},
+   {"q": "¿Qué cambio cumple R1 con menos coste?", "o": ["Ampliar el gp2 a 900 GiB para subir sus IOPS base", "Pasarlo a io2 con 2.500 IOPS reservadas", "Pasarlo a gp3 con el mismo tamaño y sin IOPS extra", "Pasarlo a st1, que da más MiB/s por menos dinero"], "a": ["Pasarlo a gp3 con el mismo tamaño y sin IOPS extra"], "h": "Compara lo que pide con lo que un tipo ya trae incluido.", "e": "gp3 incluye 3.000 IOPS sostenidas y su GiB es más barato que el de gp2. Ampliar paga espacio vacío, io2 sobra y st1 no sirve para operaciones pequeñas."},
+   {"q": "¿Qué volumen puedes eliminar, tras una instantánea por si acaso, sin afectar a nadie? Escribe su nombre.", "a": ["vol-antiguo", "antiguo"], "h": "Mira la columna de estado.", "e": "Está en estado available: sin conectar y sin uso, pero se cobra por sus 500 GiB."},
+   {"q": "¿Qué combinación aplicas a los logs y a la caché?", "o": ["Logs a st1 y caché al almacén de instancia", "Logs a sc1 y caché a un io2 con menos IOPS", "Logs a EFS Archive y caché a un gp3 pequeño", "Logs a io2 y caché al almacén de instancia"], "a": ["Logs a st1 y caché al almacén de instancia"], "h": "Uno necesita 180 MiB/s en secuencia; el otro se puede perder.", "e": "st1 da el caudal secuencial con coste de HDD. La caché es recreable y el almacén de instancia ya está pagado. sc1 está pensado para datos casi sin uso, y estos logs se leen cada noche."},
+   {"q": "¿Qué propones para R4?", "o": ["EFS regional montado por NFS en los 60 equipos", "FSx for Lustre persistente enlazado a un bucket", "Un io2 con Multi-Attach entre varios servidores", "FSx for Windows File Server en despliegue Multi-AZ"], "a": ["FSx for Windows File Server en despliegue Multi-AZ"], "h": "Tres pistas: Windows, Active Directory y caída de una zona.", "e": "Da SMB y permisos de directorio, con conmutación a otra zona. EFS y Lustre son para clientes Linux y Multi-Attach no es una carpeta compartida."}
+  ]
+ },
+ "puente": "Ahora repite el cálculo con tus propios volúmenes, cambia uno de gp2 a gp3 en caliente y escribe la decisión con su alternativa descartada."
+}

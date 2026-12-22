@@ -1,0 +1,47 @@
+{
+ "t": "Gobierno de TI: COBIT, comités, calidad y rendimiento",
+ "why": "Cuando TI falla, casi siempre falló antes una decisión: nadie priorizó, nadie midió o una misma persona podía hacerlo todo. Gobernar TI es repartir esas decisiones y comprobar que dan valor al negocio.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nNecesidades del negocio -> Evaluar opciones -> Dirigir -> Planificar y operar -> Medir -> Supervisar y corregir\n```\n\n**Gobernar** es evaluar, dirigir y supervisar: lo hace el consejo con la alta dirección. **Gestionar** es planificar, construir, operar y medir: lo hacen los directivos. COBIT, el marco de ISACA, separa las dos cosas en cinco dominios y cuarenta objetivos.\n\n| Dominio (siglas) | De qué trata | Señal de que falla |\n|---|---|---|\n| EDM (gobierno) | Valor, riesgo y recursos a nivel de consejo | TI solo aparece en el consejo cuando cae |\n| APO | Estrategia, presupuesto, personal, proveedores, calidad | Proyectos sin relación con el negocio |\n| BAI | Construir, adquirir y poner en marcha | Cambios sin aprobar |\n| DSS | Operación, incidentes, continuidad | Las mismas averías cada mes |\n| MEA | Medir, control interno, cumplimiento | Nadie sabe si los controles funcionan |\n\n| Comité | Quién lo forma | Qué decide |\n|---|---|---|\n| Estrategia de TI | Consejeros y asesores | Asesora al consejo sobre rumbo y valor de TI |\n| Dirección de TI | Negocio, TI, finanzas | Prioriza proyectos, reparte recursos, sigue el avance |\n\n**Funciones que no deben juntarse en una persona**\n\n- Programar y pasar a producción.\n- Administrar la base de datos y revisar sus registros.\n- Dar accesos y aprobar esos mismos accesos.\n- Si la plantilla no permite separarlas, hace falta un **control compensatorio**: otra persona revisa los registros.\n\nEjemplo: cuadro de mando de TI de Norvia Logística (ficticia), con las cuatro perspectivas del **cuadro de mando integral**.\n\n```text\nPerspectiva             Indicador                              Meta    Real\nAportación al negocio   Proyectos que lograron su beneficio    80 %    55 %\nUsuarios                Satisfacción con el soporte (1-5)      4,0     4,2\nExcelencia operativa    Cambios que provocan una avería        <5 %    11 %\nFuturo                  Puestos clave con sustituto formado    100 %   40 %\n```\n\nEl soporte gusta, pero los proyectos no dan lo prometido y los cambios rompen cosas. Eso va al comité.\n\n**Calidad**\n\n| | Aseguramiento (QA) | Control (QC) |\n|---|---|---|\n| Mira | El proceso | El producto |\n| Cuándo | Antes y durante | Al final o en cada entrega |\n| Ejemplo | ¿Se revisa el código siempre? | ¿Esta versión pasa las pruebas? |\n\n> [!warning] Error típico: confundir gobierno con gestión. Si el comité de dirección discute qué cortafuegos comprar, nadie está decidiendo cuánto riesgo se acepta.",
+ "deep": [
+  "COBIT 7 salió el 19 de noviembre de 2026 y mantiene cinco dominios y cuarenta objetivos; COBIT 2019 se retira el 31 de diciembre de 2027. Las siglas de la tabla son las de COBIT 2019: los temarios de COBIT 7 las siguen usando, pero compruébalas en la edición que estudies. COBIT no es una lista de controles: no te dice cómo configurar un servidor, sino qué debe estar decidido, por quién y cómo se mide. Los controles los tomas de ISO 27002 o CIS.",
+  "El riesgo de TI debe acabar en el mapa corporativo, con la misma escala que el financiero. ISO 31000 da principios y proceso; COSO ERM liga el riesgo a la estrategia y al rendimiento. Como auditor comprueba tres cosas: que el apetito lo aprobó el consejo, que los riesgos de TI suben agregados y que alguna decisión cambió por ellos.",
+  "Controles sobre el personal de TI: comprobación previa, acuerdo de confidencialidad, funciones por escrito, rotación, vacaciones obligatorias seguidas y baja coordinada. Las vacaciones no son un detalle amable: quien sostiene un fraude necesita estar presente, y el sustituto lo descubre. Formar a un segundo evita depender de una sola persona.",
+  "Cartera de inversiones: agrupa el gasto en mantener, crecer y transformar, y revisa cada proyecto contra su beneficio prometido. Imputar el coste de TI a cada área según su consumo (chargeback) hace visible la demanda, pero si la tarifa no se entiende empuja a la gente a contratar por su cuenta.",
+  "Contratar un proveedor de TI: requisitos, petición de ofertas, criterios de valoración fijados antes de abrirlas, comprobación de solvencia, contrato con niveles de servicio, derecho de auditoría, subcontratas y plan de salida. Si el producto es crítico y el fabricante pequeño, el depósito del código fuente ante un tercero (escrow) te protege de su cierre.",
+  "Externalizar traslada el trabajo, no la responsabilidad. Dentro del país, fuera de él (offshore) o en la nube cambian la ley aplicable, la zona horaria y quién puede entrar en tus datos. Lo que se audita después es el seguimiento: informes de servicio revisados, penalizaciones aplicadas y reuniones con actas, no la firma del contrato.",
+  "Un modelo de madurez describe cómo de repetible es un proceso. En CMMI 3.0 los niveles de madurez van del 1, inicial (depende de héroes), al 5, optimizado (mejora con datos), pasando por gestionado, definido y gestionado cuantitativamente. Por debajo queda el 0, incompleto. Sirve para compararte contigo mismo; compararte con otra empresa (benchmarking) solo vale si medís lo mismo.",
+  "ISO 9001 certifica un sistema de gestión de la calidad, no que el producto sea bueno: demuestra que hay procesos definidos, medidos y mejorados. Se publicó una edición nueva en 2026, así que pregunta contra cuál está certificado un proveedor. La función de calidad debe poder parar una entrega; si depende del jefe de desarrollo, no puede."
+ ],
+ "res": [],
+ "predict": "En una empresa de 60 personas, el jefe de TI programa, sube los cambios a producción y revisa los registros. No hay dinero para contratar. ¿Qué harías mañana para reducir ese riesgo? Escribe dos medidas.",
+ "do": [
+  "Dibuja quién decide en TI en una empresa inventada de 200 personas: consejo, comité de estrategia, comité de dirección y jefe de TI. Coloca diez decisiones (presupuesto, parada de un servicio, contratar nube…) hasta que cada una tenga un solo sitio.",
+  "Haz una matriz de funciones incompatibles con seis puestos de TI en filas y columnas. Marca los cruces prohibidos y escribe un control compensatorio para dos de ellos en una empresa pequeña.",
+  "Consulta en la web de ISACA la descripción pública de los dominios de COBIT. Elige un objetivo de operación y otro de adquisición, y escribe qué prueba pedirías para saber si se cumplen.",
+  "Monta un cuadro de mando de TI con las cuatro perspectivas y dos indicadores en cada una. Todos deben tener fórmula, fuente y la decisión que se toma si van mal.",
+  "Prepara la hoja de valoración de tres ofertas de un proveedor de soporte: criterios, pesos y mínimos eliminatorios. Puntúa las tres con datos inventados y comprueba que gana la que cumple los mínimos, no solo la más barata.",
+  "Escribe una nota de auditoría de una página sobre el gobierno de TI de tu empresa inventada: dos fortalezas, tres carencias con su riesgo y a quién se dirige cada una."
+ ],
+ "check": [
+  "Cada decisión de tu lista tiene un único órgano que la toma.",
+  "Tu matriz separa desarrollo de producción y administración de revisión.",
+  "Ningún indicador del cuadro carece de fuente o de decisión asociada.",
+  "Sabes decir sin mirar en qué se diferencian gobierno y gestión con un ejemplo de cada uno."
+ ],
+ "explain": "Un director dice: «Tenemos ISO 9001 y un comité de TI, así que TI está gobernada». Explica qué preguntas le harías para comprobarlo y qué respuestas te preocuparían.",
+ "cards": [
+  ["¿Qué separa COBIT entre gobierno y gestión?", "Gobierno evalúa, dirige y supervisa desde el consejo; gestión planifica, construye, opera y mide desde la dirección."],
+  ["¿Qué hace el comité de dirección de TI?", "Prioriza proyectos, reparte recursos y sigue el avance, con representantes de negocio, tecnología y finanzas."],
+  ["¿Qué hace el comité de estrategia de TI?", "Asesora al consejo sobre el rumbo de TI, su alineación con el negocio y su valor."],
+  ["¿Por qué son un control las vacaciones obligatorias?", "Porque otra persona ocupa el puesto y puede descubrir irregularidades que exigían presencia continua del titular."],
+  ["¿Qué haces si no puedes separar funciones en un equipo pequeño?", "Aplicar un control compensatorio, como que otra persona independiente revise los registros de esa actividad."],
+  ["¿En qué se diferencian aseguramiento y control de calidad?", "El aseguramiento vigila que el proceso se siga; el control comprueba si el producto cumple lo exigido."],
+  ["¿Para qué sirve el depósito del código fuente?", "Para que el cliente pueda mantener una aplicación crítica si el fabricante desaparece o incumple."],
+  ["¿Qué añade un cuadro de mando integral a los datos financieros?", "Las perspectivas de usuarios, procesos internos y futuro, para ver causas además de resultados económicos."],
+  ["¿Qué demuestra un certificado ISO 9001?", "Que existe un sistema de gestión de calidad definido y mejorado, no que cada producto sea bueno."],
+  ["¿Qué indica el nivel inicial de un modelo de madurez?", "Que el resultado depende del esfuerzo de personas concretas y no de un proceso que se repite."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

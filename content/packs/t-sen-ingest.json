@@ -1,0 +1,48 @@
+{
+ "t": "Llevar datos a Sentinel: conectores, AMA, DCR, Syslog y CEF",
+ "why": "Sin datos no hay detección, y con todos los datos no hay presupuesto. Elegir bien el conector y filtrar en origen decide qué ataques podrás ver y cuánto costará.",
+ "min": 60,
+ "kind": "aprender",
+ "lesson": "```flow\nFuente -> Conector -> Agente (AMA) -> Regla de recopilación (DCR) -> Transformación -> Tabla\n```\n\n**Elige el conector por la fuente**\n\n| Fuente | Conector | Tabla |\n|---|---|---|\n| Microsoft 365, Entra ID, AWS | Servicio a servicio (sin agente) | `OfficeActivity`, `SigninLogs`, `AWSCloudTrail` |\n| Servidor Windows | Windows Security Events via AMA | `SecurityEvent` |\n| Muchos equipos Windows con un recolector | Windows Forwarded Events | `WindowsEvent` |\n| Linux o aparato con syslog | Syslog via AMA | `Syslog` |\n| Cortafuegos o IDS con CEF | Common Event Format (CEF) via AMA | `CommonSecurityLog` |\n| Servicio web con API | Codeless Connector Framework o Azure Functions | La de la solución o una propia |\n| Aplicación propia | Custom Logs via AMA o Logs Ingestion API | `Nombre_CL` |\n\nEl conector llega con su solución del `Content hub`. Azure Monitor Agent (AMA) se instala en la máquina; si no es de Azure, **antes** necesita Azure Arc.\n\n**Windows: qué eventos recoges**\n\n| Conjunto | Contiene |\n|---|---|\n| All events | Todo Security y AppLocker |\n| Common | Auditoría completa: 4624, 4634, 4768… |\n| Minimal | Lo que huele a intrusión: 4624, 4625, 4688… sin cierres de sesión (4634) |\n| Custom | Lo que filtres con XPath 1.0 |\n\n```powershell\n# Prueba el filtro en local antes de ponerlo en la DCR (como administrador)\n$x = \"*[System[(EventID=4624)] and EventData[Data[@Name='LogonType']='10']]\"\nGet-WinEvent -LogName Security -FilterXPath $x -MaxEvents 5\n# En la DCR se escribe con el registro delante: Security!*[System[...]]\n```\n\n**Windows Event Forwarding (WEF)**\n\n1. En el recolector (WEC): `wecutil qc` y una suscripción iniciada por el origen.\n2. En los equipos: una GPO les dice a qué recolector enviar por WinRM.\n3. AMA solo en el recolector, con el conector Windows Forwarded Events.\n\n**Syslog y CEF con un reenviador Linux**\n\n- Los aparatos envían al puerto 514 de un Linux con `rsyslog` o `syslog-ng`; AMA lo recoge de ahí.\n- Ejecuta en el reenviador el script de instalación del conector: hace que escuche a otras máquinas.\n- En la DCR eliges un **nivel mínimo por facility**: `LOG_ERR` trae error, crítico, alerta y emergencia.\n\n**Tabla propia**: nombre acabado en `_CL`, columna `TimeGenerated` y una DCR que transforma antes de guardar:\n\n```kql\nsource\n| where Nivel != \"debug\"\n| extend TimeGenerated = todatetime(Fecha)\n| project-away Clave\n```\n\n> [!warning] Error típico: recoger por WEF y esperar que salten las reglas de serie. Esas reglas leen `SecurityEvent` y los eventos reenviados caen en `WindowsEvent`.",
+ "deep": [
+  "Una DCR no pertenece a una máquina: se asocia a muchas, y una máquina puede tener varias. Si dos DCR recogen el mismo evento de Security, lo pagas y lo ves dos veces. Revisa las asociaciones antes de crear otra.",
+  "Usar la misma facility para CEF y para Syslog duplica datos en `CommonSecurityLog` y `Syslog`. Se arregla enviando CEF por una facility propia, o quitando esa facility de la DCR de Syslog.",
+  "El portal solo deja elegir un nivel mínimo por facility. Para recoger niveles sueltos, por ejemplo info y error pero no warning, hay que crear la DCR por API y listar los niveles en `logLevels`.",
+  "WEF es pasivo: reenvía lo que el equipo ya registra. Si la directiva de auditoría no genera el 4688, ninguna suscripción lo hará aparecer. Para leer Security, la cuenta Network Service del equipo de origen debe estar en Event Log Readers.",
+  "Las suscripciones iniciadas por el origen (push) escalan mejor que las iniciadas por el recolector (pull), que exigen dar de alta cada equipo. El recolector guarda un marcador por equipo, así que un portátil apagado reanuda donde se quedó.",
+  "En syslog, `TimeGenerated` es la hora en que el reenviador procesó el mensaje y `EventTime` sale de la cabecera, sin zona horaria. Con el aparato y el reenviador en zonas distintas, las cronologías se desplazan: pon todo en UTC.",
+  "La API antigua HTTP Data Collector quedó sin soporte en septiembre de 2026. Si un conector viejo deja de enviar datos, su sustituto es la Logs Ingestion API con DCR o un conector sin código (CCF).",
+  "Un conector en verde no significa datos sanos. Comprueba la última recepción por tabla con `summarize max(TimeGenerated)` y crea una alerta si se para: silenciar los registros es también una técnica de ataque (T1562, deteriorar defensas)."
+ ],
+ "res": ["win-events", "win-eval"],
+ "predict": "Tienes 300 portátiles y un cortafuegos en la oficina, y solo puedes instalar el agente en dos máquinas. ¿En cuáles lo pondrías y en qué tablas acabarían los datos?",
+ "do": [
+  "En un Windows tuyo, abre PowerShell como administrador y prueba tres filtros XPath con `Get-WinEvent -FilterXPath`: uno por Event ID, uno por varios Event ID y uno por tipo de inicio de sesión. Terminas cuando los tres devuelven eventos o avisan de que no hay coincidencias, sin error de consulta no válida.",
+  "Cuenta los eventos de Security de tu equipo por Event ID con `Get-WinEvent -LogName Security -MaxEvents 5000 | Group-Object Id | Sort-Object Count -Descending`. Anota qué parte quitarías con el conjunto Minimal o con un filtro propio.",
+  "En una máquina virtual Linux, haz que `rsyslog` escuche en el puerto 514 UDP y envíate un mensaje con `logger -n 127.0.0.1 -P 514 -d -p local4.warning \"CEF:0|Lab|FW|1.0|100|Bloqueado|5|src=10.0.0.5 dst=203.0.113.9 act=blocked\"`, hasta verlo en el archivo de registro.",
+  "Separa a mano la línea CEF que has enviado: fabricante, producto, versión, identificador, nombre, gravedad y extensiones. Escribe a qué columna de `CommonSecurityLog` crees que va cada dato y compruébalo en la referencia de la tabla de Microsoft Learn.",
+  "Crea un clúster gratuito de Azure Data Explorer (solo pide una cuenta de Microsoft, sin suscripción ni tarjeta). Define diez registros inventados con `datatable` y aplícales la transformación de la lección, hasta que desaparezcan los de depuración y la columna con la clave.",
+  "Opcional, con laboratorio de dos Windows de evaluación: monta WEF con una suscripción iniciada por el origen y comprueba que un inicio de sesión fallido del equipo A aparece en Forwarded Events del equipo B.",
+  "Escribe el plan de ingesta de una empresa inventada con 20 servidores Windows, 300 portátiles, un cortafuegos y una aplicación propia: conector, agente, filtro, tabla y nivel de cada fuente, y qué has decidido no recoger."
+ ],
+ "check": [
+  "Dada una fuente, dices su conector y su tabla sin mirar la lección.",
+  "Tus tres filtros XPath se ejecutan sin error de sintaxis.",
+  "Tu mensaje CEF llega al registro del Linux y sabes nombrar sus siete campos de cabecera.",
+  "La transformación elimina registros y columnas antes de guardar, y sabes por qué eso ahorra."
+ ],
+ "explain": "Explica el camino que recorre un evento desde un portátil sin agente hasta una consulta en Sentinel, y señala los tres puntos donde se podría perder o filtrar.",
+ "cards": [
+  ["¿Qué necesita un servidor fuera de Azure antes de instalar AMA?", "Tener Azure Arc instalado y activo, para que Azure lo gestione como un recurso más."],
+  ["¿En qué tabla acaban los eventos recogidos con WEF?", "En WindowsEvent, incluso si proceden del registro Security, y no en la tabla SecurityEvent."],
+  ["¿Qué decide una regla de recopilación (DCR)?", "Qué datos se recogen, de qué máquinas, cómo se transforman y a qué tabla se envían."],
+  ["¿Qué le falta al conjunto Minimal frente a Common?", "La traza completa de auditoría; por ejemplo, no incluye los cierres de sesión 4634."],
+  ["¿Dónde se instala AMA para recoger un cortafuegos con CEF?", "En un Linux que hace de reenviador y recibe los mensajes del aparato por syslog."],
+  ["¿Qué pasa si CEF y Syslog comparten facility?", "Que el mismo mensaje puede guardarse dos veces, en CommonSecurityLog y también en Syslog."],
+  ["¿Qué recoge la DCR si eliges LOG_ERR como nivel mínimo?", "Los mensajes de error y todos los más graves: crítico, alerta y emergencia."],
+  ["¿Qué dos requisitos tiene una tabla propia?", "Que su nombre acabe en _CL y que incluya una columna de fecha llamada TimeGenerated."],
+  ["¿Cómo se comprueba un filtro XPath antes de usarlo?", "Ejecutándolo en local con Get-WinEvent y el parámetro FilterXPath sobre el registro correspondiente."],
+  ["¿Por qué transformar en la ingesta y no en la consulta?", "Porque lo que se descarta antes de guardar no se almacena, no expone secretos y abarata."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

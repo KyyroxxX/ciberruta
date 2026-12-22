@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás a qué recurso de AWS acudir ante una avería, una auditoría, una denuncia o un fallo de configuración.",
+ "mira": "",
+ "caso": {
+  "t": "Lunes de guardia",
+  "intro": "Es tu primera guardia en una empresa ficticia de citas médicas. Hay cinco avisos en la bandeja y una revisión de Trusted Advisor. La empresa tiene el plan de soporte Basic.",
+  "files": [
+   {"name": "bandeja.txt", "text": "08:02 A1  Auditora externa: «Necesito el informe SOC 2 del proveedor\n          donde alojáis los servidores.»\n08:10 A2  Recepción: «Desde las 07:55 no se envían avisos por SMS.\n          No hemos tocado nada.»\n08:15 A3  Aviso de abuso recibido de AWS: «Su instancia i-0c4 ha\n          escaneado puertos de terceros entre 03:10 y 04:40 UTC.»\n08:31 A4  Desarrollo: «Queremos que los avisos de averías de AWS se\n          lean desde nuestro programa con la API de Health.»\n08:40 A5  Compras: «¿Podemos pagar el nuevo antivirus dentro de la\n          factura de AWS?»"},
+   {"name": "trusted-advisor.txt", "text": "Actualizado: hoy 08:20 (refresco manual)\n[VERDE]    MFA en el usuario raíz\n[-]        Puertos sin restricción: sg-web permite 443 desde 0.0.0.0/0\n[-]        Puertos sin restricción: sg-adm permite 3389 desde 0.0.0.0/0\n[AMARILLO] Límite de direcciones IP elásticas: 4 de 5 usadas\n\n[-] el color no se copió en esta captura.\n\nNota del equipo: sg-web protege la web pública de citas.\nsg-adm protege un servidor interno de administración."}
+  ],
+  "q": [
+   {"q": "¿Qué servicio de AWS usas para atender A1?", "a": ["AWS Artifact", "Artifact"], "h": "Ofrece los informes de auditores externos sobre AWS.", "e": "Artifact da el informe SOC de AWS. La auditora pedirá aparte las pruebas de lo que configuráis vosotros."},
+   {"q": "¿Dónde miras primero para A2?", "o": ["AWS Trusted Advisor", "AWS Marketplace", "AWS Prescriptive Guidance", "AWS Health Dashboard"], "a": ["AWS Health Dashboard"], "h": "Nadie ha cambiado nada y ha empezado de golpe.", "e": "El panel de salud dice si hay una avería de AWS que afecta a tus recursos. Es gratis en todos los planes."},
+   {"q": "¿Cuál de los dos grupos abiertos a Internet hay que corregir ya?", "a": ["sg-adm", "sgadm"], "h": "Uno protege algo que debe ser público y el otro no.", "e": "3389 es escritorio remoto y está abierto a todo Internet en un servidor interno. El 443 de una web pública es normal, y Trusted Advisor lo marca en verde."},
+   {"q": "¿Qué falta para poder hacer lo que pide A4?", "o": ["Un plan Business Support+ o superior", "Un acuerdo firmado en AWS Artifact", "Una suscripción en AWS Marketplace", "Un contrato con los servicios profesionales"], "a": ["Un plan Business Support+ o superior"], "h": "Recuerda qué plan tiene la empresa.", "e": "La API de Health no está en el plan básico. Sin cambiar de plan, los eventos sí pueden llegar por EventBridge."},
+   {"q": "¿Qué aviso atiendes como posible incidente de seguridad y cómo?", "o": ["A5: se bloquea la compra hasta analizar el antivirus", "A2: se apagan todos los servidores hasta que vuelvan los SMS", "A3: se investiga i-0c4 como comprometida y se responde a AWS", "A3: se borra i-0c4 y se ignora el mensaje de AWS"], "a": ["A3: se investiga i-0c4 como comprometida y se responde a AWS"], "h": "Uno indica que alguien usa un recurso vuestro para atacar a otros.", "e": "Un escaneo que nadie ordenó apunta a intrusión. Borrar la instancia destruye las pruebas y no contestar puede acabar en una restricción de la cuenta."}
+  ]
+ },
+ "puente": "Ahora recorre tú el panel de salud, Trusted Advisor y Artifact, y escribe tu ficha de emergencia."
+}

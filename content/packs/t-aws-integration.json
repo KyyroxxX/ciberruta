@@ -1,0 +1,47 @@
+{
+ "t": "Mensajería, desarrollo, puesto de usuario e IoT",
+ "why": "Las aplicaciones modernas son piezas que se avisan entre sí. Saber qué servicio lleva el mensaje, cuál publica el código y cuál da un escritorio a un empleado te permite entender un sistema completo y encontrar dónde se rompe.",
+ "min": 45,
+ "kind": "aprender",
+ "lesson": "```flow\nPedido -> SNS (aviso) -> Colas SQS -> Trabajadores\nCódigo -> CodePipeline -> CodeBuild -> Despliegue -> X-Ray\n```\n\n**Desacoplar** es que una pieza no espere a la otra. Si el almacén se cae, el pedido queda en cola y no se pierde.\n\n| Servicio | Se parece a | Elígelo cuando |\n|---|---|---|\n| Amazon SQS | Una cola en la panadería | Un trabajo espera a que alguien lo recoja |\n| Amazon SNS | Un megáfono | El mismo aviso va a muchos: correo, SMS, colas |\n| Amazon EventBridge | Una centralita con reglas | Reaccionas a eventos de AWS u otras aplicaciones |\n| AWS Step Functions | Una receta con pasos | Hay orden, esperas, decisiones y reintentos |\n\n**Crear y arreglar aplicaciones**\n\n| Servicio | Tarea |\n|---|---|\n| CodeBuild | Compila el código y pasa las pruebas |\n| CodePipeline | Encadena los pasos hasta publicar |\n| X-Ray | Sigue una petición y muestra dónde se atasca |\n| Amplify | Crea y publica aplicaciones web y móviles |\n\n**Personas y negocio**\n\n| Servicio | Da |\n|---|---|\n| WorkSpaces | Un escritorio completo en la nube |\n| AppStream 2.0 (hoy WorkSpaces Applications) | Una sola aplicación, vista desde el navegador |\n| WorkSpaces Secure Browser | Un navegador aislado para webs internas |\n| Amazon Connect | Un centro de atención al cliente |\n| Amazon SES | Envío de correo a gran escala |\n\n**IoT Core**: conecta aparatos (sensores, máquinas) con AWS de forma segura y envía sus mensajes a otros servicios.\n\n```\ncola: pedidos-almacen\nmensajes visibles ........... 1840   (ayer: 12)\nmensaje más antiguo ......... 52 min\ncola de fallidos (DLQ) ...... 37\nLectura: llegan pedidos y nadie los procesa.\n```\n\n> [!warning] Error típico: usar SNS para trabajo que no se puede perder. SNS avisa y sigue; quien guarda hasta que alguien procese es SQS.",
+ "deep": [
+  "SQS guarda cada mensaje hasta que un trabajador lo procesa y lo borra, con un máximo de 14 días. La cola estándar puede entregar un mensaje dos veces o desordenado; la FIFO respeta el orden y evita duplicados. Tu programa debe tolerar repetidos, para no cobrar dos veces.",
+  "Mientras un trabajador tiene un mensaje, la cola lo oculta un rato (*visibility timeout*). Si no termina, reaparece. Tras varios intentos fallidos pasa a una cola de mensajes fallidos (DLQ). Una DLQ que crece es una alarma: algo falla o alguien envía datos malformados.",
+  "Patrón de abanico (*fan-out*): SNS envía un pedido a tres colas SQS, una para almacén, otra para facturas y otra para correo. Cada equipo va a su ritmo, y si uno se cae los demás siguen. Combina lo mejor de los dos servicios.",
+  "EventBridge es la pieza que más verás en seguridad: un hallazgo de GuardDuty llega como evento, una regla lo filtra y lanza una función o avisa a una persona. También ejecuta tareas con horario. SNS reparte avisos; EventBridge decide a quién según el contenido.",
+  "El proceso de publicación es un objetivo de alto valor: quien controla CodePipeline o CodeBuild puede meter código en producción. Da permisos mínimos, exige revisión antes de publicar, no escribas secretos en variables de entorno y analiza dependencias dentro de la compilación.",
+  "Los nombres cambian: AppStream 2.0 se llama hoy WorkSpaces Applications y Amazon Connect, Connect Customer. WorkSpaces Secure Browser ya no admite clientes nuevos, aunque sigue en la guía del examen. X-Ray continúa, pero para instrumentar tu código AWS recomienda OpenTelemetry.",
+  "Un escritorio en la nube reduce fugas: los datos no se guardan en el portátil y das de baja a alguien al momento. No es magia: si permites copiar, pegar y conectar USB, los datos salen igual. Revisa esas opciones y exige MFA.",
+  "En IoT, cada aparato debe tener su propio certificado y permiso solo para sus temas. Compartir uno entre mil sensores significa que robar uno los compromete todos. En SES, verifica tu dominio y configura SPF, DKIM y DMARC: una clave robada con permiso de envío sirve para mandar fraude en tu nombre."
+ ],
+ "res": ["aws-sb", "aws-free"],
+ "predict": "Una tienda confirma un pedido y debe avisar al almacén, generar la factura y mandar un correo. Si la impresora de facturas está rota, ¿debe fallar la compra? Dibuja cómo lo harías antes de leer.",
+ "do": [
+  "Asigna SQS, SNS, EventBridge o Step Functions a ocho situaciones inventadas. Incluye una con orden estricto, una con varios destinatarios, una con aprobación humana y una que reaccione a un evento de AWS. Justifica cada una.",
+  "En tu cuenta de pruebas, crea una cola SQS estándar, envía tres mensajes desde la consola, recíbelos sin borrarlos y observa cómo reaparecen. Borra uno y repite. SQS tiene un tramo gratuito mensual amplio. Conserva la cola para la tarea siguiente.",
+  "Crea un tema de SNS estándar y suscribe tu cola desde la consola de SQS («Suscribirse a un tema de Amazon SNS»), que añade el permiso a la política de la cola; si lo haces desde SNS, tendrás que añadirlo tú o no llegará nada. Suscribe también tu correo y confirma el enlace. Publica un aviso, comprueba la entrega y borra las suscripciones, el tema y la cola. Evita SMS: se cobran.",
+  "Dibuja la tienda completa: compra, SNS, tres colas, trabajadores y una cola de fallidos. Marca qué ocurre si se cae facturación durante una hora y qué verías en los números de la cola.",
+  "Elige servicio para cinco peticiones de personas: un becario que solo usa un programa de diseño, una consultora externa con escritorio completo, un centro de llamadas, 200 000 correos de aviso y una app móvil hecha por dos personas. Es diseño: no contrates nada.",
+  "Escribe un procedimiento de una página: «la cola crece y nadie sabe por qué». Incluye qué tres números miras, cómo distingues un pico normal de un trabajador caído, qué haces con los fallidos y cuándo lo tratas como incidente de seguridad."
+ ],
+ "check": [
+  "Eliges entre SQS, SNS, EventBridge y Step Functions y explicas por qué no los otros.",
+  "Dices qué hacen CodeBuild, CodePipeline, X-Ray y Amplify en una frase cada uno.",
+  "Distingues escritorio completo, aplicación suelta y navegador aislado.",
+  "Has borrado la cola y el tema creados en la práctica."
+ ],
+ "explain": "Explica a una desarrolladora por qué conviene poner una cola entre la compra y la facturación, cuándo usarías además SNS o EventBridge y cómo sabrías, mirando solo la cola, que algo va mal.",
+ "cards": [
+  ["¿Cuándo eliges Amazon SQS?", "Cuando un trabajo debe esperar guardado hasta que un programa lo recoja y lo termine."],
+  ["¿Cuándo eliges Amazon SNS?", "Cuando un mismo aviso debe llegar al momento a varios destinos, como correo, SMS o colas."],
+  ["¿Qué hace Amazon EventBridge?", "Recibe eventos de AWS y de otras aplicaciones y los envía a destinos según reglas."],
+  ["¿Para qué usas AWS Step Functions?", "Para coordinar un proceso de varios pasos con orden, decisiones, esperas y reintentos."],
+  ["¿Qué diferencia hay entre CodeBuild y CodePipeline?", "CodeBuild compila y prueba el código; CodePipeline encadena todas las fases hasta publicarlo."],
+  ["¿Qué problema ayuda a encontrar AWS X-Ray?", "En qué parte de una petición, que pasa por varios servicios, aparece un error o un retraso."],
+  ["¿Qué diferencia hay entre WorkSpaces y AppStream 2.0?", "WorkSpaces da un escritorio completo; AppStream muestra aplicaciones concretas sin instalarlas."],
+  ["¿Para qué sirve Amazon Connect?", "Para montar un centro de atención al cliente en la nube con llamadas, chat y asistentes."],
+  ["¿Qué servicio envía correos masivos de una aplicación?", "Amazon SES, pensado para confirmaciones, avisos y boletines enviados desde tu propio dominio."],
+  ["¿Qué función tiene AWS IoT Core?", "Conectar dispositivos con AWS de forma segura y encaminar sus mensajes a otros servicios."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

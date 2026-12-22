@@ -1,0 +1,47 @@
+{
+   "cards" : [
+      [
+         "¿Por qué hay que borrar un complemento de WordPress y no solo desactivarlo?",
+         "Porque sus archivos siguen en el servidor y, si tienen un fallo accesible por URL, aún se pueden alcanzar."
+      ],
+      [
+         "¿Qué expone una carpeta .git publicada en la web?",
+         "El código y todo su historial, incluidos secretos que se eliminaron en versiones posteriores."
+      ],
+      [
+         "Aparece una copia pública con una contraseña. ¿Qué se hace primero?",
+         "Rotar la contraseña, porque alguien pudo copiarla; después se borra el archivo y se revisan los registros."
+      ]
+   ],
+   "exam" : [
+      {
+         "a" : 2,
+         "cert" : "ine-ejpt",
+         "d" : "web-app-pentesting",
+         "lvl" : 1,
+         "o" : [
+            "Dar por vulnerable el sitio, porque utiliza complementos hechos por terceros",
+            "Probar contraseñas en `wp-login.php` con un diccionario amplio",
+            "Contrastar esa versión del complemento con vulnerabilidades publicadas",
+            "Informar de que el núcleo de WordPress está desactualizado"
+         ],
+         "q" : "En una web observas rutas `/wp-content/plugins/galeria-x/` y recursos con `?ver=1.2`. ¿Qué paso de análisis va a continuación?",
+         "why" : "Ya tienes nombre y versión probable, que es justo lo que se contrasta. Usar complementos no es un fallo, la fuerza bruta no se deduce de esa pista y la versión del complemento no dice nada del núcleo."
+      },
+      {
+         "a" : 1,
+         "cert" : "portswigger-bscp",
+         "d" : "server-side",
+         "lvl" : 2,
+         "o" : [
+            "Ocultar solo la cabecera con la versión del servidor web",
+            "Página de error genérica y el detalle solo en el registro interno",
+            "Bloquear en el WAF las peticiones con parámetros mal formados",
+            "Cambiar las rutas internas por otras difíciles de adivinar"
+         ],
+         "q" : "Un sitio devuelve trazas completas al recibir un parámetro mal formado, con rutas internas y versión del framework. ¿Qué corrección es la adecuada?",
+         "why" : "El detalle debe quedar para el equipo y no viajar al cliente. Quitar una cabecera no toca las trazas, el WAF no prevé todos los errores y cambiar rutas solo renueva lo que se filtra."
+      }
+   ],
+   "mas" : "**WordPress: qué mirar y qué corregir.** Se reconoce por las rutas `/wp-content/` y `/wp-includes/`, la página `wp-login.php` o la etiqueta `generator`. A partir de ahí el riesgo rara vez está en el núcleo: suele estar en los complementos.\n\n| Qué revela | Dónde se ve | Corrección |\n|---|---|---|\n| Complementos y versión | Rutas de `/wp-content/plugins/` y el `?ver=` de los recursos | Actualizar y **borrar** lo que no se usa; desactivado sigue en disco |\n| Nombres de usuario | API REST de usuarios y páginas de autor | Limitar la API a sesiones iniciadas, y MFA |\n| Acceso de administración | `wp-login.php`, `xmlrpc.php` | Límite de intentos y desactivar XML-RPC si nadie lo usa |\n\n**La divulgación de información es un fallo por sí misma**, no solo una pista para otro:\n\n- **Copias olvidadas:** `config.php.bak`, `web.zip`. El servidor no las ejecuta: las entrega como texto.\n- **Historial de versiones:** una carpeta `.git` publicada permite recuperar el código y secretos ya «borrados».\n- **Depuración activa:** trazas con rutas, consultas y variables de entorno.\n- **Listado de directorios** y comentarios con notas internas.\n\n```text\nGET /config.php.bak -> 200, 1,2 KB, text/plain\nContiene: usuario y contraseña de la base de datos\nGravedad: alta (credencial válida), no «informativa»\nCorrección: 1) rotar la credencial  2) borrar el archivo\n            3) bloquear .bak, .zip y .git en el servidor\n            4) revisar en los registros quién lo descargó\n```\n\nEl orden importa: borrar el archivo no invalida lo que alguien ya copió. Y para que no vuelva, publica solo una carpeta de compilación limpia, nunca el repositorio entero."
+}

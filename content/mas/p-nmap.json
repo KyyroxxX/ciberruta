@@ -1,0 +1,69 @@
+{
+   "cards" : [
+      [
+         "¿Qué necesita Nmap para que `-O` sea fiable?",
+         "Al menos un puerto abierto y otro cerrado en el objetivo, para comparar ambas respuestas con su base de huellas."
+      ],
+      [
+         "Recibes un TTL de 125. ¿Qué sistema sospechas y por qué?",
+         "Windows: suele partir de 128 y cada salto resta uno, así que habría tres saltos de distancia."
+      ],
+      [
+         "¿Cuándo usarías Masscan antes que Nmap?",
+         "Para localizar puertos abiertos en rangos muy grandes; después se confirma con Nmap, que da versiones y más precisión."
+      ],
+      [
+         "En Angry IP Scanner, ¿un equipo «muerto» está siempre apagado?",
+         "No: solo indica que no respondió al ping; un cortafuegos puede bloquearlo aunque tenga puertos abiertos."
+      ],
+      [
+         "¿Qué diferencia hay entre [n/a] y [n/s] en Angry IP Scanner?",
+         "Con [n/a] se consultó y no hubo dato; con [n/s] ni siquiera se llegó a escanear."
+      ]
+   ],
+   "exam" : [
+      {
+         "a" : 1,
+         "cert" : "ine-ejpt",
+         "d" : "assessment-methodologies",
+         "lvl" : 2,
+         "o" : [
+            "Windows Server, porque un 88 % de coincidencia pesa más que cualquier otra pista disponible",
+            "Linux probable, porque dos pistas independientes contradicen una huella poco fiable",
+            "Windows Server, porque SSH también puede instalarse en sistemas de Microsoft",
+            "Sistema desconocido, porque sin puerto cerrado no se puede deducir nada"
+         ],
+         "q" : "Nmap propone «Windows Server (88 %)» para un equipo y avisa de que no encontró ningún puerto cerrado. El TTL recibido es 63 y el banner de SSH menciona Debian. ¿Qué anotas?",
+         "why" : "La huella se tomó en malas condiciones y tanto el TTL como el banner apuntan a Linux. El porcentaje de Nmap es parecido con su base, no certeza, y las otras pistas sí permiten una conclusión con su grado de confianza."
+      },
+      {
+         "a" : 3,
+         "cert" : "comptia-cysa-plus",
+         "d" : "vulnerability-management",
+         "lvl" : 2,
+         "o" : [
+            "Angry IP Scanner sobre todo el rango y su listado como evidencia final",
+            "Nmap con detección de versión y de sistema sobre todos los puertos de todo el rango",
+            "Masscan con la tasa máxima posible y su listado como evidencia final",
+            "Masscan a una tasa acordada y después Nmap con versiones sobre los hallados"
+         ],
+         "q" : "Debes saber qué equipos de un rango interno muy grande tienen abierto el 443 y luego identificar la versión del servicio. ¿Qué enfoque es más eficiente?",
+         "why" : "Masscan reduce rápido el rango y Nmap aporta el detalle solo donde hace falta. A tasa máxima se pierden respuestas y se arriesga la red, y Nmap completo sobre todo el rango tarda mucho más."
+      },
+      {
+         "a" : 2,
+         "cert" : "comptia-cysa-plus",
+         "d" : "vulnerability-management",
+         "lvl" : 2,
+         "o" : [
+            "Ignorarla, porque no tiene nombre en el DNS",
+            "Darla por apagada y repetir el mes próximo",
+            "Averiguar qué es y quién responde de ella",
+            "Añadirla al inventario como equipo aprobado"
+         ],
+         "q" : "Angry IP Scanner muestra una IP con ping correcto, nombre [n/a] y el puerto 23 abierto. No figura en el inventario. ¿Qué haces primero?",
+         "why" : "Un equipo vivo, desconocido y con Telnet es un riesgo que hay que identificar. Que falte el nombre no lo descarta, responde al ping y aprobarlo sin saber qué es legitimaría un posible intruso."
+      }
+   ],
+   "mas" : "**Huella de sistema operativo.** `-O` compara cómo responde la pila TCP/IP con una base de huellas. Para acertar necesita al menos un puerto abierto y uno cerrado; si no los tiene, Nmap avisa de que el resultado no es fiable. Un «Linux 5.x (93 %)» es una hipótesis: contrástala.\n\n| Pista | Qué sugiere | Por qué puede engañar |\n|---|---|---|\n| TTL recibido cerca de 64 | Linux o similar | Cada salto resta uno y el valor se puede cambiar |\n| TTL recibido cerca de 128 | Windows | Un proxy o balanceador responde por el equipo |\n| TTL recibido cerca de 255 | Muchos equipos de red | También lo usan otros sistemas |\n| 135, 445 y 3389 abiertos | Windows | Samba también abre el 445 |\n| Banner de SSH con la distribución | Linux y versión aproximada | Puede ser un contenedor o un banner editado |\n\n```text\nEquipo 10.10.10.6\n-O:        Linux 5.x (93 %), sin puerto cerrado -> poco fiable\nTTL:       63 -> origen 64 menos un salto\nServicios: OpenSSH de Ubuntu, Samba\nConclusión: Linux, probablemente Ubuntu (confianza alta: tres pistas coinciden)\n```\n\n**Otros escáneres**\n\n- **Masscan** envía paquetes con su propia pila TCP/IP, sin esperar respuesta por conexión. Sirve para barrer rangos enormes y saber qué puerto está abierto (`open tcp 443 10.10.10.6`). Da poco detalle y, con una tasa alta, pierde respuestas o satura enlaces: se confirma después con Nmap.\n- **Angry IP Scanner** tiene interfaz gráfica: equipos vivos, nombre y unos pocos puertos. Va bien para un inventario rápido de una red propia, no como prueba de un informe.\n\n**Leer una lista de Angry IP Scanner** (sintética)\n\n```text\nIP          Ping   Hostname       Ports\n10.0.5.10   1 ms   srv-web.lab    80,443\n10.0.5.22   2 ms   pc-ana.lab     3389\n10.0.5.40   [n/a]  [n/s]          [n/s]\n10.0.5.77   3 ms   [n/a]          23,80\n```\n\n- **.40, «muerto»:** no respondió al ping. Apagado, o el cortafuegos calla. Repite con la opción de escanear equipos muertos.\n- **.77, desconocido:** sin nombre en DNS y con Telnet. Busca su MAC, cruza con el inventario y localiza al dueño.\n- **.22, inesperado:** ¿por qué un puesto acepta escritorio remoto?\n\nSolo aparecen los puertos que pediste escanear."
+}

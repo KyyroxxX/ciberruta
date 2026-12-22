@@ -1,0 +1,47 @@
+{
+   "cards" : [
+      [
+         "¿Por qué no basta con bloquear un archivo llamado nc.exe?",
+         "Porque se renombra o se sustituye por otro programa; hay que detectar la conducta de red y de procesos."
+      ],
+      [
+         "¿Qué hace `nc -zv equipo 443`?",
+         "Comprueba si el puerto acepta conexión y lo cuenta en pantalla, sin enviar datos al servicio."
+      ],
+      [
+         "¿Qué señales delatan un canal encubierto por DNS?",
+         "Muchas consultas a un mismo dominio, con nombres muy largos y de aspecto aleatorio."
+      ]
+   ],
+   "exam" : [
+      {
+         "a" : 3,
+         "cert" : "giac-gcih",
+         "d" : "hacker-tools",
+         "lvl" : 2,
+         "o" : [
+            "Matarlo enseguida y borrar el binario para cortar el acceso cuanto antes",
+            "Ignorarlo, porque por su nombre es un servicio de copias",
+            "Reiniciar el servidor y comprobar si vuelve a aparecer",
+            "Recoger conexiones, árbol de procesos y binario, y después aislar"
+         ],
+         "q" : "En un servidor web aparece un proceso llamado `backupd` que escucha en el 8443, no está en el inventario y lo lanzó la cuenta del servicio web. ¿Qué haces primero?",
+         "why" : "El nombre no prueba nada y el origen es sospechoso. Matar el proceso o reiniciar destruye evidencia volátil; primero se conserva lo que ayuda a saber quién se conectó y luego se aísla."
+      },
+      {
+         "a" : 1,
+         "cert" : "giac-gcih",
+         "d" : "hacker-tools",
+         "lvl" : 2,
+         "o" : [
+            "Firmas del antivirus para las versiones conocidas de netcat",
+            "Salida a internet por lista de permitidos y DNS solo vía servidor propio",
+            "Cambio periódico de los puertos que usan los servicios internos",
+            "Bloqueo en todos los equipos de la ejecución de archivos llamados nc o ncat"
+         ],
+         "q" : "¿Qué medida limita más los canales encubiertos sin depender de reconocer una herramienta concreta?",
+         "why" : "Si solo se permite la salida prevista, casi cualquier canal se queda sin camino, se llame como se llame la herramienta. Las firmas y los nombres se esquivan y mover los puertos internos no controla la salida."
+      }
+   ],
+   "mas" : "**Netcat no es malware.** Conecta la entrada y la salida de un programa con la red, y eso sirve para mucho trabajo normal:\n\n| Uso legítimo | Lo que se parece en un ataque | Qué los distingue |\n|---|---|---|\n| Comprobar si un puerto responde | Barrido de puertos | Un destino frente a cientos |\n| Pasar un fichero entre dos equipos propios | Sacar datos | Destino, volumen y hora |\n| Escuchar un momento para probar una regla | Puerta trasera que permanece | Duración, y si vuelve tras reiniciar |\n| Encadenar conexiones en un diagnóstico | Relé para ocultar el origen | Que un equipo interno haga de puente sin motivo |\n\n```bash\n$ nc -zv 10.10.10.6 443        # ¿llega la conexión? No envía datos\n$ sudo ss -tlnp                # ¿qué proceso escucha y con qué usuario?\n```\n\nNetcat viaja en claro y no autentica: para mover datos de verdad usa `scp` o `sftp`.\n\n**Detectarlo por conducta, no por nombre.** El binario se renombra en un segundo, así que mira:\n\n- Un intérprete (`bash`, `powershell`) cuya entrada y salida son una conexión de red.\n- Un proceso que escucha en un puerto que no está en el inventario.\n- Un servicio web que lanza un intérprete.\n- Conexiones largas, con poco tráfico, hacia un destino que nadie más visita.\n\n**Otros canales encubiertos.** Los datos también pueden ir dentro de ICMP (paquetes grandes, constantes o con contenido variable) o de DNS (nombres larguísimos y muchas consultas a un solo dominio). Defensa: salida por lista de permitidos, DNS solo a través de tu servidor, ICMP limitado y alertas por volumen."
+}

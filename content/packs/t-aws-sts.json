@@ -1,0 +1,48 @@
+{
+ "t": "Credenciales temporales en AWS: STS, Roles Anywhere y fallos de autenticación",
+ "why": "Una clave que caduca en una hora limita mucho lo que puede hacer quien la robe. Pero cuando algo falla, el error suele ser confuso: aquí aprendes a elegir la credencial correcta y a leer en qué eslabón se rompe.",
+ "min": 75,
+ "kind": "practicar",
+ "lesson": "```flow\nIdentidad inicial -> Llamada a STS -> Confianza del rol -> Credencial temporal -> Permisos -> Caduca\nServidor externo -> Certificado -> Roles Anywhere -> Rol -> Credencial temporal\n```\n\n**Qué llamada de STS se usa**\n\n| Llamada | Quién la usa | Duración |\n|---|---|---|\n| `AssumeRole` | Identidad de AWS, otra cuenta | 15 min a 12 h según el rol; 1 h por defecto |\n| `AssumeRoleWithSAML` | Empresa con proveedor SAML | Igual |\n| `AssumeRoleWithWebIdentity` | Pipelines y aplicaciones con OIDC | Igual |\n| `GetSessionToken` | Usuario de IAM que añade MFA | Hasta 36 h |\n| `GetFederationToken` | Intermediario propio, poco usado | Hasta 36 h |\n\n- **Encadenar roles** (un rol asume otro) limita la sesión a 1 hora, aunque el rol permita 12.\n- Una credencial temporal tiene tres partes: clave `ASIA…`, secreto y **token de sesión**. Sin el token falla.\n\n**Fuera de AWS: IAM Roles Anywhere**\n\n| Pieza | Función |\n|---|---|\n| Ancla de confianza | La autoridad que firma tus certificados |\n| Perfil | Qué roles se pueden usar y con qué límite |\n| Rol | Confía en `rolesanywhere.amazonaws.com` |\n| Ayudante | Firma con la clave privada y entrega la credencial |\n\n```\n\"Principal\": { \"Service\": \"rolesanywhere.amazonaws.com\" },\n\"Action\": [\"sts:AssumeRole\", \"sts:TagSession\",\n           \"sts:SetSourceIdentity\"],\n\"Condition\": {\n  \"StringEquals\": { \"aws:PrincipalTag/x509Subject/CN\": \"copias-01\" },\n  \"ArnEquals\": { \"aws:SourceArn\":\n    \"arn:aws:rolesanywhere:eu-west-1:111122223333:trust-anchor/ta-1\" } }\n```\n\n**URL prefirmada**: cualquiera que la tenga actúa con tu permiso hasta que caduque.\n\n```\naws s3 presign s3://informes-lab/mayo.pdf --expires-in 300\n```\n\nCaduca antes si caduca la credencial que la firmó.\n\n**Diagnóstico**\n\n| Síntoma | Mira |\n|---|---|\n| `ExpiredToken` | Hora del equipo, duración, renovación |\n| `InvalidClientTokenId` | Falta el token o la clave no existe |\n| `AccessDenied` en `AssumeRole` | Confianza del rol, permiso de origen, MFA, ExternalId |\n| Entra en Identity Center y no ve la cuenta | Asignación de usuario o grupo |\n| Ve la cuenta y no puede actuar | Conjunto de permisos sin volver a aplicar, SCP |\n| Falla al volver del proveedor | `NameID` distinto del usuario aprovisionado, certificado caducado |\n| Cognito `NotAuthorizedException` | Contraseña o token no válidos, usuario desactivado |\n| Cognito `UserNotConfirmedException` | Alta sin confirmar |\n| Directorio: falla todo a la vez | Red, DNS, hora o cuenta de servicio del conector |\n\n> [!warning] Error típico: alargar la sesión a 12 horas para que «deje de fallar». El arreglo es renovar la credencial, no hacerla más útil para quien la robe.",
+ "deep": [
+  "La duración máxima la fija el rol (`MaxSessionDuration`) y la pide quien lo asume. Si pide más, la llamada falla. En una sesión encadenada pedir más de una hora también falla. Para tareas largas el SDK renueva solo si le das un perfil con el rol, no si copias las tres variables a mano.",
+  "`aws sts get-caller-identity` funciona sin permisos y responde a la primera pregunta: quién soy. `decode-authorization-message` descifra el mensaje codificado de algunos servicios. En CloudTrail busca `AssumeRole`, `AssumeRoleWithSAML` y `ConsoleLogin`: si el evento no existe, el fallo ocurrió antes, en el proveedor de identidad.",
+  "Usa los puntos de conexión regionales de STS: menos latencia, independencia entre regiones y tokens válidos en todas. Para auditar el camino completo exige `sts:SourceIdentity`: se fija en la primera sesión, no se puede cambiar y viaja por los roles encadenados, así que CloudTrail muestra a la persona inicial.",
+  "En Roles Anywhere el robo de la clave privada equivale al robo de una credencial larga: guárdala en TPM o almacén del sistema, usa certificados cortos y publica una lista de revocación. Restringe la confianza por atributos del certificado; sin condición, cualquier certificado de esa autoridad puede asumir el rol.",
+  "Una política puede limitar las URL prefirmadas: `s3:signatureAge` rechaza las firmas más antiguas que el límite que fijes, en milisegundos, y `aws:SourceIp` exige una red. No hay lista de URL emitidas ni botón para anular una: se retira el permiso a quien firmó o se deniegan sus sesiones anteriores.",
+  "En Identity Center, un conjunto de permisos crea un rol `AWSReservedSSO_…` en cada cuenta asignada; no se edita en IAM. Al cambiarlo hay que volver a aplicarlo. Si borras y recreas un usuario o grupo en el origen, cambia su identificador y pierde las asignaciones aunque el nombre sea el mismo.",
+  "Cognito separa dos cosas: el grupo de usuarios autentica y emite tokens; el grupo de identidades cambia un token por credenciales de AWS. Si el inicio funciona y S3 deniega, mira el rol del segundo. Un token de acceso sigue siendo válido hasta caducar para quien solo comprueba la firma, aunque cierres la sesión.",
+  "En Directory Service, AD Connector solo reenvía a tu directorio: si se corta la VPN o caduca la contraseña de su cuenta de servicio, nadie entra. Kerberos falla con más de cinco minutos de desfase horario. Las rutas de IAM, como `/equipos/web/`, permiten dar permiso a un grupo de roles por ARN con un comodín."
+ ],
+ "res": ["aws-iam", "aws-ct"],
+ "predict": "Una copia nocturna asume el rol A y, desde él, el rol B, cuyo máximo es de 8 horas. La tarea dura 3 horas y siempre falla hacia la primera. ¿Por qué? ¿Qué cambiarías sin crear claves permanentes?",
+ "do": [
+  "En tu cuenta de pruebas crea un rol que solo se pueda asumir con MFA y asúmelo con la CLI. Exporta las tres variables, ejecuta `get-caller-identity` y repítelo sin el token de sesión para reconocer el error.",
+  "Crea un segundo rol asumible desde el primero. Pide una sesión de dos horas y lee el mensaje. Escribe con tus palabras la regla que lo explica.",
+  "Genera una URL prefirmada de cinco minutos para un archivo de prueba, ábrela en una ventana privada y espera a que caduque. Genera otra con una credencial temporal a punto de vencer y comprueba cuál de los dos plazos manda.",
+  "Con OpenSSL crea una autoridad de pruebas (X.509 v3, `CA:true`, uso `keyCertSign`) y un certificado para `copias-01` (`CA:false`, uso `digitalSignature`, SHA-256): sin esas extensiones se rechaza. Regístrala como ancla en Roles Anywhere (sin coste) y obtén una credencial con el ayudante. Después emite otro certificado con distinto nombre y comprueba que la condición lo rechaza.",
+  "Busca en el historial de CloudTrail tus llamadas a `AssumeRole`. Anota de una correcta y otra denegada quién llamó, desde dónde y el código de error.",
+  "Borra roles, ancla, perfil, bucket y las claves privadas de tu equipo.",
+  "Escribe un árbol de diagnóstico de una página para «no puedo entrar en AWS»: cinco preguntas en orden, la prueba de cada una y qué equipo lo resuelve."
+ ],
+ "check": [
+  "Identificas por el prefijo si una clave es temporal o permanente.",
+  "Explicas por qué una sesión encadenada no pasa de una hora.",
+  "Tu ancla de confianza rechaza un certificado válido con otro nombre.",
+  "Tu árbol distingue fallos del proveedor, de la asignación y de permisos."
+ ],
+ "explain": "Explica cómo quitarías las claves permanentes de un servidor de copias que está en la oficina, qué ocurriría si roban ese servidor y cómo sabrías, ante un fallo, si el problema está en el certificado, en la confianza o en los permisos.",
+ "cards": [
+  ["¿Cuánto dura como máximo una sesión con roles encadenados?", "Una hora, aunque el rol de destino tenga configurada una duración máxima mayor."],
+  ["¿Qué tres partes tiene una credencial temporal?", "Identificador de clave, clave secreta y token de sesión, y las tres se envían o usan juntas."],
+  ["¿Qué llamada usa un pipeline con OIDC?", "`AssumeRoleWithWebIdentity`, presentando el token firmado que emite su proveedor de identidad."],
+  ["¿Qué sustituye IAM Roles Anywhere?", "Las claves permanentes en servidores externos, usando certificados X.509 para obtener credenciales temporales."],
+  ["¿Qué riesgo hay si la confianza de Roles Anywhere no tiene condiciones?", "Que cualquier certificado emitido por esa autoridad pueda asumir el rol, no solo el servidor previsto."],
+  ["¿Cuándo caduca una URL prefirmada?", "Al cumplirse su plazo o al vencer la credencial que la firmó, lo que ocurra antes."],
+  ["¿Cómo anulas una URL prefirmada ya enviada?", "Quitando el permiso a la identidad que la firmó o denegando las sesiones emitidas antes de una hora."],
+  ["¿Qué conserva la identidad original al cambiar de rol?", "La identidad de origen (`SourceIdentity`), que se fija una vez y aparece en CloudTrail en cada salto."],
+  ["¿Qué haces tras modificar un conjunto de permisos de Identity Center?", "Volver a aplicarlo en las cuentas asignadas para que se actualicen los roles que genera."],
+  ["¿Qué diferencia hay entre los dos grupos de Cognito?", "El de usuarios autentica y emite tokens; el de identidades los cambia por credenciales temporales de AWS."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

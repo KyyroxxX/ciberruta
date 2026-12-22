@@ -1,0 +1,61 @@
+{
+ "cards": [
+  [
+   "¿Qué permiso hace falta para crear avisos por correo en Defender XDR?",
+   "Manage security settings, o el rol Security Administrator; solo para los grupos de equipos que administras."
+  ],
+  [
+   "¿Qué cuenta usa Defender for Identity para deshabilitar usuarios?",
+   "LocalSystem del controlador de dominio por defecto, o una gMSA propia con los permisos necesarios."
+  ],
+  [
+   "¿Qué aporta la página de entidad en un incidente de Sentinel?",
+   "La actividad de esa cuenta, equipo o IP antes y después, incluidas alertas ajenas al incidente."
+  ]
+ ],
+ "exam": [
+  {
+   "a": 1,
+   "cert": "microsoft-sc-200",
+   "d": "manage-a-security-operations-environment",
+   "lvl": 2,
+   "o": [
+    "Bajar la gravedad a informativa durante un día",
+    "Usar `Send test email` en el paso de destinatarios",
+    "Crear un incidente manual y asignarlo a la guardia",
+    "Ejecutar una consulta de caza sobre `AlertInfo`"
+   ],
+   "q": "Creas una regla de aviso de incidentes para el grupo Servidores. Quieres confirmar que los destinatarios la recibirán, sin esperar a un ataque. ¿Qué haces?",
+   "why": "El asistente incluye un correo de prueba. Bajar la gravedad llena los buzones, un incidente manual no asegura que se cumplan las condiciones y la consulta no comprueba el correo."
+  },
+  {
+   "a": 2,
+   "cert": "microsoft-sc-200",
+   "d": "manage-a-security-operations-environment",
+   "lvl": 3,
+   "o": [
+    "Que los buzones estén alojados en Exchange Online",
+    "Que los puestos estén en un grupo con nivel `Full`",
+    "Que la gMSA tenga permiso para deshabilitar usuarios",
+    "Que la correlación incluya las reglas de Sentinel"
+   ],
+   "q": "La interrupción automática contiene equipos, pero nunca deshabilita cuentas del Active Directory local. Defender for Identity usa una gMSA como cuenta de acción. ¿Qué revisas primero?",
+   "why": "La acción sobre cuentas locales la ejecuta la cuenta de acción. Si se cambia la opción por defecto, hay que darle permisos. Los buzones, el nivel de los puestos y la correlación no intervienen en ese paso."
+  },
+  {
+   "a": 0,
+   "cert": "microsoft-sc-200",
+   "d": "respond-to-security-incidents",
+   "lvl": 2,
+   "o": [
+    "Un playbook con desencadenador de entidad sobre la cuenta",
+    "Una regla de automatización para incidentes futuros",
+    "Un marcador de caza añadido a la cronología",
+    "Una tarea del incidente asignada a otro analista"
+   ],
+   "q": "Investigas en Sentinel, desde el portal de Azure, un incidente con una cuenta comprometida. Quieres revocar sus sesiones sin salir de la investigación. ¿Qué usas?",
+   "why": "El desencadenador de entidad actúa al momento sobre esa cuenta. La regla de automatización sirve para los próximos, y el marcador y la tarea documentan, pero no responden."
+  }
+ ],
+ "mas": "**1. Tres reglas de aviso, una de cada tipo**\n\n`Settings` > `Microsoft Defender XDR` > `Email notifications`. Necesitas el permiso `Manage security settings` (o Security Administrator), y solo alcanzas los grupos de equipos que administras.\n\n| Pestaña | Eliges | Ejemplo |\n|---|---|---|\n| Incidents | Gravedad, origen, grupo de equipos, un aviso por incidente | Alta, grupo Servidores, a `guardia@ejemplo.test` |\n| Actions | Manual o automática, qué acción, completada o fallida, grupo | Automática y fallida, Servidores, a `soc@ejemplo.test` |\n| Threat analytics | Informes nuevos o actualizados, por tipo o etiqueta | Etiqueta Ransomware, a `cti@ejemplo.test` |\n\nEn las tres: nombre, ajustes, destinatarios, **`Send test email`** y crear. Si la prueba no llega, mira el correo no deseado antes que la regla.\n\n**2. Preparar la interrupción automática**\n\n| Producto | Requisito |\n|---|---|\n| Endpoint | Sensor al día, `Standard discovery` y grupos en `Full` (recomendado) o `Semi`; `No automated response` la excluye |\n| Identity | Sensor y auditoría en los controladores de dominio. Cuenta de acción: LocalSystem por defecto; una gMSA propia necesita permiso para deshabilitar usuarios |\n| Cloud Apps | Conector de Microsoft 365 con todas las casillas |\n| Office 365 | Buzones en Exchange Online con auditoría |\n\nExclusiones: `Settings` > `Microsoft Defender XDR` > `Automated response`. En `Identities`, cuentas; en `Devices`, grupos e IP. Un script que reactive cuentas desharía la contención. El aislamiento automático de puestos está en versión preliminar.\n\n**3. Un incidente de Sentinel, de principio a fin**\n\n*Varios fallos y un acceso desde 203.0.113.60, cuenta l.vera.*\n\n1. **Asigna** y pasa a activo. En `Tasks`, sigue los pasos del equipo.\n2. **Cronología**: 07:50 fallos, 07:58 acceso, 08:10 regla de buzón.\n3. **Página de entidad** de l.vera: qué hizo antes y después, también fuera del incidente. Aparece otra alerta: descarga masiva a las 08:20.\n4. **Incidentes parecidos** (`Similar incidents`, preliminar): la misma IP salió ayer con otra cuenta. El alcance crece a dos.\n5. **Playbook sobre la entidad** (cuenta, equipo, IP, URL, dominio o hash): tres puntos junto a l.vera > `Run playbook` > revocar sesiones. Comprueba `Runs`.\n6. **Cierra**: verdadero positivo, con comentario: causa, alcance, acciones y pendientes.\n\nEl recorrido es el del portal de Azure, que deja de admitir Sentinel el 31 de marzo de 2027. En Defender, los parecidos están en el caso, `Artifacts` > `Similar cases`. El playbook sobre una entidad es preliminar y solo existe en Azure: en Defender, lánzalo sobre el incidente."
+}

@@ -1,0 +1,48 @@
+{
+ "t": "ECS, EKS y Fargate, con un rol por tarea",
+ "why": "Los contenedores hacen que la aplicación corra igual en tu equipo y en producción, pero alguien tiene que decidir quién los coloca, sobre qué máquinas y con qué permisos. Si todos heredan el rol del servidor, comprometer uno es comprometerlos todos.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nImagen en ECR -> Definición de tarea -> Servicio de ECS o EKS -> Fargate o EC2 -> Rol propio de cada tarea\n```\n\n**1. Dos decisiones distintas**\n\n| ¿Quién organiza? | Elige si |\n|---|---|\n| ECS | Quieres lo más sencillo y bien integrado con AWS |\n| EKS | Ya usas Kubernetes, sus herramientas o necesitas portabilidad |\n\n| ¿Dónde corre? | Tú gestionas | Elige si |\n|---|---|---|\n| Fargate | Nada del servidor | Carga variable, equipo pequeño, aislamiento por tarea |\n| Fargate Spot | Nada; puede cortarse | Trabajo repetible en ECS y barato |\n| EC2 | Parches, tamaño y escalado | GPU, uso alto constante o ajustes del sistema |\n| Instancias gestionadas de ECS | Casi nada | Necesitas tipos de EC2 sin mantenerlos |\n\nPara una web sencilla sin configurar red ni balanceador está ECS Express Mode. App Runner ya no admite clientes nuevos.\n\n**2. Qué rol hace qué**\n\n| Rol | Quién lo usa | Para |\n|---|---|---|\n| Perfil de instancia | El servidor EC2 | Unirse al clúster; nunca para la aplicación |\n| Rol de ejecución de tarea | El agente de ECS o Fargate | Bajar la imagen, escribir registros, leer secretos al arrancar |\n| **Rol de tarea** | Tu código | Llamar a S3, SQS, DynamoDB… |\n| EKS Pod Identity o IRSA | El pod, por su cuenta de servicio | Lo mismo, en Kubernetes |\n\n```\n{\"family\": \"facturas\",\n \"requiresCompatibilities\": [\"FARGATE\"],\n \"networkMode\": \"awsvpc\", \"cpu\": \"256\", \"memory\": \"512\",\n \"executionRoleArn\": \"arn:aws:iam::111122223333:role/ecs-ejecucion\",\n \"taskRoleArn\": \"arn:aws:iam::111122223333:role/facturas-tarea\",\n \"containerDefinitions\": [{\n   \"name\": \"app\",\n   \"image\": \"111122223333.dkr.ecr.eu-west-1.amazonaws.com/facturas:1.4.2\",\n   \"secrets\": [{\"name\": \"BD_CLAVE\",\n     \"valueFrom\": \"arn:aws:secretsmanager:eu-west-1:111122223333:secret:bd-AbCdEf\"}]}]}\n```\n\nConfianza del rol de tarea: `ecs-tasks.amazonaws.com`. En Pod Identity: `pods.eks.amazonaws.com`.\n\n**3. Migrar a contenedores**\n\n1. Empieza por una aplicación sin estado.\n2. Saca de ella sesión, archivos y configuración.\n3. Crea la imagen y escanéala en ECR.\n4. Ponla tras el ALB con una parte del tráfico.\n5. Escala por CPU o por peticiones y retira la antigua.\n\n> [!warning] Error típico: dar permisos de S3 al rol de ejecución. La aplicación sigue sin acceso, porque su código usa el rol de tarea.",
+ "deep": [
+  "En EC2 un contenedor puede llegar al servicio de metadatos de la instancia y tomar su rol. Defensa en capas: perfil de instancia mínimo, IMDSv2 con límite de un salto y, en ECS con red awsvpc, la variable `ECS_AWSVPC_BLOCK_IMDS` a `true`. Un rol de tarea no cierra esa puerta por sí solo.",
+  "AWS lo dice claro: un contenedor no es una frontera de seguridad. En Fargate cada tarea tiene su propio aislamiento y no comparte kernel. Si ejecutas código de clientes distintos o cargas con datos de sensibilidad muy diferente, ese aislamiento pesa más que el precio.",
+  "En EKS, Pod Identity asocia rol, espacio de nombres y cuenta de servicio sin tocar la confianza de cada rol, y vale para muchos clústeres. IRSA usa un proveedor OIDC por clúster y `sts:AssumeRoleWithWebIdentity`; sigue siendo la opción donde Pod Identity no llega, como Fargate.",
+  "Un secreto escrito como variable de entorno en la definición lo lee cualquiera con permiso para describirla. Con `secrets` solo se guarda la referencia y el valor se inyecta al arrancar con el rol de ejecución, que necesita `secretsmanager:GetSecretValue`: la política gestionada no lo trae. Si rotas el secreto, las tareas en marcha conservan el antiguo: fuerza un despliegue.",
+  "En ECS se escala a dos niveles: número de tareas (Application Auto Scaling, por CPU, memoria o peticiones) y, si usas EC2, número de servidores (proveedor de capacidad). Olvidar el segundo deja tareas pendientes por falta de sitio aunque la política funcione.",
+  "Coste: Fargate cobra la vCPU y la memoria que pides mientras la tarea vive; EC2 cobra el servidor entero, lleno o no. Con ocupación alta y constante gana EC2 con compromiso; con huecos y picos, Fargate. EKS suma además una cuota por hora de cada clúster.",
+  "Despliega con una etiqueta fija o el resumen (digest) de la imagen, nunca `latest`: dos tareas del mismo servicio podrían ejecutar código distinto y no sabrías a qué volver. Activa la vuelta atrás automática del servicio cuando las tareas nuevas no arranquen.",
+  "En CloudTrail, las llamadas hechas con un rol de tarea incluyen de qué tarea salieron. Con un rol por servicio, un `GetObject` extraño señala al contenedor en segundos; con el rol del servidor, los sospechosos son todos los que corren en él."
+ ],
+ "res": ["aws-free", "aws-sb"],
+ "predict": "Dos contenedores corren en el mismo servidor EC2: una web pública y un proceso de nóminas. Ninguno tiene rol de tarea y el servidor puede leer todos los buckets. Atacan la web. ¿Qué alcanza el atacante? Escríbelo y piensa qué lo habría evitado.",
+ "do": [
+  "Crea en tu equipo una imagen pequeña con Docker que liste los objetos de un bucket con el SDK de AWS. Ejecútala como usuario sin privilegios y con etiqueta de versión. Sin credenciales debe fallar: anota el error, lo reconocerás después.",
+  "Sube la imagen a un repositorio privado de ECR con el escaneo activado y lee el resultado. Cambia la imagen base por una más ligera y compara el número de avisos. Guarda pocas imágenes: el almacenamiento puede cobrarse.",
+  "Crea dos roles: `ecs-ejecucion`, con la política gestionada de ejecución de tareas, y `lab-tarea`, con `s3:ListBucket` sobre un solo bucket, que es lo que usa tu programa. Escribe la confianza de ambos y comprueba que ninguno tiene comodines en los recursos de S3.",
+  "Crea antes el grupo de registros `/ecs/lab` y añade a la definición `logConfiguration` con el controlador `awslogs`: la política gestionada no permite crear el grupo y, sin esto, no verías la salida. Con la alerta de presupuesto activa, ejecuta una sola tarea en Fargate con 0,25 vCPU y los dos roles, en una subred pública con IP pública para no necesitar NAT. Cuesta céntimos si la paras al acabar. Comprueba en los registros que lista tu bucket.",
+  "Quita el rol de tarea de la definición y ejecútala otra vez hasta ver el error de credenciales. Después da el permiso de S3 al rol de ejecución y confirma que sigue fallando: ya sabes diferenciarlos para siempre.",
+  "Detén las tareas y verifica con `aws ecs list-tasks --cluster <clúster>` que no queda ninguna en marcha. Después borra el clúster, las definiciones, el repositorio con sus imágenes, los registros, los roles y el bucket.",
+  "Escribe una propuesta de migración de una página para una aplicación inventada de tres partes: ECS o EKS, Fargate o EC2 para cada parte, su rol con permisos exactos, y el orden de salida a producción con la forma de volver atrás."
+ ],
+ "check": [
+  "Tu tarea lee un bucket y solo ese, con su propio rol.",
+  "Has provocado los dos fallos: sin rol de tarea y con el permiso en el rol equivocado.",
+  "Ninguna credencial aparece en la imagen ni en la definición de tarea.",
+  "No queda ninguna tarea, clúster ni imagen en la cuenta."
+ ],
+ "explain": "Explica a una persona que viene de servidores qué diferencia hay entre ECS, EKS y Fargate, qué hace cada uno de los tres roles y por qué un rol por tarea limita el daño si atacan un contenedor.",
+ "cards": [
+  ["¿Qué rol usa el código de tu contenedor en ECS?", "El rol de tarea, cuyas credenciales temporales llegan al contenedor sin guardar claves en la imagen."],
+  ["¿Para qué sirve el rol de ejecución de tarea?", "Para que el agente baje la imagen, envíe los registros y lea los secretos antes de arrancar."],
+  ["¿Es Fargate una alternativa a ECS?", "No, es dónde corren los contenedores; ECS o EKS siguen siendo quienes los organizan y despliegan."],
+  ["¿Cuándo compensa EKS frente a ECS?", "Cuando el equipo ya trabaja con Kubernetes o necesita sus herramientas y llevar la carga a otros entornos."],
+  ["¿Cuándo eliges EC2 en vez de Fargate para contenedores?", "Con GPU, ajustes del sistema o un uso alto y constante que permita llenar los servidores."],
+  ["¿Qué hace EKS Pod Identity?", "Asocia un rol de IAM a una cuenta de servicio para que solo sus pods reciban esos permisos."],
+  ["¿Qué riesgo hay si un contenedor alcanza los metadatos de EC2?", "Que tome las credenciales del rol del servidor y actúe con todos los permisos de este."],
+  ["¿Cómo se entrega una contraseña a una tarea de ECS?", "Con una referencia a Secrets Manager en `secrets`, que se inyecta al arrancar y no queda escrita."],
+  ["¿Qué aplicación conviene contenerizar primero?", "Una sin estado y poco crítica, porque se puede poner en paralelo y volver atrás sin perder datos."],
+  ["¿Por qué evitar la etiqueta `latest` al desplegar?", "Porque no sabes qué versión corre cada tarea ni a cuál volver cuando algo falla."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

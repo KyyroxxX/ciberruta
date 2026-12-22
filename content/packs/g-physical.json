@@ -1,0 +1,47 @@
+{
+ "t": "Seguridad física y ambiental",
+ "why": "Quien toca un servidor se salta casi todos sus controles, y un aire acondicionado averiado apaga una empresa igual que un ataque. Aquí aprendes a recorrer un edificio y ver lo que falla.",
+ "min": 45,
+ "kind": "practicar",
+ "lesson": "```flow\nCalle -> Recepción -> Oficinas -> Zona restringida -> Sala de servidores -> Armario\n```\n\nCada paso pide algo más que el anterior: disuadir, retrasar, detectar y responder.\n\n**Quién entra**\n\n| Control | Para qué | Cómo falla |\n|---|---|---|\n| Tarjeta con foto | Saber quién es y registrar | Se presta o sigue activa tras la baja |\n| Esclusa (mantrap) | Una persona cada vez | Se deja abierta para meter cajas |\n| Registro de visitas | Quién, a quién, entrada y salida | Nadie apunta la salida |\n| Acompañante | Que el técnico no pasee solo | «Ya conoce el camino» |\n| Cámaras | Detectar y reconstruir | Grabación borrada o sin hora |\n\n**Colarse** detrás de alguien (tailgating) es el fallo más común: se frena con esclusas y con una costumbre, la de preguntar.\n\n**Qué puede dañar el equipo**\n\n| Peligro | Control | Prueba que pides |\n|---|---|---|\n| Fuego | Detectores, extinción, material no inflamable | Revisión vigente |\n| Agua | Sensores bajo el suelo, sin tuberías encima | Alarma probada |\n| Calor y humedad | Clima redundante, avisos | Gráfica del último mes |\n| Corte de luz | SAI (minutos) y generador (horas) | Prueba con carga real |\n| Interferencias | Cable de datos separado del eléctrico | Inspección visual |\n\nLos fabricantes de equipos toman como referencia **18-27 °C** a la entrada de aire. Demasiada humedad condensa; demasiado poca genera electricidad estática.\n\n**Apagar un fuego sin causar otro daño**\n\n- Agua con **preacción**: la tubería está vacía y solo se llena si salta el detector. Evita mojarlo todo por un golpe.\n- Agentes limpios: no mojan ni dejan residuo.\n- **CO₂**: apaga, pero desplaza el oxígeno. En una sala con gente puede matar.\n\nEjemplo: nota de una inspección en Norvia Logística (ficticia).\n\n```text\nSala de servidores, planta 1 · 2026-05-12 · con el jefe de mantenimiento\n[OK]    Esclusa funcionando, 2 tarjetas probadas\n[OK]    Entrada de aire a 23 °C\n[FALLO] Cajas de cartón apiladas junto al armario B\n[FALLO] SAI: última prueba con carga, 2023-11\n[FALLO] Salida de emergencia calzada con un extintor\n```\n\nTres fallos y ninguno necesita un presupuesto grande.\n\n**En ISO 27001**: A.7.1 a A.7.14 cubren perímetro, entradas, oficinas, vigilancia, amenazas del entorno, trabajo en zonas seguras, mesa limpia, equipos, activos fuera de la sede, soportes, suministros, cableado, mantenimiento y retirada.\n\n> [!warning] Error típico: cerrar tanto que nadie pueda salir. Las puertas de evacuación siempre se abren desde dentro: las personas van antes que los equipos.",
+ "deep": [
+  "Al cortarse la luz, una cerradura eléctrica se abre (fail-safe) o se queda cerrada por fuera (fail-secure). Las vías de evacuación deben permitir salir siempre; una sala de servidores puede bloquear la entrada mientras se pueda salir desde dentro. Pregunta qué hace cada puerta al saltar la alarma de incendios y pide verlo en una prueba.",
+  "Energía en cadena: el SAI cubre desde el corte hasta que arranca el generador. Calcula si la batería dura más que ese arranque, con margen, y cuántas horas de combustible hay. Las baterías envejecen: un SAI sin prueba con carga real es decoración. Dos fuentes de alimentación en el mismo circuito siguen siendo un solo punto de fallo.",
+  "La ubicación decide mucho: evita sótanos inundables, plantas bajas con ventana a la calle, cocinas o baños encima y vecinos peligrosos. No pongas un cartel que diga «sala de servidores». El diseño del entorno también disuade: luz, visibilidad, un camino claro a recepción y nada donde esconderse.",
+  "La biometría se mide con dos errores: falsa aceptación (entra quien no debe) y falso rechazo (no entra quien debe). Al endurecer uno sube el otro; el punto donde se igualan (EER o CER) sirve para comparar equipos. Los datos biométricos que identifican a una persona son de categoría especial en el RGPD: comprueba si basta una tarjeta.",
+  "El trabajo se acaba saliendo del edificio. Portátiles y soportes fuera de la sede llevan cifrado, no se dejan en el coche y se devuelven al irse (A.7.9, A.7.10). Mesa y pantalla limpias (A.7.7) se comprueban paseando al final del día: contraseñas en notas, contratos en la impresora y sesiones abiertas.",
+  "Los controles de personas (A.6) sostienen a los físicos: verificación previa proporcionada al puesto, obligaciones en el contrato, formación, proceso disciplinario conocido, responsabilidades tras el cese, confidencialidad, teletrabajo y vía para avisar de sucesos. La baja que no llega a seguridad deja una tarjeta activa.",
+  "Cómo se audita: avisa, ve acompañado y no fuerces nada. Mira a horas distintas, prueba el registro (elige diez accesos y pide su motivo), cruza tarjetas activas con la plantilla y sigue a un visitante de la entrada a la salida. Una intrusión simulada exige autorización escrita y contacto localizable; sin eso es una intrusión.",
+  "Vigilar también tiene límites. Las cámaras necesitan finalidad, cartel informativo y conservación corta; en España el máximo es un mes desde la captación (artículo 22 de la LOPDGDD), salvo que prueben un ataque a personas, bienes o instalaciones: entonces se entregan a la autoridad en 72 horas desde que se conoce la grabación. No se graban vestuarios ni zonas de descanso. Un sistema que graba a todos y no revisa nadie da riesgo legal sin dar seguridad."
+ ],
+ "res": ["incibe", "aepd"],
+ "predict": "Vas a visitar una sala de servidores que no conoces durante quince minutos. Escribe las cinco cosas que mirarías primero y qué peligro busca cada una.",
+ "do": [
+  "Dibuja el plano de tu casa, o de una oficina inventada, y marca los anillos desde la calle hasta el equipo más importante. Escribe qué disuade, retrasa, detecta y responde en cada anillo.",
+  "Recorre tu propia casa como auditor durante quince minutos: agua, fuego, calor, corriente, acceso y papeles a la vista. Anota cinco hallazgos con su riesgo y un arreglo barato.",
+  "Mide la temperatura junto a tu ordenador o router cada hora durante un día y dibuja la gráfica. Marca el punto en que debería saltar un aviso y a quién llegaría.",
+  "Calcula cuánto aguantaría un SAI con carga conocida: energía útil en Wh dividida entre el consumo en vatios. Prueba con 600 Wh y 400 W, y decide si cubre un generador que tarda dos minutos.",
+  "Escribe el procedimiento de visitas en una página, de la petición a la salida, e incluye qué ocurre si el visitante llega sin cita o el acompañante tiene que irse.",
+  "Prepara una lista de inspección de 20 puntos para una sala de servidores, con la prueba que pedirías en cada uno. Relaciona al menos ocho con su control de A.7 de ISO 27001."
+ ],
+ "check": [
+  "Tu plano tiene al menos tres anillos y un control de detección.",
+  "Tus hallazgos describen lo que viste, dónde y qué puede pasar.",
+  "Calculas la autonomía de un SAI y la comparas con el arranque del generador.",
+  "Ningún control que propones impide salir en una emergencia."
+ ],
+ "explain": "Explica a la dirección por qué una puerta calzada con una cuña es un problema de ciberseguridad, sin usar palabras técnicas.",
+ "cards": [
+  ["¿Qué evita una esclusa o mantrap?", "Que varias personas pasen con una sola autorización, porque la segunda puerta espera a que cierre la primera."],
+  ["¿Qué papel tienen el SAI y el generador?", "El SAI da energía inmediata durante minutos; el generador la mantiene durante horas mientras haya combustible."],
+  ["¿Por qué es peligroso el CO₂ en una sala ocupada?", "Porque apaga el fuego desplazando el oxígeno, y las personas que estén dentro pueden asfixiarse."],
+  ["¿Qué ventaja tiene un sistema de agua con preacción?", "Mantiene las tuberías vacías hasta que hay detección, y así una rotura accidental no moja los equipos."],
+  ["¿Qué debe hacer una puerta de evacuación sin luz?", "Permitir siempre la salida desde dentro, aunque impida la entrada desde fuera a personas no autorizadas."],
+  ["¿Qué es la tasa de falsa aceptación en biometría?", "La proporción de personas no autorizadas a las que el sistema deja entrar por error."],
+  ["¿Cómo se audita si las tarjetas de acceso están al día?", "Cruzando las tarjetas activas con la plantilla actual y revisando las bajas y los cambios de puesto."],
+  ["¿Qué provoca una humedad demasiado baja en la sala?", "Electricidad estática, que puede dañar componentes; si es demasiado alta aparecen condensación y corrosión."],
+  ["¿Qué necesita una prueba de intrusión física para ser legítima?", "Autorización escrita de quien puede darla, alcance definido y una persona de contacto localizable."],
+  ["¿Por qué no se rotula la sala de servidores en el edificio?", "Porque el cartel indica a un intruso dónde está lo valioso y no ayuda al personal autorizado."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

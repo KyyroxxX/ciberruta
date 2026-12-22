@@ -645,3 +645,7 @@ details.item[open]>div,details.more[open]>*:not(summary){animation:fxRise .3s ea
 .hilo{display:flex;gap:10px;align-items:flex-start;margin:-6px 0 16px;padding:10px 14px;border-left:3px solid var(--acc);background:var(--sub);border-radius:0 var(--r2) var(--r2) 0;font-size:14.5px;line-height:1.5}
 .hilo .ic,.hilo svg{flex:none;margin-top:3px;color:var(--acc)}
 .case-q fieldset .choice{max-width:640px}
+
+/* Cobertura del temario de una certificación */
+.cov{border-top:1px solid var(--line);padding:10px 0 0;margin-top:10px}.cov-o{padding:12px 0;border-top:1px solid var(--line)}.cov-o:first-of-type{margin-top:8px}.cov-o .t b{font-size:14px;font-weight:600}
+.cov-s{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:5px}.cov-s a{font-size:12.5px}.cov-s a.ok::before{content:"✓ "}

@@ -1,0 +1,47 @@
+{
+ "t": "Qué es la nube: regiones, zonas, borde y formas de operar",
+ "why": "Antes de proteger algo en AWS tienes que saber dónde está y cómo se creó. La región decide qué leyes aplican, las zonas deciden si el servicio aguanta un fallo y la forma de desplegar decide si puedes repetirlo y auditarlo.",
+ "min": 45,
+ "kind": "aprender",
+ "lesson": "```flow\nTu usuario -> Ubicación de borde -> Región -> Zona de disponibilidad -> Tu servidor\n```\n\nLa nube es alquilar ordenadores, discos y servicios por uso, a través de Internet. AWS pone los edificios; tú pides recursos y los devuelves cuando sobran.\n\n**Qué ganas**\n\n| Ventaja | Qué significa en la práctica |\n|---|---|\n| Agilidad | Un servidor nuevo en minutos, no en semanas de compra |\n| Elasticidad | La capacidad sube y baja sola con la demanda |\n| Alta disponibilidad | El servicio sigue aunque falle una pieza |\n| Alcance global | Desplegar cerca de tus clientes sin abrir oficinas |\n\n**Dónde vive todo**\n\n| Pieza | Qué es | Para qué la usas |\n|---|---|---|\n| Región (`eu-south-2`, España) | Zona geográfica con varias zonas de disponibilidad | Elegir país, latencia, precio y servicios |\n| Zona de disponibilidad (`eu-south-2a`) | Uno o más centros de datos con luz y red propias | Repartir copias para resistir un fallo |\n| Ubicación de borde | Punto pequeño cerca del usuario | Entregar contenido rápido con CloudFront |\n\n- **Varias zonas**: alta disponibilidad. Es lo normal en producción.\n- **Varias regiones**: recuperarte de un desastre regional, dar baja latencia lejos o cumplir la ley de otro país.\n\n**Cómo se opera**\n\n| Forma | Úsala para |\n|---|---|\n| Consola web | Aprender, mirar, una tarea puntual |\n| CLI (`aws ...`) | Tareas repetidas y scripts |\n| SDK | Que tu programa llame a AWS |\n| Código (CloudFormation) | Crear entornos iguales y revisables |\n\nLas cuatro acaban llamando a la misma API, así que las cuatro dejan rastro.\n\n**Modelos**: nube (todo en AWS), híbrido (parte en tu local, conectada) y local (todo en tus servidores).\n\n```\n$ aws ec2 describe-availability-zones --region eu-south-2 \\\n    --query \"AvailabilityZones[].ZoneName\"\n[\n    \"eu-south-2a\",\n    \"eu-south-2b\",\n    \"eu-south-2c\"\n]\n```\n\nLa región de España viene desactivada: actívala antes en los ajustes de la cuenta o el comando dará un error de autenticación.\n\n> [!warning] Error típico: poner dos servidores en la misma zona y llamarlo alta disponibilidad. Si cae esa zona, caen los dos.",
+ "deep": [
+  "Las zonas de una región están separadas físicamente para no compartir un único punto de fallo, pero unidas por fibra de baja latencia. Por eso una base de datos puede copiar en otra zona al momento, mientras que entre regiones la copia suele ir con algo de retraso.",
+  "Elegir región tiene cuatro criterios, en este orden: requisitos legales sobre dónde pueden estar los datos, cercanía a los usuarios, que el servicio exista allí y precio. No todos los servicios llegan a todas las regiones y el mismo recurso no cuesta igual en cada una.",
+  "Los datos que guardas en una región se quedan en ella salvo que tú actives una copia o uses una función que los mueva. Eso permite cumplir requisitos de residencia, pero la decisión es tuya: AWS no comprueba si elegiste el país correcto.",
+  "Elasticidad no es lo mismo que escalabilidad. Escalable es que puedes crecer; elástico es que creces y también encoges de forma automática. Lo segundo ahorra dinero. Alta disponibilidad es otra cosa: seguir funcionando cuando algo falla, aunque la demanda no cambie.",
+  "Algunos servicios son globales y no te piden región, como IAM, CloudFront o Route 53. Otros son regionales, como S3 o Lambda, y otros viven en una zona concreta, como una instancia EC2 o su disco EBS. Saberlo te dice qué se rompe cuando falla una zona.",
+  "Un atacante con una clave robada suele crear máquinas en regiones que nadie mira. Desactivar las regiones opcionales que no usas y vigilar la actividad en todas es una medida barata; las que vienen activas de serie no se pueden desactivar, solo restringir con una SCP. Mira siempre el selector de región: «no veo mi servidor» suele ser estar en la región equivocada.",
+  "Infraestructura como código significa describir los recursos en una plantilla. Con CloudFormation, esa plantilla crea una pila que puedes repetir, revisar antes de aplicar y borrar de golpe. Para algo que harás una vez, la consola basta; a partir de la segunda, conviene escribirlo.",
+  "Hay piezas para casos especiales: Local Zones acerca cómputo a una ciudad, y Outposts instala hardware de AWS en tu propio edificio, útil si los datos no pueden salir de allí. Outposts es el ejemplo típico de nube híbrida, junto con una VPN o una línea dedicada."
+ ],
+ "res": ["aws-free", "aws-sb"],
+ "predict": "Tienes una web con dos servidores en eu-south-2a y la base de datos en eu-south-2b. Se queda sin luz eu-south-2b. ¿Sigue funcionando la web? Escribe tu respuesta y qué cambiarías con el menor esfuerzo.",
+ "do": [
+  "Dibuja en papel o en una herramienta de diagramas una región con tres zonas y dos ubicaciones de borde. Coloca un usuario en Lisboa y marca el camino de su petición hasta un servidor. Has terminado cuando puedas explicar cada caja en una frase.",
+  "Busca en la web pública de AWS la página de infraestructura global. Apunta la región más cercana a ti, cuántas zonas tiene y una región de otro continente. No hace falta tener cuenta.",
+  "Si tienes cuenta de pruebas con la alerta de gasto puesta, abre CloudShell (el icono de terminal de la consola) y ejecuta `aws ec2 describe-availability-zones --query \"AvailabilityZones[].ZoneName\"`. Repite con `--region us-east-1`. Es una consulta de lectura y no crea nada. Compara cuántas zonas salen. Si tu cuenta gratuita aún no permite varias regiones, usa solo la tuya y mira la otra en la web pública.",
+  "Haz la misma consulta en la consola: panel de EC2, apartado de estado de zonas. Escribe qué forma usarías para hacerlo una vez y cuál para hacerlo cada lunes en veinte cuentas, y por qué.",
+  "Elige región para tres casos inventados: una clínica española con datos de salud, un juego en línea con jugadores en Brasil y un archivo de copias donde solo importa el precio. Anota el criterio que ha mandado en cada uno.",
+  "Escribe una nota de una página titulada «Zonas o regiones»: una tabla con cinco fallos posibles (se rompe un servidor, se quema un centro de datos, cae una región, un cliente lejano va lento, una ley exige datos en el país) y qué solución aplica a cada uno."
+ ],
+ "check": [
+  "Explicas la relación entre región, zona y ubicación de borde sin mirar la lección.",
+  "Ante un requisito, decides si hacen falta varias zonas o varias regiones y dices por qué.",
+  "Nombras las cuatro formas de operar AWS y un caso de uso para cada una.",
+  "Tu nota de cinco fallos tiene una solución distinta y justificada en cada fila."
+ ],
+ "explain": "Explica a un gerente que nunca ha usado la nube por qué su tienda en línea debe estar en dos zonas de disponibilidad, en qué casos pagaría además una segunda región y qué diferencia hay entre que la tienda sea elástica y que tenga alta disponibilidad.",
+ "cards": [
+  ["¿Qué relación hay entre una región y una zona de disponibilidad?", "Una región agrupa varias zonas; cada zona son uno o más centros de datos con luz y red independientes."],
+  ["¿Cómo consigues alta disponibilidad dentro de una región?", "Repartiendo las copias del servicio en varias zonas, para que el fallo de una no lo detenga."],
+  ["¿Cuándo tiene sentido usar varias regiones?", "Ante desastres regionales, usuarios muy lejanos, continuidad de negocio o leyes que fijan el país de los datos."],
+  ["¿Para qué sirve una ubicación de borde?", "Para entregar contenido y respuestas cerca del usuario, sin que cada petición viaje hasta la región."],
+  ["¿Qué diferencia hay entre elasticidad y alta disponibilidad?", "La elasticidad ajusta la capacidad a la demanda; la alta disponibilidad mantiene el servicio cuando algo falla."],
+  ["¿Qué significa agilidad en la nube?", "Conseguir recursos en minutos y probar ideas con poco riesgo, sin esperar a comprar equipos."],
+  ["¿Cuándo eliges CloudFormation en lugar de la consola?", "Cuando debes crear el mismo entorno varias veces, revisarlo antes de aplicarlo y poder reproducirlo."],
+  ["¿Para qué se usa un SDK de AWS?", "Para que el código de una aplicación llame a los servicios de AWS desde su propio lenguaje."],
+  ["¿Qué es un despliegue híbrido?", "Mantener parte de los sistemas en tus instalaciones, conectados con otros que funcionan en la nube."],
+  ["¿Qué criterio manda primero al elegir región?", "Los requisitos legales sobre los datos; después latencia, servicios disponibles y precio de esa región."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás seguir el camino de un usuario hasta tu red de AWS y elegir cómo conectar oficinas, personas y clientes.",
+ "mira": "",
+ "caso": {
+  "t": "La web cayó y nadie lo notó",
+  "intro": "Una marca ficticia de bicicletas tuvo un fallo el domingo en su web principal. El lunes te piden explicar qué vieron los clientes y elegir las conexiones para tres peticiones nuevas.",
+  "files": [
+   {"name": "dns-y-salud.txt", "text": "ZONA ejemplo.test (Route 53)\nregistro              politica       destino                 ttl\nwww.ejemplo.test      conmutacion    principal: balanceador  60\nwww.ejemplo.test      conmutacion    reserva: pagina en S3   60\nblog.ejemplo.test     simple         servidor-blog           300\npromo.ejemplo.test    simple         S3 promo.ejemplo.test   300\n\nCOMPROBACIONES DE SALUD, domingo\n11:02 balanceador  OK\n11:05 balanceador  ERROR\n11:52 balanceador  OK\n\nNOTAS DE SISTEMAS\n- El bucket promo.ejemplo.test se borró en marzo.\n- El servidor-blog no tiene comprobación de salud."},
+   {"name": "peticiones.txt", "text": "R1  Fábrica: «Enviamos 6 TB cada noche a AWS. La VPN actual va a\n    tirones. Podemos esperar dos meses. Los planos son secretos:\n    el tráfico debe ir cifrado.»\nR2  Comerciales: «Somos 25, cada día en un hotel distinto. Hay que\n    abrir una aplicación interna que está en la VPC.»\nR3  Sistemas: «Pasamos de 3 a 18 VPC y dos oficinas. Las tablas de\n    rutas ya no hay quien las entienda.»"}
+  ],
+  "q": [
+   {"q": "¿Qué vieron los clientes nuevos de www a las 11:20 del domingo?", "o": ["Un error, porque Route 53 no cambia nada por sí solo", "La página de reserva alojada en S3", "El servidor del blog, por ser el único sano", "La web normal, servida por el balanceador"], "a": ["La página de reserva alojada en S3"], "h": "Mira la política del registro y el estado de salud a esa hora.", "e": "Entre 11:05 y 11:52 el balanceador estaba en error, así que la conmutación respondía con la reserva."},
+   {"q": "¿Qué registro DNS hay que borrar porque alguien podría aprovecharlo?", "a": ["promo.ejemplo.test", "promo"], "h": "Uno apunta a algo que ya no existe.", "e": "El bucket se borró en marzo. Si otra persona crea uno con ese nombre, podría recibir las visitas de vuestro subdominio."},
+   {"q": "¿Qué opción cumple R1?", "o": ["Direct Connect tal como se entrega", "Client VPN en cada máquina de la fábrica", "Global Accelerator delante de la VPC", "Direct Connect con una VPN cifrada encima"], "a": ["Direct Connect con una VPN cifrada encima"], "h": "Hacen falta caudal estable y cifrado. Uno de los dos no viene de serie.", "e": "Direct Connect da caudal estable, pero no cifra por defecto. La VPN encima (o MACsec) añade el cifrado que exigen los planos."},
+   {"q": "¿Qué servicio encaja con R2?", "a": ["AWS Client VPN", "Client VPN"], "h": "No se conecta una oficina: se conectan personas.", "e": "Cada comercial usa un cliente en su portátil. Una VPN de sitio a sitio necesita un router fijo."},
+   {"q": "¿Qué propones para R3?", "o": ["Un Transit Gateway como punto central", "Peering entre todas las VPC, de dos en dos", "Una distribución de CloudFront por cada VPC", "Una zona de Route 53 privada compartida"], "a": ["Un Transit Gateway como punto central"], "h": "El problema es el número de conexiones y de rutas.", "e": "Con 18 VPC, el peering completo serían 153 conexiones. Transit Gateway deja una por red."}
+  ]
+ },
+ "puente": "Ahora mira el camino de una web real desde tu equipo y dibuja la red de tu propia empresa inventada."
+}

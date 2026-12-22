@@ -1,0 +1,47 @@
+{
+ "t": "Mapa de servicios de seguridad de AWS: cuál para qué",
+ "why": "AWS tiene más de una docena de servicios de seguridad con nombres parecidos. Elegir bien evita pagar por lo que no necesitas y, en un incidente, saber a cuál mirar primero ahorra horas.",
+ "min": 45,
+ "kind": "aprender",
+ "lesson": "```flow\nPrevenir -> Encontrar fallos -> Detectar ataques -> Reunir hallazgos -> Investigar\n```\n\nNo memorices nombres: pregúntate **qué quieres saber o frenar**.\n\n**Frenar tráfico malo**\n\n| Servicio | Protege de | Dónde actúa |\n|---|---|---|\n| Security group y NACL | Conexiones no permitidas | Instancia y subred |\n| AWS WAF | Inyección SQL, XSS, bots | Peticiones web (CloudFront, ALB, API) |\n| AWS Shield | Ataques de denegación (DDoS) | Red y aplicaciones públicas |\n| AWS Network Firewall | Tráfico sospechoso, dominios, intrusiones | Entrada y salida de la VPC |\n| AWS Firewall Manager | Que una cuenta quede sin reglas | Todas las cuentas a la vez |\n\n**Encontrar y entender**\n\n| Servicio | Pregunta que contesta |\n|---|---|\n| Amazon Inspector | ¿Qué software vulnerable tengo? |\n| Amazon Macie | ¿Hay datos personales en mis buckets de S3? |\n| AWS Config | ¿Cómo está configurado y qué cambió? |\n| Amazon GuardDuty | ¿Alguien me está atacando ahora? |\n| AWS Security Hub | ¿Qué arreglo primero, visto todo junto? |\n| Amazon Detective | ¿Qué pasó y hasta dónde llegó? |\n\n**Proteger datos y accesos**: KMS (claves de cifrado), Secrets Manager (contraseñas), ACM (certificados), Cognito (acceso de clientes), IAM (permisos).\n\n**Shield tiene dos niveles**: Standard, gratis y automático; Advanced, de pago con compromiso anual, con más protección, informes y equipo de respuesta.\n\n```\nGuardDuty  Tráfico de i-07b hacia un dominio de minado\nInspector  i-07b: vulnerabilidad crítica en un paquete web\nMacie      bucket exportes: 1.200 archivos con números de documento\nLectura: entraron por el fallo (Inspector), la máquina está\ncomprometida (GuardDuty) y hay datos sensibles cerca (Macie).\nSiguiente paso: reconstruir la actividad con Detective.\n```\n\n> [!warning] Error típico: confundir Inspector con GuardDuty. Inspector ve la puerta mal cerrada; GuardDuty ve a alguien cruzándola.",
+ "deep": [
+  "Inspector revisa instancias EC2, imágenes de contenedor en ECR y funciones Lambda. Busca paquetes con vulnerabilidades conocidas y exposición de red, y repite el análisis cuando aparece un fallo nuevo. No arregla nada: el parche lo pones tú, por ejemplo con Systems Manager Patch Manager.",
+  "GuardDuty analiza registros como CloudTrail, flujos de red y consultas DNS sin que instales nada para lo básico. Produce hallazgos, no bloqueos. Para actuar se une con EventBridge y una función Lambda. Se activa por región, y conviene hacerlo en todas, también en las que no usas.",
+  "Macie solo mira S3. Avisa de dos cosas: buckets mal protegidos (públicos, sin cifrar, compartidos) y datos sensibles dentro de los objetos. Cobra según buckets y datos analizados, así que conviene usar muestreo antes de lanzar un análisis completo de terabytes.",
+  "Network Firewall y WAF no compiten. WAF entiende HTTP y protege una aplicación web. Network Firewall inspecciona cualquier tráfico que pase por la VPC, permite solo ciertos dominios de salida y aplica reglas de intrusión. Los security groups siguen haciendo falta: no saben de dominios.",
+  "Firewall Manager necesita AWS Organizations y AWS Config. No filtra tráfico: reparte y vigila reglas de WAF, Shield Advanced, security groups, NACL, Network Firewall y DNS Firewall. Su valor aparece cuando alguien crea una cuenta nueva y nace ya protegida.",
+  "Detective reúne hasta un año de actividad y la muestra como relaciones: qué usó este rol, desde qué IP, con qué recursos habló. Se usa después de un hallazgo. Si solo quieres saber quién borró un bucket, basta CloudTrail.",
+  "Security Hub hoy son dos nombres: Security Hub CSPM comprueba tu configuración contra estándares, y Security Hub reúne y prioriza hallazgos de GuardDuty, Inspector, Macie y el propio CSPM. En textos antiguos, «Security Hub» se refiere sobre todo a lo primero.",
+  "Reparto de responsabilidad: AWS protege edificios, hardware y servicio; tú, datos, permisos y configuración. En EC2 parcheas el sistema; en RDS o Lambda lo hace AWS. Hay controles compartidos: parches, configuración y formación, cada uno en su parte. Estos servicios te ayudan con la tuya."
+ ],
+ "res": ["aws-gd", "aws-sb"],
+ "predict": "Te piden saber tres cosas: si hay números de tarjeta en S3, si tus servidores tienen programas sin parchear y si alguien está usando una clave robada. ¿Es un solo servicio o tres? Escribe cuál usarías para cada una.",
+ "do": [
+  "Tapa la segunda columna de las tablas y di qué hace cada servicio. Repite otro día al revés: lee la pregunta y nombra el servicio. Has terminado cuando aciertes todos dos veces seguidas.",
+  "Dibuja una tienda en línea con CloudFront, balanceador, dos servidores, base de datos y un bucket de facturas. Coloca encima WAF, Shield, security groups, Inspector, GuardDuty y Macie, cada uno donde actúa.",
+  "Escribe diez frases de cliente («queremos impedir que los servidores salgan a webs no aprobadas») y asigna un servicio a cada una. Incluye dos trampas en las que baste con un security group o con CloudTrail.",
+  "En tu cuenta de pruebas, abre la página de inicio de GuardDuty, Inspector y Macie y lee qué analiza cada uno y cómo cobra. No los actives aún: tienen prueba gratuita, pero después cobran si no los desactivas. Si activas GuardDuty, genera hallazgos de ejemplo y desactívalo el mismo día.",
+  "Clasifica seis hallazgos inventados por urgencia. Usa al menos uno de Inspector, uno de GuardDuty y uno de Macie sobre el mismo servidor o bucket, y explica cómo cambia la prioridad al verlos juntos.",
+  "Escribe una propuesta de una página para una empresa con una cuenta, una web y poco dinero: qué activas primero, qué dejas para después y qué no necesita. Justifica cada decisión con el riesgo que cubre."
+ ],
+ "check": [
+  "Distingues Inspector, GuardDuty, Macie, Detective y Security Hub con una frase cada uno.",
+  "Explicas qué frena WAF, qué frena Shield, qué frena Network Firewall y qué hace Firewall Manager.",
+  "Colocas cada servicio en un dibujo de arquitectura en el punto donde actúa.",
+  "Tu propuesta descarta al menos un servicio y dice por qué no compensa."
+ ],
+ "explain": "Explica a una empresa pequeña la diferencia entre evitar un ataque, encontrar una debilidad y detectar a un intruso, y di qué servicio de AWS pondrías en cada caso y cuál dejarías para cuando crezca.",
+ "cards": [
+  ["¿Qué busca Amazon Inspector?", "Vulnerabilidades de software y exposición de red en instancias EC2, imágenes de ECR y funciones Lambda."],
+  ["¿Qué detecta Amazon GuardDuty?", "Actividad sospechosa en la cuenta y las cargas, como claves robadas o conexiones a sitios maliciosos."],
+  ["¿Para qué sirve Amazon Macie?", "Para descubrir datos sensibles en buckets de S3 y avisar si están mal protegidos."],
+  ["¿Cuándo abres Amazon Detective?", "Después de un hallazgo, para reconstruir qué ocurrió y qué otros recursos están relacionados."],
+  ["¿Qué ataques frena AWS WAF?", "Peticiones web maliciosas, como inyección SQL, XSS o bots, antes de llegar a la aplicación."],
+  ["¿Qué añade Shield Advanced a Standard?", "Más protección ante DDoS, visibilidad, apoyo de un equipo de respuesta y ayuda con costes derivados."],
+  ["¿Qué hace AWS Firewall Manager?", "Aplica y vigila las mismas reglas de protección en todas las cuentas de una organización."],
+  ["¿Cuándo hace falta AWS Network Firewall?", "Cuando quieres inspeccionar tráfico de la VPC, limitar dominios de salida o detectar intrusiones."],
+  ["¿Qué aporta AWS Security Hub?", "Reúne hallazgos de varios servicios y cuentas para ordenar qué se corrige primero."],
+  ["¿Quién parchea el sistema operativo en RDS?", "AWS, porque es un servicio gestionado; en una instancia EC2 el parche es cosa tuya."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

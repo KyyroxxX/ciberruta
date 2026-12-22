@@ -8,7 +8,7 @@ export const SPECIALTIES = {
     stages: [
       { id: 'n1', t: 'Base y N1', months: '0–12', skills: ['Triage', 'Windows/Sysmon', 'Splunk o Sentinel', 'MITRE', 'Informes'], steps: ['m1', 'm2', 'm3', 'm4', 'm5', 'm6'], certs: ['Splunk Core Certified Power User', 'AWS Cloud Practitioner'] },
       { id: 'n2', t: 'N2 y criterio', months: '12–36', skills: ['Detección (Sigma/SPL)', 'Hunting básico', 'Python', 'Forense ligero'], steps: ['m7', 'm8'], certs: ['Una cert de blue team práctica (p. ej. BTL1)', 'GCIH (si la empresa la paga)'] },
-      { id: 'n3', t: 'Especialización', months: '36+', skills: ['Detection engineering', 'IR', 'Cloud'], steps: ['m9'], certs: ['AWS Security Specialty'] }
+      { id: 'n3', t: 'Especialización', months: '36+', skills: ['Detection engineering', 'IR', 'Cloud'], steps: ['m15', 'm9'], certs: ['AWS Security Specialty'] }
     ]
   },
   kyrox: {
@@ -17,7 +17,7 @@ export const SPECIALTIES = {
     stages: [
       { id: 'k1', t: 'Rendir desde el primer día en el SOC', months: '0–6', skills: ['Triage', 'Logs de Windows', 'SIEM', 'Informes y escalado'], steps: ['m1', 'm5', 'm2', 'm4', 'm6'], certs: ['Security+', 'Blue Team Level 1'] },
       { id: 'k2', t: 'Camino a N2', months: '6–18', skills: ['Redes a fondo', 'Detección', 'Hunting', 'Python', 'Proyecto propio'], steps: ['m3', 'm7', 'm8'], certs: ['Splunk Power User o SC-200, según el SIEM de tu empresa'] },
-      { id: 'k3', t: 'Salto a AWS Security', months: '18–36', skills: ['IAM', 'VPC', 'CloudTrail y GuardDuty', 'Respuesta en cloud', 'Seguridad como código'], steps: ['m9'], certs: ['AWS Solutions Architect Associate', 'AWS Security Specialty'] }
+      { id: 'k3', t: 'Salto a AWS Security', months: '18–36', skills: ['IAM', 'VPC', 'CloudTrail y GuardDuty', 'Respuesta en cloud', 'Seguridad como código'], steps: ['m15', 'm16', 'm9'], certs: ['AWS Solutions Architect Associate', 'AWS Security Specialty'] }
     ]
   },
   detection: {
@@ -26,15 +26,15 @@ export const SPECIALTIES = {
     stages: [
       { id: 'd1', t: 'Base SOC', months: '0–12', skills: ['Logs', 'SPL/KQL', 'MITRE'], steps: ['m1', 'm2', 'm4'], certs: ['Splunk Core Certified Power User'] },
       { id: 'd2', t: 'Detección', months: '12–30', skills: ['Sigma', 'Regex', 'Python', 'Pruebas de detección'], steps: ['m7', 'm8'], certs: ['Splunk Core Certified Advanced Power User o Splunk Enterprise Security (comprobar vigentes)'] },
-      { id: 'd3', t: 'Ingeniería', months: '30+', skills: ['CI/CD de reglas', 'Cloud logging', 'Automatización'], steps: ['m9'], certs: ['AWS Security Specialty'] }
+      { id: 'd3', t: 'Ingeniería', months: '30+', skills: ['CI/CD de reglas', 'Cloud logging', 'Automatización'], steps: ['m15', 'm9'], certs: ['AWS Security Specialty'] }
     ]
   },
   cloud: {
     t: 'Cloud Security (AWS)', icon: '☁️', blurb: 'Proteger entornos en la nube. Salario alto y más opciones de trabajo remoto.',
     pay: '55–75k en España; 70–120k remoto europeo (estimación)',
     stages: [
-      { id: 'c1', t: 'Base', months: '0–12', skills: ['Redes', 'Linux', 'Logs', 'Conceptos de seguridad'], steps: ['m1', 'm2', 'm3'], certs: ['AWS Cloud Practitioner'] },
-      { id: 'c2', t: 'AWS práctico', months: '12–24', skills: ['IAM', 'VPC', 'CloudTrail', 'GuardDuty', 'Terraform básico'], steps: ['m9', 'm4'], certs: ['AWS Solutions Architect Associate'] },
+      { id: 'c1', t: 'Base', months: '0–12', skills: ['Redes', 'Linux', 'Logs', 'Conceptos de seguridad'], steps: ['m1', 'm15', 'm2', 'm3'], certs: ['AWS Cloud Practitioner'] },
+      { id: 'c2', t: 'AWS práctico', months: '12–24', skills: ['IAM', 'VPC', 'CloudTrail', 'GuardDuty', 'Terraform básico'], steps: ['m16', 'm4', 'm9'], certs: ['AWS Solutions Architect Associate'] },
       { id: 'c3', t: 'Especialista', months: '24+', skills: ['Seguridad como código', 'Respuesta cloud', 'Arquitectura'], steps: ['m8'], certs: ['AWS Security Specialty'] }
     ]
   },

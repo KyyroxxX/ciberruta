@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás poner nombre a valores y a búsquedas en Splunk, y detectar los que están mal definidos.",
+ "mira": "",
+ "caso": {
+  "t": "Limpieza del catálogo de SSH",
+  "intro": "En Hotel Brisa, una empresa inventada, el SOC tiene cinco tipos de evento para SSH y varios tags que ha ido creando cada analista. Te piden revisar cuáles son válidos y usarlos para aislar los fallos que importan.",
+  "files": [
+   {"name": "catalogo.txt", "text": "TIPOS DE EVENTO          prioridad  color    definición\nssh_fallo                5          naranja  sourcetype=linux_secure \"Failed password\"\nssh_fallo_root           2          rojo     sourcetype=linux_secure \"Failed password for root\"\nssh_ok                   6          verde    sourcetype=linux_secure \"Accepted password\"\nssh_top_origenes         4          azul     sourcetype=linux_secure \"Failed password\" | top src\nssh_en_critico           3          morado   sourcetype=linux_secure tag=critico\n\nTAGS\nhost=srv-bd01            critico\nhost=srv-web02           critico, dmz\nsrc=10.4.9.9             escaner_autorizado   (creado hace 14 meses)\neventtype=ssh_fallo      authentication"},
+   {"name": "eventos.txt", "text": "id  host       src            mensaje\n1   srv-bd01   10.4.9.9       Failed password for root\n2   srv-bd01   203.0.113.45   Failed password for root\n3   srv-web02  203.0.113.45   Failed password for invalid user test\n4   srv-lab7   203.0.113.80   Failed password for root\n5   srv-web02  10.4.2.8       Accepted password for deploy\n6   srv-bd01   10.4.2.11      Accepted password for ana.ruiz"}
+  ],
+  "q": [
+   {"q": "¿Qué tipo de evento no es válido porque lleva una barra vertical con otro comando?", "a": ["ssh_top_origenes"], "h": "Un tipo de evento solo admite la parte anterior a la primera barra.", "e": "Clasificar eventos y calcular un top son cosas distintas: esa búsqueda debería ser un informe."},
+   {"q": "¿Y cuál no es válido porque usa algo que Splunk calcula más tarde?", "a": ["ssh_en_critico"], "h": "Recuerda el orden: campos, tipos de evento, tags.", "e": "Los tags van después de los tipos de evento, así que tag=critico todavía no existe al evaluarlo."},
+   {"q": "¿De qué color aparece el evento 2?", "a": ["rojo", "roja"], "h": "Cumple dos tipos válidos. Mira cuál tiene el número más bajo.", "e": "Cumple ssh_fallo (5) y ssh_fallo_root (2). Se muestra el color del de mejor prioridad, que es el 2."},
+   {"q": "¿Cuántos eventos devuelve «eventtype=ssh_fallo tag::host=critico NOT tag::src=escaner_autorizado»?", "a": ["2", "dos", "2 eventos"], "h": "Parte de los cuatro fallos y ve quitando.", "e": "Quedan el 2 y el 3. El 4 no es un equipo crítico y el 1 viene del escáner autorizado."},
+   {"q": "La IP 10.4.9.9 se ha reasignado este mes a un portátil. ¿Qué haces con su tag?", "o": ["Dejarlo, porque un tag solo cambia el color del evento", "Añadirle también el tag critico para compensar", "Quitarlo y poner fecha de revisión a los de exclusión", "Pasarlo a un tipo de evento con la mejor prioridad"], "a": ["Quitarlo y poner fecha de revisión a los de exclusión"], "h": "¿Qué pasaría con el evento 1 si hoy lo generase ese portátil?", "e": "Mientras el tag siga ahí, los ataques desde esa IP quedan excluidos de la búsqueda. Una exclusión sin revisión acaba siendo un punto ciego."}
+  ]
+ },
+ "puente": "Ahora crea tus propios tags y tipos de evento, provoca el solape de prioridades y monta tu catálogo con fechas."
+}

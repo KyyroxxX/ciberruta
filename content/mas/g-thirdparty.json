@@ -1,0 +1,69 @@
+{
+   "cards" : [
+      [
+         "¿Cuándo pides una RFP y no una RFQ?",
+         "Cuando conoces el problema y quieres que te propongan la solución; la RFQ solo compara precios de algo definido."
+      ],
+      [
+         "¿Qué diferencia un MSA de un SOW?",
+         "El MSA fija las condiciones generales de la relación; el SOW detalla un trabajo concreto con entregables y fechas."
+      ],
+      [
+         "¿Para qué sirve la custodia de código fuente?",
+         "Para que un tercero neutral te entregue el código si el proveedor quiebra o abandona el producto."
+      ],
+      [
+         "¿Qué hace útil un depósito de código en custodia?",
+         "Que se actualice con cada versión y que alguien haya verificado que se puede compilar."
+      ],
+      [
+         "¿Qué aporta una expresión de interés antes de la RFP?",
+         "Una lista corta de proveedores interesados que cumplen los mínimos, sin pedir todavía precio ni solución."
+      ]
+   ],
+   "exam" : [
+      {
+         "a" : 0,
+         "cert" : "comptia-security-plus",
+         "d" : "security-program-management-and-oversight",
+         "lvl" : 1,
+         "o" : [
+            "SOW",
+            "MOU",
+            "RFI",
+            "NDA"
+         ],
+         "q" : "Ya existe un acuerdo marco con una consultora. Ahora se le encarga un pentest con fechas, alcance y entregables. ¿Qué documento se añade?",
+         "why" : "El SOW describe un trabajo concreto bajo el acuerdo marco. El MOU expresa una intención, la RFI recoge información previa y el NDA solo cubre la confidencialidad."
+      },
+      {
+         "a" : 2,
+         "cert" : "isaca-cisa",
+         "d" : "governance-management-it",
+         "lvl" : 2,
+         "o" : [
+            "Que el contrato de custodia esté firmado por ambas direcciones",
+            "Que el proveedor publique sus cuentas anuales auditadas en cada ejercicio",
+            "Que el depósito corresponda a la versión en uso y se haya compilado",
+            "Que el código esté guardado en las oficinas del propio proveedor"
+         ],
+         "q" : "Una empresa depende de una aplicación a medida de un proveedor pequeño y tiene el código en custodia. ¿Qué comprueba el auditor para saber si esa protección sirve?",
+         "why" : "Un depósito antiguo o que no compila no permite continuar. La firma es necesaria pero no suficiente, las cuentas miden otro riesgo y guardarlo en casa del proveedor elimina la custodia."
+      },
+      {
+         "a" : 1,
+         "cert" : "comptia-security-plus",
+         "d" : "security-program-management-and-oversight",
+         "lvl" : 2,
+         "o" : [
+            "Una petición de precio (RFQ)",
+            "Una expresión de interés (EOI)",
+            "Un acuerdo de nivel de servicio (SLA)",
+            "Una orden de trabajo (SOW)"
+         ],
+         "q" : "Cuarenta empresas podrían prestar un servicio de SOC. Quieres saber cuáles desean participar y cumplen los requisitos mínimos antes de pedir propuestas completas. ¿Qué publicas?",
+         "why" : "La EOI filtra candidatos antes de la RFP. La RFQ compara precios de algo ya definido, y el SLA y el SOW se firman con el proveedor elegido."
+      }
+   ],
+   "mas" : "**Los papeles de la contratación, en orden**\n\n| Sigla | Para qué sirve | Señal de que lo necesitas |\n|---|---|---|\n| RFI (información) | Saber qué hay en el mercado | Aún no tienes claros los requisitos |\n| EOI (expresión de interés) | Saber quién quiere participar y cumple mínimos | Hay muchos candidatos y quieres una lista corta |\n| RFP (propuesta) | Que te propongan una solución y cómo la harían | Sabes el problema, no la solución |\n| RFQ (precio) | Comparar precio de algo ya definido | Sabes exactamente qué compras |\n\n| Acuerdo | Qué fija |\n|---|---|\n| NDA | Confidencialidad; se firma antes de enseñar nada |\n| MSA | Condiciones generales de toda la relación |\n| SOW | Trabajo concreto: tareas, entregables, fechas |\n| SLA | Nivel de servicio medible y penalización |\n| MOU | Intención de colaborar, normalmente sin obligación firme |\n| MOA | Responsabilidades concretas de cada parte en la colaboración |\n\nLo que obliga es el texto, no el nombre: que lo lea legal. Los requisitos de seguridad entran en la RFP. Y quien evalúa las ofertas declara antes sus conflictos de interés.\n\n**Dependencia del proveedor.** Pregunta el primer día cómo te irías:\n\n```text\nP-003 Nóminas (SaaS)             Salida\nExportación de datos             CSV completo, probado en marzo\nFormato propietario              No\nPlazo de ayuda a la migración    90 días por contrato\nAlternativa identificada         Sí, 2 proveedores\nTiempo estimado de cambio        4 meses -> empezar antes de renovar\n```\n\n**Custodia de código (*escrow*).** Si dependes de un programa a medida, un tercero neutral guarda el código fuente y te lo entrega si ocurre lo pactado: quiebra del proveedor o abandono del producto. Solo sirve si el depósito se actualiza con cada versión y alguien ha comprobado que compila. En un SaaS el código no basta: necesitas también los datos y la forma de desplegarlo.\n\n**Cómo encadenarlos.** Para contratar un SOC externo: RFI para entender el mercado; EOI, en la que 40 empresas pasan a 6 porque se exige servicio 24x7 y certificado vigente; RFP solo a esas 6. La EOI no pide precio ni compromete a comprar. Con tres candidatos conocidos, sáltatela."
+}

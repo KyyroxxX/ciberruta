@@ -1,0 +1,54 @@
+{
+ "hilo": "Evaluar un portal expuesto sin bloquear cuentas y distinguir en los registros un fallo normal de una cuenta tomada.",
+ "mira": "",
+ "caso": {
+  "t": "Una aprobación a las siete de la mañana",
+  "intro": "Eres analista en Cooperativa Alberca. Hay un pentest externo contratado y suena una alerta de inicios de sesión. Debes separar la prueba autorizada de lo que no lo es.",
+  "files": [
+   {
+    "name": "inicios-de-sesion.txt",
+    "text": "HORA   CUENTA     CÓDIGO   DETALLE                       IP\n06:40  (180)      50126    1 intento por cuenta          198.51.100.20\n06:44  r.olmo     50076    pide MFA                      198.51.100.20\n06:52  d.sanz     50076    pide MFA                      203.0.113.66\n06:53  d.sanz     500121   MFA denegado (6 veces)        203.0.113.66\n06:58  d.sanz     éxito    MFA aprobado                  203.0.113.66\n07:03  d.sanz     éxito    nuevo método MFA registrado   203.0.113.66\n08:10  c.leon     50126    2 intentos                    10.8.0.14\n08:11  c.leon     éxito    MFA aprobado                  10.8.0.14"
+   },
+   {
+    "name": "reglas-del-pentest.txt",
+    "text": "IP del equipo de pruebas: 198.51.100.20\nPermitido: 1 intento por cuenta y hora, de 06:00 a 08:00\nProhibido: enviar avisos MFA a empleados\nAviso inmediato si se acierta una contraseña"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué cuenta está tomada por alguien ajeno al pentest?",
+    "a": ["d.sanz"],
+    "h": "Compara la IP con la de las reglas y busca un éxito.",
+    "e": "203.0.113.66 no es del equipo de pruebas y logró entrar tras seis denegaciones."
+   },
+   {
+    "q": "¿Qué técnica explica lo ocurrido entre las 06:52 y las 06:58?",
+    "o": ["Bloqueo de la cuenta", "Protocolo heredado", "Fatiga de avisos MFA", "Cuenta inexistente"],
+    "a": ["Fatiga de avisos MFA"],
+    "h": "Mira cuántas veces se denegó antes de aprobar.",
+    "e": "El atacante ya tenía la contraseña e insistió con avisos hasta que alguien aceptó."
+   },
+   {
+    "q": "¿Qué cuenta debe comunicar el equipo de pruebas porque acertó su contraseña?",
+    "a": ["r.olmo"],
+    "h": "Mira el 50076 que viene de su IP.",
+    "e": "50076 significa contraseña correcta. Las reglas exigen avisar."
+   },
+   {
+    "q": "¿Qué tiene c.leon?",
+    "o": ["Un despiste normal al escribir la contraseña", "Una cuenta tomada desde el equipo de pruebas", "Un ataque de contraseñas desde otro país", "Una sesión robada mediante intermediario"],
+    "a": ["Un despiste normal al escribir la contraseña"],
+    "h": "Mira la IP, el número de fallos y lo que ocurre después.",
+    "e": "Dos fallos y un éxito desde la red interna es el patrón de quien se equivoca al teclear."
+   },
+   {
+    "q": "¿Qué orden de respuesta es el correcto para la cuenta tomada?",
+    "o": ["Cambiar la contraseña y esperar a que caduquen las sesiones", "Revocar sesiones, cambiar clave y quitar el MFA añadido", "Bloquear la IP de origen y pedir más cuidado a la persona", "Parar el pentest, ya que su actividad provocó la intrusión"],
+    "a": ["Revocar sesiones, cambiar clave y quitar el MFA añadido"],
+    "h": "¿Qué dejó preparado el atacante a las 07:03?",
+    "e": "Sin revocar sesiones y quitar el método añadido, el atacante vuelve aunque cambie la contraseña."
+   }
+  ]
+ },
+ "puente": "Revisa ahora tus propios inicios de sesión, clasifica los fallos y diseña la política de acceso de tu laboratorio."
+}

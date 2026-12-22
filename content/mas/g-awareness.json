@@ -1,0 +1,69 @@
+{
+   "cards" : [
+      [
+         "¿Qué tres factores combina una puntuación de riesgo por persona?",
+         "Exposición a ataques, nivel de acceso y conducta observada, para decidir a quién ayudar o proteger antes."
+      ],
+      [
+         "¿Qué haces con un USB encontrado en el aparcamiento?",
+         "Entregarlo a seguridad sin conectarlo; puede llevar malware o hacerse pasar por un teclado al enchufarlo."
+      ],
+      [
+         "¿Cómo debe ser la formación correctiva tras un fallo?",
+         "Breve, privada y centrada en ese error, cercana en el tiempo y sin tono de castigo."
+      ],
+      [
+         "¿Qué conducta demuestra conciencia situacional?",
+         "Notar algo fuera de lo normal en el entorno, como una visita sola, y avisar en el momento."
+      ],
+      [
+         "¿Qué busca la seguridad operacional u OPSEC?",
+         "Evitar que detalles sueltos e inofensivos, reunidos por un atacante, revelen planes, sistemas o rutinas."
+      ]
+   ],
+   "exam" : [
+      {
+         "a" : 2,
+         "cert" : "comptia-security-plus",
+         "d" : "security-program-management-and-oversight",
+         "lvl" : 1,
+         "o" : [
+            "Garantía de que los empleados cambian sus hábitos diarios",
+            "Bloqueo automático de los correos de phishing que recibe la plantilla",
+            "Registro de quién completó cada contenido y con qué resultado",
+            "Detección de los equipos que no tienen el disco cifrado"
+         ],
+         "q" : "¿Qué aporta un LMS que no dan los carteles ni los mensajes del chat interno?",
+         "why" : "El LMS asigna contenido y conserva evidencia de participación y resultados. No garantiza cambios de conducta, y filtrar correo o revisar el cifrado son tareas de herramientas técnicas."
+      },
+      {
+         "a" : 1,
+         "cert" : "comptia-security-plus",
+         "d" : "security-program-management-and-oversight",
+         "lvl" : 2,
+         "o" : [
+            "Repetirle el curso básico hasta que baje la puntuación",
+            "Reforzar su protección con MFA resistente y doble aprobación de pagos",
+            "Comunicar su puntuación al equipo para que sirva de aviso",
+            "Quitarle el correo externo para que deje de recibir intentos de fraude"
+         ],
+         "q" : "Una persona de tesorería recibe muchos intentos de fraude y siempre los reporta. Su puntuación de riesgo sale alta. ¿Qué medida encaja?",
+         "why" : "El riesgo viene de su exposición y su acceso, no de su conducta, que es buena. Se protege con controles; otro curso no aporta, publicar la nota es un error y quitarle el correo impide su trabajo."
+      },
+      {
+         "a" : 3,
+         "cert" : "comptia-security-plus",
+         "d" : "security-program-management-and-oversight",
+         "lvl" : 2,
+         "o" : [
+            "Contraseñas y gestores",
+            "Soportes extraíbles",
+            "Fraude del CEO",
+            "Seguridad operacional"
+         ],
+         "q" : "Una técnica publica una foto de su mesa donde se ven el nombre de un servidor y el calendario de una migración. ¿Qué tema de formación refuerzas?",
+         "why" : "OPSEC trata de no regalar detalles que un atacante pueda reunir. No hubo contraseñas expuestas, dispositivos conectados ni una orden de pago falsa."
+      }
+   ],
+   "mas" : "**Elige el canal según lo que quieres cambiar**\n\n| Canal | Sirve para | Flojea en |\n|---|---|---|\n| Plataforma de formación (LMS) | Registro de quién hizo qué, contenido por rol | Cambiar hábitos por sí sola |\n| Simulación y mensaje inmediato | Practicar en el momento del error | Temas que no llegan por correo |\n| Charla corta en el equipo | Resolver dudas reales | Escalar a mucha gente |\n| Portal de autoservicio | Consultar una guía o pedir ayuda justo cuando surge la duda | Llegar a quien no lo busca |\n| Cartelería y chat interno | Recordar una sola idea | Explicar algo complejo |\n\n**Riesgo por persona.** Una puntuación combina exposición (cuánto la atacan), acceso (qué puede tocar) y conducta (qué reporta y en qué falla). Sirve para decidir a quién ayudar antes:\n\n```text\nPersona   Exposición  Acceso  Conducta          Acción\nTesorera  alta        alto    reporta siempre   MFA resistente y doble firma\nTécnico   media       alto    2 fallos en 3     Sesión individual de 20 min\nAlmacén   baja        bajo    no reporta        Enseñar el botón de aviso\n```\n\nLa formación **correctiva** es breve, privada y sobre el fallo concreto. La puntuación no se publica ni se usa para sancionar, y se informa de que existe: son datos personales. Si alguien falla mucho, quizá le falte un control técnico, no otro curso.\n\n**Fuera de la oficina y en el bolsillo**\n\n- **Soportes extraíbles:** un USB encontrado se entrega, no se conecta. Acompáñalo de bloqueo técnico.\n- **Cables y cargadores ajenos:** pueden llevar datos además de corriente. Usa los tuyos o un adaptador que solo cargue.\n- **Teletrabajo:** router actualizado y con clave propia, equipo que no se comparte con la familia, llamadas donde nadie oiga y filtro de pantalla en el tren.\n- **Pérdida del equipo:** se avisa en minutos, no el lunes. Premia el aviso rápido.\n\n**Dos temas que se entrenan mirando**\n\n| Tema | Idea | Conducta observable |\n|---|---|---|\n| Conciencia situacional | Notar lo que no encaja a tu alrededor | Pregunta a quien va sin tarjeta o avisa a recepción |\n| Seguridad operacional (OPSEC) | Detalles sueltos, juntos, revelan un plan | Revisa el fondo antes de publicar una foto; no habla de la migración en el tren |\n\nMídelo: avisos en recepción y visitas al portal por tema."
+}

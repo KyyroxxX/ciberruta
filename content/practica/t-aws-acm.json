@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás decir qué certificado caducará, por qué no se renueva y qué política TLS está dejando pasar conexiones antiguas.",
+ "mira": "",
+ "caso": {
+  "t": "Un aviso de caducidad con cuatro sospechosos",
+  "intro": "La tienda en línea Cerámica Duna recibe un aviso de que «algo caduca en junio». Hoy es 25 de mayo de 2026. Tienes el inventario de ACM, los registros DNS y la configuración TLS.",
+  "files": [
+   {"name": "acm.txt", "text": "ID  dominio             región      tipo           validación  caduca      en uso por\nC1  www.duna.example    us-east-1   AMAZON_ISSUED  DNS         2026-10-02  CloudFront\nC2  api.duna.example    eu-west-1   AMAZON_ISSUED  DNS         2026-06-20  ALB api\nC3  pagos.duna.example  eu-west-1   IMPORTED       -           2026-06-12  ALB pagos\nC4  img.duna.example    eu-west-1   AMAZON_ISSUED  DNS         2026-11-15  (nadie)\n\nZona DNS duna.example, registros de validación presentes\n  _a1f3.www.duna.example   CNAME   _77c0.acm-validations.aws.\n  _c9d2.img.duna.example   CNAME   _51be.acm-validations.aws.\nHistorial DNS: 2026-02-03  «limpieza»: borrado _b7e8.api.duna.example"},
+   {"name": "tls.txt", "text": "CloudFront www     versión mínima: TLSv1.2_2021\nALB api            SslPolicy: ELBSecurityPolicy-TLS13-1-2-2021-06\nALB pagos          SslPolicy: ELBSecurityPolicy-2016-08\n                   creado por script de CLI, sin --ssl-policy\nRDS PostgreSQL     rds.force_ssl = 0\n                   log: connection from 10.4.2.31 user=app SSL enabled=false\n\nPetición de marketing: servir img.duna.example desde CloudFront con C4"}
+  ],
+  "q": [
+   {"q": "¿Qué certificado caduca antes y no se renovará nunca solo, por su tipo? Escribe su ID.", "a": ["C3"], "h": "Mira la columna de tipo.", "e": "C3 es importado: ACM avisa, pero no lo renueva. Hay que reimportarlo o sustituirlo por uno emitido por ACM antes del 12 de junio."},
+   {"q": "C2 lo emitió ACM y está en uso. ¿Por qué no se ha renovado?", "o": ["Porque está en una región distinta de us-east-1", "Porque un ALB no admite certificados renovables", "Porque se borró el CNAME con el que ACM valida el dominio", "Porque la política TLS del ALB es demasiado moderna"], "a": ["Porque se borró el CNAME con el que ACM valida el dominio"], "h": "Compara los registros DNS presentes con los dominios.", "e": "Falta _b7e8.api, borrado en una limpieza. Al volver a crearlo, ACM puede validar y completar la renovación."},
+   {"q": "¿Qué falta para atender la petición de marketing?", "o": ["Pedir otro certificado para img en us-east-1", "Exportar C4 e instalarlo en cada ubicación de borde", "Validar C4 por correo en lugar de por DNS", "Asociar primero C4 a un ALB para que esté en uso"], "a": ["Pedir otro certificado para img en us-east-1"], "h": "¿Dónde busca CloudFront sus certificados?", "e": "ACM es regional y CloudFront solo usa los de us-east-1. C4 está en eu-west-1 y no aparecerá en la lista."},
+   {"q": "¿Qué ALB sigue aceptando TLS 1.0? Escribe su nombre.", "a": ["pagos", "ALB pagos"], "h": "Uno se creó sin elegir política.", "e": "ELBSecurityPolicy-2016-08 es la que se aplica por CLI si no eliges, y admite versiones antiguas. Pasa a una de la familia TLS13-1-2."},
+   {"q": "Solo puedes hacer hoy un cambio más, además de renovar C3 y restaurar el CNAME. ¿Cuál reduce más riesgo sin cortar a nadie?", "o": ["Poner rds.force_ssl a 1 ahora mismo, en plena jornada", "Subir la política de pagos tras revisar qué usan sus clientes", "Borrar C4, porque un certificado sin uso es una vulnerabilidad", "Bajar la versión mínima de CloudFront para igualarla con pagos"], "a": ["Subir la política de pagos tras revisar qué usan sus clientes"], "h": "Uno de los cambios cortaría una conexión que aparece en el log.", "e": "Pagos es público y sensible, y el registro de acceso muestra si queda algún cliente antiguo. Forzar TLS en la base cortaría a la aplicación, que hoy conecta sin cifrar: primero se corrige el cliente."}
+  ]
+ },
+ "puente": "Ahora crea tu propia autoridad de práctica, rechaza TLS 1.1 y diseña el inventario de certificados de una tienda."
+}

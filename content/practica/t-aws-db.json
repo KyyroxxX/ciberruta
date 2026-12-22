@@ -1,0 +1,21 @@
+{
+ "hilo": "Sabrás elegir la base de datos de AWS que pide cada aplicación y revisar si está bien configurada y migrada.",
+ "mira": "",
+ "caso": {
+  "t": "La cooperativa cambia de motor",
+  "intro": "Una cooperativa agrícola ficticia lleva sus datos a AWS. Te pasan las necesidades de cada área, la configuración propuesta para la base principal y el resultado de la primera prueba de migración desde Oracle.",
+  "files": [
+   {"name": "necesidades.txt", "text": "N1  Socios, entregas y pagos. Datos relacionados, informes con SQL.\n    Hoy en Oracle; quieren pasar a PostgreSQL.\nN2  Lecturas de 9 000 sensores de riego. Siempre se pide «la última\n    lectura del sensor X». Miles de accesos por segundo.\nN3  La página de precios del día la abren todos los socios a las 8:00\n    y la consulta es siempre la misma. Frena la base de N1.\nN4  Programa de laboratorio con su propio motor de base de datos.\n    El fabricante exige instalar un controlador en el sistema."},
+   {"name": "propuesta-n1.txt", "text": "Servicio ............ Aurora compatible con PostgreSQL\nCifrado ............. activado\nAcceso público ...... sí\nCopias automáticas .. 7 días\nContraseña .......... en AWS Secrets Manager\nGrupo de seguridad .. 5432 desde 0.0.0.0/0"},
+   {"name": "prueba-migracion.csv", "text": "tabla,filas_oracle,filas_aurora\nsocios,4210,4210\nentregas,98412,98412\npagos,61077,60912\nprecios,730,730"}
+  ],
+  "q": [
+   {"q": "¿Cuántas filas faltan en la tabla que no cuadra?", "a": ["165", "165 filas"], "h": "Compara las dos columnas fila a fila.", "e": "pagos: 61077 - 60912 = 165. No se puede hacer el corte hasta saber por qué."},
+   {"q": "¿Qué hace falta además de copiar los datos de N1?", "o": ["Convertir el esquema, porque cambia el motor", "Crear una caché, porque hay informes", "Activar Neptune, porque hay relaciones", "Instalar Oracle en EC2 de forma permanente"], "a": ["Convertir el esquema, porque cambia el motor"], "h": "De Oracle a PostgreSQL no solo viajan filas.", "e": "Tipos, procedimientos y tablas deben adaptarse con SCT o DMS Schema Conversion. Después DMS mueve los datos."},
+   {"q": "¿Qué servicio encaja con N2?", "a": ["DynamoDB", "Amazon DynamoDB"], "h": "Siempre se busca por la misma clave y a gran velocidad.", "e": "Una sola pregunta por clave y muchísimos accesos: el caso típico de DynamoDB."},
+   {"q": "¿Qué propones para N3 y N4?", "o": ["N3 con DocumentDB y N4 en RDS", "N3 con ElastiCache y N4 en EC2", "N3 con Redshift y N4 en Aurora", "N3 con Neptune y N4 en DynamoDB"], "a": ["N3 con ElastiCache y N4 en EC2"], "h": "Uno repite la misma lectura. El otro necesita entrar en el sistema operativo.", "e": "La caché responde la consulta repetida sin tocar la base. RDS no deja instalar controladores en el sistema, así que N4 va en EC2."},
+   {"q": "¿Qué cambio de la propuesta es imprescindible antes de cargar datos reales?", "o": ["Pasar las copias de 7 a 35 días", "Sacar la contraseña de Secrets Manager", "Cambiar Aurora por RDS para PostgreSQL en otra zona", "Quitar el acceso público y limitar el puerto 5432"], "a": ["Quitar el acceso público y limitar el puerto 5432"], "h": "Dos líneas juntas dejan la base al alcance de cualquiera.", "e": "Con acceso público y 5432 abierto a 0.0.0.0/0, todo Internet puede probar contraseñas. Las copias se pueden ampliar después; esto no espera."}
+  ]
+ },
+ "puente": "Ahora crea y borra tu primera tabla de DynamoDB, recorre el asistente de RDS y escribe tu plan de migración."
+}

@@ -1,0 +1,69 @@
+{
+   "cards" : [
+      [
+         "¿Qué cubren los controles 5.19 a 5.23 del Anexo A?",
+         "La relación con proveedores: acuerdos, cadena de suministro, seguimiento y uso de servicios en la nube."
+      ],
+      [
+         "¿Qué bloque del Anexo A trata el ciclo laboral de una persona?",
+         "El tema seis: antecedentes, contrato, formación, proceso disciplinario, cese, confidencialidad, teletrabajo y aviso de eventos."
+      ],
+      [
+         "Hallas discos viejos en un cajón sin borrar. ¿Qué control físico señalas?",
+         "El 7.14, eliminación o reutilización segura de equipos, y de paso el 7.10 sobre gestión de soportes."
+      ],
+      [
+         "¿Qué diferencia hay entre los controles 5.35 y 5.36?",
+         "En el 5.35 revisa alguien independiente; en el 5.36 cada responsable comprueba que su área cumple las políticas."
+      ],
+      [
+         "¿Por qué el control 8.18 limita los programas de utilidad privilegiados?",
+         "Porque pueden saltarse los controles del sistema o de la aplicación, como un editor directo de la base de datos."
+      ]
+   ],
+   "exam" : [
+      {
+         "a" : 2,
+         "cert" : "pecb-iso-27001-li",
+         "d" : "requirements",
+         "lvl" : 2,
+         "o" : [
+            "7.7, puesto de trabajo despejado y pantalla limpia",
+            "8.14, redundancia de los recursos de tratamiento de información",
+            "7.5, protección contra amenazas físicas y ambientales",
+            "7.1, perímetros de seguridad física de la sede"
+         ],
+         "q" : "En la visita ves una sala de servidores bajo una tubería de agua y sin detección de humo. ¿Qué control del Anexo A es el más directo?",
+         "why" : "Agua y fuego son amenazas ambientales, objeto del 7.5. La redundancia mitigaría el efecto en otro lugar, el perímetro evita intrusos y el puesto despejado trata de papeles y pantallas."
+      },
+      {
+         "a" : 1,
+         "cert" : "pecb-iso-27001-li",
+         "d" : "requirements",
+         "lvl" : 1,
+         "o" : [
+            "Controles organizativos",
+            "Controles de personas",
+            "Controles físicos",
+            "Controles tecnológicos"
+         ],
+         "q" : "¿En qué tema del Anexo A está el control sobre el trabajo a distancia?",
+         "why" : "Es el 6.7, dentro de los controles de personas, aunque se apoye en medidas técnicas y físicas. Por eso conviene conocer el bloque y no deducirlo por la tecnología que usa."
+      },
+      {
+         "a" : 3,
+         "cert" : "pecb-iso-27001-li",
+         "d" : "requirements",
+         "lvl" : 2,
+         "o" : [
+            "5.35, revisión independiente de la seguridad",
+            "8.18, uso de programas de utilidad privilegiados",
+            "5.36, cumplimiento de políticas y normas",
+            "8.34, protección de los sistemas durante auditorías"
+         ],
+         "q" : "Un auditor lanza en horario comercial una prueba sin acordar sobre el servidor de pedidos y lo deja caído dos horas. ¿Qué control del Anexo A debía evitarlo?",
+         "why" : "El 8.34 pide planificar y acordar las pruebas de auditoría sobre sistemas en uso. El 5.35 trata de que haya revisión independiente, el 5.36 de que cada área cumpla lo establecido y el 8.18 de limitar herramientas que saltan controles."
+      }
+   ],
+   "mas" : "**Los 93, en bloques.** No los memorices uno a uno: recuerda qué pregunta responde cada bloque.\n\n| Controles | Bloque | Qué te preguntarán |\n|---|---|---|\n| 5.1-5.4 | Dirección | ¿Hay políticas, roles y tareas separadas? |\n| 5.5-5.8 | Contactos, amenazas, proyectos | ¿La seguridad entra en cada proyecto? |\n| 5.9-5.14 | Activos e información | ¿Inventario, etiquetas, devolución, envíos? |\n| 5.15-5.18 | Accesos | ¿Quién da, revisa y quita permisos? |\n| 5.19-5.23 | Proveedores y nube | ¿Contrato, seguimiento y salida? |\n| 5.24-5.30 | Incidentes y continuidad | ¿Plan, pruebas y evidencias? |\n| 5.31-5.37 | Legal y cumplimiento | ¿Requisitos, privacidad, procedimientos? |\n| 6.1-6.2 | Antes de entrar | ¿Antecedentes y contrato? |\n| 6.3-6.6 | Durante y al salir | ¿Formación, disciplina, cese, confidencialidad? |\n| 6.7-6.8 | Día a día | ¿Teletrabajo y aviso de eventos? |\n| 7.1-7.6 | Locales | ¿Perímetro, entradas, vigilancia, fuego y agua? |\n| 7.7-7.10 | Puestos y soportes | ¿Mesa limpia, equipos fuera, soportes? |\n| 7.11-7.14 | Instalaciones y equipos | ¿Luz, cableado, mantenimiento, baja segura? |\n| 8.1-8.5 | Equipos y privilegios | ¿Administradores, código fuente, MFA? |\n| 8.6-8.9 | Operación | ¿Capacidad, malware, parches, configuración? |\n| 8.10-8.14 | Datos | ¿Borrado, enmascarado, DLP, copias, redundancia? |\n| 8.15-8.19 | Registro | ¿Logs, alertas, hora, qué se instala? |\n| 8.20-8.24 | Red y cifrado | ¿Segmentos, filtrado web, claves? |\n| 8.25-8.34 | Desarrollo y cambios | ¿Código seguro, pruebas, entornos separados? |\n\n**Un paseo que cubre muchos:** al visitar la sede, mira si entras sin que te pregunten (7.2), papeles en mesas (7.7), extintor y agua sobre los equipos (7.5), cables a la vista (7.12) y discos viejos en un cajón (7.14).\n\n**Cinco controles que se pasan por alto**\n\n| Control | Qué pide | Evidencia de ejemplo |\n|---|---|---|\n| 5.32 Propiedad intelectual | Respetar licencias y derechos de autor | Software instalado cuadrado con licencias compradas |\n| 5.35 Revisión independiente | Que alguien ajeno al área revise la gestión de la seguridad, de forma planificada y tras cambios importantes | Informe de un auditor que no administra lo revisado |\n| 5.36 Cumplimiento de políticas y normas | Que cada responsable compruebe su propia área | Revisión trimestral de servidores frente a la guía, con correcciones |\n| 8.18 Programas de utilidad privilegiados | Limitar y vigilar herramientas capaces de saltarse controles | Lista de autorizados y registro de uso del editor directo de la base de datos |\n| 8.34 Protección durante las auditorías | Acordar las pruebas para no dañar los sistemas en uso | Alcance, horario y acceso de solo lectura aprobados antes |\n\nPara no confundir 5.35 y 5.36, mira quién revisa: alguien independiente o el propio responsable."
+}

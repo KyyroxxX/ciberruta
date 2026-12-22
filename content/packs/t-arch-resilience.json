@@ -1,0 +1,48 @@
+{
+ "t": "Arquitectura segura y resiliente: zonas, SASE, redundancia y sitios de respaldo",
+ "why": "La mayoría de caídas largas no vienen de un ataque brillante, sino de una pieza única que nadie había señalado. Con esto lees un diagrama y dices qué se puede alcanzar, qué falla primero y cuánto tardas en volver.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nInternet -> Cortafuegos -> DMZ (web, correo) -> Cortafuegos -> Red interna -> Datos\nAdministración -> Red de gestión aparte -> Equipos\n```\n\n**Dónde se ejecuta y quién responde**\n\n| Modelo | Tú sigues a cargo de | Punto débil |\n|---|---|---|\n| Local (on-premises) | Todo, también luz y clima | Inversión y ampliaciones lentas |\n| IaaS | Sistema, parches, datos, accesos | Mala configuración |\n| PaaS y serverless | Código, permisos y datos | Funciones con permisos de más; menos registro |\n| SaaS | Usuarios, datos y ajustes | Dependes del proveedor |\n\nLa nube puede ser *pública*, *privada* (solo tuya), *comunitaria* (varias organizaciones con los mismos requisitos) o *híbrida* (local más nube). *Multinube* son varios proveedores: menos dependencia, más complejidad.\n\n**Acceso remoto**\n\n| Opción | Qué da |\n|---|---|\n| VPN IPsec | Une sedes o equipos a nivel de red |\n| VPN TLS | Usuario remoto; pasa por el 443 |\n| ZTNA | Acceso a una aplicación, no a la red |\n| SSE | Desde la nube: filtro web, control de SaaS (CASB) y ZTNA |\n| SASE | SSE más la red entre sedes (SD-WAN) |\n\n**Resistir y volver**\n\n| Sitio de respaldo | Qué tiene | Vuelta | Coste |\n|---|---|---|---|\n| Caliente | Equipos encendidos y datos al día (ISACA llama a esto «espejo» y deja el caliente en horas) | Minutos | Alto |\n| Templado | Equipos parciales; faltan datos o ajustes | Horas o días | Medio |\n| Frío | Espacio, luz y red | Días o semanas | Bajo |\n\n- **Clúster**: varios nodos como uno (activo-activo o activo-pasivo). **Balanceo**: reparte peticiones entre servidores sanos.\n- **Energía**: el SAI cubre minutos, el generador horas; la fuente redundante, el fallo de una fuente.\n- **MTBF**: tiempo medio entre fallos. **MTTR**: tiempo medio de reparación. Disponibilidad = MTBF / (MTBF + MTTR).\n\n```text\nTienda: MTBF 990 h, MTTR 10 h  -> 990 / 1000 = 99,0 %\nSi reparas en 1 h en vez de 10 -> 990 / 991  = 99,9 %\nCapacidad: pico 900 pet/s, 3 servidores de 400\n  con todos: 1200 -> bien    con uno caído: 800 -> NO aguanta\n```\n\n> [!warning] Error típico: comprar dos de todo y dejarlos en la misma regleta, con el mismo fallo de software o detrás de un único balanceador. Redundar no es duplicar: es que no compartan la causa de la caída.",
+ "deep": [
+  "Modo de fallo: *fail-closed* corta el paso si el control se cae y protege los datos; *fail-open* lo deja pasar y protege la disponibilidad. Un cortafuegos de perímetro suele fallar cerrado. Una puerta de evacuación debe abrirse sin luz, porque hay vidas. Es una decisión de negocio: escríbela y pruébala.",
+  "Zonas según confianza y exposición: lo publicado va a la DMZ, los datos nunca. Si cae la web, el atacante debe chocar con otro cortafuegos que solo admite el puerto de la base de datos desde ese servidor. *Lógica* es separar con VLAN y reglas; *física*, con equipos propios: más cara, inmune a un error de configuración del switch.",
+  "Microservicios: cada pieza se despliega y escala aparte, pero las llamadas internas viajan por red. Hay más superficie que en una aplicación única, así que cada servicio se identifica (mTLS), pide permiso y tiene el suyo mínimo. Serverless quita servidores que parchear, no el código vulnerable ni el rol con permisos de administrador.",
+  "Gestión fuera de banda: entrar a switches, hipervisores y consolas por una red separada, con su propia salida. Si cae la red principal o la toma un atacante, conservas el mando. Es también lo primero que hay que aislar: quien llega a esa consola controla los equipos por debajo del sistema operativo.",
+  "Mover archivos y mensajes: SFTP va dentro de SSH (22) y FTPS es FTP con TLS (990 en modo implícito); FTP a secas manda la clave en claro. El cifrado de extremo a extremo impide leer incluso al proveedor, lo que protege y a la vez te deja sin archivo ni inspección. En una VPN, el túnel dividido alivia la línea y salta tu filtro web.",
+  "Diversidad: dos fabricantes, dos sistemas o dos operadoras evitan que un solo fallo o una actualización mala tumbe todo. El precio es saber mantener dos cosas. Tiene sentido en puntos críticos, como cortafuegos en cascada, copias en otra plataforma o dos salidas a Internet por acometidas distintas.",
+  "Probar de menos a más: revisión en mesa, simulación, procesamiento en paralelo (el sitio de respaldo trabaja a la vez y se comparan resultados, sin tocar producción) y conmutación real. En paralelo no hay corte, pero no demuestras que sabes cambiar. Y se prueba también la vuelta: a menudo cuesta más que la ida.",
+  "Elegir arquitectura es responder a: dónde pueden estar los datos (soberanía), quién es responsable, cuánto crece, qué consume, cuánto cuesta salir y cómo se recupera. Software abierto: auditable y sin atadura, con soporte que pones tú. Propietario: soporte por contrato y dependencia del fabricante. La capacidad se planifica en personas, tecnología e infraestructura."
+ ],
+ "res": ["aws-free"],
+ "predict": "Tienes dos servidores web, dos bases de datos y un balanceador, todo en la misma sala con un SAI de 15 minutos. ¿Cuál es el primer elemento cuyo fallo te deja sin servicio? ¿Y el segundo? Escríbelos en orden antes de seguir.",
+ "do": [
+  "Monta alta disponibilidad en tu equipo. Crea una red (`docker network create ha`) y dos webs: `docker run -d --name web1 --network ha nginx` y `web2` igual. Cambia el `index.html` de cada una (`/usr/share/nginx/html/`) para distinguirlas y comprueba con `docker exec` que cada una sirve el suyo.",
+  "Pon delante un tercer nginx publicado en `127.0.0.1:8080` con un bloque `upstream` que incluya `server web1:80 max_fails=1 fail_timeout=10s;` y lo mismo para `web2`, y `proxy_pass` hacia él. Lanza `for i in $(seq 10); do curl -s localhost:8080; done` hasta ver que responden las dos.",
+  "Provoca el fallo: `docker stop web1` mientras un bucle hace una petición por segundo. Apunta cuántas fallan y cuánto tarda en estabilizarse. Arráncala y mide la vuelta. Después para el balanceador y anota el resultado: acabas de encontrar tu punto único de fallo.",
+  "Calcula con datos: un servicio tuvo en un año (8.760 horas) cuatro averías de 1, 3, 2 y 2 horas. Obtén MTTR, MTBF y disponibilidad (deberían salirte 2 h, 2.188 h y un 99,91 %). Repite suponiendo que reparas en la mitad de tiempo y di qué compensa más, fallar menos o reparar antes.",
+  "Dibuja la red de una clínica inventada con web de citas, base de datos de historias, correo, puestos, Wi-Fi de visitas y administración. Pon cada pieza en su zona y escribe la tabla de flujos permitidos (origen, destino, puerto, motivo). Éxito: ningún flujo va de Internet o de la DMZ a los puestos, y a la base de datos solo llega un servidor.",
+  "Para esa clínica, decide el sitio de respaldo de cada servicio a partir de su RTO y RPO (invéntalos con sentido) y justifica el gasto en una frase por servicio. Marca un servicio que no merezca respaldo y por qué.",
+  "Escribe un documento de decisión de una página que compare local, nube e híbrido para esa clínica: soberanía de los datos, responsabilidad, coste de crecer, energía, facilidad de recuperación y coste de salida. Termina con tu recomendación y el riesgo que aceptas."
+ ],
+ "check": [
+  "Has medido qué pasa al caer un nodo y al caer el balanceador, con tiempos.",
+  "Calculas MTTR, MTBF y disponibilidad a partir de una lista de averías sin mirar la fórmula.",
+  "En tu diagrama, la base de datos no está en la misma zona que lo publicado en Internet.",
+  "Para cada control importante de tu diseño dices si falla abierto o cerrado, y por qué."
+ ],
+ "explain": "Explica a la dirección de una empresa mediana por qué no necesita un sitio caliente para todo, cómo elegirías qué proteger mejor y qué prueba harías para demostrar que el plan funciona sin arriesgar la producción.",
+ "cards": [
+  ["¿Qué diferencia un sitio templado de uno caliente?", "Al templado le faltan datos recientes o ajustes; el caliente está listo para asumir el servicio en minutos."],
+  ["¿Qué suma SASE a lo que ya ofrece SSE?", "La conexión de red entre sedes (SD-WAN), además de los servicios de seguridad desde la nube."],
+  ["¿Cuándo tiene sentido que un control falle abierto?", "Cuando parar es peor que dejar pasar, como en una puerta de evacuación durante un incendio."],
+  ["¿Qué mide el MTTR y cómo se calcula?", "El tiempo medio de reparación: suma de horas de avería dividida entre el número de averías."],
+  ["¿Por qué la base de datos no va en la DMZ?", "Porque quien comprometa la web publicada la tendría al lado, sin otro control que superar."],
+  ["¿Qué hace un SAI que no hace un generador?", "Responde al instante, pero dura minutos; el generador tarda en arrancar y aguanta horas."],
+  ["¿Qué es una prueba en procesamiento paralelo?", "El sitio de respaldo trabaja a la vez que producción y se comparan resultados, sin cortar el servicio."],
+  ["¿Qué ventaja tiene la gestión fuera de banda?", "Permite administrar los equipos aunque la red principal esté caída o en manos de un atacante."],
+  ["¿De qué sigues siendo responsable en SaaS?", "De tus usuarios y permisos, de tus datos y de cómo configuras el servicio contratado."],
+  ["¿Qué riesgo reduce la diversidad de fabricantes?", "Que un mismo fallo o una actualización defectuosa tumbe a la vez el equipo principal y el de reserva."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

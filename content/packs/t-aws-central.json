@@ -1,0 +1,48 @@
+{
+ "t": "Gobernar muchas cuentas en AWS: administrador delegado, Firewall Manager, RAM y Service Catalog",
+ "why": "La cuenta que nadie configuró es por donde entran. Con estas piezas, cada cuenta nueva nace vigilada, con cortafuegos y con productos aprobados, sin que nadie trabaje desde la cuenta más poderosa de la organización.",
+ "min": 75,
+ "kind": "practicar",
+ "lesson": "```flow\nCuenta de administración -> Delegar -> Cuenta de seguridad -> Activar en todas -> Cuenta nueva protegida\nCuenta de red -> RAM comparte -> Cuentas de carga | Catálogo aprobado -> Autoservicio\n```\n\n**Reparto de cuentas**\n\n| Cuenta | Hace | No hace |\n|---|---|---|\n| Administración | Crear cuentas, SCP, delegar | Cargas ni operaciones diarias |\n| Seguridad (delegada) | GuardDuty, Security Hub, Inspector, Firewall Manager | Guardar los registros originales |\n| Archivo de registros | Recibir CloudTrail y Config | Dar acceso de escritura a personas |\n| Red | VPC, Transit Gateway, cortafuegos compartidos | Aplicaciones |\n\n**Delegar y activar en cuentas nuevas** (ejemplo con GuardDuty)\n\n```\n# 1. Cuenta de administración, en cada región\naws guardduty enable-organization-admin-account \\\n  --admin-account-id 222233334444\n# 2. Cuenta delegada, en cada región\naws guardduty update-organization-configuration \\\n  --detector-id $DETECTOR \\\n  --auto-enable-organization-members ALL\n```\n\n- `ALL`: cuentas actuales y futuras. `NEW`: solo las que entren. `NONE`: a mano.\n- Repite por **región** y por **plan de protección**.\n- Comprueba con una cuenta de prueba recién creada.\n\n**Firewall Manager: requisitos en orden**\n\n1. Organizations con todas las características.\n2. Cuenta administradora de Firewall Manager designada.\n3. AWS Config activo en cada cuenta y región.\n4. RAM habilitado, si usas Network Firewall o DNS Firewall.\n5. Suscripción en Marketplace, si usas un cortafuegos de terceros.\n\n| Política | Impone |\n|---|---|\n| WAF | Grupos de reglas al principio y al final; cada equipo añade los suyos en medio |\n| Shield Advanced | Protección en los recursos elegidos |\n| Grupos de seguridad | Uno común, auditoría de reglas o limpieza de los no usados |\n| NACL, Network Firewall, DNS Firewall | Reglas de red en las VPC |\n\n**Compartir o distribuir**\n\n| | RAM | Service Catalog |\n|---|---|---|\n| Qué ofrece | El mismo recurso, usado desde otra cuenta | Una plantilla aprobada que cada uno lanza |\n| Ejemplo | Subredes, Transit Gateway, reglas de DNS | «Bucket seguro», «base de datos cifrada» |\n| Control | Permisos gestionados sobre el recurso | Restricción de lanzamiento: un rol crea por el usuario |\n\n> [!warning] Error típico: activar el servicio en una región y creer que cubre todas. El atacante usa la región que nadie mira: bloquéala con una SCP o vigílala también.",
+ "deep": [
+  "Hay dos pasos distintos: el acceso de confianza permite al servicio actuar en la organización y el administrador delegado dice qué cuenta lo dirige. Algunos servicios hacen ambos con una sola llamada. La delegación es por servicio: revisa cada trimestre la lista, porque quien controla esa cuenta puede apagar la vigilancia de todas.",
+  "Usa la misma cuenta de seguridad para GuardDuty, Security Hub, Inspector, Macie y Detective: así los hallazgos se relacionan. Las SCP no afectan a la cuenta de administración, pero sí a la delegada: otra razón para operar desde esta. Protege con una SCP las acciones de abandonar la organización o detener los servicios.",
+  "En Security Hub CSPM, la configuración central aplica estándares y controles por unidad organizativa y define qué región reúne los hallazgos. AWS la está sustituyendo por políticas declarativas en Organizations. La idea que se mantiene: política arriba, herencia hacia abajo y detección de cuentas que se apartan.",
+  "Firewall Manager puede solo informar o corregir de forma automática. Empieza informando: asociar una web ACL o cambiar grupos en producción puede cortar servicio. Define el alcance por unidad, etiqueta o tipo de recurso y decide qué ocurre al salir del alcance. Sin Config, la cuenta aparece como no conforme o queda sin evaluar.",
+  "Una política de grupos de seguridad de auditoría compara reglas con las permitidas y señala las que exceden, por ejemplo SSH desde cualquier sitio. La de uso detecta grupos duplicados o sin usar. La común replica un grupo en todas las cuentas. Tiene un coste mensual por política y región: agrupa antes de crear veinte.",
+  "RAM trabaja por región. Activa primero el uso compartido con la organización y desactiva principales externos: así no hay invitaciones y una cuenta que sale pierde el acceso. Con subredes compartidas, el dueño controla rutas y NACL, y el participante sus instancias y grupos. Access Analyzer y la lista de recursos compartidos muestran excesos.",
+  "En Service Catalog la restricción de lanzamiento es la clave: el usuario no necesita permiso para crear bases de datos, solo para lanzar el producto. Se define por producto y cartera. Añade restricciones de plantilla para limitar tamaños y versiones. Compartir la cartera con la organización mantiene la referencia al día; con StackSets copias.",
+  "Una cuenta que sale o entra es el momento crítico. Al entrar: región, registros, delegación, parches, presupuesto y contacto de seguridad comprobados por una prueba automática. Al salir: rotar secretos compartidos, revisar confianzas de roles, decidir qué se conserva de StackSets y retirar recursos de RAM."
+ ],
+ "res": ["aws-free", "nist-csf"],
+ "predict": "GuardDuty está delegado y configurado con `NEW` en una sola región. La organización tenía 12 cuentas y ayer se creó la número 13. ¿Cuántas quedan cubiertas por esa opción y en qué regiones? Escríbelo.",
+ "do": [
+  "Dibuja una organización con cuatro cuentas básicas y dos de carga. Para seis servicios de seguridad escribe quién delega, quién administra, dónde se guardan los datos y qué se activa solo.",
+  "En una organización de pruebas (Organizations es gratis, pero una cuenta con plan gratuito pasa a plan de pago al entrar en ella; usa dos cuentas tuyas) registra la segunda como administradora de Access Analyzer y crea desde ella un analizador de acceso externo de la organización (gratis; el de accesos sin uso se cobra). Comprueba con `list-delegated-administrators` que consta.",
+  "Escribe el procedimiento de alta de una cuenta con diez comprobaciones y el comando que demuestra cada una. Una persona ajena debe poder decir «cumple» o «no cumple» sin interpretarlo.",
+  "Diseña en papel tres políticas de Firewall Manager (cuesta por política y mes: no lo despliegues): WAF común, auditoría de SSH abierto y DNS Firewall. Indica alcance, corrección automática o no y requisito previo de cada una.",
+  "Comparte con RAM una lista de prefijos de VPC (sin coste) con tu segunda cuenta y úsala en un grupo de seguridad. Cambia la lista desde la dueña, observa el efecto y retira el acceso.",
+  "Crea un producto de Service Catalog con una plantilla de bucket cifrado y un rol de lanzamiento. Lánzalo con un usuario que no pueda crear buckets y comprueba que directamente se le deniega.",
+  "Borra producto, cartera, recurso compartido y analizador. Redacta un modelo de gobierno de una página: cuentas, delegaciones, controles obligatorios, autoservicio, excepciones y revisión trimestral."
+ ],
+ "check": [
+  "Ninguna tarea diaria de tu diseño se hace desde la cuenta de administración.",
+  "Tu procedimiento de alta detecta una región o un plan sin activar.",
+  "Un usuario sin permisos de S3 obtuvo un bucket seguro mediante el catálogo.",
+  "Distingues cuándo compartir un recurso con RAM y cuándo ofrecer una plantilla."
+ ],
+ "explain": "Explica qué ocurre, minuto a minuto, cuando la empresa crea una cuenta nueva: qué se activa solo, desde qué cuenta se gobierna, cómo lo compruebas y qué haría falta para que un equipo tenga allí una base de datos segura sin pedir permisos.",
+ "cards": [
+  ["¿Por qué se delega la administración de los servicios de seguridad?", "Para no trabajar desde la cuenta de administración, que es la más poderosa y no queda limitada por SCP."],
+  ["¿Qué diferencia hay entre `ALL` y `NEW` al activar GuardDuty?", "`ALL` cubre cuentas existentes y futuras; `NEW` solo las que se incorporen a partir de ese momento."],
+  ["¿Qué servicio debe estar activo en cada cuenta para usar Firewall Manager?", "AWS Config, porque con él descubre los recursos y evalúa si cumplen la política."],
+  ["¿Cómo convive una política WAF de Firewall Manager con las reglas de un equipo?", "Impone grupos al principio y al final, y el equipo añade los suyos en la parte intermedia."],
+  ["¿Qué comparte RAM?", "Un recurso existente para usarlo desde otra cuenta, sin copiarlo y con permisos definidos sobre él."],
+  ["¿Qué evita desactivar los principales externos en RAM?", "Compartir recursos con cuentas de fuera de la organización y conservar el acceso cuando una cuenta sale."],
+  ["¿Qué hace la restricción de lanzamiento de Service Catalog?", "Asigna el rol que crea los recursos, para que el usuario no necesite permisos directos sobre ellos."],
+  ["¿Qué ámbito tiene la delegación de GuardDuty?", "Es regional: hay que designar la cuenta y configurar la activación en cada región que se use."],
+  ["¿Cómo debe empezar una política de Firewall Manager en producción?", "Solo informando, para ver a qué recursos afectaría antes de activar la corrección automática."],
+  ["¿Qué diferencia una cartera compartida de una copiada con StackSets?", "La compartida sigue sincronizada con la original; la copia hay que volver a desplegarla al cambiar."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

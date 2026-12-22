@@ -1,0 +1,69 @@
+{
+   "cards" : [
+      [
+         "¿Por qué consultar Shodan se considera reconocimiento pasivo?",
+         "Porque lees lo que el buscador ya recogió; tus equipos no envían ningún paquete al objetivo."
+      ],
+      [
+         "¿En qué punto un flujo de subdominios deja de ser pasivo?",
+         "Cuando compruebas qué equipos responden o haces capturas, porque entonces ya envías tráfico a sus sistemas."
+      ],
+      [
+         "¿Qué riesgo deja un alias DNS hacia un servicio dado de baja?",
+         "Que otra persona reclame ese servicio y publique contenido bajo tu subdominio; se corrige borrando el registro."
+      ],
+      [
+         "¿Qué te dice la columna module en Recon-ng?",
+         "Qué módulo aportó cada fila, y con ello la fuente, su fiabilidad y si hubo contacto activo."
+      ],
+      [
+         "¿Cómo tratas un enlace dibujado por Maltego?",
+         "Como una hipótesis: compruebas su origen con una segunda fuente antes de darlo por cierto."
+      ]
+   ],
+   "exam" : [
+      {
+         "a" : 3,
+         "cert" : "offsec-oscp",
+         "d" : "enumeration",
+         "lvl" : 1,
+         "o" : [
+            "Incluirlo sin más, porque los datos de Shodan son siempre actuales",
+            "Descartarlo, porque los datos de terceros no valen en un informe",
+            "Probar unas pocas credenciales comunes para demostrar que el acceso es real",
+            "Confirmar que la IP está en alcance y verificar el puerto con permiso"
+         ],
+         "q" : "Shodan muestra un RDP abierto en una IP del cliente. ¿Qué debes hacer antes de incluirlo como hallazgo?",
+         "why" : "El dato puede ser antiguo o la IP ya no pertenecer al cliente, así que se valida dentro del alcance. Probar credenciales es otro paso, con otra autorización, y no hace falta para confirmar que el puerto está abierto."
+      },
+      {
+         "a" : 0,
+         "cert" : "tcm-pnpt",
+         "d" : "osint",
+         "lvl" : 2,
+         "o" : [
+            "Documentarlo como dependencia externa y no probarlo sin permiso del proveedor",
+            "Probarlo igual, porque el nombre pertenece al dominio que figura en el alcance",
+            "Borrarlo de las notas, porque lo que no se prueba no debe mencionarse",
+            "Probarlo solo con herramientas pasivas de escaneo de puertos y versiones"
+         ],
+         "q" : "Tu lista contiene ayuda.ejemplo.test, que es un alias hacia la plataforma de un proveedor externo. El alcance solo cita los sistemas del cliente. ¿Qué haces?",
+         "why" : "El nombre es del cliente, pero el sistema es de un tercero que no ha autorizado nada. Mencionarlo aporta valor, y escanear puertos nunca es pasivo."
+      },
+      {
+         "a" : 1,
+         "cert" : "comptia-cysa-plus",
+         "d" : "vulnerability-management",
+         "lvl" : 2,
+         "o" : [
+            "Los dos dominios son del mismo dueño",
+            "La relación existe, pero no prueba un dueño común",
+            "El grafo es erróneo y debe descartarse",
+            "El segundo dominio ha sido comprometido"
+         ],
+         "q" : "En un grafo de Maltego, dos dominios comparten la misma IP, que pertenece a un alojamiento compartido. ¿Qué concluyes?",
+         "why" : "La coincidencia de IP es real, pero en un alojamiento compartido conviven clientes sin relación. Hace falta otra prueba, como el registro o el certificado, y nada indica error ni compromiso."
+      }
+   ],
+   "mas" : "**Tres herramientas, tres usos**\n\n| Herramienta | Qué aporta | Cuidado |\n|---|---|---|\n| Shodan | Puertos, banners y certificados que el propio buscador ya recogió | El dato puede tener semanas y la IP haber cambiado de dueño |\n| Maltego | Grafo que relaciona dominios, IP, correos y personas | Una relación dibujada no es una relación probada |\n| Recon-ng | Módulos que guardan resultados en una base por proyecto | Muchos piden clave de API y algunos sí tocan el objetivo |\n\nConsultar Shodan es pasivo para ti: no envías nada al cliente. Conectarte a lo que has visto allí ya es activo.\n\n**Flujo ordenado de subdominios**\n\n```flow\nAlcance firmado -> Reunir fuentes -> Quitar duplicados -> Resolver DNS -> Comprobar vivos -> Priorizar\n```\n\n1. Reúne nombres de certificados, buscadores y DNS histórico. Apunta de qué fuente sale cada uno.\n2. Unifica, y descarta comodines y lo que quede fuera del alcance.\n3. Resuelve y separa lo que apunta a terceros: un SaaS no es del cliente aunque lleve su nombre.\n4. Comprobar qué responde y hacer capturas ya es **activo**: solo con autorización.\n\n```text\nsubdominio               fuente        resuelve a       de quién   estado\nvpn.ejemplo.test         certificados  203.0.113.20     cliente    en alcance\ndev.ejemplo.test         DNS histórico no resuelve      -          revisar registro\nayuda.ejemplo.test       certificados  alias a un SaaS  tercero    fuera\n```\n\nSi `dev` conserva un alias hacia un servicio dado de baja, otra persona podría reclamarlo (*subdomain takeover*). Se corrige borrando el registro DNS. Haz este mismo recorrido sobre tu organización cada cierto tiempo y compáralo con el inventario.\n\n**Leer Recon-ng y Maltego** (salidas sintéticas y resumidas)\n\n```text\n[recon-ng][ejemplo] > show hosts\n| host             | ip_address   | module                   |\n| vpn.ejemplo.test | 203.0.113.20 | certificate_transparency |\n| dev.ejemplo.test |              | certificate_transparency |\n| api.ejemplo.test | 203.0.113.31 | brute_hosts              |\n```\n\n`module` es la procedencia. `dev` sin IP: hubo certificado, no sabes si vive. `brute_hosts` probó nombres contra el DNS: eso ya fue activo.\n\n```text\nMaltego   ejemplo.test ── 203.0.113.20 ── tienda.example\n               └── ana@ejemplo.test ── «Ana R.» (perfil social)\n```\n\n| Enlace | Estado |\n|---|---|\n| Dominio e IP | Confirmado: el DNS lo repite hoy |\n| `tienda.example` | Por comprobar: puede ser alojamiento compartido |\n| Perfil de Ana | Por comprobar: homónimos |"
+}

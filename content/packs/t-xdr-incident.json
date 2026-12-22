@@ -1,0 +1,48 @@
+{
+ "t": "Incidentes en Defender XDR: ajuste, AIR, interrupción y Copilot",
+ "why": "Un ataque que empieza en el correo y acaba en un servidor genera decenas de alertas. Defender las junta, corta una parte solo y espera que tú decidas el resto. Hay que saber qué ha hecho y qué falta.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nAlertas -> Correlación -> Incidente -> Interrupción automática -> Investigar -> Cerrar y clasificar\n```\n\n**1. Preparar la cola** (`Settings` > `Microsoft Defender XDR`)\n\n| Ajuste | Para qué |\n|---|---|\n| `Email notifications` | Tres pestañas: **Incidents** (gravedad, origen, grupo de equipos), **Actions** (acciones completadas o fallidas) y **Threat analytics** (informes nuevos) |\n| `Alert tuning` | Qué hacer con alertas esperadas |\n| Correlación | Incluir o excluir una regla para que sus alertas no se mezclen con otras |\n\nTres acciones de ajuste, de más suave a más dura:\n\n| Acción | La alerta… |\n|---|---|\n| Set as behavior | No se crea; el dato queda en `BehaviorInfo` para cazar. No sirve para Defender for Cloud ni Defender for Office 365 |\n| Resolve alert | Se crea ya resuelta |\n| Hide alert | No se ve ni crea incidente (solo Defender for Endpoint) |\n\n**2. Leer un incidente de varias fases**\n\n| Mira | Pregunta |\n|---|---|\n| `Attack story` y su grafo | ¿Cuál es la primera alerta y cómo salta de una entidad a otra? |\n| Activos | ¿Qué usuarios, equipos, buzones y apps hay? |\n| Evidencias | ¿Qué sigue sin remediar? |\n| `Activities` | ¿Qué se ha hecho ya y quién: persona, regla o `AttackDisruption`? |\n\nEjemplo de lectura:\n\n```\n09:10 correo de phishing     -> buzón m.ros\n09:18 inicio desde IP nueva  -> cuenta m.ros     (dominio: identidad)\n09:40 inicio RDP             -> SRV-FS01         (movimiento lateral)\n09:52 cifrado de archivos    -> SRV-FS01\n09:53 AttackDisruption       -> contiene m.ros\n```\n\n**3. Lo que Defender hace solo**\n\n| | Interrupción automática | AIR |\n|---|---|---|\n| Cuándo | Ataque en curso con confianza muy alta | Investigación rutinaria de alertas |\n| Hace | Contener usuario o equipo, desactivar cuenta, revocar sesiones | Cuarentena, retirar correos |\n| Se nota en | Etiqueta `Attack Disruption` en el incidente | Centro de actividades |\n| Se deshace | `Release from containment` o `Enable user` | `History` > `Undo` |\n\nLo que espera tu decisión está en `Action center` > `Pending`: apruebas o rechazas. En correo es lo habitual.\n\n**4. Cerrar bien**\n\n| Clasificación | Cuándo |\n|---|---|\n| True positive | Amenaza real, con su tipo |\n| Informational, expected activity | Real pero esperado: prueba autorizada, tarea de administración |\n| False positive | La detección se equivocó |\n\n**5. Casos y Copilot**\n\n- **Casos** (`Cases`): los de incidente llevan dueño, tareas, comentarios y adjuntos; los genéricos sirven para trabajo que no es un incidente y enlazan incidentes o indicadores.\n- **Security Copilot**: resume el incidente, explica un script, sugiere respuesta y redacta el informe. Es un borrador que hay que comprobar.\n\n> [!warning] Error típico: ver «ataque interrumpido» y cerrar. Contener frena; no quita el acceso inicial, la persistencia ni las reglas de buzón.",
+ "deep": [
+  "La interrupción automática cruza señales de equipos, identidad, correo y apps. Cuantos más productos de Defender haya desplegados, más puede ver y hacer: sin Defender for Identity no puede desactivar una cuenta del directorio local.",
+  "Se puede excluir de la respuesta automática a cuentas, grupos de equipos e IP. Resérvalo para cuentas de emergencia o servicios vitales, apunta quién lo aprobó y revísalo cada trimestre: cada exclusión es una puerta que el atacante puede encontrar.",
+  "Antes de liberar algo contenido, comprueba: contraseña cambiada, sesiones revocadas, métodos de autenticación revisados y equipo limpio. La columna `Policy status` de `Activities` dice si la contención sigue activa ahora mismo.",
+  "AIR ha cambiado: desde septiembre de 2026 no funciona como investigación aparte en equipos, sino integrado en el antivirus de Defender. En Defender for Office 365 sigue igual. Conoce la idea y los niveles, y fíate del portal, no de una captura antigua.",
+  "Una acción pendiente caduca a los siete días y equivale a rechazarla. Alguien tiene que mirar `Pending` cada turno. `History` guarda también lo hecho a mano y los comandos de live response.",
+  "Ajustar una alerta con una condición amplia es apagar un detector. Usa varias condiciones (archivo, ruta, equipo) y prefiere `Set as behavior` o `Resolve alert` a ocultar. Una alerta oculta solo deja rastro en `AlertInfo` y `AlertEvidence`, y es fácil olvidarse de ella.",
+  "En incidentes de Sentinel, la página ofrece cronología, entidades, incidentes parecidos, tareas y ejecutar playbooks. En el portal de Defender, sus reglas pueden quedar fuera de la correlación por defecto: si esperas un solo incidente y ves dos, mira ese ajuste.",
+  "Los agentes de Security Copilot clasifican correos denunciados o alertas con una identidad propia y permisos concretos. Dales lo mínimo, lee su razonamiento y revisa una muestra cada semana. Nunca pegues en un chat público datos de un incidente."
+ ],
+ "res": ["mitre"],
+ "predict": "Defender ha contenido una cuenta que cifraba archivos. Son las 09:53. ¿Qué cinco cosas siguen sin resolver aunque el ataque esté parado?",
+ "do": [
+  "Inventa un incidente de cuatro dominios (correo, identidad, equipo y nube) con doce alertas desordenadas. Ordénalas, dibuja el grafo y escribe la historia en seis líneas.",
+  "Marca en tu historia dónde actuaría la interrupción automática, qué haría y qué dejaría sin hacer. Comprueba que tu lista incluye acceso inicial, persistencia y otras víctimas.",
+  "Diseña tres avisos por correo: uno de incidentes, uno de acciones fallidas y uno de inteligencia. Indica gravedad, grupo, destinatarios y qué harían al recibirlo.",
+  "Escribe una regla de ajuste para la herramienta de copias de una empresa inventada. Condiciones, acción elegida y qué ataque podría esconderse detrás. Estréchala hasta que ese ataque ya no quepa.",
+  "Haz la simulación gratuita de KC7 o el caso de la práctica y ciérralo como un caso: dueño, tres tareas con estado, evidencias, clasificación y comentario final.",
+  "Escribe tú el resumen de un incidente inventado y pide otro a un asistente de IA con esos mismos datos ficticios. Marca cada frase del suyo como comprobada, errónea o sin prueba. No uses datos reales.",
+  "Redacta el procedimiento de una página «Qué hacer cuando Defender interrumpe un ataque»: verificar, ampliar, erradicar, liberar y cerrar, con responsable de cada paso."
+ ],
+ "check": [
+  "Ordenas las alertas y señalas la primera, no la más grave.",
+  "Dices qué hizo la interrupción automática, dónde se ve y cómo se revierte.",
+  "Tu regla de ajuste tiene varias condiciones y una acción justificada.",
+  "Diferencias falso positivo de actividad esperada al cerrar."
+ ],
+ "explain": "Explica a dirección, sin siglas, qué significa que un ataque se haya interrumpido automáticamente, qué falta por hacer y por qué no se puede liberar la cuenta todavía.",
+ "cards": [
+  ["¿Dónde se ve qué acciones tomó la interrupción automática?", "En la pestaña Activities del incidente y en el historial del centro de actividades del portal."],
+  ["¿Qué etiqueta llevan esos incidentes?", "Attack Disruption, junto con el tipo de amenaza identificado, por ejemplo ransomware o phishing."],
+  ["¿Qué diferencia hay entre Hide alert y Set as behavior?", "Hide oculta la alerta; Set as behavior no la crea, pero conserva el dato para cazar."],
+  ["¿Dónde se aprueban las acciones pendientes?", "En la pestaña Pending del centro de actividades, donde caducan si nadie las revisa a tiempo."],
+  ["¿Cómo se deshace una cuarentena automática?", "En la pestaña History del centro de actividades, seleccionando la acción y pulsando después Undo."],
+  ["¿Cuándo se usa Informational, expected activity?", "Cuando la actividad fue real pero esperada, como una prueba autorizada o una tarea de administración."],
+  ["¿Qué mirar antes de liberar una cuenta contenida?", "Contraseña, sesiones, métodos de autenticación, reglas de buzón y que su equipo esté limpio."],
+  ["¿Para qué sirven los casos genéricos?", "Para seguir trabajo que no es un incidente, con tareas y enlaces a incidentes o indicadores."],
+  ["¿Qué riesgo tiene excluir cuentas de la respuesta automática?", "Que nadie las contenga si se ven comprometidas; por eso deben ser pocas y revisarse."],
+  ["¿Cómo se usa bien un resumen de Copilot?", "Como borrador: se comprueba cada afirmación contra las alertas y evidencias antes de usarlo."]
+ ],
+ "tpl": "02-informe-de-incidente"
+}

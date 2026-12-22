@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás descomponer un encargo de datos o IA en pasos y poner el servicio de AWS adecuado en cada uno.",
+ "mira": "",
+ "caso": {
+  "t": "La voz del cliente",
+  "intro": "Una cadena ficticia de hoteles rurales quiere saber qué clientes salen descontentos. Un proveedor ha propuesto una cadena de servicios de AWS. Te piden revisarla paso a paso y corregir lo que no encaje.",
+  "files": [
+   {"name": "propuesta.txt", "text": "PASO  ENTRADA                          SERVICIO       SALIDA\n1     Llamadas grabadas (audio)        Polly          Texto\n2     Encuestas en papel escaneadas    Textract       Texto y casillas\n3     Texto en 5 idiomas               Translate      Texto en español\n4     Texto en español                 Comprehend     Sentimiento 0 a 1\n5     Resultados en S3 (archivos)      Athena         Consultas SQL\n6     Resultado de las consultas       Quick          Panel semanal"},
+   {"name": "contexto.txt", "text": "- Dos analistas hacen unas cinco consultas al mes.\n- El proveedor ofrece cambiar Athena por un clúster de Redshift\n  encendido todo el año «porque es más potente».\n- Muestra del paso 4, quejas detectadas:\n    id    hotel     sentimiento  confianza  texto\n    r-01  Encina    negativo     0,98       «La habitación olía mal»\n    r-02  Molino    negativo     0,51       «No está nada mal»\n    r-03  Encina    negativo     0,95       «Dos horas sin agua»\n    r-04  Molino    positivo     0,97       «Volveremos seguro»\n- Idea de dirección: retirar la prima al recepcionista que aparezca\n  en una queja, de forma automática."}
+  ],
+  "q": [
+   {"q": "¿En qué paso hay un servicio equivocado? Escribe el número.", "a": ["1", "paso 1"], "h": "Comprueba qué entra y qué sale de cada servicio.", "e": "Polly convierte texto en voz, justo al revés de lo que pide el paso."},
+   {"q": "¿Qué servicio debe ir en su lugar?", "a": ["Amazon Transcribe", "Transcribe"], "h": "Tiene que escuchar y escribir.", "e": "Transcribe convierte audio en texto, que es la entrada del paso 3."},
+   {"q": "¿Qué queja de la muestra debería revisar una persona antes de contarla?", "a": ["r-02", "r02"], "h": "Mira la confianza y lee la frase con atención.", "e": "«No está nada mal» es un elogio, y el servicio dudaba: 0,51. Lo dudoso se manda a revisión."},
+   {"q": "¿Qué respondes a la oferta de Redshift?", "o": ["Aceptarla: Athena no puede leer archivos de S3", "Rechazarla: cinco consultas al mes no la justifican", "Aceptarla: Redshift no tiene coste si no se consulta", "Rechazarla: Redshift no admite consultas en SQL"], "a": ["Rechazarla: cinco consultas al mes no la justifican"], "h": "Piensa en cuántas veces se usaría algo que está encendido siempre.", "e": "Athena cobra por consulta y encaja con un uso ocasional. Redshift compensa con análisis grandes y constantes."},
+   {"q": "¿Qué dices sobre la idea de dirección?", "o": ["Aceptarla si la confianza media supera 0,90", "Aceptarla solo con las encuestas en papel", "Usarla sin avisar para no alterar los datos", "Rechazarla: una persona debe revisar y decidir"], "a": ["Rechazarla: una persona debe revisar y decidir"], "h": "La muestra ya contiene un error, y la decisión afecta al sueldo de alguien.", "e": "La IA se equivoca y una decisión así afecta a derechos. Sirve para señalar dónde mirar, no para sancionar."}
+  ]
+ },
+ "puente": "Ahora descompón tus tres encargos en cadenas y prueba SQL sobre un archivo en tu propio equipo."
+}

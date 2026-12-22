@@ -1,0 +1,61 @@
+{
+   "cards" : [
+      [
+         "¿Qué diferencia a DAC de MAC?",
+         "En DAC el dueño del recurso reparte permisos; en MAC los impone el sistema según etiquetas y habilitaciones."
+      ],
+      [
+         "¿Qué indican FAR y FRR en biometría?",
+         "FAR mide accesos indebidos aceptados; FRR mide usuarios legítimos rechazados. Al bajar una suele subir la otra."
+      ],
+      [
+         "¿Qué buscas en una revisión cuando hay SSO?",
+         "Aplicaciones fuera del SSO con cuentas locales y sesiones que siguen abiertas después de una baja."
+      ]
+   ],
+   "exam" : [
+      {
+         "a" : 3,
+         "cert" : "comptia-security-plus",
+         "d" : "security-operations",
+         "lvl" : 1,
+         "o" : [
+            "Control de acceso discrecional",
+            "Control de acceso obligatorio",
+            "Control de acceso por horario",
+            "Acceso just-in-time"
+         ],
+         "q" : "Los administradores reciben privilegios solo durante una hora, tras una aprobación, y después los pierden. ¿Qué modelo es?",
+         "why" : "El privilegio se concede al necesitarlo y caduca. El control por horario permite acceder en una franja fija, el discrecional depende del dueño y el obligatorio se basa en etiquetas."
+      },
+      {
+         "a" : 1,
+         "cert" : "isaca-cisa",
+         "d" : "protection-assets",
+         "lvl" : 2,
+         "o" : [
+            "FRR baja, para que nadie autorizado tenga que repetir",
+            "FAR baja, aunque algunos autorizados tengan que repetir",
+            "FAR y FRR iguales, porque es siempre el ajuste más seguro",
+            "Velocidad de lectura alta, para que no se formen colas"
+         ],
+         "q" : "Para la sala de servidores se elige un lector biométrico y preocupa que entre alguien no autorizado. ¿Qué tasa se prioriza al ajustarlo?",
+         "why" : "FAR mide las aceptaciones indebidas, justo el riesgo que preocupa. Reducir FRR o las colas favorece la comodidad, y el punto de igualdad sirve para comparar sistemas, no como ajuste obligatorio."
+      },
+      {
+         "a" : 2,
+         "cert" : "isaca-cisa",
+         "d" : "protection-assets",
+         "lvl" : 2,
+         "o" : [
+            "Que la contraseña central tuviera menos de catorce caracteres",
+            "Que el proveedor de identidad use SAML en lugar del protocolo OpenID Connect",
+            "Que existan cuentas locales en aplicaciones no integradas en el SSO",
+            "Que el usuario tuviera asignado más de un rol en el directorio"
+         ],
+         "q" : "La empresa tiene SSO y bloquea la cuenta central el día de la baja. ¿Qué riesgo debe seguir comprobando el auditor?",
+         "why" : "El bloqueo central no alcanza a las aplicaciones con usuarios propios. La longitud y los roles pierden importancia con la cuenta bloqueada, y ambos protocolos son válidos."
+      }
+   ],
+   "mas" : "**¿Quién decide el permiso?** Depende del modelo de acceso:\n\n| Modelo | Decide | Ejemplo | Qué revisas |\n|---|---|---|---|\n| DAC (discrecional) | El dueño del recurso | Comparto mi carpeta | Permisos repartidos sin control |\n| MAC (obligatorio) | El sistema, por etiquetas | «Secreto» solo con habilitación | Etiquetas y habilitaciones |\n| RBAC (roles) | El puesto | Rol Contable | Roles que han ido engordando |\n| ABAC (atributos) | Reglas sobre contexto | RR. HH. + equipo gestionado + España | Reglas y calidad de los atributos |\n| Por reglas u horario | Una condición fija | Turno de 8 a 18 h | Excepciones |\n| Just-in-time | Aprobación temporal | Administrador durante 1 h | Quién aprueba y si caduca |\n\n**SSO: una puerta para todo.** El usuario se identifica en un proveedor de identidad y las aplicaciones confían en él (SAML u OpenID Connect; OAuth autoriza accesos, no identifica por sí solo). Una baja corta muchas entradas de golpe, pero esa cuenta vale más y exige MFA resistente. En la revisión busca las aplicaciones que quedaron **fuera** del SSO, con usuarios locales, y las sesiones que siguen vivas tras la baja.\n\n**Biometría: errores que se miden**\n\n- **FAR**: acepta a quien no debe. Es el fallo de seguridad.\n- **FRR**: rechaza a quien sí debe. Es el fallo de comodidad.\n- **CER** o **EER**: punto donde ambas se igualan; cuanto más bajo, mejor el sistema.\n\n```text\nLector     FAR     FRR    EER    Uso\nA          0,01 %  4 %    1,2 %  Sala de servidores\nB          1 %     0,5 %  0,8 %  Demasiado permisivo\n```\n\nB es mejor sistema, pero acepta de más: se endurece el umbral. Una huella filtrada no se cambia como una contraseña, y en el RGPD es dato de categoría especial cuando identifica a una persona."
+}

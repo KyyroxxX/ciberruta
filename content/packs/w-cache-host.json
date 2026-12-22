@@ -1,0 +1,61 @@
+{
+ "t": "Caché web y cabecera Host",
+ "why": "Una caché reparte la misma respuesta a miles de personas. Si guarda lo que no debe, un error de una sola petición llega a todas. Y la cabecera Host, que escribe el cliente, decide enlaces tan delicados como el de recuperar la contraseña.",
+ "min": 75,
+ "kind": "practicar",
+ "lesson": "```flow\nPetición -> ¿Clave ya guardada? -> Sí: copia -> No: servidor -> ¿Se puede guardar? -> Copia para todos\n```\n\nLa **clave de caché** es lo que la caché compara para decidir si dos peticiones son iguales: normalmente método, dominio y ruta. Lo que cambia la respuesta pero **no está en la clave** es una *entrada sin clave*.\n\n| Fallo | Qué ocurre | Quién sufre |\n|---|---|---|\n| **Envenenamiento** | Se guarda una respuesta alterada por una entrada sin clave | Todos los que la piden después |\n| **Engaño** | Se guarda la página privada de la víctima | La víctima: otro la lee |\n| **Host sin validar** | El servidor usa el dominio que envía el cliente | Quien recibe el enlace |\n\nEl **engaño** nace de un desacuerdo: la caché ve una ruta que parece un archivo estático (`.css`) y la guarda; el servidor ignora ese final y devuelve `/mi-cuenta`.\n\n**Cómo se lee**\n\n```\nGET /mi-cuenta/x.css\nCache-Control: public, max-age=3600     <- mal: página privada\nX-Cache: miss   Age: 0\n(segunda petición, sin cookie)\nX-Cache: hit    Age: 12                 <- cualquiera la obtiene\n```\n\n**Cabecera Host**: si el correo de recuperación construye su enlace con ella, el testigo puede acabar apuntando a otra web. Tampoco sirve para decidir que alguien «viene de dentro».\n\n**Correcciones**\n\n- Páginas con sesión: `Cache-Control: no-store`.\n- La caché guarda por **lista de rutas**, no por extensión, y comprueba el tipo de contenido.\n- Quitar en el borde las cabeceras que no se usan (`X-Forwarded-Host`).\n- Dominio fijo en la configuración y rechazo de los `Host` desconocidos.\n\n> [!warning] Error típico: probar envenenamiento en una web real sin aislarlo. Tu respuesta puede servirse a clientes de verdad: añade un parámetro único que separe tu copia.",
+ "deep": [
+  "`Vary` añade cabeceras a la clave, pero cada CDN la interpreta a su manera y algunas la ignoran casi entera. No se da por hecho: se comprueba con dos peticiones que solo difieran en esa cabecera.",
+  "`no-cache` no significa «no guardar»: permite guardar, pero obliga a revalidar. Para datos personales se usa `no-store`; `private` admite la copia del navegador, no la compartida.",
+  "La normalización crea desacuerdos: barras codificadas, puntos, mayúsculas o separadores como `;` que un servidor corta y otro no. La corrección es que caché y servidor traten la ruta igual, y rechazar lo ambiguo.",
+  "El impacto de un envenenamiento depende de cuánto dura la copia y cuántos la piden. Una cabecera reflejada, que sola solo afectaría a quien la envía, pasa a ser un fallo contra todos los visitantes.",
+  "Se puede causar una denegación de servicio guardando una página de error. Los códigos 4xx y 5xx deberían guardarse pocos segundos o nada.",
+  "Las cabeceras que sustituyen a `Host` (`X-Forwarded-Host`, `Forwarded`) solo se aceptan si las pone un proxy propio, y ese proxy debe borrar las que lleguen del cliente. Es el fallo más común tras migrar a una CDN.",
+  "El enrutado por `Host` puede llevar al interior: un balanceador que manda la petición a donde diga la cabecera se convierte en SSRF. Se admite solo una lista de dominios.",
+  "En la respuesta a un incidente, corregir el servidor no basta: hay que purgar la caché. Mientras dure la copia, los usuarios siguen recibiendo la versión alterada."
+ ],
+ "res": ["portswigger", "owasp-wstg"],
+ "predict": "Una caché guarda la página de portada durante una hora. ¿Qué pasaría si parte de esa página depende de una cabecera que la caché no tiene en cuenta? Escríbelo.",
+ "do": [
+  "Mira en el navegador las cabeceras `Cache-Control`, `Age` y las de estado de caché de diez páginas propias o públicas, solo leyendo. Marca cuáles son personales.",
+  "Monta un proxy con caché delante de una web tuya y comprueba con dos peticiones cuándo aparece un acierto.",
+  "Resuelve en PortSwigger Academy dos laboratorios de envenenamiento y dos de engaño de caché. Anota la entrada sin clave o el desacuerdo de cada uno.",
+  "Resuelve los laboratorios de cabecera Host sobre recuperación de contraseña y autenticación, y escribe qué valor debería haber usado el servidor.",
+  "Corrige tu proxy: lista de rutas, `no-store` en las privadas y rechazo de `Host` desconocidos. Repite las pruebas y guarda el antes y el después.",
+  "Escribe una regla que avise si una respuesta con `Set-Cookie` o de una ruta privada sale marcada como acierto de caché.",
+  "Redacta el plan de respuesta a una caché envenenada: cortar, purgar, corregir y comprobar desde fuera."
+ ],
+ "check": ["Dices qué partes forman la clave de tu proxy y lo demuestras.", "Una página con sesión no se sirve nunca desde la caché.", "Un `Host` inventado recibe un error y no aparece en ningún enlace.", "Tu plan incluye la purga y una comprobación posterior."],
+ "explain": "Explica la diferencia entre envenenar y engañar a una caché, qué dato queda expuesto en cada caso y qué regla evita ambos.",
+ "cards": [
+  [
+   "¿Qué es una entrada sin clave?",
+   "Un dato que cambia la respuesta, pero que la caché no compara al decidir si sirve una copia."
+  ],
+  [
+   "¿Qué diferencia envenenar de engañar a una caché?",
+   "Envenenar reparte contenido alterado a muchos; engañar guarda la página privada de una víctima para leerla."
+  ],
+  [
+   "¿Qué cabecera impide guardar una página con datos personales?",
+   "Cache-Control con no-store, que prohíbe conservar la respuesta tanto en cachés compartidas como en el navegador."
+  ],
+  [
+   "¿Significa no-cache que no se guarda nada?",
+   "No, permite guardar la respuesta, pero obliga a comprobar con el servidor antes de reutilizarla."
+  ],
+  [
+   "¿Por qué es peligroso guardar por extensión de archivo?",
+   "Porque el servidor puede ignorar ese final y devolver una página privada que queda guardada."
+  ],
+  ["¿De dónde debe salir el dominio de un enlace de recuperación?", "De la configuración fija de la aplicación, nunca de una cabecera que envía el cliente."],
+  ["¿Cuándo se acepta X-Forwarded-Host?", "Solo cuando la añade un proxy propio que antes elimina la que pudiera traer el cliente."],
+  [
+   "¿Qué hay que hacer tras corregir una caché envenenada?",
+   "Purgar las copias guardadas y comprobar desde fuera que la respuesta alterada ha desaparecido."
+  ],
+  ["¿Cómo se prueba una caché sin afectar a otros usuarios?", "Añadiendo un parámetro único a la petición, de forma que tu copia no coincida con la suya."],
+  ["¿Qué riesgo tiene guardar respuestas de error?", "Que un fallo provocado por una sola petición se sirva a todos y parezca una caída."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

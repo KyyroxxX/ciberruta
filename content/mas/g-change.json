@@ -1,0 +1,47 @@
+{
+   "cards" : [
+      [
+         "¿Qué es corregir hacia delante en un cambio?",
+         "Dejar la versión nueva y arreglarla con otra corrección, en lugar de restaurar la anterior."
+      ],
+      [
+         "¿Cuándo es mejor volver atrás que corregir hacia delante?",
+         "Cuando la vuelta está probada, es rápida y no pierde datos, o cuando aún no conoces la causa."
+      ],
+      [
+         "¿Qué documentos se revisan antes de cerrar un cambio?",
+         "Diagramas, políticas o normas afectadas, procedimientos operativos e inventario, para que describan el sistema tal como queda."
+      ]
+   ],
+   "exam" : [
+      {
+         "a" : 1,
+         "cert" : "comptia-security-plus",
+         "d" : "general-security-concepts",
+         "lvl" : 2,
+         "o" : [
+            "Restaurar la copia previa y repetir la migración otro día",
+            "Aplicar el arreglo sobre la versión nueva y verificarlo",
+            "Mantener el fallo hasta la próxima ventana mensual",
+            "Apagar el servicio hasta que se reúna el comité"
+         ],
+         "q" : "Tras migrar una base de datos, los clientes llevan tres horas grabando pedidos en el formato nuevo. Aparece un fallo menor, con causa conocida y arreglo ya probado. ¿Qué opción encaja mejor?",
+         "why" : "Volver perdería tres horas de pedidos, y la causa y el arreglo se conocen: conviene corregir hacia delante. Esperar un mes deja el fallo activo y apagar el servicio causa más daño que el propio error."
+      },
+      {
+         "a" : 3,
+         "cert" : "comptia-security-plus",
+         "d" : "general-security-concepts",
+         "lvl" : 1,
+         "o" : [
+            "Una ventana de mantenimiento más larga",
+            "Un segundo plan de marcha atrás",
+            "La aprobación del comité de cambios",
+            "Actualizar el procedimiento operativo"
+         ],
+         "q" : "Un cortafuegos nuevo funciona y las pruebas han salido bien. Semanas después, el turno de noche sigue los pasos del equipo retirado durante una avería. ¿Qué faltó en el cambio?",
+         "why" : "El cambio técnico salió bien, pero el SOP siguió describiendo el equipo antiguo. Ni la ventana, ni la marcha atrás ni la aprobación habrían corregido los pasos que lee el turno."
+      }
+   ],
+   "mas" : "**Algo falla a mitad: ¿vuelves o sigues?** Además de la marcha atrás existe **corregir hacia delante** (*fail forward*): dejas la versión nueva y aplicas encima una corrección.\n\n| Pregunta | Marcha atrás | Hacia delante |\n|---|---|---|\n| ¿Sabes la causa? | No hace falta | Imprescindible |\n| ¿Hay datos nuevos grabados? | Se pueden perder | Se conservan |\n| ¿Se puede deshacer? | Sí, y está probado | No, o tarda demasiado |\n| ¿Qué arriesgas? | Volver al fallo antiguo | Encadenar parches con prisa |\n\n```text\nCAM-418  Migrar pedidos a la base de datos nueva\n02:00  Migración terminada, tienda abierta\n02:40  Los recibos salen sin el descuento. Causa: una regla sin copiar\n       Volver:   55 min y se pierden 130 pedidos\n       Adelante: añadir la regla, probada en preproducción, 10 min\nDecisión 02:45: adelante. Límite: si a las 03:10 no cuadra, se vuelve\n```\n\nSeguir adelante no es improvisar: la corrección también se prueba, la autoriza quien tenía ese poder y lleva una hora límite. Si el cambio abre un agujero de seguridad y no sabes por qué, vuelve.\n\n**Cerrar es también actualizar los papeles**\n\n| Documento | Qué se cambia |\n|---|---|\n| Diagrama de red o de datos | Equipos, conexiones y zonas nuevas |\n| Política o norma | Requisitos que ya no encajan o faltan |\n| Procedimiento operativo (SOP) | Los pasos que seguirá el turno de noche |\n| Inventario y CMDB | Versión, dueño y dependencias |\n\nUn diagrama viejo hace perder horas en un incidente. Por eso el tique no se cierra hasta que alguien distinto del autor sigue el SOP nuevo y le funciona."
+}

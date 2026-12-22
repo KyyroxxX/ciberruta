@@ -1,0 +1,47 @@
+{
+ "t": "S3 y sus clases, EBS, EFS, FSx y Backup",
+ "why": "Guardar datos en el sitio equivocado sale caro o los pierde. Con tres formas de almacenamiento y unas pocas clases de S3 resuelves casi todo, y sabes qué se puede recuperar tras un fallo o un ataque.",
+ "min": 45,
+ "kind": "aprender",
+ "lesson": "```flow\nAccedes a diario -> S3 Estándar -> 30 días -> Estándar-IA -> 90 días -> Glacier -> Borrar\n```\n\n**Tres formas de guardar**\n\n| Tipo | Se parece a | Servicio | Úsalo para |\n|---|---|---|---|\n| Objetos | Un almacén con etiquetas | S3 | Fotos, copias, registros, webs |\n| Bloque | Un disco duro | EBS | Sistema y base de datos de un servidor |\n| Archivos | Una carpeta de red | EFS, FSx | Varios servidores leyendo lo mismo |\n\n**Clases de S3**: todas pensadas para no perder datos; cambia el precio y la prisa.\n\n| Clase | Para | Recuperar |\n|---|---|---|\n| Estándar | Uso frecuente | Al momento |\n| Intelligent-Tiering | No sabes con qué frecuencia | Al momento* |\n| Estándar-IA | Una vez al mes | Al momento, con cargo |\n| Única zona-IA | Datos que puedes rehacer | Al momento, con cargo |\n| Express One Zone | Mínima espera, una zona | Al momento |\n| Glacier Instant Retrieval | Una vez al trimestre | Al momento, con cargo |\n| Glacier Flexible Retrieval | Una vez al año | Minutos u horas |\n| Glacier Deep Archive | Casi nunca | Horas |\n\n*Salvo si activas sus niveles de archivo opcionales.\n\n**Regla de ciclo de vida**: mueve o borra objetos por edad, sola.\n\n```\n{\n  \"Rules\": [{\n    \"ID\": \"registros\",\n    \"Status\": \"Enabled\",\n    \"Filter\": {\"Prefix\": \"logs/\"},\n    \"Transitions\": [\n      {\"Days\": 30, \"StorageClass\": \"STANDARD_IA\"},\n      {\"Days\": 90, \"StorageClass\": \"GLACIER\"}\n    ],\n    \"Expiration\": {\"Days\": 365}\n  }]\n}\n```\n\n**EBS o disco efímero**: EBS conserva los datos al parar la instancia. El *instance store* va dentro del servidor físico, es muy rápido y se borra al parar.\n\n**EFS o FSx**: EFS es para Linux (NFS) y crece solo. FSx ofrece sistemas conocidos: Windows (SMB), Lustre, NetApp ONTAP y OpenZFS.\n\n**Copias**: AWS Backup programa y guarda las copias de muchos servicios en un solo sitio.\n\n> [!warning] Error típico: archivar en Glacier algo que quizá necesites hoy. Es barato guardarlo, pero tardas horas en verlo.",
+ "deep": [
+  "Durabilidad y disponibilidad no son lo mismo. Durable es que el objeto no se pierda; disponible, que puedas leerlo ahora. S3 está diseñado para once nueves de durabilidad. Las clases de una sola zona pierden los datos si esa zona se destruye: úsalas solo con copias o datos que puedas rehacer.",
+  "Las clases frías tienen letra pequeña: tamaño mínimo facturable, duración mínima (30 días en IA, 90 en Glacier Instant y Flexible, 180 en Deep Archive) y pago por recuperar. Mover millones de archivos diminutos puede costar más de lo que ahorra. Intelligent-Tiering cobra por vigilar, pero no por recuperar.",
+  "Un volumen EBS vive en una zona y se conecta a instancias de esa zona. Para llevarlo a otra, haces una instantánea (*snapshot*) y creas un volumen desde ella. SSD (gp3, io2) sirve para sistemas y bases de datos; HDD (st1, sc1), para lecturas grandes y seguidas o datos fríos.",
+  "Storage Gateway une tu oficina con la nube. Trabajas con carpetas, discos o cintas virtuales en local, con una caché de lo reciente, y los datos acaban en AWS. S3 File Gateway presenta un bucket como carpeta compartida. FSx File Gateway ya no admite clientes nuevos.",
+  "AWS Backup guarda copias de un momento; Elastic Disaster Recovery replica servidores sin parar para levantarlos en AWS en minutos. Lo primero responde a «borré algo ayer»; lo segundo, a «se ha quemado el centro de datos». Muchas empresas necesitan ambos.",
+  "Una copia que nunca se ha restaurado es una suposición. En ransomware, el atacante busca las copias primero: guárdalas en otra cuenta y con bloqueo de borrado (*Vault Lock* en Backup, *Object Lock* en S3). Prueba la restauración y mide cuánto tarda.",
+  "La regla de ciclo de vida también es seguridad: borra datos personales cuando vence su plazo y registros viejos que nadie mira. Cuidado al revés: si alguien cambia la regla para que todo caduque en un día, destruye pruebas sin borrar nada a mano. Vigila en CloudTrail `PutBucketLifecycle`, que es como se registra ese cambio.",
+  "Discos sueltos: al terminar una instancia, su disco de arranque suele borrarse, pero otros volúmenes pueden quedarse y seguir cobrando. Además conservan datos. Revisa volúmenes sin conectar e instantáneas públicas, un descuido clásico por el que se filtran sistemas enteros."
+ ],
+ "res": ["aws-free", "aws-sb"],
+ "predict": "Tienes tres cosas que guardar: el disco de un servidor web, una carpeta que deben leer seis servidores Linux y las facturas de hace cinco años que solo mira un inspector. ¿Pondrías las tres en el mismo servicio? Escríbelo.",
+ "do": [
+  "Clasifica doce datos inventados en objeto, bloque o archivo, y si van a S3 di la clase. Incluye al menos uno que se pueda rehacer, uno con uso imprevisible y uno que la ley obligue a guardar diez años.",
+  "En tu cuenta de pruebas, crea un bucket privado y sube dos archivos de texto pequeños, uno en Estándar y otro en Estándar-IA. Mira la clase de cada uno en sus propiedades. Unos pocos KB apenas cuestan, pero usa datos inventados.",
+  "Añade al bucket una regla de ciclo de vida para el prefijo `logs/` como la de la lección. Léela con `aws s3api get-bucket-lifecycle-configuration --bucket TU-BUCKET` y explica cada línea. No hace falta esperar 30 días.",
+  "Vacía y borra el bucket. Comprueba en la consola de EC2 que no tienes volúmenes EBS ni instantáneas olvidadas: si aparece alguno que no usas, anota qué es antes de borrarlo.",
+  "Diseña el almacenamiento de una productora: edición en Windows con carpeta compartida, archivo de películas terminadas, disco de la base de datos y una sede con mala conexión. Elige servicio y clase para cada uno. Es un ejercicio en papel: FSx y Storage Gateway cobran.",
+  "Escribe un plan de copias de una página: qué se copia, cada cuánto, dónde, cuánto se guarda, quién puede borrarlo y cada cuánto se prueba. Añade qué harías con un ataque de ransomware el martes por la mañana."
+ ],
+ "check": [
+  "Distingues objeto, bloque y archivo y nombras el servicio de cada uno.",
+  "Eliges clase de S3 según frecuencia, prisa y si el dato se puede rehacer.",
+  "Lees una regla de ciclo de vida y dices dónde estará un objeto a los 10, 45 y 200 días.",
+  "Tu plan de copias incluye una prueba de restauración con fecha."
+ ],
+ "explain": "Explica a una pequeña empresa cómo repartirías sus datos entre S3, EBS y EFS, cómo ahorrarías con el ciclo de vida sin arriesgar nada importante y por qué una copia de seguridad que no se prueba no cuenta.",
+ "cards": [
+  ["¿Qué servicio guarda objetos?", "Amazon S3: archivos sueltos con su clave, accesibles por red y sin tamaño total que reservar."],
+  ["¿Qué servicio usas como disco de una instancia?", "Amazon EBS, almacenamiento de bloque que conserva los datos cuando la instancia se para."],
+  ["¿Qué pasa con el instance store al parar la instancia?", "Pierdes sus datos: es un disco del servidor físico pensado para información temporal."],
+  ["¿Cuándo eliges EFS?", "Cuando varios servidores Linux deben compartir los mismos archivos y el espacio crece solo."],
+  ["¿Cuándo eliges FSx?", "Cuando necesitas un sistema concreto, como carpetas de Windows, Lustre, ONTAP u OpenZFS."],
+  ["¿Qué clase de S3 conviene si no conoces el uso?", "Intelligent-Tiering, que mueve cada objeto al nivel adecuado según se consulte o no."],
+  ["¿Qué clase es la más barata para archivar?", "Glacier Deep Archive, pensada para datos que casi nunca se leen y pueden tardar horas."],
+  ["¿Qué hace una regla de ciclo de vida?", "Cambia de clase o borra objetos automáticamente cuando alcanzan la edad que indicas."],
+  ["¿Para qué sirve Storage Gateway?", "Para usar almacenamiento de AWS desde tu oficina como carpeta, disco o cinta, con caché local."],
+  ["¿Qué diferencia hay entre Backup y Elastic Disaster Recovery?", "Backup guarda copias programadas; el otro replica servidores sin parar para levantarlos pronto."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

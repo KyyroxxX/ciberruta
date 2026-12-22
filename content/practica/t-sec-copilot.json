@@ -1,0 +1,74 @@
+{
+ "caso": {
+  "files": [
+   {
+    "name": "evidencias_8120.txt",
+    "text": "HORA   ORIGEN     ENTIDAD   DETALLE\n08:02  Correo     n.prado   De avisos@cobros-lab.example, adjunto factura_052.html. Entregado\n08:05  Correo     r.soto    Mismo remitente y mismo adjunto. Entregado\n08:11  Identidad  n.prado   Inicio correcto desde 198.51.100.24 (IP nueva)\n08:19  Equipo     PC-114    Script de PowerShell iniciado por n.prado\n                            Código revisado: descarga a.txt de 203.0.113.77 y lo guarda en Public\n08:20  Equipo     PC-114    Conexión a 203.0.113.77:80. Archivo a.txt creado\n08:20  Equipo     PC-114    Procesos nuevos hasta las 10:30: ninguno relacionado con a.txt\n08:41  Buzón      n.prado   Regla nueva: mueve a \"RSS\" los mensajes con la palabra \"pago\"\n09:00  Equipo     SRV-ERP   Inicio de n.prado desde PC-114. Igual cada dia laborable a esa hora\n09:30  Identidad  r.soto    Sin inicios desde IP nuevas"
+   },
+   {
+    "name": "copilot_8120.txt",
+    "text": "RESUMEN\nC1  El ataque empezó a las 08:02 con un correo a n.prado.\nC2  La cuenta n.prado inició sesión desde 198.51.100.24 a las 08:11.\nC3  El script descargó un archivo de 203.0.113.77 y lo ejecutó.\nC4  Una regla de buzón oculta a n.prado los mensajes sobre pagos.\nC5  El atacante se movió después a SRV-ERP.\n\nRESPUESTA GUIADA\nG1  Contención: deshabilitar n.prado y revocar sus sesiones\nG2  Contención: aislar SRV-ERP (facturacion de toda la empresa)\nG3  Investigación: buscar correos similares\n\nCONSULTA GENERADA PARA G3            Resultado: 0 filas\nEmailEvents\n| where Timestamp > ago(1h)\n| where SenderFromAddress == \"avisos@cobros-lab.example\"\n| project Timestamp, RecipientEmailAddress, DeliveryAction"
+   }
+  ],
+  "intro": "Es 26 de mayo de 2026, 10:30 UTC. Copilot ha resumido el incidente 8120 y propone acciones. Tu compañera quiere aplicarlas todas. Tienes las evidencias y su respuesta.",
+  "q": [
+   {
+    "a": [
+     "C3"
+    ],
+    "e": "El archivo se descargó y se guardó, pero no consta ningún proceso que lo ejecute. Hay que recogerlo y analizarlo, no darlo por ejecutado.",
+    "h": "Compara lo que hace el código con lo que pasó después en PC-114.",
+    "q": "¿Qué afirmación sobre el script va más allá de lo que muestran las evidencias? Escribe su código."
+   },
+   {
+    "a": [
+     "C5"
+    ],
+    "e": "n.prado entra en SRV-ERP cada día laborable a esa hora desde su equipo. Conviene revisarlo, pero no prueba movimiento lateral.",
+    "h": "Busca algo que ocurre todos los días.",
+    "q": "¿Qué afirmación convierte una actividad habitual en parte del ataque? Escribe su código."
+   },
+   {
+    "a": [
+     "r.soto",
+     "rsoto"
+    ],
+    "e": "Lo que un resumen omite no se ve si no vuelves a la fuente. Hay que retirar ese correo y preguntarle si abrió el adjunto.",
+    "h": "Mira los correos entregados.",
+    "q": "¿Qué otra persona recibió el mismo correo y no aparece en el resumen?"
+   },
+   {
+    "a": [
+     "Solo busca en la última hora y los correos son anteriores"
+    ],
+    "e": "ago(1h) empieza a las 09:30 y los correos llegaron a las 08:02 y 08:05. Con ago(1d) aparecerían los dos.",
+    "h": "Son las 10:30. Calcula desde cuándo mira.",
+    "o": [
+     "El remitente está mal escrito en el filtro",
+     "Solo busca en la última hora y los correos son anteriores",
+     "La tabla EmailEvents no guarda correos con adjuntos",
+     "Los correos se retiraron de los buzones antes de buscar"
+    ],
+    "q": "La consulta de G3 devuelve cero filas. ¿Por qué?"
+   },
+   {
+    "a": [
+     "Aplicar G1 ahora y dejar G2 hasta tener alguna prueba"
+    ],
+    "e": "La IP nueva y la regla de buzón justifican contener la cuenta sin esperar. Nada apunta a SRV-ERP, y aislarlo pararía la facturación.",
+    "h": "¿Qué evidencia sostiene cada acción y qué cuesta equivocarse?",
+    "o": [
+     "Aplicar las dos: ante la duda es mejor contener de más",
+     "No aplicar ninguna hasta comprobar todo el resumen",
+     "Aplicar G1 ahora y dejar G2 hasta tener alguna prueba",
+     "Aplicar G2 ahora, porque el servidor es más crítico"
+    ],
+    "q": "¿Qué respondes a tu compañera, que quiere aplicar G1 y G2 ya?"
+   }
+  ],
+  "t": "Un resumen casi perfecto"
+ },
+ "hilo": "Sabrás usar Copilot en un incidente, separar lo que está probado de lo que se inventa y decidir qué acción aprobar.",
+ "mira": "",
+ "puente": "Ahora escribe tú un resumen con dos errores creíbles y comprueba que tu método de verificación los encuentra."
+}

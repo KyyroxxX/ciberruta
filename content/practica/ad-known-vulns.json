@@ -1,0 +1,54 @@
+{
+ "hilo": "Comprobar los fallos clásicos de un dominio con pruebas de solo lectura y entregar parche, mitigación y detección.",
+ "mira": "",
+ "caso": {
+  "t": "Cinco casillas y un controlador delicado",
+  "intro": "Pentest interno en el Instituto Marbel. Hoy es lunes, hay exámenes toda la semana y el cliente pide saber si sus controladores están expuestos «a los fallos famosos». Tienes el inventario y las reglas.",
+  "files": [
+   {
+    "name": "controladores.txt",
+    "text": "                                DC-A          DC-B\nActualizaciones al día          sí            no (última: abril de 2021)\nSpooler                         Stopped       Running\nRestrictDriverInstallation...   1             (no existe)\nSMBv1                           Disabled      Disabled\nEventos Netlogon                5827 (2)      5827 (1)\ncpassword en SYSVOL             1 archivo, de 2013 (cuenta: instalador)\nms-DS-MachineAccountQuota       10 (todo el dominio)"
+   },
+   {
+    "name": "reglas.txt",
+    "text": "Permitido: lectura de configuración y registros.\nProhibido: pruebas que modifiquen o reinicien controladores.\nContacto de sistemas: disponible de 08:00 a 15:00.\nCuenta «instalador»: sigue activa, es administradora de equipos."
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué controlador está expuesto a PrintNightmare?",
+    "a": ["DC-B", "DCB"],
+    "h": "Combina el servicio, la fecha de la última actualización y la directiva.",
+    "e": "Tiene el Spooler activo y no lleva las actualizaciones de verano de 2021, que corrigieron el fallo y cambiaron el valor por defecto."
+   },
+   {
+    "q": "¿Qué indican los eventos 5827 en ambos?",
+    "o": ["Que ambos han sido atacados con éxito esta misma semana", "Que ambos aceptan conexiones inseguras por una excepción", "Que la replicación entre los dos controladores está rota", "Que bloquean conexiones Netlogon inseguras, como deben"],
+    "a": ["Que bloquean conexiones Netlogon inseguras, como deben"],
+    "h": "¿5827 es una conexión permitida o denegada?",
+    "e": "5827 es una denegación: la protección contra ZeroLogon actúa. Queda localizar qué equipo lo intenta."
+   },
+   {
+    "q": "¿Qué cuenta hay que cambiar de contraseña hoy, además de borrar un archivo?",
+    "a": ["instalador"],
+    "h": "Busca cpassword y lee la última regla.",
+    "e": "La contraseña es legible por cualquier usuario del dominio desde 2013 y la cuenta sigue activa con privilegios."
+   },
+   {
+    "q": "El cliente pregunta si vas a «demostrar» PrintNightmare en DC-B. ¿Qué respondes?",
+    "o": ["No: la falta de parche y el servicio activo ya lo prueban", "Sí: fuera del horario de sistemas nadie notará la prueba", "Sí: sin una demostración el hallazgo no puede ser crítico", "No: el fallo es antiguo y ya no afecta a ningún Windows"],
+    "a": ["No: la falta de parche y el servicio activo ya lo prueban"],
+    "h": "Revisa lo prohibido y piensa qué aporta la demostración.",
+    "e": "Actualización ausente y servicio activo bastan. La demostración modificaría un controlador en semana de exámenes y está prohibida."
+   },
+   {
+    "q": "¿Qué se hace primero en DC-B mientras se prepara la actualización?",
+    "o": ["Apagar DC-B hasta que terminen los exámenes de la semana", "Cambiar el nombre del controlador para que no lo encuentren", "Parar y deshabilitar el Spooler, y verificar que no vuelve", "Instalar un antivirus nuevo y esperar a la ventana del mes"],
+    "a": ["Parar y deshabilitar el Spooler, y verificar que no vuelve"],
+    "h": "Busca una medida inmediata, reversible y sin reinicio.",
+    "e": "Parar el servicio cierra la vía al momento y un controlador no lo necesita. Apagarlo deja más carga y riesgo en DC-A."
+   }
+  ]
+ },
+ "puente": "Pasa la misma lista a tu dominio de laboratorio y anota junto a cada fila la prueba segura que has usado."
+}

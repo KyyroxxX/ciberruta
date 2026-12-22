@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás leer un parte de operación y ver qué trabajo se forzó, si se cumplió el acuerdo y qué problema hay que abrir.",
+ "mira": "",
+ "caso": {
+  "t": "Todo cerrado, todo se repite",
+  "intro": "Revisas la operación de abril en Distribuciones Garbí, una empresa inventada. El responsable dice que no hay nada pendiente: todos los incidentes están cerrados. Comprueba si es verdad.",
+  "files": [
+   {"name": "parte-noche-2026-04-29.txt", "text": "Hora   Trabajo                 Depende  Resultado         Lanzado por\n01:00  J10 extraer pedidos     -        OK      1 830 reg planificador\n01:20  J20 cargar almacén      J10      ERROR   código 8  planificador\n01:21  J30 emitir facturas     J20      EN ESPERA         planificador\n02:05  J30 emitir facturas     J20      OK      1 102 reg FORZADO: vbellido\n03:00  J40 copia de seguridad  -        OK                planificador\n\nExcepciones revisadas por: (en blanco)"},
+   {"name": "servicio-abril.txt", "text": "ACUERDO CON VENTAS: portal disponible el 99,9 % del mes\nAbril = 30 días = 43 200 minutos\n\nINCIDENTES DEL PORTAL\nIN-501  06-abr   40 min   memoria agotada   reinicio   CERRADO\nIN-514  15-abr   35 min   memoria agotada   reinicio   CERRADO\nIN-522  20-abr    5 min   certificado       renovado   CERRADO\nIN-530  27-abr   45 min   memoria agotada   reinicio   CERRADO\n\nPROBLEMAS ABIERTOS: 0\n\nDISCO DEL PORTAL (umbral de ampliación: 90 %)\nene 70 %   feb 74 %   mar 78 %   abr 82 %\nPlazo de compra e instalación: 5 semanas"}
+  ],
+  "q": [
+   {"q": "¿Qué trabajo se ejecutó sin que terminara bien aquel del que depende?", "a": ["J30", "j30 emitir facturas", "emitir facturas"], "h": "Busca en la última columna quién lanzó cada trabajo.", "e": "Se forzó J30 con J20 en error: salieron 1 102 facturas de 1 830 pedidos y nadie revisó la excepción."},
+   {"q": "¿Cuántos minutos estuvo caído el portal en abril?", "a": ["125", "125 min", "125 minutos"], "h": "Suma los cuatro incidentes.", "e": "40 + 35 + 5 + 45 = 125. Con un 99,9 % solo caben unos 43, así que el acuerdo se incumplió."},
+   {"q": "Al mismo ritmo, ¿en qué mes llegará el disco al 90 %?", "a": ["Junio", "en junio", "jun"], "h": "Calcula cuánto crece cada mes desde enero.", "e": "Sube 4 puntos al mes: 86 en mayo y 90 en junio. Con 5 semanas de plazo, hay que pedirlo ahora."},
+   {"q": "¿Qué falta en la gestión de los incidentes del portal?", "o": ["Un problema abierto por la memoria, con su causa y su arreglo", "Un incidente único que agrupe los cuatro, incluido el certificado", "Un reinicio diario programado y sin registrar para evitar caídas", "Un acuerdo nuevo con Ventas que permita 125 minutos al mes"], "a": ["Un problema abierto por la memoria, con su causa y su arreglo"], "h": "Tres de los cuatro incidentes comparten algo.", "e": "Tres caídas con la misma causa y cero problemas abiertos indican que solo se restaura. Reiniciar a diario sirve, como mucho, de solución temporal documentada, y rebajar el acuerdo no repara nada."},
+   {"q": "¿Qué cambio en el planificador evita mejor lo que pasó el día 29?", "o": ["Quitar la dependencia de J30 para que no se quede esperando", "Que forzar un trabajo exija aprobación y revisión posterior", "Adelantar J40 para tener una copia antes de las facturas", "Que J10 vuelva a lanzarse solo cada vez que falle J20"], "a": ["Que forzar un trabajo exija aprobación y revisión posterior"], "h": "La dependencia funcionó. ¿Cómo se la saltaron?", "e": "El control existía y una persona lo anuló sin que nadie lo aprobara ni lo mirara después. Quitarlo empeora el riesgo y las otras opciones no lo tocan."}
+  ]
+ },
+ "puente": "Has visto lo que pasa al forzar un trabajo. Ahora monta tres encadenados, rompe el primero y comprueba que el último no se ejecuta."
+}

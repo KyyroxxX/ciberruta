@@ -1,0 +1,47 @@
+{
+   "cards" : [
+      [
+         "¿Qué es un fallo TOCTOU?",
+         "Un estado se comprueba y cambia antes de usarse, de modo que la decisión se apoya en un dato que ya no es cierto."
+      ],
+      [
+         "¿Qué significa que un control falle cerrado?",
+         "Que ante un error deniega el acceso y lo registra, en vez de permitirlo por no poder comprobarlo."
+      ],
+      [
+         "¿Corrigen ASLR y DEP un desbordamiento de búfer?",
+         "No: dificultan aprovecharlo, pero el error sigue ahí hasta que el código comprueba las longitudes."
+      ]
+   ],
+   "exam" : [
+      {
+         "a" : 2,
+         "cert" : "comptia-security-plus",
+         "d" : "threats-vulnerabilities-and-attacks",
+         "lvl" : 2,
+         "o" : [
+            "Desbordamiento de búfer",
+            "Inyección SQL de segundo orden",
+            "Condición de carrera de tipo TOCTOU",
+            "Falsificación de petición entre sitios"
+         ],
+         "q" : "Dos peticiones simultáneas canjean el mismo vale porque ambas leen «sin usar» antes de que ninguna lo marque. ¿Qué vulnerabilidad es?",
+         "why" : "Entre la comprobación y el uso hay un hueco en el que cambia la realidad. No se pisa memoria, no se altera ninguna consulta y las peticiones no las provoca otro sitio."
+      },
+      {
+         "a" : 1,
+         "cert" : "comptia-security-plus",
+         "d" : "threats-vulnerabilities-and-attacks",
+         "lvl" : 2,
+         "o" : [
+            "Conceder un acceso temporal y avisar por correo al usuario",
+            "Denegar el acceso, registrar el error y mostrar un mensaje genérico",
+            "Mostrar la traza completa en pantalla para que soporte lo resuelva antes",
+            "Repetir la consulta sin límite hasta obtener una respuesta"
+         ],
+         "q" : "Cuando el servidor de autorización no responde, una aplicación concede acceso «para no molestar». ¿Cómo debería comportarse?",
+         "why" : "Un control de acceso debe fallar cerrado y dejar rastro. El acceso temporal mantiene el agujero, la traza filtra información y los reintentos sin límite pueden agotar el servicio."
+      }
+   ],
+   "mas" : "**Tres fallos de código que conviene saber explicar.** El Top 10 agrupa; aquí está el mecanismo:\n\n| Fallo | Qué ocurre | Síntoma | Corrección |\n|---|---|---|---|\n| Desbordamiento de búfer (CWE-787) | Se escriben más datos de los que caben y se pisa la memoria vecina | Cierres inesperados ante entradas largas | Comprobar longitudes, lenguajes con memoria segura; ASLR, DEP y canarios como segunda barrera |\n| TOCTOU (CWE-367) | Se comprueba algo y, antes de usarlo, cambia | Saldo o cupón gastado dos veces | Hacer comprobación y uso en una sola operación atómica |\n| Excepción mal tratada (A10:2025) | El error deja pasar o filtra detalles | Acceso concedido cuando cae un servicio | Fallar cerrado, deshacer y registrar |\n\nLas protecciones de memoria dificultan el abuso, pero no quitan el error. Y si un proceso muere varias veces con entradas raras, trátalo como posible ataque, no solo como avería.\n\n**Fallar abierto o fallar cerrado**\n\n```python\n# Mal: si el servicio de permisos no responde, entra todo el mundo\ntry:\n    permitido = consultar_permiso(usuario, recurso)\nexcept Exception:\n    permitido = True\n\n# Bien: ante la duda, no; y queda constancia\nexcept ServicioNoDisponible as e:\n    registrar(\"permiso_no_verificado\", usuario, recurso, e)\n    permitido = False\n```\n\n**TOCTOU, con un cupón**\n\n```text\nPetición A: ¿usado? no ───────────── marcar usado, aplicar\nPetición B:      ¿usado? no ───────────── marcar usado, aplicar\nArreglo: UPDATE cupones SET usado = 1 WHERE id = 7 AND usado = 0\n         y aplicar el descuento solo si se modificó una fila\n```\n\nLa comprobación ya no va aparte: la hace la propia escritura, y solo una petición puede ganar."
+}

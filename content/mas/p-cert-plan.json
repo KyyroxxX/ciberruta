@@ -1,0 +1,33 @@
+{
+   "cards" : [
+      [
+         "¿Qué dos requisitos previos tiene el examen BSCP?",
+         "Una suscripción activa a Burp Suite Professional y la verificación de identidad antes de empezar."
+      ],
+      [
+         "¿Por qué no conviene comprar pronto el vale del eJPT?",
+         "Porque caduca a los 180 días y la repetición incluida también debe hacerse dentro de ese plazo."
+      ],
+      [
+         "¿Para qué sirven los mystery labs al preparar el BSCP?",
+         "Para practicar sin saber qué tipo de fallo hay, que es la situación real del examen."
+      ]
+   ],
+   "exam" : [
+      {
+         "a" : 0,
+         "cert" : "portswigger-bscp",
+         "d" : "advanced",
+         "lvl" : 1,
+         "o" : [
+            "Resolver mystery labs sin pistas y después un examen de práctica",
+            "Repetir los mismos laboratorios hasta memorizar cada solución",
+            "Leer las soluciones de los laboratorios de nivel experto restantes",
+            "Pasar un escáner completo a cada laboratorio antes de empezarlo"
+         ],
+         "q" : "Has resuelto muchos laboratorios, pero siempre leyendo antes el título del tema. ¿Qué te falta para acercarte a las condiciones del examen?",
+         "why" : "El título te regala el diagnóstico, que en el examen debes hacer tú. Memorizar o leer soluciones no entrena esa parte, y un escaneo completo consume un tiempo que no tendrás."
+      }
+   ],
+   "mas" : "**Dos certificaciones más, para dos momentos distintos**\n\n| | eJPT (INE) | BSCP (PortSwigger) |\n|---|---|---|\n| Qué mide | Pentest de red y web, nivel de entrada | Seguridad web con Burp, nivel intermedio |\n| Formato | Práctico, corrección automática | Práctico: 4 horas, dos aplicaciones |\n| Qué necesitas | Suscripción a INE y un vale de examen | Burp Suite Professional activo y verificar tu identidad |\n| Informe | No se entrega | No se entrega |\n| Validez | 3 años | 5 años |\n\n**Antes del eJPT.** El vale caduca a los 180 días y la repetición incluida se hace en los 14 días siguientes al suspenso, sin salir de ese plazo. Por eso, cómpralo cuando ya resuelvas máquinas fáciles tú solo. Repasa enumeración, un salto a otra red, web básica y auditoría de equipos.\n\n**Antes del BSCP.** PortSwigger recomienda esta preparación:\n\n1. Resolver sin mirar la solución al menos un laboratorio *practitioner* de cada tema de la Academy.\n2. Completar los ocho laboratorios que señala. Entre ellos: robo de cookie con XSS, SQLi ciega fuera de banda, cookie de sesión recordada y escaneo dirigido.\n3. Resolver cinco *mystery labs* de ese nivel, sin pistas del tipo de fallo.\n4. Superar un examen de práctica: dos horas y una sola aplicación.\n\n```text\nControl antes de reservar BSCP            Hecho\nUn practitioner por tema, sin solución    22/30\nLaboratorios señalados                    5/8\nMystery labs seguidos                     2/5\nExamen de práctica                        pendiente\nDecisión: no reservar todavía\n```\n\n**Orden razonable:** eJPT si empiezas, BSCP si te tira la web, y PNPT u OSCP cuando domines redes y Active Directory. Las condiciones cambian: confírmalas en la web oficial."
+}

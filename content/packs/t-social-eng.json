@@ -1,0 +1,48 @@
+{
+ "t": "Ingeniería social más allá del correo: SMS, voz, QR, deepfakes y presencia física",
+ "why": "El filtro de correo no ve un SMS, una llamada ni a alguien que entra detrás de ti con una caja en las manos. Aprenderás a reconocer cada vía, investigarla con lo que deja y poner el control que la corta.",
+ "min": 45,
+ "kind": "practicar",
+ "lesson": "```flow\nPretexto -> Presión (prisa, miedo, autoridad) -> Acción fuera del canal normal -> Daño\nParar -> Verificar por un canal conocido -> Avisar\n```\n\n| Nombre | Vía | Señal |\n|---|---|---|\n| Smishing | SMS, RCS, mensajería | Enlace corto; aparece en el hilo de tu banco |\n| Vishing | Llamada | Piden un código o instalar control remoto |\n| Quishing | Código QR | La URL solo se ve al escanear |\n| Spear phishing | Dirigido a una persona | Datos reales tuyos |\n| Whaling | Dirigido a un directivo | Pago o dato confidencial |\n| Deepfake | Voz o vídeo sintético | Petición rara con cara conocida |\n| Abrevadero (watering hole) | Web que tu sector visita | Nadie te escribe: vas tú |\n| CAPTCHA falso (ClickFix) | Página web | «Pulsa Windows+R y pega esto» |\n\nUn PDF o un RTF también sirven: el PDF lleva el QR o el enlace, y el RTF puede cargar contenido externo. Una **extensión de navegador** maliciosa lee páginas, cookies y sesiones.\n\n**En persona**\n\n| Ataque | Qué es | Control |\n|---|---|---|\n| Tailgating | Entrar detrás de alguien | Esclusa (vestíbulo), una persona por pase |\n| Suplantación | Falso técnico o visita | Registro, cita confirmada, acompañante |\n| Shoulder surfing | Mirar tu pantalla o PIN | Filtro de privacidad, bloqueo |\n| Skimming | Lector falso que copia tarjetas | Revisar lectores, usar chip |\n| Clonado de pase | Copiar una tarjeta RFID antigua | Tarjeta cifrada y PIN |\n| Entrada forzada | Romper o abrir una cerradura | Alarma de puerta, cámara, ronda |\n\n```text\nSMS 14:02  De: \"BancoDemo\"   Hilo: el mismo de avisos reales\n  Acceso desde un equipo nuevo. Si no es usted: https://bancodemo-seguro.example\nLlamada 14:06  \"Le llamo de fraude. Le llegará un código, dígamelo para anular\"\n```\n\nEl remitente de un SMS es un texto que se puede falsificar, y el móvil lo agrupa con los auténticos. La llamada pide el código que **autoriza**, no el que anula.\n\n**La regla que corta casi todo**: cuelga y llama tú a un número que ya tenías. Para pagos o cambios de cuenta, dos personas.\n\n> [!warning] Error típico: enseñar a buscar faltas de ortografía. Un texto generado con IA no las tiene. Lo que delata el engaño es la petición: urgente, secreta y fuera del proceso.",
+ "deep": [
+  "Llamar a soporte técnico es una entrada directa: el atacante se hace pasar por un empleado y pide restablecer la contraseña o el MFA. La defensa es del proceso: verificar por un dato que no esté en redes, devolver la llamada al número de la ficha o pedir videollamada con su responsable, y avisar al usuario de todo cambio.",
+  "Deepfake: buscar parpadeos raros ya no basta. Funciona lo que no depende del ojo: palabra clave acordada, pregunta que solo esa persona sepa, devolver la llamada y doble firma en los pagos. Si una orden se salta el proceso, da igual lo real que parezca la cara. En ATT&CK, suplantar a alguien es T1684.001.",
+  "El QR mueve el ataque del portátil vigilado al móvil personal, donde no hay proxy ni EDR. En un correo la URL va dentro de una imagen, y muchos filtros no la leen. Para investigarlo, descodifícalo en un equipo de análisis sin abrirlo y trata la URL como cualquier otra. En la calle, mira si hay una pegatina encima.",
+  "ClickFix (T1204.004) convence al usuario de copiar y ejecutar él mismo la orden, así que no hay adjunto que analizar. Rastro: `explorer.exe` lanzando PowerShell o `mshta`, y la clave de registro RunMRU con lo tecleado en Ejecutar. Ninguna comprobación humana pide abrir una consola.",
+  "Dominio parecido (typosquatting): letra cambiada, otra terminación o palabra añadida. Los acortadores esconden el destino. Busca en el DNS y el proxy quién más lo visitó: la víctima que avisa rara vez es la única. Con el smishing solo tendrás la captura del usuario: pide número, hora, texto y si metió datos.",
+  "Investigar lo físico es cruzar relojes: registro de pases, cámara y accesos a equipos. Un pase usado en dos edificios a la vez, una puerta abierta más de un minuto o un inicio de sesión de quien no ha entrado son las señales. Las grabaciones tienen plazo de conservación: pídelas el primer día, con el responsable de protección de datos.",
+  "La biometría es cómoda pero no secreta: una cara o una huella no se cambian si se copian. Se usa junto a otro factor y con prueba de vida. Mide dos errores: aceptar a quien no es (FAR) y rechazar a quien sí es (FRR). Endurecer uno empeora el otro; el punto donde se igualan (CER) sirve para comparar sistemas.",
+  "Medir la concienciación por quién hace clic castiga a la gente y esconde avisos. Mide cuántos avisan y en cuánto tiempo: un aviso en cinco minutos deja bloquear la web para el resto. Quien cae y lo cuenta te ha ahorrado el incidente. Los contratistas y las visitas también entran en el programa."
+ ],
+ "res": ["incibe", "mitre"],
+ "predict": "Te llama tu director por videollamada: se le ve y se le oye bien. Pide pagar hoy una factura a una cuenta nueva y que no lo comentes. ¿Qué haces en el siguiente minuto? Escribe la frase exacta que le dirías.",
+ "do": [
+  "Revisa los últimos veinte SMS y llamadas desconocidas de tu móvil. Clasifica los sospechosos con la tabla y anota la petición y la presión de cada uno. No abras ningún enlace. Éxito: dices de cada uno qué querían que hicieras.",
+  "Crea un QR inofensivo que apunte a `https://ejemplo.test/factura` con una herramienta local (en Linux, `qrencode -o qr.png 'https://ejemplo.test/factura'`) y descodifícalo sin abrirlo con `zbarimg qr.png`, hasta tener la URL en texto. Es el paso que harías con el QR de un correo sospechoso.",
+  "Genera a mano ocho variantes de `ejemplo.test` que podrían engañar (letra cambiada, guion, otra terminación, palabra añadida). Escribe una búsqueda para tu SIEM o un `grep` que las encuentre en un registro DNS que te inventes de quince líneas, hasta que salgan todas sin arrastrar el dominio bueno.",
+  "Provoca en tu máquina virtual el rastro de ClickFix sin nada malicioso: pulsa Windows+R y ejecuta `powershell -NoExit -Command \"Get-Date\"`. Busca el proceso con su padre en Sysmon (evento 1) y mira la clave `HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\RunMRU` hasta encontrar la orden.",
+  "Date un paseo por un edificio que conozcas, como tu portal o tu biblioteca, y observa sin tocar nada ni entrar donde no debes: puertas que no cierran, pantallas visibles, pases a la vista. Anota tres debilidades y su control más barato.",
+  "Ensaya con alguien de confianza una llamada pactada: esa persona finge ser soporte y pide un código inventado. Practica tu respuesta hasta que te salga cortés y corta. Acordad en casa una palabra clave para urgencias con dinero.",
+  "Escribe una guía de una página para una empresa inventada: las seis vías con una señal cada una, la regla de verificación, a quién se avisa y en cuánto tiempo, y qué hace el centro de atención cuando alguien pide restablecer su MFA. Debe entenderse en dos minutos."
+ ],
+ "check": [
+  "Clasificas seis ejemplos por su nombre y dices qué control corta cada uno.",
+  "Sacas la URL de un QR sin visitarla.",
+  "Encuentras en el registro y en Sysmon una orden lanzada desde Ejecutar.",
+  "Tu guía incluye un canal de verificación que el atacante no puede elegir."
+ ],
+ "explain": "Explica por qué verificar por otro canal funciona igual contra un SMS, una llamada y un deepfake, por qué la ortografía ya no es buena señal, y qué dejarías por escrito para que un empleado se atreva a decir que no a un supuesto director.",
+ "cards": [
+  ["¿Por qué un SMS falso aparece en el hilo de tu banco?", "Porque el remitente es un texto que se puede falsificar y el móvil agrupa por ese nombre."],
+  ["¿Qué diferencia hay entre spear phishing y whaling?", "Los dos van dirigidos; el whaling apunta a un alto cargo con poder para pagar o decidir."],
+  ["¿Por qué el quishing esquiva muchas defensas?", "Porque la URL va dentro de una imagen y se abre en un móvil sin las protecciones de la empresa."],
+  ["¿Qué control frena el tailgating sin depender de la cortesía?", "Una esclusa o torno que deja pasar a una sola persona por cada pase válido."],
+  ["¿Qué hace un ataque de abrevadero?", "Compromete una web que el objetivo ya visita y espera a que llegue por su cuenta."],
+  ["¿Cómo se verifica una petición urgente por teléfono?", "Colgando y llamando a un número que ya tenías, nunca al que te dan en la llamada."],
+  ["¿Qué delata un CAPTCHA falso?", "Que te pide abrir una ventana del sistema y pegar una orden, cosa que ninguno necesita."],
+  ["¿Qué es el skimming?", "Colocar un lector oculto sobre el auténtico para copiar los datos de las tarjetas que se pasan."],
+  ["¿Qué defensa contra un deepfake no depende de detectarlo?", "Una palabra acordada, devolver la llamada y exigir dos personas para aprobar cada pago."],
+  ["¿Qué mide mejor un programa de concienciación?", "Cuántas personas avisan y lo rápido que lo hacen, más que cuántas han hecho clic."]
+ ],
+ "tpl": "05-analisis-de-phishing"
+}

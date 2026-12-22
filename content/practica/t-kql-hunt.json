@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás seguir un ataque del correo a la red uniendo tablas y convertir tu consulta en una detección que funcione.",
+ "mira": "",
+ "caso": {
+  "t": "Del paquete retrasado al script",
+  "intro": "Es 14 de mayo de 2026. Varias personas de una distribuidora inventada han recibido un correo sobre un paquete. Buscas quién cayó y revisas la detección que ha escrito un compañero para la próxima vez.",
+  "files": [
+   {"name": "resultados.txt", "text": "EmailEvents\nTimestamp  NetworkMessageId  RecipientEmailAddress     DeliveryAction\n08:02      a1f3              n.ferrer@distri.example   Delivered\n08:02      c7b9              o.mas@distri.example      Junked\n08:03      d2e8              k.lin@distri.example      Delivered\n\nUrlClickEvents\nTimestamp  NetworkMessageId  AccountUpn                ActionType\n08:11      a1f3              n.ferrer@distri.example   ClickAllowed\n08:19      d2e8              k.lin@distri.example      ClickBlocked\n\nDeviceProcessEvents\nTimestamp  DeviceName  FileName      ProcessCommandLine\n08:05      PC-VEN02    chrome.exe    chrome.exe --restore\n08:13      PC-ADM07    wscript.exe   wscript.exe C:\\Users\\n.ferrer\\Downloads\\seguimiento.js\n08:21      PC-ALM01    excel.exe     excel.exe inventario.xlsx\n\nDeviceNetworkEvents\nTimestamp  DeviceName  InitiatingProcessFileName  RemoteIP        RemotePort\n08:06      PC-VEN02    chrome.exe                 198.51.100.14   443\n08:13      PC-ADM07    wscript.exe                203.0.113.140   443\n08:22      PC-ALM01    excel.exe                  198.51.100.31   443"},
+   {"name": "deteccion.kql", "text": "// Frecuencia elegida: Continuous (NRT)   Accion: Isolate device\nDeviceProcessEvents\n| where FileName =~ \"wscript.exe\" and ProcessCommandLine has \"Downloads\"\n| join kind=inner (DeviceNetworkEvents\n    | where InitiatingProcessFileName =~ \"wscript.exe\") on DeviceId\n| summarize Conexiones = count() by DeviceName"}
+  ],
+  "q": [
+   {"q": "¿Qué NetworkMessageId tiene el correo cuyo enlace se abrió de verdad?", "a": ["a1f3"], "h": "Un clic puede estar permitido o bloqueado.", "e": "El clic sobre a1f3 fue ClickAllowed. El de d2e8 lo bloqueó Safe Links y c7b9 fue a correo no deseado."},
+   {"q": "¿Qué proceso ejecutó el archivo descargado?", "a": ["wscript.exe", "wscript"], "h": "Busca la línea de comandos que apunta a Downloads.", "e": "wscript.exe ejecuta archivos .js en Windows, dos minutos después del clic y con el mismo usuario."},
+   {"q": "¿A qué IP se conectó ese proceso?", "a": ["203.0.113.140", "203.0.113.140:443"], "h": "Une equipo, hora y proceso en DeviceNetworkEvents.", "e": "PC-ADM07 conecta a esa IP en el mismo minuto y con wscript.exe como proceso que inicia la conexión."},
+   {"q": "La regla no se puede guardar con esa frecuencia. ¿Por qué?", "o": ["Porque DeviceProcessEvents no está entre las tablas compatibles", "Porque la frecuencia continua no admite aislar equipos", "Porque la consulta une dos tablas con un operador join", "Porque usa el operador =~, que no distingue mayúsculas"], "a": ["Porque la consulta une dos tablas con un operador join"], "h": "¿Cuántas tablas puede consultar una detección continua?", "e": "La frecuencia continua exige una sola tabla y no admite join ni union. Con esta consulta hay que elegir una frecuencia por horas."},
+   {"q": "Con frecuencia de una hora, ¿qué cambio necesita la consulta para servir como detección?", "o": ["Añadir al principio un filtro con Timestamp > ago(30d)", "Devolver Timestamp, ReportId y DeviceId con arg_max", "Cambiar DeviceName por la lista de todos los usuarios", "Quitar el filtro de Downloads para no perder casos"], "a": ["Devolver Timestamp, ReportId y DeviceId con arg_max"], "h": "Mira qué columnas quedan después del summarize.", "e": "El summarize solo deja nombre y recuento. Sin DeviceId no se puede aislar, y sin hora y ReportId la alerta no enlaza con el evento."}
+  ]
+ },
+ "puente": "Ahora repite el recorrido en KC7 y con tus propias tablas, y reescribe una consulta tuya para que pueda ser una detección."
+}

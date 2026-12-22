@@ -1,0 +1,61 @@
+{
+ "t": "Seguridad de aplicaciones con LLM y servidores MCP",
+ "why": "Un asistente que lee correos, consulta pedidos y ejecuta acciones es una aplicación más, con una diferencia: obedece al texto. Hay que diseñarla suponiendo que alguien escribirá en su contra.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nUsuario o documento -> Instrucciones y datos juntos -> Modelo -> Pide una herramienta -> Control de permisos -> Acción -> Registro\n```\n\nUn modelo recibe **instrucciones y datos en el mismo texto**. No tiene una frontera fiable entre ambos: de ahí nace la **inyección de instrucciones**.\n\n| Tipo | De dónde viene | Ejemplo |\n|---|---|---|\n| Directa | La persona que escribe | Pedir que ignore sus normas |\n| **Indirecta** | Un contenido que el modelo lee | Una web, un correo o una reseña con órdenes |\n\n**Riesgos del OWASP Top 10 para LLM (2025) que más verás**\n\n| Riesgo | En la práctica | Control |\n|---|---|---|\n| LLM01 Inyección | El texto cambia la conducta | Tratar todo contenido como no fiable |\n| LLM02 Fuga de datos | Revela datos de otros | No darle datos que el usuario no pueda ver |\n| LLM05 Salida sin tratar | Su respuesta acaba en HTML o SQL | Escapar y validar como cualquier entrada |\n| LLM06 Exceso de autonomía | Puede hacer demasiado | Mínimo privilegio y confirmación humana |\n\n**Servidores MCP**: conectan el modelo con herramientas. Se revisan como una API: quién se autentica, qué puede cada herramienta, qué valida y qué registra. La descripción de una herramienta también la lee el modelo, así que un servidor ajeno puede influir en él.\n\n**Definición revisada**\n\n```\nherramienta: consultar_pedido(id, usuario)     <- el modelo elige el usuario\nherramienta: consultar_pedido(id)              <- corregido: el usuario\n             usuario = sesion.usuario             sale de la sesión\n```\n\n**Regla de oro**: el permiso se comprueba **fuera** del modelo, en código, con la identidad de la persona.\n\n> [!warning] Error típico: escribir en el mensaje de sistema «no reveles esto» y darlo por protegido. Eso orienta al modelo, no controla el acceso. Si no debe verlo, no se lo des.",
+ "deep": [
+  "Un asistente reúne tres ingredientes peligrosos cuando lee contenido ajeno, accede a datos privados y puede enviar algo fuera. Quitar uno de los tres reduce el riesgo más que cualquier filtro de palabras.",
+  "Una imagen o un enlace en la respuesta puede sacar datos dentro de su dirección cuando el navegador la carga. Se limita con una lista de dominios permitidos y quitando el contenido activo de la salida.",
+  "En MCP, aceptar un token emitido para otro servicio y pasarlo adelante es una práctica que su guía de seguridad prohíbe: se pierde quién pide qué. Cada servidor valida que el token es para él.",
+  "La misma guía advierte sobre identificadores de sesión: no sirven para autenticar. Cada petición se autoriza, y el identificador debe ser aleatorio y estar ligado a la persona.",
+  "Un servidor MCP local es un programa que corre con tus permisos. Se instala como cualquier software: origen conocido, versión fijada, revisión de lo que ejecuta y, mejor, en un entorno aislado.",
+  "Las pruebas no son deterministas: una defensa que aguanta una vez puede fallar a la décima. Se repite cada caso, se mide el porcentaje de éxito y se vuelve a probar al cambiar de modelo.",
+  "Un registro útil guarda quién preguntó, qué contenido externo entró, qué herramienta se pidió, con qué parámetros y quién confirmó. Sin eso no se puede investigar, y hay que proteger ese registro porque contiene datos personales.",
+  "Los atacantes también usan IA: correos sin faltas, voces imitadas y más variantes en menos tiempo. La señal ya no es la mala redacción, sino la petición inusual, y el freno es verificar por otro canal."
+ ],
+ "res": ["portswigger", "owasp-top10"],
+ "predict": "Un asistente resume los comentarios de una tienda y puede borrar cuentas. ¿Qué podría pasar si un comentario contiene una orden? ¿Dónde pondrías el freno? Escríbelo.",
+ "do": [
+  "Dibuja el mapa de un asistente real que uses: qué lee, a qué datos llega y qué puede hacer. Marca si reúne los tres ingredientes.",
+  "Resuelve los laboratorios de ataques a LLM de PortSwigger Academy, y por cada uno escribe el control que habría bastado fuera del modelo.",
+  "Resuelve los laboratorios de servidores MCP de PortSwigger Academy y clasifica cada fallo: autenticación, permiso, validación o confianza.",
+  "Escribe un asistente mínimo simulado, sin modelo si quieres, con dos herramientas. Haz que el permiso dependa de la sesión y pruébalo con dos usuarios.",
+  "Añade confirmación humana a la acción que modifica datos y comprueba que no se ejecuta sin ella.",
+  "Diseña el registro de uso con cinco campos y una alerta: herramienta sensible pedida justo después de leer contenido externo.",
+  "Redacta una revisión de una página de una función con IA: riesgos por orden, control de cada uno y cómo se comprueba."
+ ],
+ "check": ["Distingues inyección directa e indirecta con un ejemplo propio.", "Ninguna herramienta de tu asistente acepta el usuario como parámetro.", "La acción sensible se detiene si nadie confirma.", "Tu revisión propone controles en código, no solo en el mensaje."],
+ "explain": "Explica por qué no se puede arreglar la inyección de instrucciones con un mensaje de sistema más firme, y qué controles sí limitan el daño.",
+ "cards": [
+  ["¿Por qué existe la inyección de instrucciones?", "Porque el modelo recibe órdenes y datos en el mismo texto y no los separa de forma fiable."],
+  [
+   "¿Qué es una inyección indirecta?",
+   "Una orden escondida en un contenido que el modelo lee, como una web, un correo o una reseña."
+  ],
+  [
+   "¿Dónde se comprueba el permiso de una acción?",
+   "Fuera del modelo, en código, usando la identidad de la persona que tiene la sesión abierta."
+  ],
+  [
+   "¿Qué es el exceso de autonomía?",
+   "Dar al asistente más herramientas, permisos o libertad de actuar de los que necesita su tarea."
+  ],
+  ["¿Cómo se trata la respuesta de un modelo?", "Como una entrada no fiable: se valida y se escapa antes de mostrarla o ejecutarla."],
+  ["¿Protege un secreto el mensaje de sistema?", "No, solo orienta la conducta; lo que no debe revelarse no se le entrega al modelo."],
+  [
+   "¿Qué hace un servidor MCP?",
+   "Ofrece herramientas y datos a un modelo mediante un protocolo común, y se revisa como una API."
+  ],
+  [
+   "¿Por qué se rechaza un token emitido para otro servicio?",
+   "Porque el servidor debe comprobar que era el destinatario; reenviarlo oculta quién hace cada petición."
+  ],
+  ["¿Por qué se repiten las pruebas contra un LLM?", "Porque sus respuestas varían y una defensa puede aguantar una vez y fallar más adelante."],
+  [
+   "¿Qué tres ingredientes juntos elevan el riesgo?",
+   "Leer contenido ajeno, acceder a datos privados y poder enviar información fuera de la aplicación."
+  ]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

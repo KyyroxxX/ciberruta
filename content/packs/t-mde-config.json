@@ -1,0 +1,48 @@
+{
+ "t": "Defender for Endpoint: grupos, reglas ASR y funciones avanzadas",
+ "why": "Un EDR recién instalado viene a medio configurar. Quién ve qué equipo, qué se bloquea solo y qué se registra lo decides tú, y se nota el día del incidente.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nGrupos de dispositivos -> Funciones avanzadas -> ASR en auditoría -> Exclusiones -> ASR en bloqueo\n```\n\nCasi todo está en `Settings` > `Endpoints` del portal de Defender.\n\n**1. Grupos de dispositivos**: quién ve y toca cada equipo\n\n| Orden | Grupo | Criterio | Corrección automática |\n|---|---|---|---|\n| 1 | Servidores críticos | Etiqueta `critico` | Semi: aprobar en todas las carpetas |\n| 2 | Puestos | Nombre empieza por `PC-` | Completa |\n| último | Sin agrupar | El resto | Completa |\n\nUn equipo que cumple varios criterios entra **solo en el grupo de mayor rango**. El acceso se da a grupos de Entra ID que ya tengan un rol.\n\n**2. Funciones avanzadas** (`Advanced features`)\n\n| Función | Qué cambia |\n|---|---|\n| EDR in block mode | Bloquea lo que detecta el EDR aunque el antivirus principal sea otro |\n| Tamper protection | Nadie desactiva el antivirus, ni con permisos de administrador local |\n| Allow or block file · Custom network indicators | Permiten bloquear por hash, IP o dominio |\n| Live response (y para servidores) | Consola remota; los servidores van aparte |\n| Web content filtering | Bloquea categorías de webs por grupo |\n| Device discovery | Encuentra equipos sin gestionar |\n\n**3. Reglas ASR**: frenan comportamientos típicos de ataque\n\n| Modo | Código | Efecto |\n|---|---|---|\n| Off | 0 | Nada |\n| Block | 1 | Bloquea |\n| Audit | 2 | Solo registra |\n| Warn | 6 | Avisa; la persona puede saltárselo 24 horas |\n\nEjemplos: impedir que Office lance otros programas, que se robe la memoria de LSASS o que un script descargado ejecute código.\n\nPrueba una regla en auditoría, en PowerShell de administrador:\n\n```powershell\nAdd-MpPreference -AttackSurfaceReductionRules_Ids d4f940ab-401b-4efc-aadc-ad5f3c50688a `\n  -AttackSurfaceReductionRules_Actions AuditMode\nGet-WinEvent -FilterHashtable @{\n  LogName='Microsoft-Windows-Windows Defender/Operational'; Id=1121,1122 }\n```\n\n`1122` es «se habría bloqueado» y `1121` es «bloqueado». Con licencia, lo mismo en KQL:\n\n```kql\nDeviceEvents\n| where ActionType startswith \"Asr\" and ActionType endswith \"Audited\"\n| summarize Veces = count(), Equipos = dcount(DeviceId) by ActionType, InitiatingProcessFileName\n```\n\n**4. Indicadores** (`Rules` > `Indicators`): permitir, auditar, avisar o bloquear un hash, IP, dominio o certificado, con caducidad y grupo.\n\n**5. Recogida personalizada** (`Rules` > `Custom Data Collection`): guarda eventos que el sensor no envía de serie, en tablas como `DeviceCustomScriptEvents`. Exige Plan 2, un workspace de Sentinel y etiquetas dinámicas.\n\n> [!warning] Error típico: pasar todas las reglas ASR a bloqueo un viernes. Primero auditoría en un grupo piloto, después exclusiones y, al final, bloqueo por fases.",
+ "deep": [
+  "Hay tres reglas ASR de protección estándar que Microsoft recomienda bloquear sin apenas pruebas: controladores firmados vulnerables, robo de credenciales de LSASS y persistencia por WMI. El resto pasa siempre por auditoría.",
+  "La exclusión más segura es la de una sola regla y una ruta concreta. Una exclusión global afecta a todas las reglas, y una carpeta donde cualquiera puede escribir es una invitación: el atacante copia ahí su archivo.",
+  "Warn no existe para todas las reglas: la de LSASS y la de inyección desde Office no lo admiten. Además, el desbloqueo de la persona dura 24 horas; no es una exclusión permanente.",
+  "La vía recomendada para repartir reglas ASR es una directiva de seguridad de endpoint en Intune, que también se ve desde el portal de Defender. Hay alternativas: directiva de grupo, Configuration Manager o PowerShell. Usa una sola: dos directivas con modos distintos entran en conflicto.",
+  "Los niveles de corrección van de completa a sin respuesta automática, con tres semiautomáticos según la carpeta. Desde septiembre de 2026, Microsoft ya no muestra la investigación automática de equipos como experiencia separada, aunque el nivel sigue en cada grupo. Las guías antiguas enseñan pantallas que quizá no veas.",
+  "Un sitio bloqueado por la protección de red puede aparecer como `ConnectionSuccess`: la conexión TCP se completa y después se corta. No concluyas que hubo acceso sin mirar la alerta.",
+  "Un indicador de hash dura lo que tarda el atacante en cambiar un byte. Úsalo para frenar hoy, con caducidad. Para prohibir una aplicación entera, el control correcto es App Control for Business o AppLocker.",
+  "La recogida personalizada tiene un tope diario de eventos por regla y equipo: si lo alcanza, deja de registrar hasta que pasan 24 horas. Una regla amplia te deja ciego justo en el pico, y además pagas esos datos en Sentinel."
+ ],
+ "res": ["win-events", "atomic"],
+ "predict": "Contabilidad usa una hoja de Excel con macros que abre un programa propio. ¿Qué pasará al activar la regla que impide a Office lanzar procesos, y cómo lo sabrías antes?",
+ "do": [
+  "Diseña los grupos de dispositivos de una empresa de 80 puestos y 6 servidores: criterio, orden, nivel de corrección y quién accede. Comprueba en qué grupo cae un servidor que cumple dos criterios.",
+  "En una máquina virtual con Windows y Defender como antivirus activo, mira qué reglas ASR hay con `Get-MpPreference`. No hace falta licencia de Defender for Endpoint. Apunta el estado inicial para volver a él.",
+  "Activa en auditoría la regla de Office y la de scripts ofuscados. Usa la máquina una hora con normalidad y revisa los eventos 1122: cuáles son ruido y cuáles no.",
+  "Sigue la demostración oficial de reglas ASR de Microsoft, con archivos de prueba inofensivos, solo en esa máquina virtual. Localiza un evento 1121 y anota regla, proceso y archivo.",
+  "Crea una exclusión para una sola ruta con `Add-MpPreference -AttackSurfaceReductionOnlyExclusions`, comprueba que funciona y escribe qué riesgo abre: hecha así, vale para todas las reglas ASR, no solo para una. Quítala y restaura el estado inicial.",
+  "Diseña una regla de recogida personalizada: qué evento quieres, en qué equipos, con qué condiciones y cuánto volumen esperas. Justifica por qué no basta la telemetría de serie.",
+  "Escribe el plan de despliegue ASR: grupo piloto, duración de la auditoría, criterio para pasar a bloqueo, exclusiones aprobadas y cómo volver atrás."
+ ],
+ "check": [
+  "Sabes en qué grupo acaba un equipo que cumple dos criterios y por qué.",
+  "Has visto un evento 1122 y uno 1121 y explicas la diferencia.",
+  "Tus exclusiones apuntan a un archivo concreto, nunca a una carpeta donde escribe cualquiera, y sabes a qué reglas afectan.",
+  "Tu plan dice qué dato te haría pasar de auditoría a bloqueo."
+ ],
+ "explain": "Explica a la persona de sistemas que teme romper algo cómo desplegarías las reglas ASR sin parar a nadie, y qué ganaría la empresa.",
+ "cards": [
+  ["¿En qué grupo entra un dispositivo que cumple varios criterios?", "Solo en el de mayor rango, porque el orden de los grupos decide y no se acumulan."],
+  ["¿Qué hace el modo Audit de una regla ASR?", "Registra lo que habría bloqueado sin afectar a nadie, para preparar las exclusiones necesarias."],
+  ["¿Qué diferencia hay entre los eventos 1121 y 1122?", "El 1121 registra un bloqueo real de una regla ASR; el 1122, uno en auditoría."],
+  ["¿Qué hace el modo Warn?", "Muestra un aviso que la persona puede saltarse durante 24 horas, en las reglas que lo admiten."],
+  ["¿Para qué sirve EDR in block mode?", "Para bloquear lo que detecta el EDR aunque el antivirus activo del equipo sea otro."],
+  ["¿Qué evita Tamper protection?", "Que un atacante, incluso con permisos de administrador local, desactive el antivirus de Defender."],
+  ["¿Qué se puede bloquear con un indicador?", "Un hash, una IP, un dominio o URL y archivos firmados con un certificado concreto."],
+  ["¿Qué exige la recogida de datos personalizada?", "Defender for Endpoint Plan 2, un workspace de Sentinel y etiquetas dinámicas para elegir los equipos."],
+  ["¿Qué nivel de corrección conviene en servidores críticos?", "Uno semiautomático con aprobación, porque un falso positivo podría detener un servicio esencial."],
+  ["¿Por qué un sitio bloqueado puede verse como ConnectionSuccess?", "Porque la conexión TCP se completa antes de que la protección de red decida cortar el acceso."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

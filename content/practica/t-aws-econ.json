@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás calcular si compensa comprometerse y elegir el modelo de compra adecuado para cada carga.",
+ "mira": "",
+ "caso": {
+  "t": "La oferta de los tres años",
+  "intro": "Trabajas en una editorial. El responsable de compras quiere «reservarlo todo a tres años para ahorrar». Te piden revisar las cargas y decir qué se compromete y qué no. Los precios son ficticios.",
+  "files": [
+   {"name": "cargas.csv", "text": "carga,horas_mes,cpu_media,nota\ntienda,730,58%,estable desde hace dos años; pasará de EC2 a Fargate en otoño\npruebas,176,41%,solo en horario laboral\nportadas,300,92%,genera imágenes de noche; si se corta sigue por donde iba\ncontabilidad,730,47%,licencia propia que se cuenta por núcleos físicos\ninformes,730,4%,servidor grande heredado; nadie ha revisado su tamaño"},
+   {"name": "tarifa-ficticia.txt", "text": "Misma máquina para todas las cargas\n\nBajo demanda ............ 0,20 por hora, solo horas encendida\nReservada 1 año ......... 0,12 por hora, 730 horas al mes, siempre\nMes completo ............ 730 horas\n\nNota de compras: «Con la reservada pagamos un 40 % menos, así que\nconviene para las cinco.»"}
+  ],
+  "q": [
+   {"q": "¿A partir de cuántas horas al mes compensa la reservada?", "a": ["438", "438 horas", "438 h"], "h": "Divide el coste mensual fijo de la reservada entre el precio por hora bajo demanda.", "e": "730 x 0,12 = 87,60 al mes. 87,60 / 0,20 = 438 horas."},
+   {"q": "¿Cuánto cuesta «pruebas» al mes bajo demanda?", "a": ["35,20", "35.20", "35,2", "35.2", "35,20 €", "35,20 euros"], "h": "Multiplica sus horas por el precio bajo demanda.", "e": "176 x 0,20 = 35,20. Reservarla costaría 87,60, más del doble."},
+   {"q": "¿Qué modelo encaja mejor con «portadas»?", "o": ["Reservada de un año", "Spot", "Host dedicado", "Reserva de capacidad"], "a": ["Spot"], "h": "Fíjate en qué pasa si se corta el trabajo.", "e": "Tolera interrupciones y retoma el trabajo, justo lo que necesita Spot para dar su descuento."},
+   {"q": "¿Qué compromiso conviene a «tienda»?", "o": ["Savings Plan de cómputo", "Reservada estándar", "Savings Plan de instancia EC2", "Reservada zonal"], "a": ["Savings Plan de cómputo"], "h": "Uno de los compromisos sigue valiendo cuando deje EC2.", "e": "Se aplica a EC2 y también a Fargate. Los otros tres solo cubren EC2 y perderían su uso en otoño."},
+   {"q": "¿Qué haces con «informes»?", "o": ["Reservarla ya, porque está encendida todo el mes", "Pasarla a un host dedicado para aislarla", "Reducir su tamaño y después valorar un compromiso", "Pasarla a Spot sin avisar a quienes la usan"], "a": ["Reducir su tamaño y después valorar un compromiso"], "h": "Compara su CPU media con la de las demás.", "e": "Al 4 % de CPU sobra máquina. Comprometerse antes de ajustar fija el despilfarro durante un año."}
+  ]
+ },
+ "puente": "Ahora repite la cuenta con otros precios y escribe la recomendación completa para tus propias cargas."
+}

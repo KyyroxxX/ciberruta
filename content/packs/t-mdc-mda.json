@@ -1,0 +1,48 @@
+{
+ "t": "Alertas de Defender for Cloud y Defender for Cloud Apps",
+ "why": "Se llaman casi igual y vigilan cosas distintas: uno, lo que tu empresa construye en la nube; otro, las aplicaciones en la nube que usa su gente. Confundirlos te hace buscar la alerta y la respuesta en el sitio equivocado.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nAlerta de nube -> ¿Recurso o aplicación? -> Contexto -> ¿Legítimo? -> Contener -> Corregir la causa\n```\n\n**1. Quién vigila qué**\n\n| | Defender for Cloud | Defender for Cloud Apps |\n|---|---|---|\n| Protege | Máquinas, almacenamiento, bases de datos, contenedores, claves | Microsoft 365 y otras aplicaciones SaaS |\n| Ejemplo | Malware en una cuenta de almacenamiento | Una app con permiso para leer todo el correo |\n| Se activa por | **Planes** en cada suscripción | Conectores, registros y directivas |\n\n**2. Defender for Cloud: planes y alertas**\n\n| Plan | Alerta típica | Primera respuesta |\n|---|---|---|\n| Servers | Proceso malicioso, fuerza bruta | Aislar la máquina, copiar el disco |\n| Storage | Malware subido, uso raro de un token SAS | Rotar claves, cerrar acceso público |\n| Key Vault | Lectura masiva de secretos | Quitar permisos, rotar secretos |\n| Resource Manager | Operaciones de administración raras | Revocar sesión, revisar roles |\n| Containers | Contenedor con privilegios | Eliminar el pod, revisar la imagen |\n\nSin plan activo no hay alertas de ese recurso. En cada alerta, `Take action` ofrece:\n\n- **Inspect resource context**: registros del recurso.\n- **Mitigate the threat**: pasos para frenarla.\n- **Prevent future attacks**: recomendaciones que cierran la causa.\n- **Trigger automated response**: lanza una Logic App.\n- **Suppress similar alerts**: silencia, con condiciones y caducidad.\n\n**3. Defender for Cloud Apps: cuatro funciones**\n\n| Función | Pregunta | Acción |\n|---|---|---|\n| **Cloud discovery** | ¿Qué apps usa la gente sin permiso? | `Sanctioned` o `Unsanctioned` |\n| **Apps OAuth** | ¿Qué apps leen nuestros datos? | Revocar o desactivar la app |\n| **Directivas** | ¿Qué comportamiento quiero vigilar? | Alertar, suspender, quitar enlace |\n| **Control de sesión** | ¿Qué puede hacer desde un equipo ajeno? | Ver sí, descargar no |\n\nTipos de directiva: actividad, anomalía, archivo, app OAuth, descubrimiento, acceso y sesión.\n\n**Señales de una app OAuth peligrosa**\n\n```\nNombre:      Reloj Mundial          Editor: sin verificar\nPermisos:    Mail.Read, Files.Read.All, offline_access\nAutorizada:  2 usuarios, ayer       Uso en otras empresas: raro\n-> Un reloj no necesita leer correo. Revocar e investigar qué leyó.\n```\n\n**Acceso o sesión**: la directiva de acceso decide si entras; la de sesión, qué haces dentro. Las dos necesitan una directiva de acceso condicional de Entra que envíe el tráfico a Defender.\n\n> [!warning] Error típico: suprimir una alerta porque «siempre sale». Si no has escrito por qué es legítima, para qué recurso y hasta cuándo, estás apagando un sensor.",
+ "deep": [
+  "Defender for Cloud tiene una parte gratuita de postura (recomendaciones y puntuación) y planes de pago por recurso. Los planes suelen ofrecer un periodo de prueba que no se puede pausar: si lo activas para aprender, pon un aviso en el calendario y desactívalo.",
+  "La gravedad combina dos cosas: la señal y la confianza en que haya mala intención. Una alerta baja puede ser un ataque bloqueado o una tarea rutinaria, como borrar un registro. Mírala con las demás del mismo recurso antes de cerrarla.",
+  "Las alertas de Defender for Cloud aparecen también en el portal de Defender, dentro de incidentes y junto a las de identidad y equipos. Allí puedes filtrar por suscripción. Contener y corregir el recurso se sigue haciendo en Azure.",
+  "Aislar una máquina de Azure suele ser cambiar su grupo de seguridad de red para que solo entre tu equipo de investigación. No la apagues sin pensarlo: pierdes la memoria. Haz antes una instantánea del disco.",
+  "Marcar una app como `Unsanctioned` solo la etiqueta. El bloqueo real llega si está integrado Defender for Endpoint con protección de red, un proxy compatible o un script para tu cortafuegos. Sin eso, la gente la sigue usando.",
+  "Cloud discovery parte de registros de tráfico: un informe puntual con un archivo que subes, o uno continuo desde Defender for Endpoint, un recopilador o un proxy. Lo que no pasa por ahí no se ve, como un móvil personal con datos.",
+  "El control de sesión funciona dentro de Edge o a través de un proxy inverso; en otros navegadores la dirección acaba en `.mcas.ms`. Las aplicaciones de escritorio lo esquivan, así que se acompaña de una directiva de acceso que las bloquee.",
+  "Revocar una app OAuth corta lo que vendrá, no lo que ya leyó. Después busca su `AppId` en los registros de Graph, comprueba quién dio el consentimiento y limita que los usuarios autoricen apps sin revisión."
+ ],
+ "res": [],
+ "predict": "Marcas una web de compartir archivos como no autorizada en Defender for Cloud Apps. Al día siguiente la gente sigue usándola. ¿Qué crees que falta?",
+ "do": [
+  "Clasifica doce alertas inventadas en Defender for Cloud o Defender for Cloud Apps, y escribe el plan o la función que la genera. Acierta al menos diez antes de seguir.",
+  "Lee en Microsoft Learn la referencia de alertas de dos planes, por ejemplo Storage y Key Vault. Elige tres alertas de cada uno y anota qué la dispara, un caso legítimo y la primera respuesta.",
+  "Opcional, con suscripción de Azure: activa la prueba de un plan, crea alertas de muestra con `Sample alerts` y recorre `Take action`. Son recursos simulados. Al terminar, desactiva el plan y comprueba el coste. Sin suscripción, haz el recorrido sobre papel con la tabla de la lección.",
+  "Revisa las aplicaciones conectadas a una cuenta tuya (Google, Microsoft o GitHub). Para cada una, compara lo que hace con lo que pide y retira las que sobran.",
+  "Haz un descubrimiento a mano: inventa un registro de proxy de 40 líneas y saca, con una hoja de cálculo o KQL en un clúster gratuito de Azure Data Explorer, las cinco apps con más subida. Decide cuáles autorizas.",
+  "Diseña tres directivas: una de actividad, una de archivo y una de sesión. Para cada una escribe condición, acción, a quién afecta y un falso positivo previsible.",
+  "Redacta la ficha de respuesta para «app OAuth sospechosa»: cómo confirmarlo, revocar, medir lo que leyó, avisar y evitar que se repita."
+ ],
+ "check": [
+  "Ante una alerta, dices qué producto y qué plan o función la genera.",
+  "Eliges una contención para una máquina, un almacén de claves y una app OAuth.",
+  "Explicas la diferencia entre directiva de acceso y de sesión con un ejemplo.",
+  "Tu regla de supresión tiene motivo, recurso concreto y fecha de caducidad."
+ ],
+ "explain": "Explica a una compañera de sistemas la diferencia entre Defender for Cloud y Defender for Cloud Apps con un ejemplo de vuestra empresa para cada uno.",
+ "cards": [
+  ["¿Qué protege Defender for Cloud?", "Recursos que construyes en Azure, otras nubes o tus servidores: máquinas, almacenamiento, bases de datos y contenedores."],
+  ["¿Qué protege Defender for Cloud Apps?", "El uso de aplicaciones SaaS, los permisos que se les conceden y los datos que se comparten."],
+  ["¿Qué hace falta para recibir alertas de un almacén de claves?", "Tener activo el plan Defender for Key Vault en la suscripción donde está ese recurso."],
+  ["¿Para qué sirve Trigger automated response?", "Para lanzar una Logic App desde la alerta, por ejemplo una que aísle la máquina o avise."],
+  ["¿Qué hace Cloud discovery?", "Analiza registros de tráfico y muestra qué aplicaciones usa la gente y qué riesgo tienen."],
+  ["¿Bloquea por sí sola la etiqueta Unsanctioned?", "No; hace falta integrar Defender for Endpoint, un proxy compatible o un script en el cortafuegos."],
+  ["¿Qué señal delata a una app OAuth sospechosa?", "Pide permisos que no encajan con su función y la han autorizado muy pocas personas."],
+  ["¿Qué diferencia hay entre directiva de acceso y de sesión?", "La de acceso decide si puedes entrar; la de sesión controla lo que haces una vez dentro."],
+  ["¿Qué necesita una regla de supresión sana?", "Un motivo escrito, condiciones que la limiten a recursos concretos y una fecha de caducidad."],
+  ["¿Qué queda pendiente tras revocar una app OAuth?", "Averiguar qué leyó, quién dio el consentimiento y cómo evitar que vuelva a autorizarse otra."]
+ ],
+ "tpl": "01-triage-de-alerta"
+}

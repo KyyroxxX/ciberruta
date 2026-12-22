@@ -5,7 +5,12 @@ export async function practica(id) { if (!(id in cache)) cache[id] = await fetch
 
 /* Lección de los pasos guiados y aviso de qué parte cubre el vídeo: content/lecciones/<id>.json */
 const lec = {};
-export async function leccion(id) { if (!(id in lec)) lec[id] = await fetch(`content/lecciones/${id}.json`).then(r => r.ok ? r.json() : null).catch(() => null); return lec[id]; }
+let li = null;
+export async function leccion(id) { li ||= fetch('content/lecciones/index.json').then(r => r.ok ? r.json() : []).catch(() => []); if (!(await li).includes(id)) return null; if (!(id in lec)) lec[id] = await fetch(`content/lecciones/${id}.json`).then(r => r.ok ? r.json() : null).catch(() => null); return lec[id]; }
+
+/* Ampliación de una sesión para completar el temario: content/mas/<id>.json. El índice evita pedir las que no existen */
+const mc = {}; let mi = null;
+export async function mas(id) { mi ||= fetch('content/mas/index.json').then(r => r.ok ? r.json() : []).catch(() => []); if (!(await mi).includes(id)) return null; if (!(id in mc)) mc[id] = await fetch(`content/mas/${id}.json`).then(r => r.ok ? r.json() : null).catch(() => null); return mc[id]; }
 
 /* Compara respuestas sin fijarse en mayúsculas, tildes, comillas ni espacios de más */
 export const plain = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[«»“”"'`´]/g, '').replace(/\s+/g, ' ').replace(/\s*([,;:=()])\s*/g, '$1').trim().replace(/[.;,]+$/, '');

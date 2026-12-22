@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás elegir centro alternativo, contar las copias que hacen falta y ver si un plan de recuperación cumple.",
+ "mira": "",
+ "caso": {
+  "t": "El plan que se inunda con la sede",
+  "intro": "Revisas el plan de recuperación de Imprenta Azarbe, una empresa inventada con sede junto a un río. Dirección quiere aprobarlo esta semana. Tienes las opciones de centro, las copias y el orden previsto.",
+  "files": [
+   {"name": "opciones-de-centro.txt", "text": "Lo más urgente: Pedidos. RTO 40 h, RPO 12 h.\n\nOpción                         Operativo en   Coste al mes\nC1 Centro frío en otra región  3 semanas         900 EUR\nC2 Centro templado, otra región    30 h        3 800 EUR\nC3 Centro caliente, otra región     4 h       14 500 EUR\nC4 Acuerdo recíproco con el        24 h            0 EUR\n   taller vecino, a 300 m\n\nCadena de llamadas para declarar el desastre: 2 h (medido)"},
+   {"name": "copias-y-orden.txt", "text": "COPIAS DE PEDIDOS\nDomingo 23:00     completa\nLunes a sábado    incremental a las 23:00\nDestino: disco en la propia sala de servidores.\nCada viernes se lleva una copia a otra ciudad.\n\nORDEN DE RECUPERACIÓN (borrador)\n1  Pedidos      depende de Base de datos y Directorio\n2  Red          -\n3  Directorio   depende de Red\n4  Base de datos depende de Red y Directorio"}
+  ],
+  "q": [
+   {"q": "El servidor falla un jueves a las 10:00, con la sala intacta. ¿Cuántas copias hay que restaurar?", "a": ["4", "cuatro"], "h": "Con incrementales hace falta la completa y todas las posteriores.", "e": "La completa del domingo y las del lunes, martes y miércoles. La del jueves no se había hecho."},
+   {"q": "¿Qué sistema debería ir primero en el orden de recuperación?", "a": ["Red", "la red"], "h": "¿Cuál no depende de ningún otro?", "e": "Todo depende de la red. El orden correcto es Red, Directorio, Base de datos y Pedidos: el borrador empieza por el final."},
+   {"q": "¿Qué centro cumple el RTO de Pedidos con el menor coste y sin compartir el desastre? Escribe su código.", "a": ["C2", "c 2"], "h": "Suma el tiempo de declarar y descarta lo que está al lado del río.", "e": "C2 tarda 30 + 2 = 32 h, dentro de las 40. C1 no llega, C3 cumple por casi cuatro veces más dinero y C4 se inunda a la vez."},
+   {"q": "Una riada destruye la sala un jueves. ¿Qué pasa con los datos de Pedidos?", "o": ["Se pierden como mucho 12 horas, porque hay copia cada noche", "No se pierde nada, porque la incremental guarda cada cambio", "Se pierden varios días: solo queda la copia del viernes anterior", "Se pierden todos, porque ninguna copia sale de la sede"], "a": ["Se pierden varios días: solo queda la copia del viernes anterior"], "h": "¿Dónde está el disco de las copias diarias?", "e": "Las diarias están en la misma sala. Sobrevive la que salió el viernes, casi una semana antes, muy lejos del RPO de 12 horas."},
+   {"q": "Solo puedes exigir un cambio antes de la firma. ¿Cuál reduce más el riesgo?", "o": ["Pasar al centro caliente para recuperar en 4 horas", "Enviar fuera de la sede una copia cada 12 horas o menos", "Cambiar las incrementales por diferenciales cada noche", "Añadir un disco más al RAID de la sala de servidores"], "a": ["Enviar fuera de la sede una copia cada 12 horas o menos"], "h": "Un centro perfecto, sin datos, ¿sirve de algo?", "e": "Sin datos recientes fuera, ningún centro cumple el RPO. Las diferenciales aceleran la restauración y el RAID evita paradas, pero ambos se inundan con la sala."}
+  ]
+ },
+ "puente": "Has encontrado los fallos de un plan ajeno. Ahora restaura una cadena de copias de verdad, rómpela y ensaya tu plan con un cronómetro."
+}

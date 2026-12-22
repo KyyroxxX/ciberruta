@@ -1,0 +1,69 @@
+{
+   "cards" : [
+      [
+         "¿Qué es un escape de máquina virtual?",
+         "La ejecución de código desde una máquina invitada en el hipervisor o en otras máquinas, rompiendo el aislamiento."
+      ],
+      [
+         "¿Por qué separar la consola del hipervisor?",
+         "Porque quien la controla puede apagar, copiar o cifrar todas las máquinas sin entrar en ninguna de ellas."
+      ],
+      [
+         "¿Qué diferencia un hipervisor de tipo 1 de uno de tipo 2?",
+         "El tipo 1 funciona directamente sobre el hardware; el tipo 2 es un programa dentro de otro sistema operativo."
+      ],
+      [
+         "¿Qué es la infraestructura inmutable?",
+         "La que no se modifica en marcha: para corregir algo se construye una versión nueva y se reemplaza."
+      ],
+      [
+         "¿Por qué hay que sacar los logs fuera en nube nativa?",
+         "Porque contenedores y funciones desaparecen en minutos y se llevan consigo lo que solo guardaban dentro."
+      ]
+   ],
+   "exam" : [
+      {
+         "a" : 2,
+         "cert" : "comptia-cysa-plus",
+         "d" : "security-operations",
+         "lvl" : 2,
+         "o" : [
+            "En el correo de los usuarios",
+            "En los navegadores de los servidores",
+            "En los accesos a la consola del hipervisor",
+            "En las reglas del WAF de la web pública"
+         ],
+         "q" : "Veinte servidores virtuales se apagan a la vez y sus discos aparecen cifrados. El EDR de las máquinas no registró nada. ¿Dónde investigas primero?",
+         "why" : "Apagado simultáneo y silencio del EDR indican una acción desde fuera de las máquinas, es decir, desde el hipervisor. Los otros registros no explican que todas cayeran a la vez."
+      },
+      {
+         "a" : 1,
+         "cert" : "isaca-cisa",
+         "d" : "protection-assets",
+         "lvl" : 2,
+         "o" : [
+            "Las plantillas se actualizan cada mes",
+            "La consola se administra desde la red de usuarios",
+            "Las instantáneas se borran a los siete días",
+            "Cada máquina tiene un responsable asignado"
+         ],
+         "q" : "¿Qué hallazgo supone mayor riesgo en un entorno virtualizado?",
+         "why" : "Exponer la consola a la red de usuarios pone en juego todas las máquinas a la vez. Las demás opciones describen controles razonables."
+      },
+      {
+         "a" : 0,
+         "cert" : "comptia-cysa-plus",
+         "d" : "security-operations",
+         "lvl" : 2,
+         "o" : [
+            "Desviación sospechosa: los cambios llegan con una imagen nueva",
+            "Actividad normal: así se aplican los parches en producción",
+            "Fallo del escáner: un contenedor no admite paquetes nuevos",
+            "Efecto del autoescalado: cada réplica se instala lo que necesita"
+         ],
+         "q" : "En una plataforma con infraestructura inmutable, el analista ve que alguien instaló un paquete dentro de un contenedor en marcha. ¿Cómo lo interpreta?",
+         "why" : "Si nada se modifica en marcha, cualquier cambio en vivo merece investigación. Los parches llegan reconstruyendo la imagen, un contenedor sí puede admitir paquetes y las réplicas parten de la misma imagen."
+      }
+   ],
+   "mas" : "**El otro aislamiento: máquinas virtuales e hipervisor**\n\n| | Contenedor | Máquina virtual |\n|---|---|---|\n| Qué comparte | El kernel del host | Solo el hardware, a través del hipervisor |\n| Salirse exige | Mala configuración o fallo del kernel | Un fallo del hipervisor: raro y valioso |\n| Si ocurre | Cae el nodo | Caen todas las máquinas de ese host |\n\n- **Tipo 1**: directo sobre el hardware (ESXi, Hyper-V, Xen). Servidores.\n- **Tipo 2**: un programa sobre tu sistema (VirtualBox). Tu laboratorio.\n\n**Escape de máquina virtual**: código de una máquina que consigue ejecutarse en el hipervisor o en otra. Suele aprovechar dispositivos simulados (red, gráficos, USB) o funciones de integración como las carpetas compartidas.\n\nLo más frecuente no es escapar, sino entrar por la **consola de administración**: quien la controla apaga, copia o cifra todas las máquinas sin tocar ninguna por dentro.\n\n| Riesgo | Control |\n|---|---|\n| Consola accesible | Red de gestión aparte, MFA, cuentas fuera del dominio |\n| Hipervisor sin parches | Actualizar con prioridad; mover máquinas antes |\n| Integración innecesaria | Quitar carpetas compartidas, portapapeles y USB |\n| Mezclar confianzas | Lo expuesto y lo crítico, en hosts distintos |\n| Instantáneas olvidadas | Llevan memoria y secretos: caducidad y acceso limitado |\n| Máquinas sin dueño | Inventario y fecha de fin |\n\n```text\n01:12:40 host-esx2 login root ok src=10.3.9.77 (puesto de usuario)\n01:14:02 host-esx2 SSH service enabled\n01:15:30 host-esx2 power off: 23 VM en 40 s\n```\n\nDentro de las máquinas no hay ni una alerta: el EDR se apagó con ellas. Por eso el hipervisor envía sus propios logs al SIEM.\n\nEn la nube, el hipervisor lo cuida el proveedor; tus permisos sobre la consola siguen siendo cosa tuya.\n\n**Nube nativa**: aplicaciones hechas de piezas pequeñas, automatizadas y reemplazables.\n\n| Pieza | Qué cambia al vigilarla |\n|---|---|\n| Contenedor | Vive minutos: saca los logs fuera |\n| Microservicio | Una petición cruza varios: usa un id de traza común |\n| Función | No hay servidor donde poner un EDR: registra invocaciones y limita su rol |\n| API | Es la puerta: autentica también entre servicios |\n| Infraestructura inmutable | No se parchea, se reemplaza: un cambio en vivo es sospechoso |\n\nBusca por servicio, imagen e identidad; la IP caduca."
+}

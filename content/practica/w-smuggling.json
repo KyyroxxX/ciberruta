@@ -1,0 +1,54 @@
+{
+ "hilo": "Reconocer un desacuerdo entre proxy y servidor en los registros y elegir la corrección que elimina la ambigüedad.",
+ "mira": "",
+ "caso": {
+  "t": "La respuesta que no era para ella",
+  "intro": "En la web de Viajes Corvera, una clienta pidió la portada y recibió un error de una página de administración. Compara los registros del proxy y del servidor.",
+  "files": [
+   {
+    "name": "proxy.log",
+    "text": "09:14:01  id=701  POST /contacto   cliente 198.51.100.4   200\n09:14:01  id=702  GET  /ofertas    cliente 192.0.2.10     200\n09:14:02  id=703  POST /contacto   cliente 203.0.113.31   200  CL y TE presentes\n09:14:02  id=704  GET  /           cliente 192.0.2.25     403\n09:14:03  id=705  GET  /ofertas    cliente 198.51.100.4   200"
+   },
+   {
+    "name": "servidor.log",
+    "text": "09:14:01  id=701  POST /contacto           200\n09:14:01  id=702  GET  /ofertas            200\n09:14:02  id=703  POST /contacto           200\n09:14:02  id=-    GET  /admin/usuarios     403\n09:14:03  id=705  GET  /ofertas            200\n\nCadena: cliente -HTTP/2-> proxy -HTTP/1.1-> servidor\nRegla del proxy: /admin solo desde la red interna"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué ruta vio el servidor y nunca pasó por el proxy?",
+    "a": ["/admin/usuarios", "admin/usuarios"],
+    "h": "Busca la línea sin identificador.",
+    "e": "No tiene id porque el proxy no la conoce: salió de los restos de otra petición."
+   },
+   {
+    "q": "¿Qué id tiene la petición que la introdujo?",
+    "a": ["703", "id=703", "id 703"],
+    "h": "Mira la anterior y su nota.",
+    "e": "Llevaba las dos longitudes y se envió justo antes."
+   },
+   {
+    "q": "¿Quién recibió la respuesta equivocada?",
+    "o": ["La clienta de 192.0.2.25, que pidió la portada", "La persona de 203.0.113.31, que envió el formulario", "El cliente 198.51.100.4, al volver a ver las ofertas", "Nadie, porque el servidor respondió con un error 403"],
+    "a": ["La clienta de 192.0.2.25, que pidió la portada"],
+    "h": "¿Qué petición del proxy no aparece con su ruta en el servidor?",
+    "e": "La 704 pidió la portada y recibió el 403 de administración."
+   },
+   {
+    "q": "¿Por qué no sirvió la regla del proxy sobre /admin?",
+    "o": ["Porque la clienta estaba dentro de la red interna", "Porque el proxy no llegó a ver esa ruta como una petición", "Porque la regla se aplica solo a peticiones de tipo POST", "Porque el servidor desactivó esa regla al devolver un 403"],
+    "a": ["Porque el proxy no llegó a ver esa ruta como una petición"],
+    "h": "¿Puede filtrar lo que no ve?",
+    "e": "El proxy vio un POST a /contacto. La ruta de administración viajaba dentro, como si fuera su contenido."
+   },
+   {
+    "q": "¿Qué corrección elimina la causa?",
+    "o": ["Bloquear la dirección 203.0.113.31 en el cortafuegos", "Pedir contraseña adicional en la ruta /admin/usuarios", "Reiniciar el proxy cada noche para vaciar las conexiones", "HTTP/2 hasta el servidor y rechazo de peticiones ambiguas"],
+    "a": ["HTTP/2 hasta el servidor y rechazo de peticiones ambiguas"],
+    "h": "¿Dónde se convierte el protocolo y qué se dejó pasar?",
+    "e": "Sin conversión y sin peticiones ambiguas no hay desacuerdo. Bloquear una IP o reforzar /admin deja la mezcla entre usuarios."
+   }
+  ]
+ },
+ "puente": "Practica las variantes solo en la Academy y anota, en cada una, qué servidor leyó qué longitud."
+}

@@ -1,0 +1,53 @@
+{
+ "hilo": "Hacer un simulacro con reloj, limpiar lo que tocaste, entregar un informe completo y defenderlo en 15 minutos.",
+ "mira": "",
+ "caso": {
+  "t": "El simulacro de Irene",
+  "intro": "Irene ha terminado un simulacro de pentest con cuatro máquinas en ocho horas y te pide una revisión antes de presentarse al examen. Tienes su diario y su tabla de cambios.",
+  "files": [
+   {
+    "name": "diario.txt",
+    "text": "09:00-09:40  Enumeración de las cuatro máquinas\n09:40-10:30  M1: acceso de usuario. Captura guardada\n10:30-14:20  M2: sin datos nuevos desde las 10:55\n14:20-15:10  M3: acceso y administración. Capturas guardadas\n15:10-16:30  M1: administración. «La captura la hago al final»\n16:30-16:45  M4: primer vistazo, servicio FTP con acceso anónimo\n16:45-17:00  M1 se reinicia sola y pierdo la sesión. Fin"
+   },
+   {
+    "name": "cambios.txt",
+    "text": "EQUIPO  CAMBIO                          RETIRADO\nM1      archivo de prueba en /tmp       desapareció al reiniciar\nM3      cuenta local «irene-test»       no apuntado\nM3      tarea programada de prueba      sí, comprobado 15:08\nNota: «borré el registro de seguridad de M3 para dejarlo limpio»\nNota: «le pasé a un chat público la lista de usuarios de M3»"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿En qué máquina rompió la regla de los 60 minutos sin datos nuevos?",
+    "a": ["M2"],
+    "h": "Compara la última novedad con la hora en que cambió.",
+    "e": "Siguió hasta las 14:20 sin nada nuevo desde las 10:55."
+   },
+   {
+    "q": "Con la regla de 60 minutos, ¿a qué hora debió dejar esa máquina?",
+    "a": ["11:55"],
+    "h": "Suma 60 minutos al último dato nuevo.",
+    "e": "Habría recuperado casi dos horas y media, suficientes para M4."
+   },
+   {
+    "q": "¿De qué máquina no puede demostrar la administración que consiguió?",
+    "a": ["M1"],
+    "h": "Busca una captura aplazada.",
+    "e": "Se reinició antes de guardar la prueba. Sin evidencia no se puede informar."
+   },
+   {
+    "q": "¿Qué hizo mal en la limpieza de M3?",
+    "o": ["Borrar el registro del cliente y no confirmar que retiró su cuenta", "Retirar la tarea programada antes de terminar toda la jornada", "Anotar los cambios en una tabla en lugar de hacerlo de memoria", "Dejar la cuenta creada, que es lo correcto para el futuro retest"],
+    "a": ["Borrar el registro del cliente y no confirmar que retiró su cuenta"],
+    "h": "Distingue lo que ella creó de lo que pertenece al cliente.",
+    "e": "Los registros son del cliente y evidencia suya. En cambio, la cuenta que creó sigue sin confirmarse."
+   },
+   {
+    "q": "En un encargo real, ¿qué harías con lo del chat público?",
+    "o": ["Declarar en el informe que se usó IA, sin más detalle", "Borrar la conversación, con lo que el problema desaparece", "Avisar al cliente y registrar qué datos salieron y cuándo", "No decir nada, porque una lista de usuarios no es secreta"],
+    "a": ["Avisar al cliente y registrar qué datos salieron y cuándo"],
+    "h": "¿De quién eran esos datos?",
+    "e": "Salieron datos del cliente sin permiso. Declarar que se usó IA no basta: hay que avisar y valorar el efecto."
+   }
+  ]
+ },
+ "puente": "Reserva fecha para tu simulacro y usa la misma tabla de tiempos, cambios y pruebas del caso."
+}

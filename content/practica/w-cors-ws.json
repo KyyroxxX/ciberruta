@@ -1,0 +1,54 @@
+{
+ "hilo": "Leer cabeceras CORS y aperturas de WebSocket, decidir si exponen la sesión y dejar una lista de orígenes correcta.",
+ "mira": "",
+ "caso": {
+  "t": "La lista de orígenes demasiado amable",
+  "intro": "Revisas la API de Banca Orilla antes de publicarla. El equipo dice que «solo acepta nuestras webs». Tienes la función y los resultados de sus pruebas.",
+  "files": [
+   {
+    "name": "cors.py",
+    "text": " 1  def cabeceras(origen):\n 2      if origen is None:\n 3          return {}\n 4      if origen.endswith(\"orilla.example\"):\n 5          return {\n 6              \"Access-Control-Allow-Origin\": origen,\n 7              \"Access-Control-Allow-Credentials\": \"true\",\n 8          }\n 9      return {}"
+   },
+   {
+    "name": "pruebas.txt",
+    "text": "ORIGEN ENVIADO                    RUTA              RESULTADO\nhttps://app.orilla.example        /api/saldo        permitido\nhttps://otra.example              /api/saldo        rechazado\nhttps://banca-orilla.example      /api/saldo        permitido\nnull                              /api/saldo        rechazado\nhttps://otra.example              /ws/avisos        101 conexión abierta\nhttps://app.orilla.example        /ws/avisos        101 conexión abierta\n\nDominios de la empresa: orilla.example y sus subdominios\nLas cookies de sesión usan SameSite=None"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿En qué número de línea está la comparación defectuosa?",
+    "a": ["4", "línea 4"],
+    "h": "¿Qué método compara solo una parte del nombre?",
+    "e": "endswith acepta cualquier dominio que acabe en ese texto, aunque lo registre otra persona."
+   },
+   {
+    "q": "¿Qué origen de las pruebas fue permitido y no pertenece a la empresa?",
+    "a": ["https://banca-orilla.example", "banca-orilla.example"],
+    "h": "Lee la línea de los dominios de la empresa y busca el punto.",
+    "e": "banca-orilla.example es otro dominio, no un subdominio: falta el punto antes de orilla."
+   },
+   {
+    "q": "¿Qué podría hacer una página alojada en ese origen?",
+    "o": ["Conocer la contraseña de todos los clientes del banco", "Modificar el código de la API en el propio servidor", "Nada, porque el navegador bloquea siempre la lectura", "Leer el saldo de un cliente con sesión que la visite"],
+    "a": ["Leer el saldo de un cliente con sesión que la visite"],
+    "h": "Fíjate en la ruta y en la cabecera de credenciales.",
+    "e": "Con credenciales y SameSite=None, la petición lleva la sesión y la página puede leer la respuesta."
+   },
+   {
+    "q": "¿Qué demuestran las pruebas de /ws/avisos?",
+    "o": ["Que CORS protege el WebSocket igual que al resto", "Que el WebSocket no comprueba quién abre la conexión", "Que el servidor ha rechazado la conexión con un error", "Que las cookies de sesión no llegan al WebSocket"],
+    "a": ["Que el WebSocket no comprueba quién abre la conexión"],
+    "h": "Compara los dos resultados con origen distinto.",
+    "e": "Un origen ajeno abre la conexión igual que el propio: nadie comprueba Origin."
+   },
+   {
+    "q": "¿Qué corrección propones?",
+    "o": ["Añadir un punto en endswith y dejar el WebSocket como está", "Permitir cualquier origen con * y quitar las credenciales", "Lista exacta de orígenes, y comprobar Origin y token en /ws", "Quitar CORS del servidor y confiar en SameSite=None"],
+    "a": ["Lista exacta de orígenes, y comprobar Origin y token en /ws"],
+    "h": "Debe cerrar los dos fallos sin romper app.orilla.example.",
+    "e": "La igualdad exacta cierra el primer fallo y la comprobación en la apertura, el segundo. Añadir solo un punto dejaría pasar cualquier subdominio y no toca el WebSocket."
+   }
+  ]
+ },
+ "puente": "Revisa tus laboratorios con la misma tabla: qué origen se acepta, con qué credenciales y qué dato queda expuesto."
+}

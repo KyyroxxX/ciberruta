@@ -1,0 +1,48 @@
+{
+ "t": "Sistemas de archivos: metadatos, firmas y papelera de reciclaje",
+ "why": "Borrar un archivo casi nunca lo destruye, y cambiarle el nombre no cambia lo que es. Saber cómo guarda el disco los datos te permite decir qué era un archivo, cuándo se creó de verdad y quién lo tiró a la papelera.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nSectores -> Clústeres -> Archivo y metadatos -> Borrado -> Espacio sin asignar -> Recuperación\n```\n\n| Término | Qué es |\n|---|---|\n| Sector | Unidad mínima del disco: 512 bytes o 4 KiB |\n| Clúster (bloque en Linux) | Grupo de sectores; unidad mínima que se asigna a un archivo, a menudo 4 KiB |\n| *Slack* | Lo que sobra del último clúster: puede conservar restos antiguos |\n| Sin asignar | Clústeres libres; su contenido sigue ahí hasta que se reutilizan |\n\n| | FAT32 / exFAT | NTFS | ext4 |\n|---|---|---|---|\n| Dónde lo ves | USB, tarjetas | Windows | Linux |\n| Índice | Tabla FAT y directorio | `$MFT`: un registro por archivo | Inodos |\n| Hora | FAT: local, escritura cada 2 s | UTC, 100 ns | UTC, nanosegundos |\n| Permisos y dueño | No | Sí | Sí |\n| Límite | FAT32: 4 GiB por archivo | Sin límite práctico | Sin límite práctico |\n\n**Marcas de tiempo (MACB):** *Modified* (contenido), *Accessed*, *Changed* (metadatos) y *Born* (creación). NTFS las guarda dos veces: `$STANDARD_INFORMATION`, la que ves y un programa puede falsear, y `$FILE_NAME`, que mantiene el sistema.\n\n**Firmas:** los primeros bytes, en hexadecimal, dicen el tipo real.\n\n| Bytes | Tipo |\n|---|---|\n| `4D 5A` (MZ) | Ejecutable de Windows |\n| `7F 45 4C 46` | Ejecutable de Linux (ELF) |\n| `25 50 44 46` | PDF |\n| `50 4B 03 04` (PK) | ZIP, y también DOCX, XLSX, JAR |\n| `FF D8 FF` … `FF D9` | JPEG (inicio y fin) |\n| `89 50 4E 47` | PNG |\n\n```bash\nxxd -l 16 informe.pdf          # 4d5a 9000 0300 …  no es un PDF\nfile informe.pdf               # lo identifica por la firma\nexiftool -a -G1 -s foto.jpg    # metadatos internos: cámara, GPS, autor\nstat notas.txt                 # las cuatro marcas en Linux\n```\n\n**Papelera:** `C:\\$Recycle.Bin\\<SID>\\`. Cada borrado crea una pareja con el mismo código:\n\n| Archivo | Contiene |\n|---|---|\n| `$IK7Q2ZD.xlsx` | Ruta original, tamaño y fecha de borrado (UTC) |\n| `$RK7Q2ZD.xlsx` | El contenido completo |\n\nLa carpeta es el SID de **quien borró**. `RBCmd.exe -d D:\\Caso\\papelera --csv D:\\Caso` lo lee todo.\n\n> [!warning] Error típico: fiarse de la extensión o de la fecha que enseña el Explorador. Ambas se cambian en un segundo; la firma y `$FILE_NAME` cuestan bastante más.",
+ "deep": [
+  "Al borrar en NTFS, el registro de la MFT se marca como libre y los clústeres también, pero nada se limpia. Hasta que se reutilicen conservas nombre, fechas y a veces el contenido entero. Un archivo muy pequeño vive dentro del propio registro (*residente*) y se recupera con él.",
+  "En un SSD con TRIM, el sistema avisa de los bloques libres y el disco puede vaciarlos en segundos o minutos. La recuperación que funciona en un disco mecánico o en un USB suele fallar ahí: no prometas nada antes de mirar.",
+  "Una creación en `$STANDARD_INFORMATION` anterior a la de `$FILE_NAME` sugiere falsificación (*timestomping*, T1070.006), sobre todo con ceros en las fracciones de segundo. Mover desde otro disco, instalar o descomprimir también lo provoca: es un indicio que se confirma con el diario `$J` o con Prefetch.",
+  "Copiar y mover no dejan lo mismo. Al copiar, la creación es la de la copia y la modificación se conserva, así que un archivo «modificado antes de ser creado» suele ser simplemente una copia. Es un patrón útil para probar que algo llegó desde otro sitio.",
+  "`Shift+Supr`, `del` en la consola y los borrados de un programa no pasan por la papelera. Una papelera vacía no prueba que no se borrara nada, y vaciarla solo elimina las parejas `$I` y `$R`, que a menudo se recuperan.",
+  "FAT guarda hora local sin decir la zona; NTFS, UTC. Al mezclar un USB con el disco del equipo, convierte antes todo a UTC o tu línea de tiempo tendrá saltos de una o dos horas que parecerán actividad sospechosa.",
+  "Los metadatos internos (EXIF, autor de Office) viajan con el archivo y los externos (fechas, dueño) son del disco. ExifTool enseña ambos: `FileModifyDate` es del sistema de archivos y `DateTimeOriginal` de la cámara. Ninguno es prueba por sí solo, porque los dos se editan.",
+  "En ext4, `stat` muestra `Birth` si el sistema lo guarda. Al borrar, el inodo recibe fecha de borrado y pierde la referencia a sus bloques: recuperas contenido por firma, normalmente sin nombre ni ruta. Los nombres que empiezan por punto solo están ocultos; `ls -la` los enseña."
+ ],
+ "res": ["sans-cheat", "cyberdefenders"],
+ "predict": "Renombras `programa.exe` a `vacaciones.jpg`, lo borras con la tecla Supr y luego vacías la papelera. ¿Qué dirá `file` del archivo antes de borrarlo? ¿Y qué rastro quedará de su nombre después de vaciar?",
+ "do": [
+  "En una máquina virtual, mira con `xxd -l 16` los primeros bytes de un PDF, un PNG, un DOCX y un ejecutable. Compáralos con la tabla hasta identificar los cuatro sin mirar el nombre.",
+  "Cambia la extensión de dos de ellos y pásales `file`. Anota qué ha cambiado y qué no.",
+  "Haz una foto con el móvil sin nada personal, pásale `exiftool -a -G1 -s` y separa en dos columnas los datos que pone la cámara y los que pone el disco. Repite con la misma foto enviada por una app de mensajería y compara.",
+  "En tu Windows de laboratorio, crea tres archivos y borra uno con Supr, otro con `Shift+Supr` y otro con `del`. Desde una consola de administrador, lista `C:\\$Recycle.Bin` con `dir /a /s` hasta encontrar la pareja `$I` y `$R` del único que pasó por ahí.",
+  "Copia esa carpeta a una carpeta de caso y procésala con `RBCmd.exe -d`. Comprueba que ruta, tamaño y fecha coinciden, y averigua a qué usuario pertenece el SID con `whoami /user`.",
+  "Copia un archivo antiguo a otra carpeta y compara creación y modificación con `Get-Item archivo | Select-Object CreationTimeUtc, LastWriteTimeUtc`. Explica por qué parece modificado antes de existir.",
+  "Escribe una nota de una página con los hallazgos: qué demuestra cada dato, qué no demuestra y qué segunda fuente usarías para confirmarlo."
+ ],
+ "check": [
+  "Identificas cuatro tipos de archivo por su firma sin ayuda.",
+  "Emparejas un `$I` con su `$R` y dices quién lo borró y cuándo.",
+  "Explicas por qué una copia parece modificada antes de creada.",
+  "Tu nota separa lo que sabes de lo que supones."
+ ],
+ "explain": "Explica qué ocurre en el disco cuando alguien borra un archivo, qué se puede recuperar en un disco mecánico, en un SSD y desde la papelera, y por qué las fechas no bastan como prueba única.",
+ "cards": [
+  ["¿Qué diferencia hay entre un sector y un clúster?", "El sector es la unidad mínima del disco; el clúster agrupa varios y es lo mínimo que se asigna."],
+  ["¿Qué es el espacio slack?", "La parte no usada del último clúster de un archivo, que puede conservar restos de datos anteriores."],
+  ["¿Qué guarda la `$MFT` de NTFS?", "Un registro por cada archivo, con sus nombres, fechas, permisos y la localización de su contenido."],
+  ["¿Qué indica la firma `4D 5A` al principio de un archivo?", "Que es un ejecutable de Windows, aunque su extensión diga que es un documento o una imagen."],
+  ["¿Por qué un DOCX empieza por `50 4B 03 04`?", "Porque por dentro es un archivo ZIP que contiene documentos XML e imágenes del texto."],
+  ["¿Qué contiene un archivo `$I` de la papelera?", "La ruta original, el tamaño y la fecha de borrado del elemento, pero no su contenido."],
+  ["¿Qué contiene un archivo `$R` de la papelera?", "El contenido completo del elemento borrado, con un nombre nuevo que coincide con su pareja `$I`."],
+  ["¿Cómo sabes qué usuario envió algo a la papelera?", "Por la carpeta que lo contiene, cuyo nombre es el SID de la cuenta que lo borró."],
+  ["¿Qué sugiere una creación en `$SI` anterior a la de `$FN`?", "Una posible manipulación de fechas, que debe confirmarse porque mover desde otro disco o instalar también la causa."],
+  ["¿Por qué es difícil recuperar archivos borrados en un SSD?", "Porque TRIM informa al disco de los bloques libres y este puede vaciarlos muy poco después."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

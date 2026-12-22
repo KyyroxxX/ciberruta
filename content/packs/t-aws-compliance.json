@@ -1,0 +1,48 @@
+{
+ "t": "Cumplimiento continuo en AWS: Config avanzado, remediación y pruebas de auditoría",
+ "why": "Una auditoría no pregunta si hoy está bien, sino si lo ha estado todo el año y quién lo arregló cuando falló. Con reglas, paquetes, remediación y un buen paquete de pruebas contestas con datos en vez de con capturas de pantalla hechas la víspera.",
+ "min": 75,
+ "kind": "practicar",
+ "lesson": "```flow\nRecurso cambia -> Config lo registra -> Regla -> NON_COMPLIANT -> Aviso y remediación -> Nueva evaluación\nCuentas y regiones -> Agregador -> Vista única -> Prueba para el auditor\n```\n\n**Qué pieza resuelve qué**\n\n| Pieza | Úsala para |\n|---|---|\n| Regla gestionada | Un control común ya escrito por AWS |\n| Regla propia con Guard | Comparar propiedades sin escribir código |\n| Regla propia con Lambda | Lógica compleja o consultar otros servicios |\n| Paquete de conformidad | Desplegar juntas reglas y remediaciones, también en toda la organización |\n| Agregador | Ver cuentas y regiones en un sitio; es de solo lectura |\n| State Manager | Mantener una configuración dentro de las máquinas |\n\n**Regla propia con Guard**: volúmenes de EBS cifrados.\n\n```\nrule ebs_cifrado when resourceType == \"AWS::EC2::Volume\" {\n  configuration.encrypted == true\n    <<Volumen sin cifrar: crear copia cifrada y sustituir>>\n}\n```\n\n**Remediación**: Config llama a un documento de Automation con un rol.\n\n```\n[{\n  \"ConfigRuleName\": \"restricted-ssh\",\n  \"TargetType\": \"SSM_DOCUMENT\",\n  \"TargetId\": \"AWS-DisableIncomingSSHOnPort22\",\n  \"Parameters\": {\n    \"SecurityGroupIds\": { \"ResourceValue\": { \"Value\": \"RESOURCE_ID\" } },\n    \"AutomationAssumeRole\": { \"StaticValue\": { \"Values\":\n      [\"arn:aws:iam::111122223333:role/rol-remediacion\"] } }\n  },\n  \"Automatic\": true,\n  \"MaximumAutomaticAttempts\": 3,\n  \"RetryAttemptSeconds\": 60\n}]\n```\n\n- `RESOURCE_ID` se sustituye por el recurso que incumple.\n- No uses aquí `AWS-DisablePublicAccessForSecurityGroup`: en una VPC que no sea la predeterminada falla con `InvalidPermission.NotFound` si el grupo no abre a la vez SSH y RDP en IPv4 e IPv6.\n- El rol debe confiar en `ssm.amazonaws.com` y tener solo los permisos del arreglo.\n- El aviso sale por EventBridge (`Config Rules Compliance Change`) hacia SNS o un ticket.\n\n**Pruebas de auditoría**\n\n| Pregunta del auditor | De dónde sale |\n|---|---|\n| ¿El centro de datos de AWS está certificado? | AWS Artifact: informes SOC, ISO y PCI de AWS |\n| ¿Tus recursos cumplen? | Paquete de conformidad y su cronología |\n| ¿Cómo estaba este recurso en marzo? | Historial de configuración de Config |\n| ¿Quién lo cambió? | CloudTrail |\n| ¿Se revisan los accesos? | Prueba manual: acta firmada |\n\n**Audit Manager** recogía y agrupaba estas pruebas por marco. Sigue en el temario, pero ya no admite clientes nuevos: AWS propone los paquetes de conformidad como alternativa parcial.\n\n> [!warning] Error típico: entregar el informe SOC de AWS como prueba de que tu cuenta cumple. Solo cubre la parte de AWS en la responsabilidad compartida.",
+ "deep": [
+  "Una regla puede trabajar en modo detective, sobre recursos ya desplegados, o proactivo, sobre la definición antes de crearlos. El modo proactivo informa, no bloquea: si quieres impedir el despliegue hace falta que el pipeline o un hook de CloudFormation actúe con ese resultado.",
+  "Un agregador de cuentas sueltas necesita autorización de cada cuenta de origen; si agrega una organización, no. Desde el agregador no puedes desplegar reglas ni arreglar nada: para eso están las reglas y los paquetes de organización, que lanza la cuenta de administración o un administrador delegado de Config.",
+  "La remediación automática puede entrar en bucle: Config cierra un puerto, Terraform lo abre en el siguiente despliegue y vuelta a empezar. Antes de automatizar, corrige el origen y decide qué excepciones hay. Limita los reintentos y convierte cada ejecución fallida en un aviso.",
+  "State Manager aplica un documento a unas máquinas con una frecuencia (una asociación) y corrige las desviaciones: agente instalado, inventario recogido, antivirus activo. Config mira la configuración del recurso desde fuera; State Manager actúa dentro del sistema operativo. Su resultado de cumplimiento también puede evaluarse.",
+  "Audit Manager, si lo encuentras en una empresa que ya lo usaba: eliges un marco, creas una evaluación con su alcance y dueños, y recoge pruebas de Config, Security Hub CSPM, CloudTrail y llamadas a API; tú añades las manuales. Al final genera un informe con sumas de comprobación. Reúne pruebas: no certifica.",
+  "Artifact tiene dos usos: descargar informes de AWS y de algunos proveedores de Marketplace, y aceptar acuerdos, como el de datos sanitarios, para una cuenta o toda la organización. Los informes se comparten bajo sus condiciones de confidencialidad: no los publiques ni los reenvíes sin leerlas.",
+  "Una prueba vale si dice qué control demuestra, de qué fuente sale, qué periodo cubre, quién la obtuvo y cómo repetirla. Una consulta avanzada de Config exportada a CSV con la consulta incluida supera a una captura. El historial de un recurso (`get-resource-config-history`) demuestra el pasado, no solo el hoy.",
+  "Config cobra por elemento registrado y por evaluación. En cargas que crean y destruyen muchos recursos conviene el registro diario para tipos poco críticos y el continuo para los sensibles. Excluir un tipo de recurso deja sin evaluar sus reglas: documenta esa decisión, porque el auditor verá el hueco."
+ ],
+ "res": ["aws-free", "ens"],
+ "predict": "Activas la remediación automática que cierra el puerto 22 abierto a Internet. Una compañera despliega cada noche con Terraform un grupo que lo abre. ¿Qué verás por la mañana en Config y en el historial del recurso? Escríbelo.",
+ "do": [
+  "En tu cuenta de pruebas activa Config solo para grupos de seguridad y volúmenes (cobra unos céntimos por elemento y evaluación: lo borrarás al final). Añade la regla gestionada `restricted-ssh` y crea un grupo con el puerto 22 abierto, sin usarlo en ninguna máquina, hasta verlo como `NON_COMPLIANT`.",
+  "Escribe el rol de remediación con confianza en `ssm.amazonaws.com` y solo `ec2:DescribeSecurityGroups` y `ec2:RevokeSecurityGroupIngress`. Asocia el documento de la lección en modo manual, ejecútalo (Automation cobra 0,002 dólares por paso) y comprueba que el grupo pasa a `COMPLIANT`.",
+  "Pásalo a automático, abre otra vez el puerto y cronometra cuánto tarda en cerrarse. Anota la ventana de exposición: es el dato que justifica añadir un control preventivo.",
+  "Escribe la regla con Guard de la lección y otra propia (por ejemplo, etiqueta `dueno` obligatoria). Pruébalas en local con `cfn-guard` y un JSON sintético que tenga un campo `resourceType`, con un caso que pasa y otro que falla.",
+  "Descarga de Artifact un informe de AWS (gratis; lee antes sus condiciones) y busca los controles que quedan a cargo del cliente. Escribe tres que tendrías que demostrar tú, con la fuente de cada prueba.",
+  "Prepara un paquete de pruebas de una página para el control «no hay administración abierta a Internet»: regla, consulta usada, periodo, historial del grupo que arreglaste, autor del cambio en CloudTrail y una prueba manual.",
+  "Elimina la regla, la remediación, el rol, el grupo y el registrador de Config, y comprueba en la consola de facturación que no queda nada activo."
+ ],
+ "check": [
+  "El grupo pasó de `NON_COMPLIANT` a `COMPLIANT` sin que tocases sus reglas a mano.",
+  "Tu rol de remediación no tiene comodines en las acciones.",
+  "Tu paquete de pruebas permite a otra persona repetir la consulta y obtener lo mismo.",
+  "Sabes decir qué demuestra un informe SOC de AWS y qué no."
+ ],
+ "explain": "Explica a un auditor cómo demuestras que durante todo el trimestre ningún servidor tuvo SSH abierto a Internet más de unos minutos, qué fuente prueba cada afirmación y qué parte no puedes demostrar solo con Config.",
+ "cards": [
+  ["¿Qué despliega un paquete de conformidad?", "Un conjunto de reglas de Config con sus remediaciones, como una sola unidad y también en toda la organización."],
+  ["¿Puede un agregador de Config corregir recursos de otras cuentas?", "No, solo ofrece una vista de lectura; las reglas y remediaciones se despliegan por otra vía."],
+  ["¿Qué ejecuta la corrección cuando una regla de Config falla?", "Un documento de Automation de Systems Manager, con el rol que se indica en sus parámetros."],
+  ["¿Cuándo eliges una regla con Guard en lugar de Lambda?", "Cuando basta con comparar propiedades del recurso y no hace falta consultar otros servicios."],
+  ["¿Qué hace una regla de Config en modo proactivo?", "Evalúa la definición de un recurso antes de crearlo, pero no impide por sí misma el despliegue."],
+  ["¿Qué mantiene State Manager?", "La configuración deseada dentro de las máquinas, aplicando un documento cada cierto tiempo mediante una asociación."],
+  ["¿Qué demuestra un informe SOC descargado de Artifact?", "Que los controles de AWS funcionan, no que tu cuenta esté bien configurada."],
+  ["¿En qué situación está Audit Manager?", "Cerrado a clientes nuevos desde 2026; los que ya lo usaban pueden seguir reuniendo pruebas con él."],
+  ["¿Cómo demuestras la configuración de un recurso hace dos meses?", "Con su historial en Config, que guarda cada cambio con la fecha en que se produjo."],
+  ["¿Qué señala que una remediación automática está en bucle?", "Que el mismo recurso alterna entre cumplir e incumplir, porque otra herramienta vuelve a aplicar el valor incorrecto."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

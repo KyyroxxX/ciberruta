@@ -1,0 +1,47 @@
+{
+ "hilo": "Reunir lo público sobre una organización y su gente sin salirte del permiso, y convertirlo en un informe que reduzca la exposición.",
+ "mira": "",
+ "caso": {
+  "t": "El informe que sabía demasiado",
+  "intro": "Revisas el borrador de OSINT de un compañero antes de entregarlo al cliente, Talleres Aldaba. Tienes las reglas firmadas y su tabla de hallazgos.",
+  "files": [
+   {
+    "name": "reglas-firmadas.txt",
+    "text": "Cliente: Talleres Aldaba · dominio aldaba.example\nPermitido: fuentes públicas sobre la empresa y sus cuentas corporativas.\nPermitido: consultar filtraciones por dominio.\nProhibido: cuentas personales, familiares y domicilios.\nProhibido: usar credenciales encontradas sin aprobación por escrito.\nDatos personales: los mínimos; borrado a los 30 días de la entrega."
+   },
+   {
+    "name": "hallazgos-borrador.txt",
+    "text": "ID    DATO                                             FUENTES                      CONFIANZA\nH-01  Formato de correo: nombre.apellido                PDF de prensa; web de ferias  Alta\nH-02  14 cuentas corporativas en una filtración de 2024  Servicio de filtraciones      Media\nH-03  Colegio de los hijos de la directora financiera   Foto en su red personal       Media\nH-04  vpn.aldaba.example publica su versión             Buscador de equipos, ayer     Media\nH-05  Contraseña de m.rivas válida en el correo web     Probada el 12/05 a las 10:40  Alta\nH-06  La empresa abrirá una sede en otra ciudad         Comentario en un foro         Alta"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué hallazgo hay que borrar porque trata de la vida privada? Escribe su ID.",
+    "a": ["H-03", "H03"],
+    "h": "Lee la primera línea que empieza por «Prohibido».",
+    "e": "Habla de una familia y sale de una red personal: ni se investiga ni se guarda."
+   },
+   {
+    "q": "¿Qué hallazgo demuestra que se incumplieron las reglas con una acción sobre un sistema? Escribe su ID.",
+    "a": ["H-05", "H05"],
+    "h": "Fíjate en qué hizo el compañero, no en qué encontró.",
+    "e": "Usó una credencial sin aprobación escrita. Que funcionara no lo arregla."
+   },
+   {
+    "q": "¿Qué confianza corresponde a H-06?",
+    "o": ["Alta: el foro es público y cualquiera lo ve", "Media: basta con que el dato sea creíble", "Alta: nadie ha desmentido el comentario", "Baja: es una sola fuente y sin confirmar"],
+    "a": ["Baja: es una sola fuente y sin confirmar"],
+    "h": "¿Cuántas fuentes tiene y de qué tipo?",
+    "e": "Un comentario sin confirmar no pasa de confianza baja."
+   },
+   {
+    "q": "¿Qué haces con H-05 ahora?",
+    "o": ["Parar, avisar al cliente y documentar qué se hizo y cuándo", "Quitarlo del informe y pedir al compañero que no lo repita", "Dejarlo como hallazgo grave, porque demuestra el riesgo real", "Entrar otra vez para confirmar el alcance antes de avisar"],
+    "a": ["Parar, avisar al cliente y documentar qué se hizo y cuándo"],
+    "h": "Hay un incumplimiento y una cuenta en riesgo a la vez.",
+    "e": "El cliente debe saberlo ya, para cambiar la clave y decidir. Ocultarlo rompe la confianza y deja la cuenta expuesta."
+   }
+  ]
+ },
+ "puente": "Ahora haz el mismo inventario sobre ti: fuente, confianza y medida, y borra lo que no necesites."
+}

@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás dimensionar la entrada de datos, abaratar consultas y cerrar los accesos de un lago de datos en AWS.",
+ "mira": "",
+ "caso": {
+  "t": "El lago de Bicis Alameda",
+  "intro": "Bicis Alameda alquila bicicletas por minutos. Su lago de datos funciona, pero la factura de consultas se dispara y una analista ha visto datos que no debía. Tienes el resumen técnico y una consulta de permisos.",
+  "files": [
+   {"name": "resumen.txt", "text": "ENTRADA\n  Kinesis Data Streams «posiciones», modo provisionado, 3 fragmentos\n  8.000 eventos/s de 0,25 KB (total 2 MB/s)\n  Productores: ProvisionedThroughputExceededException desde el lunes\n  Consumidores: Lambda «aviso-robo» (debe avisar en < 5 s) y Firehose a S3\n\nCONSULTA DIARIA EN ATHENA\n  SELECT ciudad, count(*) FROM viajes WHERE dia = DATE '2026-05-19' GROUP BY ciudad\n  Formato: CSV sin comprimir, una sola carpeta, 14 columnas\n  Datos escaneados: 730 GB (365 días de 2 GB)\n\nNUEVA PETICIÓN\n  60 personas de negocio con informes todo el día, muchos JOIN con ventas"},
+   {"name": "permisos.txt", "text": "Lake Formation  rol analista  tabla viajes  SELECT (ciudad, dia, minutos)\nLake Formation  rol analista  tabla viajes  columna usuario: sin acceso\nIAM             rol analista  s3:GetObject  arn:aws:s3:::alameda-lago/*\nIAM             rol analista  athena:StartQueryExecution\nCloudTrail      2026-05-20T10:14:07Z  rol analista  GetObject\n                alameda-lago/viajes/viajes-2026-05.csv  desde 10.20.4.17"}
+  ],
+  "q": [
+   {"q": "¿Cuántos fragmentos necesita como mínimo el flujo «posiciones»?", "a": ["8", "8 fragmentos", "ocho"], "h": "Comprueba los dos límites de entrada y quédate con el mayor.", "e": "Por volumen bastan 2, pero 8.000 registros/s entre 1.000 son 8. Con 3 se rechazan escrituras aunque sobren MB."},
+   {"q": "Si solo particionas la tabla por día, ¿cuántos GB leerá la consulta diaria?", "a": ["2", "2 GB"], "h": "La consulta filtra un único día.", "e": "De 730 GB pasa a 2 GB. Con Parquet baja aún más, porque solo necesita la columna ciudad."},
+   {"q": "¿Cómo pudo ver la analista la columna «usuario»?", "o": ["Descargó el CSV de S3 con su permiso de IAM", "Lake Formation le concedió la columna por error", "Athena ignora los permisos de columna en CSV", "Firehose le envió una copia de los eventos"], "a": ["Descargó el CSV de S3 con su permiso de IAM"], "h": "Mira qué operación registra CloudTrail.", "e": "GetObject va directo al bucket y no pasa por Lake Formation. Hay que quitar ese permiso y dejar que el servicio entregue los datos."},
+   {"q": "Un compañero propone quitar Kinesis y dejar solo Firehose para ahorrar. ¿Qué respondes?", "o": ["Sí, porque Firehose entrega en S3 y Lambda puede leer de allí a tiempo", "Sí, porque Firehose admite varios consumidores que releen los datos", "No, porque Firehose no puede escribir archivos en S3", "No, porque el aviso de robo exige reaccionar en menos de 5 segundos"], "a": ["No, porque el aviso de robo exige reaccionar en menos de 5 segundos"], "h": "Piensa en cómo entrega Firehose y en el requisito de la función.", "e": "Firehose entrega por lotes y, aun con el búfer al mínimo, no garantiza ese plazo; Data Streams deja que Lambda lea cada registro al llegar y que otro consumidor lo archive."},
+   {"q": "¿Qué recomiendas para la nueva petición?", "o": ["Athena sobre los CSV actuales, porque no hay servidores", "Redshift con los datos ya limpios y paneles en Quick", "Un clúster de EMR encendido para cada departamento", "Una réplica de RDS con los 730 GB de viajes en crudo"], "a": ["Redshift con los datos ya limpios y paneles en Quick"], "h": "Uso continuo, muchos usuarios y uniones complejas.", "e": "Es el caso de un almacén columnar. Athena encaja en consultas ocasionales, EMR no es una herramienta de informes y RDS está pensado para transacciones."}
+  ]
+ },
+ "puente": "Ahora convierte un millón de filas a Parquet, mide el ahorro y diseña el lago completo con su matriz de permisos."
+}

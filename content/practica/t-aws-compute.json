@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás leer un registro de autoescalado y elegir entre EC2, contenedores y Lambda para cada carga.",
+ "mira": "",
+ "caso": {
+  "t": "La venta de entradas",
+  "intro": "Trabajas en una empresa ficticia que vende entradas de teatro. Ayer salió a la venta una obra muy esperada y la web fue lenta un rato. Te dan el registro del grupo de autoescalado y tres cargas nuevas que hay que ubicar.",
+  "files": [
+   {"name": "autoescalado-web.log", "text": "grupo=web minimo=2 deseado=2 maximo=4 zonas=a,b tipo=m6i.large\n09:55 cpu=35% instancias=2 (i-11 zona a, i-12 zona b)\n10:00 cpu=88% accion=lanzar 1  instancias=3 (i-13 zona a)\n10:04 cpu=93% accion=lanzar 1  instancias=4 (i-14 zona b)\n10:08 cpu=97% accion=ninguna   motivo=limite del grupo alcanzado\n10:30 i-12 prueba de salud=fallo accion=sustituir por i-15 (zona b)\n10:31 aviso soporte: «clientes con el carrito vacío»\n12:10 cpu=30% accion=retirar 2 instancias=2\n12:11 aviso soporte: «más clientes con el carrito vacío»"},
+   {"name": "cargas-nuevas.txt", "text": "C1  Al subir el cartel de una obra hay que crear una miniatura.\n    Tarda 3 segundos. Unas 40 veces al día, sin horario fijo.\nC2  API de reservas ya empaquetada en contenedores. Equipo de 3\n    personas. Nadie sabe Kubernetes ni quiere parchear servidores.\nC3  Programa de contabilidad antiguo para Windows. Se instala en\n    el sistema y necesita ajustes propios del sistema operativo."}
+  ],
+  "q": [
+   {"q": "¿Qué parámetro del grupo impidió crecer a las 10:08? Escribe su nombre.", "a": ["maximo", "máximo", "maximo=4", "max", "el maximo"], "h": "Mira el motivo de la acción y compáralo con la primera línea.", "e": "Había 4 instancias y el máximo era 4. Con la CPU al 97 % el grupo no podía lanzar más."},
+   {"q": "¿Qué instancia ocupó el lugar de la que falló la prueba de salud?", "a": ["i-15", "i15"], "h": "Busca la línea de las 10:30.", "e": "El autoescalado también repara: sustituyó i-12 por i-15 en la misma zona."},
+   {"q": "Los carritos se vacían a las 10:30 y a las 12:10. ¿Cuál es la causa más probable?", "o": ["El balanceador borra las sesiones cada dos horas", "El carrito se guarda dentro de cada instancia", "La zona b pierde los datos al llenarse la CPU", "El tipo m6i.large no admite sesiones de usuario"], "a": ["El carrito se guarda dentro de cada instancia"], "h": "¿Qué les pasó a algunas instancias justo en esos dos momentos?", "e": "En ambos casos desaparecen instancias. Si el carrito vive en ellas, se pierde: debe ir a una caché o una base de datos."},
+   {"q": "¿Qué opción encaja con C1?", "o": ["Una instancia EC2 pequeña siempre encendida", "Un clúster de EKS con dos nodos", "Una función Lambda que se dispara al subir", "Un servidor físico en Outposts"], "a": ["Una función Lambda que se dispara al subir"], "h": "Es corto, esporádico y empieza con un evento.", "e": "Lambda se ejecuta solo cuando llega el archivo. Lo demás estaría encendido todo el día para dos minutos de trabajo."},
+   {"q": "¿Qué reparto eliges para C2 y C3?", "o": ["C2 en ECS con Fargate y C3 en EC2", "C2 en EKS con EC2 y C3 en Lambda", "C2 en EC2 y C3 en ECS con Fargate", "C2 en Lambda y C3 en Elastic Beanstalk"], "a": ["C2 en ECS con Fargate y C3 en EC2"], "h": "Uno no quiere cuidar servidores. El otro necesita controlar el sistema operativo.", "e": "Fargate ejecuta contenedores sin servidores y ECS evita aprender Kubernetes. El programa de Windows necesita una máquina propia."}
+  ]
+ },
+ "puente": "Ahora crea tu primera función, lanza y termina una instancia y dibuja la web que habría aguantado la venta."
+}

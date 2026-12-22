@@ -1,0 +1,48 @@
+{
+ "t": "Certificados en AWS: ACM, Private CA y políticas TLS",
+ "why": "Un certificado caducado tumba una web igual que un servidor roto, y una política TLS antigua deja pasar conexiones débiles sin que nadie lo note. En AWS casi todo se automatiza, si lo pides de la forma correcta.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nPedir en ACM -> Validar por DNS -> Asociar a ALB o CloudFront -> Elegir política TLS -> Renovación automática\n```\n\n**¿Qué certificado?**\n\n| Necesidad | Usa | Renovación |\n|---|---|---|\n| Web pública tras ALB, CloudFront o API Gateway | ACM público, sin coste | Automática |\n| Público instalado por ti en EC2 u otro servidor | ACM exportable | ACM renueva; tú lo vuelves a instalar |\n| Certificado comprado a otra autoridad | Importado en ACM | Nunca: lo reimportas tú |\n| Servicios internos, mTLS, dispositivos | AWS Private CA | Automática si se pide desde ACM |\n\n**Dónde pedirlo:** ACM es regional.\n\n| Se usa en | Región del certificado |\n|---|---|\n| CloudFront | `us-east-1`, siempre |\n| ALB o NLB | La misma del balanceador |\n\n**Para que se renueve solo** deben cumplirse dos cosas: el CNAME de validación sigue en el DNS y el certificado está en uso. Con validación por correo, alguien tiene que aprobar cada vez.\n\n```\n$ aws acm describe-certificate --certificate-arn $ARN --query \\\n  'Certificate.[Type,NotAfter,InUseBy,RenewalEligibility]'\n[ \"IMPORTED\", \"2027-06-14T23:59:59+00:00\",\n  [\"arn:aws:elasticloadbalancing:...:loadbalancer/app/tienda/50dc\"],\n  \"INELIGIBLE\" ]\n```\n\nLectura: importado y en uso; caduca y nadie lo renovará.\n\n**Si caduca pronto:** en uno de ACM, comprueba el CNAME y que siga asociado; en uno importado, reimporta el nuevo sobre el mismo ARN y el balanceador lo toma sin tocar nada más.\n\n**Política TLS: qué versiones aceptas**\n\n| Dónde | Dónde se elige | Recomendable |\n|---|---|---|\n| ALB | `SslPolicy` del listener HTTPS | Familia `ELBSecurityPolicy-TLS13-1-2-…` |\n| CloudFront | Versión mínima, con dominio propio | `TLSv1.2_2021` o posterior |\n| RDS PostgreSQL | Parámetro `rds.force_ssl` | `1` |\n| RDS MySQL | `require_secure_transport` | `ON` |\n\nCrear el listener por CLI sin indicar política aplica `ELBSecurityPolicy-2016-08`, que admite TLS 1.0.\n\n```\n$ aws elbv2 modify-listener --listener-arn $LISTENER \\\n    --ssl-policy ELBSecurityPolicy-TLS13-1-2-2021-06\n```\n\n> [!warning] Error típico: borrar el CNAME de validación «porque ya se emitió». El sitio funciona meses y cae el día en que ACM no puede renovar.",
+ "deep": [
+  "Los certificados públicos de ACM duran 198 días y se renuevan unos 45 días antes de caducar; los plazos del sector siguen acortándose. Un proceso manual cada pocos meses acabará fallando: valida por DNS, y en los importados crea una alerta de EventBridge con el aviso de caducidad de ACM.",
+  "Hay dos tramos TLS: usuario a balanceador, y balanceador a servidor. Terminar en el ALB permite leer cabeceras y aplicar WAF; si la norma exige cifrado completo, el grupo de destino también va por HTTPS. El ALB no valida el certificado del destino, así que ahí sirve uno autofirmado.",
+  "Si el cifrado debe llegar intacto hasta el servidor, usa un NLB con listener TCP en el puerto 443: no descifra nada. Pierdes reglas por ruta y WAF, y la gestión de certificados vuelve a ser tuya. Es la respuesta cuando un caso prohíbe que un intermedio vea el contenido.",
+  "mTLS en un ALB: el cliente también presenta certificado. En modo verificación, el balanceador lo comprueba contra un almacén de confianza con tus autoridades; en modo passthrough, lo pasa en cabeceras y decide la aplicación. Con Private CA emites esos certificados y publicas las revocaciones.",
+  "Private CA permite una jerarquía: raíz casi sin uso y subordinadas para emitir. El modo de vida corta emite certificados de hasta 7 días, cuesta menos y evita depender de la revocación, pero ACM no puede emitir desde él. La autoridad se cobra cada mes mientras exista, aunque no emita nada.",
+  "Si emites con `IssueCertificate`, la renovación es tuya; si lo pides con `RequestCertificate` desde ACM, la gestiona ACM. Los clientes deben confiar en tu raíz: en equipos corporativos se reparte por directorio o MDM. Nunca uses una autoridad privada para una web pública.",
+  "Las claves y certificados son regionales. Una arquitectura en dos regiones necesita un certificado de ACM en cada una, más el de `us-east-1` si hay CloudFront. Para datos cifrados que se leen en ambas, KMS ofrece claves multirregión: mismo material e identificador, pero política y permisos propios en cada réplica.",
+  "Prevención: con SCP y la condición `acm:ValidationMethod` obligas a validar por DNS, y con `acm:DomainNames` limitas los dominios. Un registro CAA en tu DNS dice qué autoridades pueden emitir para ti. Revisa Certificate Transparency: un certificado que nadie pidió puede ser suplantación."
+ ],
+ "res": ["aws-free", "aws-sb"],
+ "predict": "Tienes un certificado de ACM en `eu-west-1` para `www.tienda.example` y quieres usarlo en CloudFront, pero no aparece en la lista. ¿Está mal emitido o falta otra cosa? Escribe tu hipótesis.",
+ "do": [
+  "Elige tres webs que uses y mira su certificado desde el navegador: emisor, fechas y nombres. Calcula cuántos días dura cada uno y anota si es posible saber si está detrás de un servicio gestionado.",
+  "Crea en tu equipo, con OpenSSL, una autoridad raíz de práctica, una subordinada y un certificado de servidor de 7 días para `app.interna.test`. Comprueba la cadena con `openssl verify` hasta que responda `OK`.",
+  "Levanta nginx en Docker con ese certificado y solo TLS 1.2 y 1.3. Prueba con `openssl s_client` las versiones `-tls1_1`, `-tls1_2` y `-tls1_3`: la primera debe fallar y las otras dos conectar.",
+  "Añade verificación de cliente (mTLS) en nginx, emite un certificado de cliente con tu subordinada y comprueba que `curl` funciona con él y recibe un error sin él.",
+  "Levanta PostgreSQL en Docker con TLS y exígelo en `pg_hba.conf` con `hostssl`. Verifica que `sslmode=disable` se rechaza y `sslmode=verify-full` conecta. Es el equivalente a `rds.force_ssl`.",
+  "Diseña los certificados de una tienda con CloudFront, ALB en dos regiones, base PostgreSQL y servicios internos con mTLS: tipo, región, validación, renovación y política TLS de cada tramo. No crees una Private CA para practicar: tiene coste mensual; si algún día lo haces, desactívala y bórrala.",
+  "Escribe el inventario de certificados de esa tienda en una tabla y añade el procedimiento ante un aviso de caducidad: quién actúa, en qué plazo, cómo se verifica y qué cambio evita que se repita."
+ ],
+ "check": [
+  "Sabes decir en qué región se pide el certificado de cada servicio y por qué.",
+  "Tu servidor local rechaza TLS 1.1 y las conexiones sin certificado de cliente.",
+  "Dado un `describe-certificate`, dices si se renovará solo y qué falta.",
+  "Tu inventario incluye quién responde de cada certificado que no se renueva solo."
+ ],
+ "explain": "Explica a un equipo de desarrollo por qué su web caerá dentro de un mes aunque «el certificado esté en AWS», qué habría que haber pedido y cómo comprobar en un minuto si un certificado se renovará solo.",
+ "cards": [
+  ["¿En qué región debe estar el certificado de CloudFront?", "En `us-east-1`, aunque los usuarios o el origen estén en otra región."],
+  ["¿Qué dos condiciones permiten renovar solo un certificado validado por DNS?", "Que su CNAME de validación siga publicado y que el certificado esté en uso."],
+  ["¿Quién renueva un certificado importado en ACM?", "Tú: hay que reimportarlo antes de que caduque, y así conserva el mismo ARN."],
+  ["¿Cuándo usas AWS Private CA?", "Para certificados internos, mTLS o dispositivos cuyos clientes pueden confiar en tu propia raíz."],
+  ["¿Dónde se elige la versión mínima de TLS en un ALB?", "En la política de seguridad del listener HTTPS, mediante el parámetro `SslPolicy`."],
+  ["¿Qué política recibe un listener creado por CLI sin indicarla?", "`ELBSecurityPolicy-2016-08`, que todavía acepta versiones antiguas como TLS 1.0 y 1.1."],
+  ["¿Cómo exiges TLS en RDS for PostgreSQL?", "Poniendo a 1 el parámetro `rds.force_ssl` en el grupo de parámetros de la instancia."],
+  ["¿Cómo exiges TLS en RDS for MySQL?", "Activando `require_secure_transport` en el grupo de parámetros que usa la instancia."],
+  ["¿Qué balanceador usas si nadie intermedio puede descifrar?", "Un NLB con listener TCP, que entrega el tráfico cifrado al servidor sin abrirlo."],
+  ["¿Qué limita el modo de vida corta de Private CA?", "Los certificados duran siete días como máximo y no se pueden pedir a través de ACM."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

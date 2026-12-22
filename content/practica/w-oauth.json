@@ -1,0 +1,47 @@
+{
+ "hilo": "Seguir un inicio de sesión OAuth petición a petición y señalar qué comprobación falta y cómo se añade.",
+ "mira": "",
+ "caso": {
+  "t": "Dos cuentas y un botón",
+  "intro": "En la tienda Mimbre, una clienta denuncia que otra persona ve sus pedidos. Las dos entraron con «Acceder con RedSol». Revisas la función de vinculación y el registro.",
+  "files": [
+   {
+    "name": "vincular.py",
+    "text": " 1  def iniciar(sesion):\n 2      sesion[\"state\"] = aleatorio(32)\n 3      return ir_a_proveedor(redirect_uri=VUELTA, state=sesion[\"state\"])\n 4\n 5  def volver(sesion, peticion):\n 6      if not peticion.get(\"state\"):\n 7          return error(400)\n 8      perfil = canjear(peticion[\"code\"])\n 9      usuario = sesion[\"usuario\"]\n10      guardar_vinculo(usuario, perfil.sub)\n11      return ir_a(\"/mi-cuenta\")"
+   },
+   {
+    "name": "registro.txt",
+    "text": "11:02:10  sesión A17  usuaria: marta   GET /vincular/iniciar   state=9f..c1\n11:02:31  sesión A17  usuaria: marta   GET /vincular/volver    state=9f..c1  sub=RS-551\n11:40:05  sesión B90  usuario: ivan    GET /vincular/iniciar   state=3a..07\n11:52:48  sesión C33  usuaria: carla   GET /vincular/volver    state=3a..07  sub=RS-902\n11:55:12  sesión D08  acceso con RedSol  sub=RS-902  -> entra como carla"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué usuaria vinculó una cuenta que no había pedido?",
+    "a": ["carla"],
+    "h": "Busca un «volver» sin su «iniciar» en la misma sesión.",
+    "e": "La sesión C33 nunca pasó por iniciar y su state pertenece a la sesión B90."
+   },
+   {
+    "q": "¿Quién inició la petición cuyo state apareció en la otra sesión?",
+    "a": ["ivan"],
+    "h": "Busca 3a..07 en las dos líneas.",
+    "e": "El state 3a..07 se creó en la sesión de ivan."
+   },
+   {
+    "q": "¿Qué falla en la línea 6?",
+    "o": ["Compara state con el valor de otra sesión que ya está cerrada", "Comprueba que state existe, pero no que coincida con la sesión", "Rechaza todos los valores de state que envía el proveedor", "Genera un valor de state demasiado corto para ser seguro"],
+    "a": ["Comprueba que state existe, pero no que coincida con la sesión"],
+    "h": "¿Con qué debería compararse?",
+    "e": "Comprueba que llega un valor, pero no que sea el guardado en esa sesión."
+   },
+   {
+    "q": "¿Qué haces primero con la cuenta de carla?",
+    "o": ["Cambiar su contraseña y dejar el vínculo como estaba", "Corregir la línea 6 y no tocar los vínculos existentes", "Quitar el vínculo RS-902 y cerrar sus sesiones activas", "Pedirle que no vuelva a entrar hasta la próxima semana"],
+    "a": ["Quitar el vínculo RS-902 y cerrar sus sesiones activas"],
+    "h": "El atacante aún puede entrar.",
+    "e": "El vínculo es la puerta. La contraseña no interviene en ese acceso, y corregir el código no elimina los vínculos ya creados."
+   }
+  ]
+ },
+ "puente": "Captura ahora un flujo completo en el laboratorio y marca en cada petición quién comprueba qué."
+}

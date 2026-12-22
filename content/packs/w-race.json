@@ -1,0 +1,49 @@
+{
+ "t": "Condiciones de carrera",
+ "why": "Un cupón que se usa dos veces, un saldo que baja de cero o un límite de intentos que no limita. El código es correcto si las peticiones llegan de una en una; en Internet no llegan así.",
+ "min": 75,
+ "kind": "practicar",
+ "lesson": "```flow\nComprobar -> Ventana de tiempo -> Usar -> Dos peticiones dentro -> Estado imposible -> Operación atómica\n```\n\nHay carrera cuando el programa **comprueba** algo y **actúa** después, y entre medias cabe otra petición (TOCTOU).\n\n```\ntiempo   petición A             petición B            saldo\n0 ms     lee saldo: 50                                50\n1 ms                            lee saldo: 50         50\n2 ms     compra de 40, guarda 10                      10\n3 ms                            compra de 40, guarda 10   10\n```\n\nDos compras de 40 con un saldo de 50. Ninguna petición hizo trampa.\n\n| Tipo | Ejemplo | Dónde mirar |\n|---|---|---|\n| Superar un límite | Un cupón usado varias veces | Contadores y saldos |\n| Varias rutas | Pagar mientras se añade al carrito | Procesos con pasos |\n| Una sola ruta | Dos cambios de correo mezclados | Datos guardados en la sesión |\n| Límite de intentos | Muchos accesos antes de que cuente | Bloqueos y códigos MFA |\n\n**Cómo se prueba en laboratorio**: en Repeater, un grupo de pestañas enviado **en paralelo**. Con HTTP/2, Burp hace que lleguen casi a la vez y elimina el retraso de la red. Primero se envían en secuencia, para saber qué es lo normal.\n\n**Corrección**\n\n```\nUPDATE cuentas\n   SET saldo = saldo - 40\n WHERE id = 7 AND saldo >= 40;\n-- 1 fila: compra aceptada · 0 filas: saldo insuficiente\n```\n\nComprobar y restar son **una sola operación**. Alternativas: restricción `UNIQUE` (un cupón por pedido), bloqueo de la fila dentro de una transacción, o clave de idempotencia para pagos. Elige la que viva en la base de datos, porque es el punto que comparten todos los servidores.\n\n> [!warning] Error típico: arreglarlo con una pausa o desactivando el botón. El botón vive en el navegador, y la pausa solo mueve la ventana.",
+ "deep": [
+  "Una transacción por sí sola no basta: con el aislamiento habitual, dos transacciones pueden leer el mismo saldo. Hace falta una actualización condicionada, bloquear la fila al leerla o un nivel de aislamiento más estricto con reintentos.",
+  "Un bloqueo en la memoria de la aplicación falla en cuanto hay dos servidores. La garantía debe estar en el punto común: la base de datos o un servicio de bloqueos bien usado.",
+  "Algunos marcos procesan una sola petición por sesión a la vez. Eso esconde la carrera al probar con un usuario; aparece con dos sesiones distintas. No es una defensa, sino un efecto secundario.",
+  "Las ventanas largas suelen estar en procesos de varios pasos: enviar un correo, llamar a un banco, generar un archivo. Conviene guardar un estado intermedio («en proceso») desde el primer momento.",
+  "La clave de idempotencia permite repetir un pago sin duplicarlo: el servidor reconoce la misma clave y devuelve el primer resultado. Debe guardarse con una restricción única para no crear otra carrera.",
+  "En los registros se ve como varias operaciones iguales del mismo usuario en milisegundos. Más fiable todavía es una comprobación de negocio: saldos negativos o cupones con más usos que su límite.",
+  "Las pruebas cambian datos de verdad: en un pentest se acuerdan cuentas y cantidades, y se revierten después. Unas decenas de peticiones bastan; miles ya son otra cosa.",
+  "El resultado no siempre se repite. Se informa cuántas veces ocurrió de cuántos intentos, porque un fallo que aparece una vez de cada veinte sigue siendo aprovechable."
+ ],
+ "res": ["portswigger"],
+ "predict": "Una web comprueba el saldo y después lo resta. Si llegan dos compras en el mismo milisegundo, ¿qué saldo lee la segunda? Dibújalo.",
+ "do": [
+  "Dibuja la línea de tiempo de tres funciones: cupón, saldo y código MFA. Marca en cada una la ventana.",
+  "Escribe una tienda mínima con base de datos y un saldo que se lee y luego se guarda. Lanza dos compras simultáneas de prueba y registra el saldo final.",
+  "Corrige con la actualización condicionada y repite la prueba cien veces. El saldo no puede bajar de cero ninguna.",
+  "Resuelve en PortSwigger Academy los laboratorios de superar un límite y de límite de intentos. Compara secuencia y paralelo.",
+  "Resuelve uno de varias rutas y escribe qué estado intermedio debería haberse guardado.",
+  "Añade una restricción única para los cupones y demuestra que el segundo uso falla en la base de datos y no en la pantalla.",
+  "Redacta el hallazgo: línea de tiempo, intentos y aciertos, impacto económico y corrección."
+ ],
+ "check": ["Señalas la ventana exacta en el código, entre dos líneas.", "Cien pruebas simultáneas no dejan un saldo negativo.", "Explicas por qué falla un bloqueo en memoria con dos servidores.", "Tu informe indica cuántas veces ocurrió y de cuántos intentos."],
+ "explain": "Explica con una línea de tiempo cómo dos peticiones correctas producen un resultado incorrecto y por qué la solución está en la base de datos.",
+ "cards": [
+  [
+   "¿Qué es una condición de carrera web?",
+   "Un resultado incorrecto causado porque otra petición entra entre la comprobación de un dato y su uso."
+  ],
+  ["¿Qué significa TOCTOU?", "Que el dato se comprueba en un momento y se usa después, cuando puede haber cambiado."],
+  ["¿Por qué no sirve desactivar el botón de pagar?", "Porque el control está en el navegador y las peticiones se pueden enviar sin pasar por él."],
+  ["¿Qué tiene de seguro un UPDATE con la condición incluida?", "Que comprueba y modifica en una sola operación, sin dejar hueco para otra petición."],
+  ["¿Basta con usar una transacción?", "No siempre, porque dos transacciones pueden leer el mismo valor si no se bloquea la fila."],
+  ["¿Qué aporta una restricción UNIQUE?", "Que la propia base de datos rechaza el segundo registro igual, aunque lleguen a la vez."],
+  ["¿Por qué falla un bloqueo en memoria?", "Porque cada servidor tiene la suya y no ve el bloqueo que ha puesto el otro."],
+  [
+   "¿Para qué sirve una clave de idempotencia?",
+   "Para que repetir la misma operación devuelva el primer resultado en lugar de ejecutarla otra vez."
+  ],
+  ["¿Por qué se prueba antes en secuencia?", "Para conocer el comportamiento normal y poder atribuir la diferencia a la simultaneidad."],
+  ["¿Qué alerta de negocio descubre carreras?", "Saldos negativos o cupones con más usos de los permitidos, revisados de forma periódica."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

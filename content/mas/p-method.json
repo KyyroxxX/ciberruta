@@ -1,0 +1,47 @@
+{
+   "cards" : [
+      [
+         "¿Qué caracteriza a una prueba de penetración integrada?",
+         "Ataque y defensa trabajan juntos: se ejecuta una técnica, se comprueba la detección, se corrige y se repite."
+      ],
+      [
+         "¿Qué documento llevas encima en una prueba física?",
+         "La autorización firmada con contactos localizables, para acreditar el encargo si seguridad te detiene."
+      ],
+      [
+         "¿En qué se diferencia un pentest de un red team?",
+         "El pentest busca muchos fallos en un alcance cerrado; el red team persigue un objetivo con sigilo y mide la respuesta."
+      ]
+   ],
+   "exam" : [
+      {
+         "a" : 2,
+         "cert" : "comptia-security-plus",
+         "d" : "security-program-management-and-oversight",
+         "lvl" : 1,
+         "o" : [
+            "Ofensiva",
+            "Física",
+            "Integrada",
+            "Defensiva"
+         ],
+         "q" : "Una empresa quiere que sus analistas y los evaluadores repitan juntos varias técnicas hasta que todas generen una alerta útil. ¿Qué tipo de prueba necesita?",
+         "why" : "La prueba integrada junta ataque y defensa para mejorar la detección en el momento. La ofensiva solo mide hasta dónde se llega, la defensiva evalúa la respuesta sin ese trabajo conjunto y la física prueba instalaciones."
+      },
+      {
+         "a" : 3,
+         "cert" : "comptia-security-plus",
+         "d" : "security-program-management-and-oversight",
+         "lvl" : 2,
+         "o" : [
+            "Mantener la identidad falsa hasta agotar todas las explicaciones posibles",
+            "Salir deprisa del edificio y contarlo más tarde en el informe final",
+            "Pedir al vigilante que no avise a nadie para no invalidar la prueba",
+            "Parar, mostrar la autorización y facilitar los contactos acordados"
+         ],
+         "q" : "Durante una prueba física autorizada, un vigilante detiene al evaluador en una sala restringida. ¿Cuál es la actuación correcta?",
+         "why" : "La detención es un buen resultado del control y ahí termina el intento. Alargar el engaño, huir o interferir con el vigilante crea un riesgo para las personas y se sale de las reglas pactadas."
+      }
+   ],
+   "mas" : "**No todos los encargos buscan lo mismo.** Antes de elegir metodología, aclara qué tipo de prueba te están pidiendo:\n\n| Tipo | Pregunta que responde | Quién lo sabe | Entregable |\n|---|---|---|---|\n| Físico | ¿Se puede entrar, llegar a una sala o conectar un equipo? | Muy pocas personas | Recorrido, controles que fallaron, fotos |\n| Ofensivo | ¿Hasta dónde llegaría un atacante? | Dirección y algún contacto | Hallazgos y camino de ataque |\n| Defensivo | ¿Detectamos y respondemos bien? | El equipo de defensa | Huecos de registro, reglas y tiempos |\n| Integrado | ¿Mejora la detección al probar juntos? | Los dos equipos | Técnica, qué se vio y regla corregida |\n\n- **Integrado** es lo que en el sector se llama *purple team*: se ejecuta una técnica, se mira si saltó la alerta, se ajusta y se repite.\n- En un trabajo **físico** se lleva encima la autorización firmada, con dos teléfonos de contacto que contesten a cualquier hora. No se fuerzan puertas, no se pone a nadie en peligro y se para en cuanto lo pide seguridad.\n- El pentest busca cobertura: muchos fallos en un alcance cerrado. El *red team* persigue un objetivo con sigilo y mide sobre todo la respuesta.\n\n```text\nPetición del cliente: «Queremos saber si el SOC se entera»\nMal encaje:   pentest de la web con aviso previo\nBuen encaje:  ejercicio integrado, 6 técnicas acordadas\nÉxito:        5 de 6 detectadas en menos de 15 minutos\n```\n\nSi el cliente no sabe qué decisión tomará con el resultado, todavía no está elegido el tipo."
+}

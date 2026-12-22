@@ -1,0 +1,47 @@
+{
+ "t": "Operación de TI: trabajos, capacidad, problemas y niveles de servicio",
+ "why": "Casi todo lo que una empresa cobra, factura o copia ocurre de noche en trabajos automáticos que nadie mira. Operar bien es que se ejecuten en orden, que un fallo avise y que la misma avería no vuelva cada mes.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nPlanificar trabajos -> Ejecutar -> Vigilar -> Incidente -> Restaurar -> Problema -> Causa -> Cambio\n```\n\n**Trabajos programados**\n\n| Control | Qué evita |\n|---|---|\n| Dependencia: B espera a que A termine bien | Facturar con pedidos a medias |\n| Aviso si falla o si tarda de más | Enterarse por el cliente |\n| Relanzar sin duplicar | Cobrar dos veces |\n| Permisos: quién cambia o fuerza un trabajo | Saltarse el orden sin dejar rastro |\n| Registro de excepciones revisado | Que «lo de siempre» esconda un error |\n\n**Incidente y problema no son lo mismo**\n\n| | Incidente | Problema |\n|---|---|---|\n| Pregunta | ¿Cómo volvemos a funcionar? | ¿Por qué pasa? |\n| Prisa | Mucha | Método |\n| Termina con | Servicio restaurado | Causa eliminada o asumida |\n| Deja | Solución temporal | **Error conocido** y petición de cambio |\n\n**Acuerdos**\n\n| Sigla | Entre quiénes | Ejemplo |\n|---|---|---|\n| SLA | TI y su cliente | Tienda disponible el 99,9 % |\n| OLA | Equipos internos | Redes responde en 15 min |\n| Contrato de apoyo | TI y un proveedor | Repuesto en 4 horas |\n\nLos de abajo tienen que caber en el de arriba: con un proveedor que tarda 4 horas no puedes prometer 1.\n\n**Disponibilidad y capacidad**\n\n```text\nMes de 30 días = 43 200 minutos\n99,9 %  permite  43 min parado al mes\n99,5 %  permite 216 min\n\nDisponibilidad = MTBF / (MTBF + MTTR)\nMTBF 500 h entre fallos, MTTR 2 h de reparación:  500 / 502 = 99,6 %\n\nDisco de facturación   feb 71 %   mar 75 %   abr 79 %   umbral 85 %\nCrece 4 puntos al mes: el umbral cae en junio. Pedir ampliación YA.\n```\n\nReparar antes sube la disponibilidad tanto como fallar menos, y suele costar menos.\n\nEjemplo: parte de noche en Norvia Logística (ficticia).\n\n```text\n01:00  J10 extraer pedidos    OK      12 min\n01:12  J20 cargar almacén     ERROR   código 8\n01:13  J30 emitir facturas    EN ESPERA (depende de J20)\n01:15  aviso a guardia -> 01:40 J20 relanzado OK -> 01:55 J30 OK\n```\n\nEl fallo no llegó a las facturas porque la dependencia lo frenó.\n\n> [!warning] Error típico: cerrar el incidente al reiniciar y no abrir el problema. Cinco reinicios del mismo servicio en un mes no son cinco incidentes sueltos.",
+ "deep": [
+  "Auditar el planificador: pide la lista de quién puede crear, modificar o forzar trabajos, una muestra de cambios con su aprobación y el parte de excepciones firmado. Los trabajos corren con cuentas de mucho permiso y guardan contraseñas: comprueba que no estén escritas dentro del script y que nadie las use para entrar a mano.",
+  "Código de salida cero no significa trabajo bien hecho: puede terminar sin error y procesar cero registros. Añade comprobaciones de contenido (número esperado, importe, hora del último dato) y avisa también cuando algo no ha ocurrido. La copia que dejó de lanzarse hace tres semanas no genera ningún error.",
+  "Planificar capacidad es unir tres vistas: lo que pide negocio (campaña, sede nueva), lo que consume cada servicio y lo que aguanta cada componente. Mira picos y no solo medias, y cuenta el plazo de compra. En la nube cambia el límite: el autoescalado evita la caída y traslada el problema a la factura si no hay tope.",
+  "Un catálogo de servicios dice qué ofrece TI, a quién, con qué nivel y cuánto cuesta, en palabras del usuario. Sin él, el acuerdo no tiene sobre qué medir. Revisa cada SLA: qué cuenta como parada, si excluye mantenimiento, quién mide y qué ocurre al incumplir. Un 99,9 % medido por quien cobra necesita contraste.",
+  "La disponibilidad se multiplica en serie. Una web al 99,9 % que necesita una base de datos al 99,9 % queda en torno al 99,8 %. Poner dos componentes en paralelo la sube solo si no comparten fallo: dos servidores en el mismo enchufe siguen siendo uno. Esa dependencia común se llama punto único de fallo.",
+  "El centro de atención es una fuente de control: clasifica, prioriza por impacto y urgencia, escala y devuelve al usuario una respuesta. Un auditor mira incidencias reabiertas, antigüedad de las abiertas y restablecimientos de contraseña sin verificar la identidad, que es el camino preferido de la ingeniería social.",
+  "TI en la sombra no se arregla solo prohibiendo. Encuéntrala con gastos, registros de DNS y permisos concedidos a aplicaciones; pregunta qué necesidad cubre; decide si se adopta, se sustituye o se retira con fecha. Mientras, controles compensatorios: acceso único, copia de los datos y un responsable con nombre.",
+  "Gestión proactiva de problemas: agrupa incidentes por servicio y causa cada mes, y busca el 20 % que da la mayoría del trabajo. Un error conocido se documenta con su solución temporal para que guardia no investigue de cero. Mantenerlo abierto es legítimo si alguien acepta el coste; olvidarlo, no."
+ ],
+ "res": [],
+ "predict": "Un trabajo nocturno lleva un mes terminando «OK» en 2 segundos cuando antes tardaba 20 minutos. ¿Qué crees que pasa y qué aviso lo habría descubierto el primer día?",
+ "do": [
+  "En una máquina virtual Linux, crea tres scripts: A genera un archivo con 50 líneas, B lo cuenta y C escribe un resumen. Haz que B y C solo arranquen si el anterior terminó bien, usando su código de salida.",
+  "Prográmalos con cron o con un temporizador de systemd y guarda la salida en un registro. Rompe A a propósito y comprueba que C no se ejecuta y que queda escrito el motivo.",
+  "Haz que A genere un archivo vacío sin dar error. Añade a B una comprobación de contenido hasta que el caso se detecte aunque el código de salida sea cero.",
+  "Calcula en una hoja los minutos permitidos al mes con 99 %, 99,5 %, 99,9 % y 99,99 %. Escribe para cada nivel si tu tiempo real de respuesta un domingo de madrugada podría cumplirlo.",
+  "Apunta el uso de disco de tu equipo durante una semana, o inventa seis meses de datos. Calcula el crecimiento, la fecha en que llega al 85 % y la fecha límite para pedir la ampliación si tarda tres semanas.",
+  "Redacta un acuerdo de servicio de una página para una tienda en línea inventada, con sus dos acuerdos de apoyo. Comprueba que la suma de tiempos internos cabe en lo prometido y describe cómo se mide."
+ ],
+ "check": [
+  "Tu tercer trabajo no se ejecuta si el primero falla o entrega un archivo vacío.",
+  "Calculas los minutos permitidos de cualquier porcentaje sin mirar la tabla.",
+  "Tu fecha de ampliación tiene en cuenta el plazo de entrega.",
+  "Los tiempos de los acuerdos internos y del proveedor caben en el del cliente."
+ ],
+ "explain": "Explica a un cliente enfadado la diferencia entre haber resuelto su incidente y haber resuelto el problema, y qué puede esperar de cada cosa.",
+ "cards": [
+  ["¿En qué se diferencian incidente y problema?", "El incidente busca restaurar el servicio cuanto antes; el problema busca la causa para que no se repita."],
+  ["¿Qué es un error conocido?", "Un problema con causa identificada y solución temporal documentada, a la espera de su arreglo definitivo."],
+  ["¿Para qué sirven las dependencias entre trabajos programados?", "Para que ningún trabajo arranque con datos incompletos si el que lo precede no terminó bien."],
+  ["¿Por qué no basta el código de salida de un trabajo?", "Porque puede acabar sin error habiendo procesado cero registros; hay que comprobar también el contenido."],
+  ["¿Qué diferencia hay entre un SLA y un OLA?", "El SLA compromete a TI con su cliente; el OLA fija lo que se deben entre sí los equipos internos."],
+  ["¿Cuántos minutos de parada mensual permite un 99,9 %?", "Unos 43 minutos en un mes de treinta días, sumando todas las paradas que cuenten."],
+  ["¿Cómo se calcula la disponibilidad con MTBF y MTTR?", "Dividiendo el tiempo medio entre fallos entre la suma de ese tiempo y el de reparación."],
+  ["¿Qué ocurre con la disponibilidad de componentes en serie?", "Se multiplica, así que el conjunto queda por debajo del componente más débil de la cadena."],
+  ["¿Qué revisa un auditor en un planificador de trabajos?", "Quién puede modificar o forzar trabajos, la aprobación de cambios y el tratamiento de las excepciones."],
+  ["¿Por qué se pide capacidad antes de llegar al umbral?", "Porque comprar e instalar lleva semanas y el crecimiento continúa durante todo ese tiempo."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

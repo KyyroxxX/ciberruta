@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás sacar una conclusión honesta de una muestra y encontrar pagos raros mirando la población entera.",
+ "mira": "",
+ "caso": {
+  "t": "Uno de cincuenta no es «casi nada»",
+  "intro": "Auditas los pagos de mayo en Áridos Montenegro, una empresa inventada. Los pagos de 5 000 EUR o más necesitan doble firma. Tienes el resultado de una muestra y el listado completo de una semana.",
+  "files": [
+   {"name": "prueba-de-aprobacion.txt", "text": "Objetivo    ¿Los pagos llevan la aprobación exigida?\nPoblación   3 100 pagos, conciliada con contabilidad\nMuestra     50, aleatoria simple, semilla guardada\nConfianza   95 %          Error tolerable   6 %\nFallos      1 (pago sin aprobación)\n\nLímite superior = factor / tamaño de la muestra\nFallos   0      1      2      3\nFactor   3,00   4,75   6,30   7,76\n\nNota del ayudante: «1 de 50 es un 2 %. Cumple de sobra»."},
+   {"name": "pagos-semana-20.csv", "text": "pago;fecha;proveedor;factura;importe\n8101;2026-05-11;Talleres Oca;F-220;1200.00\n8102;2026-05-11;Suministros Lar;L-88;4900.00\n8103;2026-05-11;Suministros Lar;L-89;4850.00\n8104;2026-05-12;Gráficas Pino;G-14;640.00\n8105;2026-05-12;Suministros Lar;L-90;4950.00\n8107;2026-05-13;Limpiezas Sol;S-301;980.00\n8108;2026-05-13;Talleres Oca;F-221;1200.00\n8109;2026-05-14;Gráficas Pino;G-15;5200.00\n8110;2026-05-14;Limpiezas Sol;S-301;980.00\n8111;2026-05-15;Transportes Eje;E-77;2310.00"}
+  ],
+  "q": [
+   {"q": "¿Qué número de pago falta en la serie?", "a": ["8106", "el 8106"], "h": "Recorre la primera columna.", "e": "Se pasa de 8105 a 8107. Puede ser un pago anulado con normalidad, pero alguien tiene que explicarlo con un documento."},
+   {"q": "¿Qué pago repite otro anterior? Escribe su número.", "a": ["8110", "el 8110"], "h": "Busca el mismo proveedor, la misma factura y el mismo importe.", "e": "8110 paga otra vez la factura S-301. Los dos de Talleres Oca tienen el mismo importe, pero son facturas distintas."},
+   {"q": "¿Qué proveedor muestra señales de compras partidas para evitar la doble firma?", "a": ["Suministros Lar", "suministros lar sl", "lar"], "h": "¿Quién se queda siempre justo por debajo de 5 000 EUR?", "e": "Tres facturas seguidas en dos días, de 4 850 a 4 950 EUR, que suman 14 700. Es una pregunta para investigar, no una acusación."},
+   {"q": "Con la muestra de 50 y un fallo, ¿cuál es el límite superior del error, en %?", "a": ["9,5", "9.5", "9,5 %", "9.5 %", "9,5%", "9.5%"], "h": "Factor de 1 fallo dividido entre 50.", "e": "4,75 / 50 = 0,095, un 9,5 %. El 2 % es lo visto; el 9,5 % es hasta donde podría llegar."},
+   {"q": "¿Qué conclusión escribes sobre el control de aprobación?", "o": ["Funciona: el 2 % de la muestra queda muy por debajo del 6 %", "No funciona: un solo fallo demuestra que nadie aprueba pagos", "No se puede confiar en él: el error podría superar el 6 %", "Falta saberlo: hay que cambiar el pago fallido por otro al azar"], "a": ["No se puede confiar en él: el error podría superar el 6 %"], "h": "Compara lo tolerable con el límite, no con lo visto.", "e": "9,5 % supera el 6 %. Toca ampliar la muestra o hacer más pruebas sustantivas, y buscar la causa del fallo. Cambiar el pago por otro falsearía la prueba."}
+  ]
+ },
+ "puente": "Has corregido una conclusión demasiado optimista. Ahora fabrica una población con fallos conocidos y comprueba cuántas veces te engaña una muestra."
+}

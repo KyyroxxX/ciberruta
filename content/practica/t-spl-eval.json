@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás convertir campos con eval y elegir entre search y where para que un filtro no te devuelva cero por error.",
+ "mira": "",
+ "caso": {
+  "t": "Cero resultados no significa cero problemas",
+  "intro": "En Faro Norte, una empresa inventada, sospechan que hay técnicos que cambian su propia contraseña desde la consola de soporte, algo prohibido. Un compañero hizo tres búsquedas, dos dieron cero y cerró el asunto. Revisas sus consultas con los datos delante.",
+  "files": [
+   {"name": "resets.csv", "text": "id,inicio,actor,cuenta,origen,segundos\n1,12/05/2026 08:02:11,l.vidal,m.soto,10.4.1.20,42\n2,12/05/2026 08:40:55,l.vidal,L.Vidal,10.4.1.20,38\n3,12/05/2026 09:14:07,p.rey,p.rey,10.4.1.33,65\n4,12/05/2026 09:30:00,svc_alta,j.mora,,12\n5,12/05/2026 10:05:41,n.gil,admin_bd,10.4.7.5,3725\n6,12/05/2026 10:22:19,p.rey,c.leal,10.4.1.33,51\n7,12/05/2026 11:01:03,n.gil,n.gil,10.4.7.5,44\n8,12/05/2026 11:47:30,t.ruiz,admin_web,,30\n\n(Un hueco entre comas = el campo es nulo en ese evento)"},
+   {"name": "busquedas-del-companero.txt", "text": "A) index=gestion | search actor=cuenta          -> 0 resultados\nB) index=gestion | where cuenta=\"admin*\"        -> 0 resultados\nC) index=gestion | sort - segundos | head 1\n   | eval dura=tostring(segundos,\"duration\")\n   -> no anotó el valor de dura\n\nConclusión: «Nadie se cambia su propia contraseña y nadie\ntoca cuentas de administración. Cerrado.»"}
+  ],
+  "q": [
+   {"q": "¿Por qué la búsqueda A devuelve cero?", "o": ["Porque search busca el texto «cuenta» dentro de actor", "Porque search distingue mayúsculas de minúsculas", "Porque falta el nombre del sourcetype en la búsqueda", "Porque los campos de un CSV no se pueden comparar"], "a": ["Porque search busca el texto «cuenta» dentro de actor"], "h": "¿Qué es, para search, lo que hay a la derecha del igual?", "e": "search compara un campo con un valor literal: buscaba un actor llamado «cuenta». Para comparar dos campos hace falta where."},
+   {"q": "Si cambias A por «where actor=cuenta», ¿cuántos eventos devuelve?", "a": ["2", "dos", "2 eventos"], "h": "where distingue mayúsculas de minúsculas.", "e": "Los eventos 3 y 7. El 2 se queda fuera porque l.vidal y L.Vidal no son iguales para where."},
+   {"q": "¿Qué id se añade si usas «where lower(actor)=lower(cuenta)»?", "a": ["2", "id 2", "el 2"], "h": "Busca un usuario escrito de dos formas.", "e": "Al pasar ambos a minúsculas coinciden. Normalizar antes de comparar evita que una mayúscula esconda un caso."},
+   {"q": "¿Qué valor tiene «dura» en la búsqueda C? (formato HH:MM:SS)", "a": ["01:02:05", "1:02:05"], "h": "El mayor es 3725 segundos. Quita primero la hora completa.", "e": "3725 = 3600 + 120 + 5. Es el cambio de contraseña de admin_bd, que duró mucho más que los demás."},
+   {"q": "Quieres los cambios sobre cuentas admin en los que no consta el origen. ¿Qué filtro usas?", "o": ["where cuenta=\"admin%\" AND origen=\"\"", "where like(cuenta,\"admin%\") AND isnull(origen)", "where like(cuenta,\"admin*\") AND isnull(origen)", "where like(cuenta,\"admin%\") OR isnull(origen)"], "a": ["where like(cuenta,\"admin%\") AND isnull(origen)"], "h": "Tres cosas a la vez: función de comodín, símbolo de comodín y prueba de nulo.", "e": "Devuelve solo el evento 8. El asterisco no es comodín en like, un nulo no es una cadena vacía y con OR entraría también el evento 4."}
+  ]
+ },
+ "puente": "Ahora reproduce estos mismos fallos con makeresults: fecha en texto, mayúsculas, nulos y comodines, uno por uno."
+}

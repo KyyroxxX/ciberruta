@@ -14,7 +14,7 @@ import { modById } from '../../data/course.js';
 import { ensureContent, regenerate } from '../curriculum.js';
 import { allCards, nextStep } from '../core.js';
 import { ask, addXP, confetti } from '../quiz.js';
-import { practica, leccion, ownCase } from '../practica.js';
+import { practica, leccion, mas, ownCase } from '../practica.js';
 import { labFor } from '../labs.js';
 import { filesHTML, bindFiles } from '../openui.js';
 
@@ -36,6 +36,7 @@ export async function render(root, [id]) {
   const mod = modById[st.mod];
   const index = await lib();
   const lx = await leccion(id); if (lx) st = { ...st, lesson: st.lesson || lx.lesson, deep: st.deep?.length ? st.deep : lx.deep || [], nota: lx.nota };
+  const mx = await mas(id); if (mx) st = { ...st, mas: mx.mas, cards: [...(st.cards || []), ...(mx.cards || []).filter(c => !(st.cards || []).some(x => x[0] === c[0]))] };
   HILO = await practica(id); OWN = kindFor(id) ? null : ownCase(HILO);
   const draw = () => {
     const p = store.get().progress[id], ph = p.phase;
@@ -86,6 +87,7 @@ const PHASES = [
     box.innerHTML = `<h2>${vids.length ? 'Míralo' : 'Lo justo'}</h2>
     ${vids.length ? `${HILO?.mira ? `<div class="callout sm" style="margin:10px 0 14px">${icon('spark', 15)} <b>Mientras lo ves, busca la respuesta:</b> ${esc(HILO.mira)}</div>` : ''}<div class="vids">${vids.map(videoCard).join('')}</div>${st.nota ? `<p class="xs faint" style="margin:8px 0 0">${esc(st.nota)}</p>` : ''}` : ''}
     ${st.lesson ? `<div style="margin:14px 0">${md(st.lesson)}</div>` : ''}
+    ${st.mas ? `<h3 style="margin:22px 0 0">Más a fondo</h3><div style="margin:10px 0 14px">${md(st.mas)}</div>` : ''}
     ${(st.deep || []).length ? `<details class="more"><summary>Nivel profesional (${st.deep.length})</summary><ul style="margin:10px 0 0;padding-left:1.2em">${st.deep.map(d => `<li style="margin:7px 0">${md(d).replace(/^<div class="md">|<\/div>$/g, '').replace(/^<p>|<\/p>$/g, '')}</li>`).join('')}</ul></details>` : ''}
     ${st.fallback ? `<div class="callout warn sm" style="margin:14px 0">Versión básica, sin IA. ${ai.hasAI() ? '<button class="btn sm primary" id="regen" style="margin-left:8px">Generar con IA</button>' : '<a href="#/ajustes">Conectar una IA</a>'}</div>` : ''}
     ${st.res.length ? (vids.length || st.lesson ? `<details class="more"><summary>Para ampliar (${st.res.length})</summary>${st.res.map(r => resLinkSafe(r)).join('')}</details>` : st.res.map(r => resLinkSafe(r)).join('')) : ''}

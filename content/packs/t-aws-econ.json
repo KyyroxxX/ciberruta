@@ -1,0 +1,47 @@
+{
+ "t": "Economía de la nube y modelos de compra",
+ "why": "La misma máquina puede costar varias veces más o menos según cómo la compres. Entenderlo evita sustos en la factura y ayuda a defender un gasto, también el de seguridad.",
+ "min": 45,
+ "kind": "aprender",
+ "lesson": "```flow\nMedir el uso -> Ajustar el tamaño -> Apagar lo que sobra -> Elegir cómo comprarlo\n```\n\n**De coste fijo a coste variable**\n\n| | Centro propio | Nube |\n|---|---|---|\n| Pago | Por adelantado, para el pico | Por uso, cada mes |\n| Si sobra capacidad | Ya está pagada | Se apaga y se deja de pagar |\n| Gastos que se olvidan | Luz, frío, local, repuestos, personal | Tráfico, discos sin usar, copias |\n\n- **Economía de escala**: AWS compra para millones de clientes y reparte ese ahorro en el precio.\n- **Ajuste de tamaño** (*rightsizing*): elegir la máquina más pequeña que cumple. Compute Optimizer te la sugiere.\n- **Automatizar**: apagar pruebas por la noche ahorra más que negociar.\n- **Licencias**: incluida en el precio por hora, o la tuya (*BYOL*) si el contrato lo permite.\n\n**Cómo se compra el cómputo**\n\n| Modelo | Te comprometes a | Úsalo si |\n|---|---|---|\n| Bajo demanda | Nada | Carga nueva, corta o imprevisible |\n| Savings Plans | Un gasto por hora, 1 o 3 años | Uso constante que puede cambiar de forma |\n| Reservada (RI) | Una configuración, 1 o 3 años | Uso constante que no va a cambiar |\n| Spot | Nada, pero te la pueden quitar | Tareas que se pueden interrumpir |\n| Instancia dedicada | Hardware solo para tu cuenta | Una norma exige aislamiento |\n| Host dedicado | Un servidor físico entero | Licencias por núcleo o procesador |\n| Reserva de capacidad | Pagarla, la uses o no | Debes tener hueco asegurado en una zona |\n\n**¿Compensa reservar?** Precios inventados:\n\n```\nBajo demanda: 0,10 por hora    Reservada: 0,06 por hora, siempre\nMes completo: 730 horas\nReservada = 730 x 0,06 = 43,80 al mes, la uses o no\nPunto de equilibrio = 43,80 / 0,10 = 438 horas\nMenos de 438 horas al mes -> bajo demanda\nMás de 438 horas al mes   -> compromiso\n```\n\n> [!warning] Error típico: comprar un compromiso de tres años antes de ajustar el tamaño. Te aseguras un descuento sobre una máquina que era demasiado grande.",
+ "deep": [
+  "Una instancia reservada no es una máquina: es un descuento que se aplica a las máquinas que encajan con ella. Si no hay ninguna encendida, pagas igual. Las regionales sirven en cualquier zona de la región; las zonales, además, reservan capacidad en esa zona concreta.",
+  "Las RI regionales de Linux con tenencia por defecto tienen flexibilidad de tamaño: una reserva de un tamaño cubre dos de la mitad, dentro de la misma familia. Las estándar descuentan más, pero no se cambian; las convertibles se intercambian por otra con familia, sistema o tenencia distintos.",
+  "Hay varios Savings Plans. El de cómputo es el más flexible: vale para EC2, Fargate y Lambda en cualquier familia y región. El de instancia EC2 descuenta más, pero te ata a una familia y una región. También existen para bases de datos y para SageMaker AI.",
+  "En AWS Organizations, los descuentos de reservas y Savings Plans se aplican primero a la cuenta que los compró. Lo que sobra puede beneficiar a otras cuentas de la organización si tienen activado el uso compartido. La cuenta de gestión decide quién participa.",
+  "Spot usa capacidad sobrante de EC2 con un gran descuento, a cambio de que AWS pueda recuperarla con un aviso de dos minutos. Funciona con procesos por lotes, análisis o servidores repetidos detrás de un balanceador. Nunca pongas ahí la única copia de una base de datos.",
+  "Host e instancia dedicados corren en hardware que no compartes. La diferencia: el host te deja ver procesadores y núcleos y elegir dónde va cada máquina, lo que piden algunas licencias antiguas. Si solo necesitas aislamiento, basta la instancia dedicada. AWS License Manager ayuda a no pasarte de licencias.",
+  "Comparar solo el precio del servidor engaña. El coste total de tener un centro propio suma electricidad, refrigeración, espacio, seguridad física, renovación cada pocos años y horas de personal. En la nube, a cambio, aparecen gastos nuevos: tráfico de salida, discos huérfanos y copias eternas.",
+  "Un gasto que sube de golpe también es una señal de seguridad. Quien roba una clave suele lanzar máquinas grandes para minar criptomonedas, y a veces la factura avisa antes que las alertas. Presupuestos y detección de anomalías de coste son controles baratos que conviene vigilar desde seguridad."
+ ],
+ "res": ["aws-free", "aws-sb"],
+ "predict": "Un servidor de pruebas se usa de lunes a viernes, ocho horas al día. Un compañero propone reservarlo un año porque «tiene descuento». ¿Le darías la razón? Haz la cuenta de horas antes de contestar.",
+ "do": [
+  "Calcula las horas al mes de tres usos: siempre encendido, laborables ocho horas y solo la última semana del mes. Usa 730 horas como mes completo y anota qué porcentaje representa cada uno.",
+  "Repite el ejemplo de la lección con otros precios inventados: 0,20 bajo demanda y 0,13 reservada. Halla el punto de equilibrio y decide qué uso de la tarea anterior compensa reservar.",
+  "Abre AWS Pricing Calculator (público y gratuito, sin cuenta). Estima una instancia pequeña un mes completo bajo demanda y con compromiso de un año. Apunta la diferencia en porcentaje, no en euros, porque los precios cambian.",
+  "Haz la lista completa de costes de un servidor en una oficina durante cinco años: compra, luz, frío, espacio, repuestos, personal. Marca cuáles desaparecen en la nube y cuáles nuevos aparecen.",
+  "Asigna un modelo de compra a seis cargas inventadas, entre ellas una con licencia por núcleo, una interrumpible y una que debe tener hueco asegurado en una zona. Es un ejercicio de diseño: no compres compromisos en tu cuenta: salvo una devolución muy limitada en los primeros 7 días de algunos Savings Plans, no se cancelan.",
+  "Escribe una recomendación de una página para un jefe: qué se ajusta de tamaño, qué se apaga por la noche y qué se compromete después. Incluye tus cuentas y la condición que te haría cambiar de idea."
+ ],
+ "check": [
+  "Calculas el punto de equilibrio entre pago por uso y compromiso sin ayuda.",
+  "Distingues Savings Plans, reservadas, Spot, host dedicado, instancia dedicada y reserva de capacidad por su caso de uso.",
+  "Explicas qué pasa con una reserva sobrante cuando hay varias cuentas en una organización.",
+  "Tu recomendación ajusta el tamaño antes de proponer cualquier compromiso."
+ ],
+ "explain": "Explica a una persona de finanzas por qué pasar a la nube cambia un coste fijo por uno variable, cuándo conviene volver a comprometerse uno o tres años y qué comprobarías antes de firmar ese compromiso.",
+ "cards": [
+  ["¿Qué ventaja da el coste variable frente al fijo?", "Pagas por lo que usas y puedes dejar de pagar cuando la capacidad ya no hace falta."],
+  ["¿Qué es el ajuste de tamaño o rightsizing?", "Elegir el recurso más pequeño que cumple los requisitos, según el uso medido y no el imaginado."],
+  ["¿Qué te da un Savings Plan de cómputo?", "Descuento por comprometer un gasto por hora, aunque cambies de familia, región o pases a Fargate."],
+  ["¿Cuándo encaja una instancia Spot?", "En trabajos que aguantan interrupciones, como procesos por lotes que guardan su avance cada poco."],
+  ["¿Qué diferencia a una RI convertible de una estándar?", "La convertible se puede intercambiar por otra configuración; la estándar no, pero descuenta más."],
+  ["¿Para qué eliges un host dedicado?", "Para usar licencias propias ligadas a núcleos o procesadores, viendo el servidor físico completo."],
+  ["¿Qué garantiza una reserva de capacidad?", "Que habrá hueco para tus instancias en una zona concreta, pagándolo aunque no lo uses."],
+  ["¿Cómo se comparten las RI en una organización?", "Primero cubren la cuenta que las compró; el sobrante pasa a otras con el uso compartido activo."],
+  ["¿Qué significa BYOL?", "Usar en AWS una licencia que ya tienes, si su contrato lo permite, sin pagar la incluida."],
+  ["¿Por qué AWS puede bajar precios con el tiempo?", "Por economía de escala: compra y opera para muchísimos clientes y reparte el coste entre todos."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

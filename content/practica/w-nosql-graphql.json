@@ -1,0 +1,54 @@
+{
+ "hilo": "Revisar una consulta NoSQL y una API GraphQL, señalar qué dato o campo no se controla y probar la corrección.",
+ "mira": "",
+ "caso": {
+  "t": "Un acceso que aceptaba condiciones",
+  "intro": "La biblioteca digital Páramo usa MongoDB y una API GraphQL. Han visto accesos sin contraseña correcta y piden tu revisión del código y del registro.",
+  "files": [
+   {
+    "name": "acceso.py",
+    "text": " 1  def entrar(datos):\n 2      usuario = datos.get(\"usuario\")\n 3      clave = datos.get(\"clave\")\n 4      if not isinstance(usuario, str):\n 5          return error(400)\n 6      u = db.usuarios.find_one({\"usuario\": usuario, \"clave\": clave})\n 7      return sesion(u) if u else error(401)"
+   },
+   {
+    "name": "registro.txt",
+    "text": "HORA   RUTA      TIPO DE clave   RESULTADO        IP\n08:00  /entrar   texto           401              10.4.0.12\n08:01  /entrar   texto           200  gema        10.4.0.12\n08:30  /entrar   objeto          200  direccion   198.51.100.60\n08:41  /graphql  -               200  operación: Entrar x 1     10.4.0.15\n08:45  /graphql  -               200  operación: Entrar x 250   198.51.100.60\n\nLímite actual: 10 peticiones por minuto e IP"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué campo se usa sin comprobar su tipo?",
+    "a": ["clave"],
+    "h": "Mira qué variable se valida en la línea 4 y cuál no.",
+    "e": "usuario debe ser texto, pero clave llega a la consulta tal como venga."
+   },
+   {
+    "q": "¿A qué hora se aprovechó?",
+    "a": ["08:30", "8:30"],
+    "h": "Busca un tipo que no debería aparecer.",
+    "e": "Un objeto en clave dio acceso como direccion."
+   },
+   {
+    "q": "¿Qué otro problema muestra la línea 6?",
+    "o": ["La contraseña se guarda sin un hash adecuado", "La base de datos no admite buscar por usuario", "El usuario se compara distinguiendo mayúsculas", "La consulta devuelve a todos los usuarios juntos"],
+    "a": ["La contraseña se guarda sin un hash adecuado"],
+    "h": "¿Cómo se guarda la contraseña si se compara así?",
+    "e": "Comparar el valor recibido con el guardado indica que no hay un hash con sal verificado en la aplicación."
+   },
+   {
+    "q": "¿Por qué el límite no frenó lo de las 08:45?",
+    "o": ["Porque la IP pertenece a la red interna de la casa", "Porque el límite solo cuenta las que devuelven 401", "Porque los 250 intentos iban en una sola petición", "Porque GraphQL usa un puerto distinto al de la web"],
+    "a": ["Porque los 250 intentos iban en una sola petición"],
+    "h": "¿Cuántas peticiones fueron?",
+    "e": "Fue una sola petición con 250 operaciones mediante alias. Se deben contar operaciones, no peticiones."
+   },
+   {
+    "q": "¿Qué corrección completa propones para /entrar?",
+    "o": ["Bloquear la IP 198.51.100.60 y cambiar la clave de direccion", "Rechazar las claves que contengan el símbolo del dólar", "Pasar el acceso a GraphQL y retirar la ruta /entrar", "Exigir texto en clave y verificar el hash en la aplicación"],
+    "a": ["Exigir texto en clave y verificar el hash en la aplicación"],
+    "h": "Debe cubrir el tipo y la forma de comparar.",
+    "e": "Se exige texto en ambos campos y se verifica el hash fuera de la consulta. Bloquear la IP o vetar un carácter no cierra la causa."
+   }
+  ]
+ },
+ "puente": "Aplica la misma revisión en la Academy: tipo de dato, campos aceptados, permiso y límite."
+}

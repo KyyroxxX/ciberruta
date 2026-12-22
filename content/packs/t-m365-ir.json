@@ -1,0 +1,48 @@
+{
+ "t": "Investigar correo e identidad en Microsoft 365",
+ "why": "La mayoría de intrusiones en empresas medianas empieza con un correo y una contraseña. Si solo borras el correo o solo cambias la contraseña, el atacante sigue dentro. Aquí aprendes a cerrar las dos puertas.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nCorreo denunciado -> ¿Quién más? -> ¿Quién pulsó? -> ¿Entraron? -> Cortar acceso -> Purgar -> Prevenir\n```\n\n**1. El correo** (Defender for Office 365)\n\n| Pregunta | Dónde |\n|---|---|\n| ¿Quién lo recibió? | `Email & collaboration` > `Explorer`, por remitente, asunto o URL |\n| ¿Dónde está ahora? | `Original delivery location` frente a `Latest delivery location` |\n| ¿Por qué entró? | `Primary override`: alguien permitió ese remitente |\n| ¿Quién pulsó? | Vista `URL clicks` |\n| ¿Es parte de algo mayor? | `Campaigns`: agrupa por origen, texto y enlaces |\n\nPara retirarlo: selecciona y pulsa `Take action`.\n\n| Acción | Efecto |\n|---|---|\n| Soft delete | Sale del buzón; se puede recuperar |\n| Hard delete | Purga; solo un administrador podría recuperarlo |\n| Submit to Microsoft | Pide reanálisis para que el filtro aprenda |\n\n**ZAP** retira solo mensajes ya entregados cuando cambia el veredicto, y **AIR** agrupa los parecidos y propone acciones. Aun así, comprueba.\n\n**2. La cuenta** (Entra ID Protection)\n\n| | Riesgo de inicio | Riesgo de usuario |\n|---|---|---|\n| Significa | Ese acceso quizá no fue suyo | La cuenta quizá está comprometida |\n| Ejemplos | IP anónima, viaje atípico, token anómalo | Credenciales filtradas |\n| Lo resuelve | Superar MFA | Cambio de contraseña seguro o revocar sesiones |\n| Política | Acceso condicional: pedir MFA | Acceso condicional: exigir remediar el riesgo |\n\nTu decisión sobre el riesgo: **Confirm compromised**, **Confirm safe** o **Dismiss**.\n\n**3. El directorio local** (Defender for Identity)\n\n| Pieza | Detalle |\n|---|---|\n| Sensor | En controladores de dominio, y en AD FS, AD CS y Entra Connect |\n| Ve | Kerberoasting, DCSync, tiques falsificados, fuerza bruta, reconocimiento |\n| Actúa | `Disable`, `Force password change` sobre la cuenta de AD |\n\n**4. Orden para una cuenta comprometida**\n\n```\n1. Desactivar o bloquear la cuenta\n2. Revocar sesiones            (la contraseña sola no expulsa)\n3. Cambiar contraseña\n4. Revisar métodos MFA         ¿hay un teléfono nuevo?\n5. Borrar reglas de buzón y reenvíos\n6. Revisar apps con permisos\n7. Purgar el correo en todos los buzones\n8. Reactivar y vigilar\n```\n\n**5. Prevenir**\n\nDirectivas preestablecidas (`Standard` y `Strict`), Safe Links, Safe Attachments y protección contra suplantación de dirección.\n\n> [!warning] Error típico: cambiar la contraseña y dar el caso por cerrado. Con un token robado o una regla de buzón, el atacante no necesita la contraseña.",
+ "deep": [
+  "Explorer está en el Plan 2 de Defender for Office 365; en el Plan 1 hay una versión reducida, Real-time detections, con menos vistas y acciones. Guarda 30 días. Para borrar mensajes hace falta un permiso específico, no basta con ver el portal.",
+  "`Primary override` explica muchas sorpresas: un dominio permitido hace años, una regla de transporte o la lista segura de la persona. Si el correo entró por ahí, purgar no basta: hay que quitar la excepción o mañana entrará otro.",
+  "ZAP solo revisa mensajes entregados en las últimas 48 horas y en buzones de la nube. Si el veredicto cambió más tarde, te toca a ti. En Explorer, la columna `Additional action` dice si actuó ZAP, una persona o una corrección automática.",
+  "En ataques con proxy intermedio (AiTM), la víctima supera el MFA y el atacante se lleva el token. Verás un acceso «correcto» desde una IP rara. Por eso se revocan sesiones, y por eso las claves FIDO2 son la defensa de fondo.",
+  "El riesgo de inicio se calcula en tiempo real o después. Un acceso puede salir limpio y marcarse horas más tarde. Revisa `Risky sign-ins` cada día, no solo cuando salta una alerta.",
+  "Descartar un riesgo sin investigar enseña mal al sistema y borra la señal. `Confirm safe` indica que era legítimo; `Dismiss`, que ya no quieres actuar. Las políticas basadas en riesgo exigen licencia Entra ID P2.",
+  "Solo los sensores en controladores de dominio ejecutan acciones sobre Active Directory. Un controlador sin sensor es un punto ciego: el atacante buscará justo ese. Defender for Identity detecta comportamientos; no sustituye a los registros de seguridad.",
+  "La interrupción automática puede desactivar o contener una cuenta en un fraude por correo o un ataque AiTM. Verás la etiqueta en el incidente. Quedan por hacer las reglas de buzón, los métodos de MFA y avisar a quienes recibieron correos desde esa cuenta."
+ ],
+ "res": ["mxtoolbox", "urlscan"],
+ "predict": "Una persona introdujo su contraseña en una web falsa y aprobó el MFA. Le cambias la contraseña a los diez minutos. ¿Cómo podría seguir dentro el atacante?",
+ "do": [
+  "Toma un correo de phishing de un repositorio público de ejemplos o invéntalo, y responde a las cinco preguntas de la primera tabla. Sin herramienta de empresa, usa las cabeceras. No abras los enlaces.",
+  "Investiga un caso de correo en KC7: receptores, clics, cuentas usadas después y qué IP comparten. Es gratis. Terminas con una lista de víctimas en tres columnas: recibió, pulsó y accedieron.",
+  "Escribe con KQL, sobre tablas inventadas en un clúster gratuito de Azure Data Explorer, la consulta que une clic e inicio de sesión desde una IP nueva en los 60 minutos siguientes.",
+  "Clasifica diez situaciones inventadas en riesgo de inicio, de usuario o ninguno, con la acción correcta: MFA, revocar, cambiar contraseña o confirmar segura.",
+  "En una cuenta de correo tuya, revisa sesiones abiertas, métodos de verificación, reglas y reenvíos, y aplicaciones conectadas. Es el mismo repaso que harías con una víctima, y no cuesta nada.",
+  "Lee en la documentación de Microsoft tres alertas de Defender for Identity: una de acceso a credenciales, una de reconocimiento y una de movimiento lateral. Resume qué las provoca, un falso positivo y la primera comprobación.",
+  "Escribe el procedimiento de cuenta comprometida para una empresa de 50 personas: ocho pasos, quién los hace, cómo se verifica cada uno y el mensaje para la víctima."
+ ],
+ "check": [
+  "Distingues quién recibió, quién pulsó y en qué cuenta entraron.",
+  "Explicas por qué hay que revocar sesiones además de cambiar la contraseña.",
+  "Sabes si un correo entró por un fallo del filtro o por una excepción.",
+  "Tu procedimiento incluye reglas de buzón, métodos MFA y apps."
+ ],
+ "explain": "Explica a la persona afectada, sin culparla, qué ha pasado con su cuenta, qué has hecho tú y qué tiene que hacer ella hoy.",
+ "cards": [
+  ["¿Dónde se busca quién recibió un correo malicioso?", "En Explorer, filtrando por remitente, asunto, URL o archivo dentro de los últimos treinta días."],
+  ["¿Qué indica Primary override en un mensaje?", "Que una excepción de la organización o del usuario lo permitió o bloqueó por encima del filtro."],
+  ["¿Qué hace ZAP?", "Retira de los buzones mensajes ya entregados cuando se descubre después que son maliciosos o no deseados."],
+  ["¿Qué diferencia hay entre Soft y Hard delete?", "Soft permite recuperar el mensaje; Hard lo purga y solo un administrador podría llegar a recuperarlo."],
+  ["¿Qué es el riesgo de inicio de sesión?", "La probabilidad de que ese acceso concreto no lo hiciera la persona dueña de la cuenta."],
+  ["¿Qué es el riesgo de usuario?", "La probabilidad de que la cuenta esté comprometida, por ejemplo con credenciales filtradas en internet."],
+  ["¿Por qué revocar sesiones tras un phishing?", "Porque un token robado sigue siendo válido un tiempo, aunque se haya cambiado la contraseña."],
+  ["¿Dónde se instala el sensor de Defender for Identity?", "En controladores de dominio, y también en servidores AD FS, AD CS y Entra Connect."],
+  ["¿Qué ataques detecta Defender for Identity?", "Kerberoasting, DCSync, tiques Kerberos falsificados, fuerza bruta y reconocimiento contra el directorio activo local."],
+  ["¿Qué revisar además de la contraseña?", "Sesiones, métodos MFA, reglas de buzón, reenvíos y aplicaciones con permisos sobre la cuenta."]
+ ],
+ "tpl": "05-analisis-de-phishing"
+}

@@ -1,0 +1,49 @@
+{
+ "t": "Simulacro BSCP: etapas, reloj y laboratorios sin pistas",
+ "why": "En el examen nadie te dice qué fallo hay. En el trabajo tampoco. Esta sesión entrena lo que falta cuando ya conoces las técnicas: decidir qué mirar, cuánto tiempo y cuándo cambiar.",
+ "min": 75,
+ "kind": "proyecto",
+ "lesson": "```flow\nMapa de la aplicación -> Etapa 1: usuario -> Etapa 2: administrador -> Etapa 3: leer archivo -> Notas -> Repasar fallos\n```\n\nSegún PortSwigger, el examen dura **cuatro horas**, con **dos aplicaciones** y tres etapas en orden. No hay que adivinar carpetas ni nombres ocultos, y se necesita Burp Suite Professional.\n\n| Etapa | Pregunta | Familias que conviene revisar |\n|---|---|---|\n| 1. Un usuario | ¿Qué hay antes de entrar? | XSS, caché, Host, smuggling, autenticación |\n| 2. Administrador | ¿Qué puede un usuario normal? | SQL, control de acceso, CSRF, JWT, OAuth |\n| 3. Archivo | ¿Qué hace el panel con archivos o datos? | XXE, SSRF, SSTI, subida, deserialización |\n\nEs una orientación, no una regla: cualquier familia puede aparecer en otra etapa.\n\n**Reparto de partida (240 min)**\n\n| Bloque | Minutos |\n|---|---|\n| Mapa de las dos aplicaciones | 20 |\n| Tres etapas de cada una, a 30 min | 180 |\n| Margen y descanso | 40 |\n\n**Regla de cambio**: 20 minutos sin una señal nueva, cambias de hipótesis; a los 30, de aplicación.\n\n**Hoja de hipótesis**\n\n```\nMIN  APP  ETAPA  HIPÓTESIS               SEÑAL                       DECISIÓN\n12   A    1      buscador refleja texto  aparece dentro de script    seguir\n19   A    1      caché en portada        X-Cache: hit                seguir\n41   A    1      lo anterior             sin señal nueva en 20 min   cambiar\n```\n\n**Después de cada laboratorio**: causa, señal que lo delataba, corrección y prueba. Escríbelo en cinco líneas y vuelve a resolverlo tres días más tarde, sin mirar nada. Sin esa ficha, a la semana no queda nada.\n\n> [!warning] Error típico: resolver con la solución delante y contarlo como aprendido. Si no lo repites sin ayuda días después, todavía no lo sabes.",
+ "deep": [
+  "Los laboratorios misteriosos ocultan el título, que es la pista más grande. PortSwigger los recomienda tras completar los de nivel intermedio, y después el examen de práctica.",
+  "El escáner se usa sobre puntos elegidos. Mientras trabaja, tú revisas otra cosa: el tiempo de máquina y el tuyo corren en paralelo, y ahí se gana margen.",
+  "Si un ataque a la víctima simulada falla, compruébalo antes en tu propio navegador. La víctima usa Chromium: lo que funciona en el navegador de Burp suele funcionar allí.",
+  "Autenticación tiene más que contraseñas: la cookie de «recordarme» puede ser predecible, el restablecimiento puede no comprobar de quién es el testigo, y el segundo factor puede quedarse en una pantalla que se puede saltar. Se corrige validando cada paso en el servidor.",
+  "Divulgar información también es un fallo: copias `.bak`, páginas de depuración, carpetas de control de versiones y errores detallados. Se revisa en el mapa, porque a menudo da el dato que desbloquea la etapa siguiente.",
+  "En deserialización y plantillas, identificar formato y motor es la mitad del trabajo. PortSwigger cita ysoserial entre las herramientas útiles; se practica solo en sus laboratorios y la corrección es no deserializar datos del usuario.",
+  "La salida a Internet de los servidores del examen está limitada: solo llegan a Collaborator y al servidor de exploits. Una idea que dependa de otro servidor tuyo no funcionará.",
+  "Si no apruebas, clasifica: no lo conocías, no lo viste o no te dio tiempo. Cada causa pide un entrenamiento distinto: estudiar, hacer laboratorios sin pistas o ensayar con reloj."
+ ],
+ "res": ["portswigger"],
+ "predict": "Tienes cuatro horas, dos aplicaciones y tres etapas en cada una. Reparte el tiempo ahora, incluido un margen, y guarda ese reparto para compararlo.",
+ "do": [
+  "Lee las páginas oficiales de preparación y consejos del BSCP, y resume en media hoja etapas, tiempo y herramientas, con la fecha.",
+  "Haz una tabla de tus laboratorios de PortSwigger Academy por tema: resuelto solo, con ayuda o pendiente. Elige los tres temas más flojos.",
+  "Resuelve cinco laboratorios misteriosos con un máximo de 40 minutos cada uno y rellena la hoja de hipótesis, también en los que falles.",
+  "Repite sin ayuda, tres días después, los que resolviste mirando la solución. Si fallas, vuelven a la lista.",
+  "Haz un simulacro de dos horas con tres laboratorios misteriosos seguidos, uno de cada bloque: servidor, cliente y avanzado.",
+  "Haz el examen de práctica oficial con el reloj y sin interrupciones. Compara tu reparto real con el que escribiste al principio.",
+  "Escribe un informe del simulacro con una ficha por fallo: señal, causa, corrección y prueba, y un plan para las dos semanas siguientes."
+ ],
+ "check": ["Cada hipótesis tiene señal, minuto y decisión anotados.", "Resuelves cuatro de cinco laboratorios misteriosos en su tiempo.", "Tu ficha de cada fallo incluye la corrección del código.", "Sabes si tu punto débil es de conocimiento, de detección o de tiempo."],
+ "explain": "Explica tu método ante una aplicación desconocida: qué miras en los primeros quince minutos, qué hipótesis descartas primero y qué te hace cambiar de etapa.",
+ "cards": [
+  [
+   "¿Qué se consigue en la primera etapa del BSCP?",
+   "El acceso a una cuenta de usuario cualquiera, partiendo de la aplicación sin sesión iniciada."
+  ],
+  ["¿Por qué se siguen las etapas en orden?", "Porque cada una se apoya en el acceso anterior y saltarla suele ser perder el tiempo."],
+  ["¿Qué entrena un laboratorio misterioso?", "Reconocer el fallo por sus señales, sin que el título diga de qué tema se trata."],
+  [
+   "¿Por qué no se escanea la aplicación completa en el examen?",
+   "Porque no hay tiempo; se escanean peticiones y puntos elegidos mientras se trabaja en otra cosa."
+  ],
+  ["¿Qué haces tras 20 minutos sin señal nueva?", "Anotas lo probado, descartas la hipótesis por ahora y pasas a otra más prometedora."],
+  ["¿Qué demuestra que dominas un laboratorio?", "Resolverlo de nuevo días después, sin ayuda, y explicar la corrección del código."],
+  ["¿Qué fallo tiene un segundo factor que se puede saltar?", "El servidor da la sesión por válida antes de comprobar el código en cada petición."],
+  ["¿Por qué buscar copias y páginas de depuración en el mapa?", "Porque revelan código, rutas o credenciales que suelen desbloquear la etapa siguiente."],
+  ["¿Qué se comprueba si falla un ataque a la víctima simulada?", "Que funciona antes en tu propio navegador, revisando el orden de las peticiones en Burp."],
+  ["¿Qué tres causas explican un suspenso?", "No conocer la técnica, no reconocerla en la aplicación o no tener tiempo para completarla."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

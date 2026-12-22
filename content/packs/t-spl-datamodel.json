@@ -1,0 +1,48 @@
+{
+ "t": "Crear un modelo de datos y usarlo en Pivot",
+ "why": "Con un modelo de datos, quien no sabe SPL puede responder sus propias preguntas arrastrando campos, y tus detecciones usan siempre la misma definición de «acceso fallido». Tú defines los datos una vez; los demás los explotan.",
+ "min": 75,
+ "kind": "proyecto",
+ "lesson": "```flow\nDatos -> Conjunto raíz -> Conjuntos hijos -> Campos -> Permisos -> Pivot -> Informe o panel\n```\n\nUn **modelo de datos** es una jerarquía de conjuntos (*datasets*). **Pivot** es la herramienta que los convierte en tablas y gráficos sin escribir SPL: genera la búsqueda por ti.\n\n| Conjunto | Se define con | ¿Se puede acelerar? |\n|---|---|---|\n| Raíz de eventos | Una restricción simple: `index=vpn sourcetype=vpn_lab` | Sí |\n| Raíz de búsqueda | Cualquier SPL | Solo si no usa `stats`, `chart`… |\n| Raíz de transacción | Conjunto base + Group by, Max Pause, Max Span | No |\n| Hijo | Una restricción **añadida** a la del padre | Si su raíz puede |\n\nEl hijo hereda restricciones y campos, así que siempre es un subconjunto.\n\n| Campo | De dónde sale |\n|---|---|\n| Auto-Extracted | Lo que Splunk ya extrae; **solo se añade en la raíz** |\n| Eval Expression | Una expresión de `eval` |\n| Lookup | Una tabla de consulta ya definida |\n| Regular Expression | Grupos con nombre sobre `_raw` u otro campo |\n| Geo IP | País, ciudad y coordenadas de un campo de tipo IPv4 |\n\n| Marca | Efecto |\n|---|---|\n| Optional / Shown | Por defecto: puede faltar y se ve en Pivot |\n| Required | **Descarta** los eventos sin ese campo |\n| Hidden | Existe, pero no se ofrece en Pivot |\n\n```text\nModelo: Accesos_lab\n└─ Accesos            index=vpn sourcetype=vpn_lab\n   │  user, src (IPv4, Required), action        extraídos\n   │  hora = tonumber(strftime(_time,\"%H\"))      eval\n   │  fuera_horario = if(hora<7 OR hora>20,1,0)  eval\n   │  Country                                    Geo IP sobre src\n   └─ Fallidos        action=failure\n      └─ Externos     NOT src=10.*\n\nBúsqueda que genera Externos:\nindex=vpn sourcetype=vpn_lab action=failure NOT src=10.*\n```\n\n**Pasos:** Settings > Data models > **New Data Model** > **Add Dataset** > Root Event > restricción > **Preview** > **Add Field** > hijos > **Pivot**.\n\nEn Pivot eliges Filters, Split Rows, Split Columns y Column Values, y guardas como informe o panel.\n\n> [!warning] Error típico: marcar un campo como Required «porque es importante». Los eventos que no lo traen desaparecen del modelo, y entre ellos puede estar el que buscas.",
+ "deep": [
+  "Los campos calculados se procesan de arriba abajo. Si un Lookup usa como entrada un Eval, el Eval tiene que estar encima en la lista; si no, el Lookup sale vacío y nadie ve un error. Lo mismo con Geo IP: su campo IPv4 va antes.",
+  "Un modelo nuevo es privado, y uno privado no se puede acelerar. El orden es: probar, compartir con la app, y solo entonces acelerar. Los permisos se aplican al modelo entero, no a cada conjunto.",
+  "Compartir el modelo no comparte sus piezas. Si usa un lookup o una extracción que siguen siendo privados, a ti te funciona y a los demás les da error o campos vacíos. Alinea los permisos de todo lo que hay debajo.",
+  "La restricción de un conjunto de eventos o de un hijo no lleva barras verticales, y la de un hijo tampoco admite macros. Si necesitas `stats` o `eval` previo, es una raíz de búsqueda, con su coste: con comandos de transformación no se acelera.",
+  "El Dataset ID no se puede cambiar después de guardar y es el que usan `tstats` y `datamodel`. El nombre visible sí. Elige un ID corto y sin espacios, porque quedará escrito en todas tus detecciones.",
+  "Pivot es también una forma de aprender SPL: monta la tabla, pulsa **Open in Search** y lee la búsqueda generada. Verás qué restricción pone cada conjunto y cómo se traducen filas y columnas.",
+  "Antes de crear uno, mira si el complemento CIM ya lo trae: Authentication, Network Traffic, Endpoint, Web, Malware, Change, Email, Intrusion Detection, Network Resolution, Vulnerabilities… Si tus datos encajan, normaliza hacia él en vez de inventar otro.",
+  "Diseña de general a concreto: una raíz amplia con los campos comunes e hijos por pregunta («Fallidos», «Externos»). Oculta los campos intermedios: quien use Pivot debe ver quince campos claros, no sesenta técnicos."
+ ],
+ "res": ["splunk-courses", "splunk-dl"],
+ "predict": "Marcas `src` como Required en el conjunto raíz. De 100 eventos, 8 no traen `src` y 5 de esos 8 son fallos. ¿Cuántos eventos tendrá la raíz? ¿Y qué le pasará al recuento de fallos?",
+ "do": [
+  "Prepara 100 eventos de acceso de laboratorio con `user`, `src`, `action` y hora, y deja unos cuantos sin `src`. Súbelos con sourcetype `vpn_lab` y comprueba con una búsqueda normal cuántos son y cuántos fallan.",
+  "Crea el modelo `Accesos_lab` y su raíz de eventos. Usa **Preview** hasta ver tus eventos y añade los campos extraídos; pon `src` como IPv4.",
+  "Añade los hijos `Fallidos` y `Externos`. Escribe en papel la búsqueda completa que genera cada uno y contrástala con el recuento de la búsqueda normal equivalente.",
+  "Añade un campo Eval `fuera_horario` y un Geo IP sobre `src`. Coloca un segundo Eval que dependa del primero, cambia el orden y observa cuándo queda vacío.",
+  "Cambia `src` a Required y vuelve a contar en Pivot. Explica la diferencia con tu predicción y decide si lo dejas así.",
+  "Construye en Pivot una tabla con `user` en filas, `action` en columnas y el recuento como valor, filtrada al último día. Conviértela en columnas apiladas, guárdala como panel y abre su SPL con **Open in Search**.",
+  "Comparte el modelo con la app. Escribe una ficha de una página: jerarquía, restricciones, campos con su tipo y su marca, qué piezas necesita compartidas y tres preguntas que ya se pueden responder sin SPL."
+ ],
+ "check": [
+  "El recuento de cada conjunto coincide con el de la búsqueda equivalente.",
+  "Sabes decir qué restricciones hereda cualquier hijo de tu modelo.",
+  "Has justificado cada campo Required y cada campo Hidden.",
+  "Otra persona puede hacer una tabla en Pivot con tu ficha y sin SPL."
+ ],
+ "explain": "Explica a un compañero qué relación hay entre un modelo de datos y Pivot, qué hereda un conjunto hijo y por qué marcar un campo como obligatorio puede ocultar eventos.",
+ "cards": [
+  ["¿Qué relación hay entre un modelo de datos y Pivot?", "El modelo define conjuntos y campos; Pivot los usa para generar tablas y gráficos sin escribir SPL."],
+  ["¿Qué hereda un conjunto hijo de su padre?", "Todas sus restricciones y todos sus campos, a los que añade al menos una restricción propia."],
+  ["¿Qué tres tipos de conjunto raíz existen?", "De eventos, de búsqueda y de transacción; los hijos cuelgan de cualquiera de los tres."],
+  ["¿Qué tipos de campo admite un modelo de datos?", "Autoextraído, expresión eval, lookup, expresión regular y Geo IP, además de los heredados del padre."],
+  ["¿Qué hace marcar un campo como Required?", "Elimina del conjunto todos los eventos que no tengan ese campo, como si fuera otra restricción."],
+  ["¿Qué hace marcar un campo como Hidden?", "Lo mantiene en el modelo para otros cálculos, pero no lo ofrece a quien usa Pivot."],
+  ["¿Dónde se pueden añadir campos autoextraídos?", "Solo en los conjuntos raíz; los hijos los heredan, pero no pueden incorporar otros nuevos."],
+  ["¿Qué necesita un campo Geo IP para funcionar?", "Un campo de tipo IPv4 en el mismo conjunto, colocado por encima de él en la lista."],
+  ["¿Qué conjuntos raíz no se pueden acelerar?", "Los de transacción y los de búsqueda que usan comandos de transformación, como `stats` o `chart`."],
+  ["¿Qué hay que hacer antes de acelerar un modelo nuevo?", "Compartirlo, porque se crea como privado y los modelos privados no se pueden acelerar."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

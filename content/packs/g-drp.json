@@ -1,0 +1,47 @@
+{
+ "t": "Recuperación ante desastres: centros, copias y ejercicios",
+ "why": "El día que se quema el CPD ya es tarde para elegir dónde levantar los servidores o descubrir que faltaba una cinta. Este plan decide centro, copias, orden y personas cuando aún hay calma, y se ensaya.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nDesastre -> Evaluar daños -> Declarar -> Activar centro -> Recuperar por orden -> Operar -> Volver a casa -> Lecciones\n```\n\nEl BIA ya te dijo **cuánto** puedes parar (RTO) y perder (RPO). Aquí eliges **cómo** cumplirlo.\n\n| Centro alternativo | Qué tiene | Tarda | Coste |\n|---|---|---|---|\n| Frío | Sala, luz, clima y líneas | Semanas | Bajo |\n| Templado | Parte de los equipos, sin datos al día | Días u horas | Medio |\n| Caliente | Equipos completos; en ISACA falta cargar lo último (en CompTIA ya tiene los datos al día) | Horas | Alto |\n| Espejo | Copia en tiempo real | Minutos | Muy alto |\n| Móvil | Contenedor que se desplaza | Días | Variable |\n| Acuerdo recíproco | Otra empresa te presta su sala | Incierto | Casi nulo |\n\nEl recíproco parece gratis, pero la otra empresa quizá no tenga sitio ese día. El centro tampoco puede sufrir el mismo desastre: ni el mismo río ni la misma red eléctrica.\n\n**Copias: cuánto tardas en copiar y cuánto en restaurar**\n\n| Tipo | Copia | Para restaurar el jueves |\n|---|---|---|\n| Completa | Todo | La última completa |\n| Diferencial | Lo cambiado desde la **completa** | Completa + última diferencial |\n| Incremental | Lo cambiado desde la **última copia** | Completa + todas las incrementales |\n\nRotación clásica **abuelo-padre-hijo**: diaria, semanal y mensual. Una copia siempre fuera de la sede.\n\n**Redundancia (evita la parada, no sustituye a la copia)**\n\n| RAID | Aguanta | Ojo |\n|---|---|---|\n| 0 | Nada | Solo velocidad |\n| 1 | 1 disco de la pareja | Mitad de espacio |\n| 5 | 1 disco | Lento al reconstruir |\n| 6 | 2 discos | Escribe más despacio |\n\n- **Clúster**: si un servidor cae, otro toma el relevo. **Balanceo**: varios se reparten el trabajo.\n- **Comunicaciones**: dos operadores por rutas distintas; dos contratos por la misma zanja no son redundancia.\n\nSi alguien borra o cifra un archivo, el RAID lo aplica en todos los discos a la vez.\n\nEjemplo: orden de recuperación de Norvia Logística (ficticia).\n\n```text\nPaso  Sistema        Depende de    Dura   Acumulado\n1     Red y DNS      -             2 h     2 h\n2     Directorio     1             3 h     5 h\n3     Base pedidos   1, 2          4 h     9 h\n4     Almacén        2, 3          2 h    11 h   (RTO 12 h: cumple)\n\nDeclara el desastre: Dir. General o suplente\nCriterio: CPD sin servicio y sin previsión de volver en 4 h\n```\n\nSi declarar cuesta 3 horas de llamadas, el RTO ya no se cumple. Ese tiempo también cuenta.\n\n> [!warning] Error típico: empezar por la aplicación más importante y no por aquello de lo que depende.",
+ "deep": [
+  "Contenido de un plan que se puede usar: alcance y supuestos, quién lo activa y con qué criterio, equipos con titular y suplente, contactos, inventario y contratos, orden y pasos por sistema, comunicación, vuelta a la normalidad, registro de pruebas. Va en papel o fuera de la red afectada, y quien lo sigue no debería ser quien lo escribió.",
+  "Equipos habituales: dirección de la crisis, evaluación de daños, recuperación técnica, logística y desplazamiento, comunicación y vuelta. La primera línea de cualquier plan es la seguridad de las personas; ningún servidor justifica entrar en un edificio dañado. El segundo punto es quién tiene autoridad para gastar esa noche.",
+  "Volver a casa es otra migración, y a menudo la más arriesgada: se reconstruye la sede, se sincronizan los datos creados en el centro alternativo, se mantienen los dos un tiempo y se vuelve empezando por lo menos crítico para comprobar que todo va. Después se hace copia completa y se borran los datos del centro prestado.",
+  "Replicar no es copiar. La réplica síncrona confirma cada escritura en los dos sitios: no pierde nada, pero exige poca distancia. La asíncrona permite lejanía y pierde lo último. Ambas llevan un borrado o un cifrado malicioso al otro lado en segundos. Hace falta además una copia con historia, desconectada o inmutable.",
+  "Un ejercicio se diseña como un experimento: objetivo («declarar en menos de 60 minutos»), alcance, guion con sucesos que se van entregando, observadores que anotan horas, reglas para pararlo e informe con acciones y dueño. De menos a más: lectura del plan, mesa, simulación funcional, centro en paralelo e interrupción completa.",
+  "La prueba en paralelo levanta el centro alternativo sin apagar el principal; la de interrupción apaga de verdad y puede causar el desastre que ensayas. Se llega a ella después de superar las otras y con permiso de dirección. Un ejercicio que sale perfecto suele tener un objetivo demasiado fácil.",
+  "Equipo de respuesta: central (coherente, lejos de las sedes), distribuido (cerca, desigual) o mixto. Con pocos medios se contrata respuesta externa por adelantado, con tiempos y permisos firmados. Enseña por puesto: quien declara practica decidir con datos incompletos; quien recupera practica restaurar. Haz turnos: nadie rinde treinta horas.",
+  "El auditor compara: RTO de negocio con el tiempo medido, inventario del plan con el real, contratos con su vigencia y fecha de la última prueba con los cambios posteriores. Pregunta a un suplente qué haría en los diez primeros minutos. Un plan aprobado hace dos años con teléfonos que no contestan es un hallazgo, por bien escrito que esté."
+ ],
+ "res": ["incibe"],
+ "predict": "Haces copia completa el domingo e incremental cada noche. El servidor muere el jueves a mediodía. ¿Cuántas copias necesitas, y qué pasa si la del martes está dañada?",
+ "do": [
+  "Toma tres sistemas de una empresa inventada con RTO de 2 horas, 2 días y 3 semanas. Elige centro alternativo para cada uno y escribe por qué el siguiente más caro no compensa.",
+  "En una máquina virtual Linux, haz una copia completa de una carpeta con tar y su opción --listed-incremental, cambia archivos y haz dos incrementales. Restaura en otra carpeta hasta que sea idéntica a la original.",
+  "Repite la restauración sin la primera incremental y anota qué falta o qué sale mal. Explica qué habría pasado con diferenciales.",
+  "Dibuja las dependencias de seis sistemas, ordénalos y suma los tiempos. Añade el tiempo de declarar el desastre y comprueba qué RTO se rompe.",
+  "Diseña un ejercicio de mesa de 45 minutos: un objetivo medible, cinco sucesos con su hora y una hoja para el observador. Hazlo con dos personas, o contigo mismo haciendo de cada rol con un cronómetro.",
+  "Escribe el informe del ejercicio: qué se esperaba, qué pasó, tres mejoras con dueño y fecha. Corrige con ellas la primera página de tu plan: quién declara, con qué criterio y a quién llama."
+ ],
+ "check": [
+  "Sabes decir cuántas copias hacen falta para restaurar cualquier día con cada método.",
+  "Tu carpeta restaurada es igual a la original y lo has comprobado con un comando.",
+  "Tu orden de recuperación respeta todas las dependencias.",
+  "El ejercicio terminó con acciones que tienen dueño y fecha."
+ ],
+ "explain": "Explica a dirección por qué un RAID, una réplica y una copia de seguridad no son lo mismo, con un ejemplo de lo que cada uno no evita.",
+ "cards": [
+  ["¿Qué diferencia un centro frío de uno caliente?", "El frío solo ofrece sala, energía y clima; el caliente tiene los equipos listos para cargar datos."],
+  ["¿Cuál es el mayor riesgo de un acuerdo recíproco?", "Que la otra empresa no tenga capacidad cuando la necesites o sufra el mismo desastre que tú."],
+  ["¿Qué hace falta para restaurar con copias incrementales?", "La última completa y todas las incrementales posteriores, en orden y sin que falte ninguna."],
+  ["¿Qué hace falta para restaurar con copias diferenciales?", "La última completa y solo la última diferencial, aunque cada una ocupe más que la anterior."],
+  ["¿Por qué un RAID no es una copia de seguridad?", "Porque un borrado o un cifrado se aplica al momento en todos los discos del conjunto."],
+  ["¿Por dónde se empieza a recuperar?", "Por las dependencias comunes, como red y directorio, aunque la aplicación crítica sea otra."],
+  ["¿Qué pierde una réplica asíncrona que no pierde la síncrona?", "Los últimos cambios que aún no habían llegado al otro centro cuando ocurrió el fallo."],
+  ["¿En qué se diferencian la prueba en paralelo y la de interrupción?", "La paralela levanta el centro alternativo sin parar el principal; la otra apaga el principal de verdad."],
+  ["¿Qué debe quedar escrito sobre la activación del plan?", "Quién declara el desastre, quién lo suple y qué criterio objetivo tiene que cumplirse."],
+  ["¿Por qué se vuelve a la sede empezando por lo menos crítico?", "Para comprobar que la sede reconstruida funciona antes de arriesgar los servicios que más importan."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

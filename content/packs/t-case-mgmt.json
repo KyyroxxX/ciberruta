@@ -1,0 +1,48 @@
+{
+ "t": "Gestión de casos: TheHive, observables y tareas",
+ "why": "Una investigación que solo vive en tu cabeza se pierde al cambiar el turno. Una plataforma de casos reúne alertas, indicadores, tareas y decisiones, y es lo que se enseña cuando alguien pregunta qué se hizo y por qué.",
+ "min": 45,
+ "kind": "practicar",
+ "lesson": "```flow\nAlerta -> Triage -> Caso con plantilla -> Observables y tareas -> Contención y registro -> Cierre con resultado -> Informe\n```\n\n**Las piezas** (los nombres son de TheHive; otras plataformas usan las mismas ideas)\n\n| Pieza | Qué es | Ejemplo |\n|---|---|---|\n| **Alerta** | Aviso que llega del SIEM, EDR o correo | «Inicio de sesión imposible» |\n| **Caso** | La investigación | «Cuenta de compras comprometida» |\n| **Tarea** | Trabajo con dueño y estado | «Revocar sesiones» |\n| **Observable** | Dato técnico que se busca y enriquece | IP, dominio, hash, correo |\n| **TTP** | Técnica de ATT&CK vista | T1566.002 |\n| **Plantilla** | Caso tipo con sus tareas | «Phishing» |\n\nVarias alertas del mismo ataque se **unen en un caso**. Una alerta sin interés se cierra sin abrir ninguno.\n\n**Observable no es indicador.** Se marca como **IOC** solo si apunta a algo malicioso. La IP del empleado afectado es observable, no IOC.\n\n**Dos etiquetas para cada dato**\n\n| Marca | Responde a | Niveles |\n|---|---|---|\n| **TLP** | ¿Con quién lo comparto? | CLEAR, GREEN, AMBER, AMBER+STRICT, RED |\n| **PAP** | ¿Qué puedo hacer con él sin alertar al atacante? | CLEAR, GREEN, AMBER, RED |\n\nCon PAP:RED solo se trabaja dentro, sin que el atacante pueda notarlo: nada de consultar su dominio ni subir la muestra a un servicio público.\n\n**Cortex** es el compañero de TheHive: sus *analizadores* enriquecen un observable y sus *respondedores* ejecutan acciones.\n\nUna buena anotación:\n\n```\nCASO 214  Phishing con robo de cuenta   Gravedad: alta  TLP:AMBER\nTarea 3   Acotar el alcance     Dueña: N. Ferrer    En curso\n09:42 UTC Buscado el dominio acceso-portal.example en el proxy,\n          7 días. Resultado: 3 usuarios, 1 envió datos (POST).\n          Evidencia: proxy_214.csv, SHA-256 9f2c…\n          Decisión: revocar sesiones de m.duran.\n          Pendiente: hablar con los otros dos usuarios.\n```\n\nHora con zona, qué se hizo, resultado, evidencia, decisión y siguiente paso. Con eso otra persona continúa sin llamarte.\n\n**Al cerrar**: resultado (positivo real, falso positivo, duplicado o indeterminado), impacto, causa raíz, resumen y tareas pendientes convertidas en tiques con dueño.\n\n> [!warning] Error típico: usar el caso como basurero de capturas. Si no se entiende qué se decidió y con qué prueba, no está documentado.",
+ "deep": [
+  "TheHive 5 es un producto comercial de StrangeBee. Al instalarlo hay un periodo de prueba y después queda en solo lectura si no hay licencia; la comunitaria es gratuita, se solicita y es para uso no comercial. Alternativa libre: DFIR-IRIS. Aprende el método, porque la herramienta cambiará de una empresa a otra.",
+  "Escribe hechos y separa hipótesis: «se observó un POST de 412 bytes» frente a «probablemente envió su contraseña». El caso puede acabar ante un juez, un auditor o la persona investigada. Sin insultos, sin culpas y sin contraseñas ni datos personales que no hagan falta.",
+  "Una retención legal (legal hold) ordena conservar todo lo relacionado con un litigio o investigación y suspende el borrado automático. La decide el área jurídica. En el caso se anota qué fuentes cubre (buzones, registros, equipos), desde cuándo, y se comprueba que la rotación de logs se ha parado de verdad.",
+  "Sacar un equipo del aislamiento exige criterios, no prisa: causa conocida y corregida, persistencia eliminada o equipo reinstalado, credenciales cambiadas, EDR activo y al día, y los indicadores del caso sin aparecer durante el tiempo acordado. Lo autoriza alguien con nombre y se vigila más los días siguientes.",
+  "Con la prensa habla solo portavoz o comunicación; el analista remite y no comenta. A la policía se acude por el canal que fije el área jurídica, con denuncia, cronología y evidencias con hash. Una tarea «comunicación externa» en la plantilla evita que esto se improvise a las tres de la mañana.",
+  "Enriquecer también delata. Resolver el dominio del atacante, abrir su URL o subir una muestra pública puede avisarle de que lo has visto. Antes de lanzar un analizador, comprueba si consulta una base propia, una de terceros o al propio atacante, y respeta el PAP.",
+  "De los casos sale inteligencia propia: agrupa por técnica, vector y área, y escribe un informe interno breve: qué se ha visto, a quién afecta aquí, con qué confianza y qué se recomienda. Un boletín genérico copiado no ayuda; tres casos propios con el mismo patrón, sí.",
+  "Las métricas nacen de los estados: tiempo hasta asignar, hasta contener y hasta cerrar, porcentaje de falsos positivos y tareas vencidas. Si se premia cerrar rápido, se cerrará mal: revisa cada mes una muestra de casos cerrados y cuenta cuántos hubo que reabrir."
+ ],
+ "res": ["mitre", "letsdefend", "vt"],
+ "predict": "Un compañero de baja dejó un caso con doce capturas y la nota «parece phishing, ya lo miré». Escribe las cinco preguntas que no puedes responder y qué habría bastado con anotar.",
+ "do": [
+  "Diseña en una hoja de cálculo o documento tu plantilla de caso de phishing: campos, siete tareas con dueño por función y criterio de «hecho» para cada una.",
+  "Inventa un correo de phishing con dominio `.example` y extrae ocho observables. Marca tipo, si es IOC, TLP y PAP, y justifica por qué dos de ellos no son IOC.",
+  "Levanta una plataforma en una máquina virtual aislada, sin publicarla: TheHive con su periodo de prueba o licencia comunitaria, o DFIR-IRIS con sus contenedores. Crea un usuario analista sin permisos de administración y entra con él. Si tu equipo no puede con ella, sigue con tu hoja.",
+  "Crea dos alertas a mano, una que se cierre como falso positivo y otra que se convierta en caso con tu plantilla. Añade los observables y asigna las tareas.",
+  "Trabaja el caso: registra al menos cinco anotaciones con hora UTC, acción, resultado, evidencia y decisión. Calcula el SHA-256 de un archivo de prueba y adjúntalo.",
+  "Haz el traspaso: deja una tarea a medias y pide a alguien, o a ti mañana, que la continúe leyendo solo el caso. Apunta cada duda y corrige la anotación que falló.",
+  "Cierra el caso y escribe el informe en una página: resumen para dirección, cronología, alcance, causa, acciones, pendientes con dueño y criterios que usaste para sacar el equipo del aislamiento."
+ ],
+ "check": [
+  "Otra persona retomó tu caso sin preguntarte nada.",
+  "Cada decisión del caso enlaza con una evidencia concreta.",
+  "Distingues observable e IOC, y TLP y PAP, con ejemplos de tu propio caso.",
+  "No queda ninguna tarea abierta sin dueño ni fecha después del cierre."
+ ],
+ "explain": "Explica cómo pasa una alerta a ser un caso cerrado, qué debe quedar escrito en cada etapa y cómo demostrarías, tres meses después, que la decisión de reconectar un equipo fue correcta.",
+ "cards": [
+  ["¿Qué diferencia hay entre alerta y caso?", "La alerta es un aviso por valorar; el caso es la investigación que se abre cuando merece trabajo."],
+  ["¿Cuándo un observable pasa a ser IOC?", "Cuando hay motivos para relacionarlo con actividad maliciosa; antes es solo un dato técnico del caso."],
+  ["¿Qué pregunta responde PAP que TLP no responde?", "Qué se puede hacer con el dato sin alertar al atacante; TLP solo dice con quién se comparte."],
+  ["¿Qué debe llevar una anotación de caso?", "Hora con zona, acción, resultado, evidencia, decisión tomada y siguiente paso pendiente con su responsable."],
+  ["¿Qué hacen analizadores y respondedores en Cortex?", "Los analizadores enriquecen un observable; los respondedores ejecutan una acción, como bloquear o avisar."],
+  ["¿Qué ventaja da una plantilla de caso?", "Asegura las mismas tareas mínimas en cada incidente del mismo tipo, aunque cambie quien lo lleva."],
+  ["¿Qué implica una retención legal?", "Conservar todo lo relacionado y parar los borrados automáticos hasta que el área jurídica la levante."],
+  ["¿Cuándo sale un equipo del aislamiento?", "Con causa corregida, persistencia eliminada, credenciales cambiadas, EDR activo y autorización registrada de un responsable."],
+  ["¿Qué haces si un periodista llama preguntando por el incidente?", "No comentar nada, derivarlo a la persona portavoz y anotar la llamada en el caso."],
+  ["¿Por qué se unen varias alertas en un caso?", "Porque describen el mismo ataque: evita trabajo duplicado y permite ver el alcance completo."]
+ ],
+ "tpl": "02-informe-de-incidente"
+}

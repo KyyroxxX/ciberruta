@@ -1,0 +1,47 @@
+{
+ "t": "Puesta en marcha: pruebas, migración y revisión posterior",
+ "why": "La noche del cambio es cuando más se rompe: datos que no llegan, versiones equivocadas y nadie que sepa volver atrás. Con criterios escritos antes, decidir a las tres de la madrugada es leer una lista.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nPruebas -> Criterios cumplidos -> Aprobación -> Migrar datos -> Conciliar -> Arrancar -> Vigilar -> Revisar después\n```\n\n| Prueba | Qué comprueba | Quién la hace |\n|---|---|---|\n| Unitaria | Una pieza suelta | Programador |\n| De integración | Que las piezas se entienden | Equipo de desarrollo |\n| De sistema | El conjunto: carga, seguridad, recuperación | Equipo de pruebas |\n| De regresión | Que lo nuevo no rompió lo que iba bien | Automática |\n| De aceptación (UAT) | Que sirve para trabajar | Usuarios de negocio |\n\nLas pruebas terminan por **criterio de salida**, no por fecha: «cero fallos críticos, máximo tres menores con solución escrita».\n\n| Forma de arrancar | Cómo es | Ventaja | Riesgo |\n|---|---|---|---|\n| Directa | Se apaga el viejo y se enciende el nuevo | Barata y rápida | Si falla, no hay red |\n| En paralelo | Funcionan los dos y se comparan | La más segura | Doble trabajo |\n| Por fases | Por módulos | Se aprende poco a poco | Conexiones temporales |\n| Piloto | Primero una sede | El daño queda acotado | La sede puede no ser representativa |\n\nEjemplo: decisión de arranque en Norvia Logística (ficticia).\n\n```text\nNuevo almacén v2.4.0 · Decisión: sábado 02:00\n\nCriterio                              Exigido        Real\nFallos críticos abiertos              0              0          OK\nAceptación firmada por negocio        sí             sí         OK\nArtículos: origen = destino           48 210         48 210     OK\nExistencias en EUR: origen = destino  1 932 400      1 931 150  NO\nMarcha atrás ensayada                 sí, < 90 min   74 min     OK\nPunto de no retorno                   04:30\n\nDecisión: NO ARRANCAR. Diferencia de 1 250 EUR sin explicar.\n```\n\nEl número de artículos coincide y aun así falta valor. Por eso se concilia **cantidad e importe**, además de una muestra revisada a mano.\n\n**Control de versiones**\n\n- Lo que se instala es exactamente lo que se probó: mismo número y misma huella (hash).\n- **Línea base**: la configuración aprobada contra la que se compara todo cambio.\n- Quien programa no copia archivos a producción.\n\n**Revisión posterior**: a las pocas semanas para fallos y controles, y a los meses para beneficios.\n\n> [!warning] Error típico: tener un plan de marcha atrás escrito y no ensayado. A partir del punto de no retorno, volver cuesta más que seguir.",
+ "deep": [
+  "La aceptación de usuario se hace en un entorno lo más parecido posible a producción, con casos preparados por negocio que incluyan errores y fin de mes, no solo el camino fácil. Si la firma alguien de TI en nombre de los usuarios, no vale: la aceptación traslada a negocio la decisión de que el sistema sirve.",
+  "Convertir datos tiene cinco pasos: elegir qué se lleva, limpiar en origen, definir la correspondencia campo a campo, ensayar la carga y conciliar. Los fallos típicos son campos truncados, fechas en otro formato, decimales y códigos que cambian de significado. Guarda el original congelado y el registro de rechazados, con dueño para cada uno.",
+  "Una conciliación completa compara número de registros, sumas de importes, totales de comprobación y una muestra campo a campo desde origen a destino y al revés. La dirección importa: de origen a destino detecta lo que falta; de destino a origen, lo que sobra o se inventó.",
+  "Marcha atrás no es solo reinstalar la versión anterior. Si el sistema nuevo ya registró ventas, hay que decidir qué pasa con ellas. Por eso existe el punto de no retorno: la hora límite para volver sin perder operaciones. Después solo cabe arreglar hacia delante, y ese plan también se escribe.",
+  "Versiones y entornos: una sola fuente de código, etiqueta por versión, un mismo paquete que pasa de pruebas a producción sin recompilar, y configuración guardada aparte. Si alguien corrige a mano en producción, la siguiente versión borra el arreglo y el fallo vuelve. El auditor compara la huella de lo instalado con la de lo aprobado.",
+  "Desplegar infraestructura sigue la misma lógica: estudio de situación, prueba de concepto, diseño, instalación en un grupo reducido y extensión. Sustituye por oleadas y define qué indicador detiene la siguiente. Retirar lo antiguo es parte del proyecto: un servidor viejo encendido por si acaso es un riesgo sin dueño.",
+  "La revisión posterior compara lo prometido con lo obtenido: objetivos, coste, plazo, beneficios, controles y satisfacción. La lleva alguien que no dirigió el proyecto. Demasiado pronto solo ves fallos de arranque; demasiado tarde nadie recuerda por qué se decidió así. El auditor comprueba sobre todo que los controles diseñados funcionan de verdad.",
+  "Un arranque por presión con criterios incumplidos puede ser legítimo si alguien con autoridad acepta el riesgo por escrito, con plazo para resolverlo y control temporal. Lo que no es aceptable es cambiar el criterio esa noche para que salga verde. Un auditor pide la versión anterior del documento."
+ ],
+ "res": ["owasp-wstg"],
+ "predict": "Vas a pasar 10 000 clientes de un sistema a otro. El número coincide en los dos lados. Escribe tres errores que podrían existir igualmente y cómo encontrarías cada uno.",
+ "do": [
+  "Crea en una hoja un «sistema viejo» con 40 clientes inventados: código, nombre, fecha de alta, saldo. Escribe la correspondencia de campos hacia un «sistema nuevo» con otro formato de fecha y nombre de columna.",
+  "Haz la conversión y mete tres errores a escondidas: un nombre cortado, dos saldos intercambiados y una fecha con día y mes al revés. Déjalo un día.",
+  "Concilia con número, suma de saldos y total de comprobación, y después con una muestra de 10 en ambas direcciones. Anota qué error encontró cada prueba y cuál solo apareció en la muestra.",
+  "Escribe el plan de pruebas de un cambio pequeño: dos casos por tipo de prueba, con resultado esperado y criterio de salida que se pueda cumplir o no, sin opiniones.",
+  "Prepara la hoja de decisión del arranque: seis criterios, valor exigido, hueco para el real, quién decide, punto de no retorno y pasos de la marcha atrás con tiempos.",
+  "Ensaya la marcha atrás en una máquina virtual: haz una instantánea, instala una actualización, simula el fallo y vuelve. Cronométralo y escribe la revisión posterior en media página."
+ ],
+ "check": [
+  "Tu criterio de salida se puede responder con sí o no.",
+  "Detectaste los tres errores y sabes qué prueba encontró cada uno.",
+  "Tu hoja de decisión tiene hora límite y una persona que decide.",
+  "La marcha atrás está cronometrada, no estimada."
+ ],
+ "explain": "Explica a un jefe con prisa por qué no arrancas si «solo» faltan 1 250 euros de 1,9 millones y qué necesitarías para cambiar de opinión.",
+ "cards": [
+  ["¿Qué prueba demuestra que un cambio no rompió lo anterior?", "La de regresión, que repite casos ya superados después de cada modificación del sistema."],
+  ["¿Quién debe firmar las pruebas de aceptación?", "Usuarios de negocio con autoridad, porque deciden si el sistema sirve para su trabajo diario."],
+  ["¿Qué forma de arranque es más segura y por qué cuesta más?", "La paralela: permite comparar resultados, pero obliga a mantener y operar los dos sistemas."],
+  ["¿Cuándo tiene sentido un arranque directo?", "Cuando no es viable mantener dos sistemas y existe una marcha atrás ya ensayada y rápida."],
+  ["¿Qué se concilia al convertir datos?", "Número de registros, importes, totales de comprobación y una muestra revisada campo a campo."],
+  ["¿Por qué se comprueba la muestra en las dos direcciones?", "De origen a destino aparece lo que falta; de destino a origen, lo que sobra o se inventó."],
+  ["¿Qué es el punto de no retorno?", "La hora límite tras la cual volver al sistema anterior es peor que seguir adelante."],
+  ["¿Qué es una línea base de configuración?", "El estado aprobado de un sistema, que sirve de referencia para detectar y controlar cambios."],
+  ["¿Cómo se comprueba que se instaló la versión probada?", "Comparando su número y su huella con los del paquete aprobado tras las pruebas."],
+  ["¿Qué mira la revisión posterior a la implantación?", "Objetivos, costes, beneficios, controles y lecciones, comparando lo prometido con lo que se consiguió."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

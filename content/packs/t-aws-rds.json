@@ -1,0 +1,48 @@
+{
+ "t": "RDS y Aurora: alta disponibilidad, réplicas, proxy y coste",
+ "why": "La base de datos es lo que más duele cuando se cae y lo que más pesa en la factura. Confundir «que no se caiga» con «que vaya más rápido» lleva a pagar por algo que no resuelve el problema.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\n¿Qué duele? -> Se cae: Multi-AZ -> Lee lento: réplicas o caché -> Demasiadas conexiones: RDS Proxy\n¿Falla la región? -> Réplica entre regiones o Aurora Global Database\n```\n\n**Disponibilidad y lectura no son lo mismo**\n\n| Opción | Copia | ¿Se puede leer? | Conmutación | Para qué |\n|---|---|---|---|---|\n| Multi-AZ, instancia | Síncrona, 1 en espera | No | Automática, 60-120 s | Que no se caiga |\n| Multi-AZ, clúster | Semisíncrona, 2 lectoras | Sí | Automática, menos de 35 s | Que no se caiga y leer algo más |\n| Réplica de lectura | Asíncrona | Sí, con retraso | Manual: se promociona | Informes, lecturas, otra región |\n| Réplicas de Aurora | Volumen compartido en 3 zonas | Sí, retraso mínimo | Automática | Ambas cosas |\n| Aurora Global Database | Otra región, retraso típico menor de 1 s | Sí | La inicias tú | Desastre regional, lectura global |\n\n**RDS o Aurora**\n\n| Si… | Elige |\n|---|---|\n| Necesitas Oracle, SQL Server, Db2 o MariaDB | RDS |\n| MySQL o PostgreSQL pequeño y estable | RDS |\n| MySQL o PostgreSQL con muchas lecturas, crecimiento o conmutación rápida | Aurora |\n| Uso irregular o entorno de pruebas | Aurora serverless, que puede pausarse a 0 |\n\n**RDS Proxy** mantiene un grupo de conexiones y las reparte. Úsalo con Lambda, con errores de `too many connections` o para acortar las conmutaciones. Exige TLS si quieres, y lee la contraseña de Secrets Manager.\n\nCrear una réplica y convertir la principal en Multi-AZ:\n\n```\n$ aws rds create-db-instance-read-replica \\\n    --db-instance-identifier tienda-lectura \\\n    --source-db-instance-identifier tienda-prod\n$ aws rds modify-db-instance --db-instance-identifier tienda-prod \\\n    --multi-az --apply-immediately\n```\n\n**Bajar la factura**\n\n- Carga estable: instancias reservadas. Pruebas: parar (máximo 7 días seguidos).\n- Informes a una réplica pequeña, no a una principal enorme.\n- Autoescalado de almacenamiento con un tope máximo.\n- Retención de copias según el RPO, no «por si acaso».\n\n> [!warning] Error típico: activar Multi-AZ de instancia para aliviar lecturas. La copia en espera no atiende consultas: pagas el doble y va igual de lento.",
+ "deep": [
+  "Las copias automáticas permiten volver a cualquier punto dentro de la retención, de 0 a 35 días en RDS y de 1 a 35 en Aurora, siempre en una instancia nueva. Multi-AZ no las sustituye: un `DROP TABLE` se replica al instante. Para guardar años, instantáneas manuales o AWS Backup.",
+  "Para otra región hay tres niveles: copiar las copias automáticas (barato, horas de recuperación), réplica de lectura entre regiones (minutos, promoción manual) y Aurora Global Database (retraso típico de menos de un segundo). El RTO y el RPO deciden; el tercero solo compensa si cada minuto parado cuesta mucho.",
+  "Elegir motor: PostgreSQL encaja con tipos complejos, extensiones, datos geográficos y salidas desde Oracle; MySQL, con aplicaciones web y equipos que ya lo dominan. En el examen suele mandar la compatibilidad: si no se puede tocar el código, el motor se queda como está.",
+  "El proxy no hace más rápida una consulta mala ni reparte lecturas por arte de magia: en RDS solo se asocia a la instancia de escritura. Además, ciertas órdenes de sesión fijan la conexión a un cliente (pinning) y anulan el ahorro. Vigila en CloudWatch `DatabaseConnections` y `DatabaseConnectionsCurrentlySessionPinned`.",
+  "El almacenamiento de RDS puede crecer solo, pero no encoge. Se activa si queda un 10 % libre durante cinco minutos, y pon un máximo: un registro descontrolado puede llenarlo y dispararte el gasto. Rendimiento: `gp3` para casi todo, IOPS aprovisionadas si hay latencia crítica.",
+  "Aurora tiene dos modos de almacenamiento: Standard cobra cada operación de E/S; I/O-Optimized sube instancia y disco, pero no cobra E/S, y compensa cuando la E/S supera el 25 % del gasto en Aurora. Es un cambio de configuración, sin tocar la aplicación.",
+  "No se activa el cifrado modificando la instancia. Se hace con un despliegue azul/verde, con una réplica cifrada en la misma región que luego promocionas, o restaurando una instantánea con clave. El azul/verde también sirve para subir de versión con un corte que suele ser inferior a un minuto.",
+  "Un motor fuera de soporte estándar entra en Extended Support, que se paga aparte y sin que nadie lo note. Revísalo junto con instancias sobredimensionadas (Compute Optimizer), réplicas sin tráfico e instantáneas manuales antiguas: suelen ser los cuatro ahorros más rápidos."
+ ],
+ "res": ["aws-free", "aws-sb"],
+ "predict": "Una tienda va lenta porque el informe de ventas se ejecuta a mediodía contra la base principal. Alguien propone activar Multi-AZ. ¿Mejorará el informe? ¿Qué harías tú y qué coste añade?",
+ "do": [
+  "Dibuja en una hoja los cinco diseños de la primera tabla con dos zonas y flechas de replicación. En cada uno marca quién atiende escrituras, quién lecturas y qué pasa si cae la zona A.",
+  "En AWS Pricing Calculator compara una instancia sola, la misma en Multi-AZ y la misma con una réplica de lectura. Anota qué partes se duplican y qué precio tendría con reserva de un año.",
+  "Practica las conexiones sin gastar: levanta PostgreSQL en Docker con `max_connections=20`, abre 25 sesiones a la vez con un bucle de `psql` y lee el error. Pon PgBouncer delante y repite hasta que las 25 funcionen: es la misma idea que RDS Proxy.",
+  "Simula una réplica: exporta con `pg_dump` y restaura en un segundo contenedor. Inserta una fila en el primero, consúltala en el segundo y escribe qué diferencia hay con una réplica asíncrona de verdad.",
+  "Opcional, con créditos o asumiendo un coste pequeño y con alerta activa: crea una RDS de la clase más pequeña sin acceso público, con 1 día de retención, y restaura a un punto en el tiempo. Borra las dos instancias, sus copias y las instantáneas al terminar.",
+  "Diseña la base de datos de una reserva de citas: 80 % lecturas, pico los lunes, RPO de 5 minutos, RTO de 2 minutos si cae una zona y 4 horas si cae la región. Elige opción por cada requisito.",
+  "Escribe la propuesta en una página: diseño, qué fallo cubre cada pieza, alternativa descartada, tres medidas de ahorro y las métricas que revisarías cada mes."
+ ],
+ "check": [
+  "Distingues Multi-AZ de réplica de lectura con un caso en el que cada una sea la respuesta equivocada.",
+  "Has reproducido el error de conexiones agotadas y lo has resuelto con un agrupador.",
+  "Tu diseño asocia cada RTO y RPO a una función concreta.",
+  "Si creaste recursos en AWS, no queda ninguna instancia ni instantánea."
+ ],
+ "explain": "Explica por qué una empresa puede necesitar a la vez Multi-AZ, una réplica de lectura y copias automáticas, qué problema distinto resuelve cada una y cuál quitarías primero si hubiera que recortar gasto en un entorno de pruebas.",
+ "cards": [
+  ["¿Atiende lecturas la copia en espera de Multi-AZ de instancia?", "No; solo espera para tomar el relevo si falla la instancia principal o su zona."],
+  ["¿Qué opción de RDS da dos copias legibles y conmuta sola?", "El clúster Multi-AZ, con una instancia de escritura y dos lectoras en tres zonas."],
+  ["¿Por qué puede mostrar datos antiguos una réplica de lectura?", "Porque recibe los cambios de forma asíncrona y puede ir por detrás de la principal."],
+  ["¿Qué resuelve RDS Proxy con Lambda?", "Agrupa y reutiliza conexiones para que muchas ejecuciones cortas no agoten las de la base."],
+  ["¿Cuánto tiempo puede estar parada una instancia de RDS?", "Siete días seguidos como máximo; después arranca sola, y el disco se cobra igualmente."],
+  ["¿Cómo cifras una RDS que nació sin cifrar?", "Creando otra cifrada mediante despliegue azul/verde, réplica cifrada o restauración de una instantánea."],
+  ["¿Cuándo compensa Aurora I/O-Optimized?", "Cuando las operaciones de entrada y salida superan el 25 % del gasto total de Aurora."],
+  ["¿Qué protege de un borrado accidental de tablas?", "La restauración a un punto en el tiempo, porque Multi-AZ y las réplicas también copian el borrado."],
+  ["¿Qué opción cubre la caída de una región con el menor RPO?", "Aurora Global Database, que replica a otra región normalmente en menos de un segundo."],
+  ["¿Qué límite pones al autoescalado de almacenamiento?", "Un tamaño máximo, porque el disco crece solo pero nunca vuelve a encoger."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

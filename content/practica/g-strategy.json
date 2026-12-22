@@ -1,0 +1,19 @@
+{
+ "hilo": "Sabrás convertir un diagnóstico en una hoja de ruta ordenada, y quitar de ella lo que no apoya ningún objetivo.",
+ "mira": "",
+ "caso": {
+  "t": "La hoja de ruta que no cabe en el año",
+  "intro": "Acabas de llegar como responsable de seguridad a Muebles Tarazona, una empresa inventada. Tu antecesor dejó este borrador y el comité lo vota mañana. Te piden que lo dejes presentable sin pedir más dinero.",
+  "files": [
+   {"name": "diagnostico.txt", "text": "OBJETIVOS DE NEGOCIO\nN1  Vender en línea en tres países (2027)\nN2  Integrar los sistemas de la filial comprada (dic. 2026)\n\nMADUREZ (0-5)          Actual   Deseado   Prueba\nGobierno                  2        3      actas del comité\nIdentidades               1        4      41 % de cuentas sin MFA\nCopias y recuperación     2        3      última restauración: 2025\nProveedores               2        3      9 contratos sin cláusulas\nDetección                 1        3      registros en cada servidor"},
+   {"name": "hoja-de-ruta-borrador.txt", "text": "Presupuesto de iniciativas 2026: 165 000 EUR\n\nId  Iniciativa                      Inicio    Depende de  Objetivo  Coste EUR\nI1  Inventario único con dueños     T3 2026   -           N2        20 000\nI2  Acceso único y MFA              T4 2026   I1          N1, N2    60 000\nI3  Vigilancia externa 24x7         T3 2026   I4          N1        50 000\nI4  Registro centralizado           T4 2026   I1          N1        35 000\nI5  Plataforma de señuelos          T4 2026   -           -         45 000\nI6  Prueba completa de recuperación T1 2027   I1          N1        30 000\n\nNota del autor: «I5 la vi en una feria y tenía muy buena pinta»."}
+  ],
+  "q": [
+   {"q": "¿Qué área tiene la mayor brecha?", "a": ["Identidades", "identidad"], "h": "Resta el nivel actual al deseado en cada fila.", "e": "Pasa de 1 a 4: tres niveles. Detección le sigue con dos y las demás tienen uno."},
+   {"q": "¿Qué iniciativa está planificada antes que aquella de la que depende? Escribe su id.", "a": ["I3", "i3 vigilancia externa 24x7"], "h": "Compara el trimestre de inicio de cada una con el de su dependencia.", "e": "La vigilancia empieza en T3, pero necesita los registros centralizados, que llegan en T4. Pagarías por vigilar sin datos."},
+   {"q": "¿En cuántos euros supera el borrador el presupuesto de 2026?", "a": ["45000", "45 000", "45.000", "45000 EUR", "45 000 EUR", "45.000 €", "45 000 €"], "h": "Suma solo las que empiezan en 2026.", "e": "20 000 + 60 000 + 50 000 + 35 000 + 45 000 = 210 000. Son 45 000 más que los 165 000 disponibles."},
+   {"q": "¿Qué versión llevas al comité?", "o": ["Quitar I5 y pasar I3 a 2027, cuando I4 ya dé registros", "Quitar I2, que es la más cara, y dejar las demás como están", "Mantener las seis y pedir 45 000 EUR más por ser urgente", "Quitar I1, que no reduce riesgo por sí sola, y adelantar I4"], "a": ["Quitar I5 y pasar I3 a 2027, cuando I4 ya dé registros"], "h": "Busca la opción que respeta las dependencias, los objetivos y el dinero a la vez.", "e": "I5 no responde a ningún objetivo e I3 no sirve sin I4. I2 cierra la mayor brecha y tres iniciativas dependen de I1, así que esas dos se quedan."}
+  ]
+ },
+ "puente": "Has arreglado la hoja de ruta de otro. Ahora construye la tuya desde los objetivos de negocio y defiéndela con un recorte del 25 %."
+}

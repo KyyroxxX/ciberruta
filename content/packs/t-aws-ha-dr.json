@@ -1,0 +1,48 @@
+{
+ "t": "Alta disponibilidad y recuperación ante desastres",
+ "why": "Todo falla alguna vez: un servidor, una zona, una región o una persona que borra lo que no debe. Diseñar para cada fallo cuesta dinero, así que el trabajo consiste en cubrir justo lo que el negocio necesita y demostrar con un simulacro que funciona.",
+ "min": 75,
+ "kind": "proyecto",
+ "lesson": "```flow\nRTO y RPO del negocio -> Puntos únicos de fallo -> Varias zonas -> Segunda región -> Simulacro medido\n```\n\n**RTO**: cuánto puedes estar parado. **RPO**: cuántos datos puedes perder, medidos en tiempo.\n\n**1. Cada fallo pide un diseño**\n\n| Falla | Lo cubre |\n|---|---|\n| Un servidor | Auto Scaling con comprobación de estado |\n| Una zona | Balanceador, servidores y NAT en 2 o 3 zonas; base de datos Multi-AZ |\n| Una región | Datos replicados en otra y conmutación con Route 53 |\n| Borrado o ransomware | Copias de un momento dado, en otra cuenta. La réplica también copia el borrado |\n\n**2. Cuatro estrategias entre regiones**, de menos a más coste\n\n| Estrategia | Qué hay en la otra región | RTO / RPO orientativo | Servicios |\n|---|---|---|---|\n| Copia y restauración | Solo copias | Horas / horas | AWS Backup, CloudFormation |\n| Luz piloto | Datos al día; servidores sin arrancar | Decenas de minutos / minutos | Réplicas de RDS, AWS Elastic Disaster Recovery |\n| Espera activa | Versión pequeña, ya funcionando | Minutos / segundos o minutos | Aurora Global Database, Auto Scaling |\n| Activo-activo | Todo, atendiendo clientes | Casi cero / casi cero | Tablas globales de DynamoDB, Route 53 por latencia |\n\nTruco: la luz piloto no puede atender a nadie hasta que enciendas algo; la espera activa sí, con menos capacidad.\n\n**3. Dónde sobreviven los datos**\n\n| Servicio | Copias | Para volver atrás |\n|---|---|---|\n| S3 | 3 zonas o más (salvo One Zone) | Versionado |\n| EBS | Una zona, salvo volúmenes Multi-AZ | Instantáneas |\n| EFS regional | Varias zonas | AWS Backup |\n| RDS | Una zona; dos con Multi-AZ | Copia automática, hasta 35 días |\n| DynamoDB | Varias zonas | Recuperación a un segundo concreto, hasta 35 días |\n\n**4. Aplicación heredada que no puedes tocar**\n\n- Un grupo de Auto Scaling con mínimo y máximo 1: si muere, renace en otra zona.\n- Archivos en EFS o FSx, no en el disco del servidor.\n- RDS Proxy delante de la base: absorbe el cambio de instancia.\n- Elastic Disaster Recovery replica el servidor entero a otra región.\n\n**5. Mídelo**\n\n```\n10:00  se corta la región principal   último dato replicado: 09:59\n10:04  salta la alarma\n10:12  se decide conmutar\n10:25  la segunda región atiende con normalidad\nRTO real: 25 min    RPO real: 1 min\n```\n\n> [!warning] Error típico: creer que Multi-AZ o la replicación sustituyen a las copias. Protegen de averías, no de un `DELETE` sin `WHERE`.",
+ "deep": [
+  "Infraestructura inmutable: no se parchea el servidor, se crea una imagen nueva con EC2 Image Builder y se sustituye. Todos quedan iguales, volver atrás es usar la imagen anterior, y la misma imagen copiada a la otra región arranca sin sorpresas. Requiere que el servidor no guarde datos.",
+  "Las cuotas son por cuenta y región: la región de reserva suele tener las de serie. El día del desastre pides 80 servidores y te dan 10. Iguala las cuotas con Service Quotas, crea alarmas al acercarte y repasa también los límites de peticiones de las API: reintenta con esperas crecientes.",
+  "RDS Proxy mantiene un grupo de conexiones: evita que miles de clientes agoten la base y, si cambia la instancia principal, conserva las conexiones de la aplicación y la dirige a la nueva. Es muy útil con aplicaciones que no saben reconectar. No sustituye a Multi-AZ: necesita una instancia a la que ir.",
+  "Que la CPU esté bien no significa que el cliente compre. Publica métricas de negocio, como pedidos por minuto, y pon la alarma ahí. X-Ray sigue una petición por todos los servicios y enseña cuál tarda o falla; para instrumentar código nuevo, AWS recomienda OpenTelemetry.",
+  "Capacidad que aguanta sin reaccionar (estabilidad estática): si necesitas 6 servidores y usas 3 zonas, pon 3 en cada una; al caer una quedan 6. Con 2 zonas harían falta 6 y 6. Tres zonas suelen dar la misma protección con menos gasto que dos.",
+  "En la conmutación, apóyate en el plano de datos: comprobaciones de Route 53, tráfico ya desplegado. Crear recursos o cambiar registros depende del plano de control, que puede ir mal justo ese día. ARC ofrece cambio de zona para sacar tráfico de una zona averiada y planes para cambiar de región.",
+  "Automatizar la detección no obliga a automatizar la decisión. Una falsa alarma que conmuta de región también causa pérdida de datos y parada. Lo habitual: pasos automáticos y una persona que pulsa el botón, con un criterio y un suplente escritos de antemano.",
+  "Aurora Global Database replica normalmente en menos de un segundo y solo escribe en la región principal; las tablas globales de DynamoDB aceptan escrituras en todas y, por defecto, gana la última. Si dos regiones cambian el mismo saldo a la vez, activo-activo te crea un problema que antes no tenías."
+ ],
+ "res": ["aws-free", "aws-sb"],
+ "predict": "Una empresa tiene la base de datos en Multi-AZ y una réplica en otra región. A las 12:00 alguien borra por error la tabla de clientes. ¿Desde dónde la recuperas? Escribe tu respuesta antes de leer la lección.",
+ "do": [
+  "Inventa una empresa con cuatro sistemas y ponle a cada uno RTO y RPO, con el motivo de negocio y lo que cuesta una hora parado. Está bien si dos sistemas acaban con estrategias distintas: si todos piden cero, vuelve a preguntar.",
+  "Dibuja la arquitectura de uno de ellos y tacha una pieza cada vez: un servidor, una zona, el NAT, la base de datos, el DNS, la región. Anota qué ve el cliente en cada caso hasta tener la lista completa de puntos únicos de fallo.",
+  "Crea una tabla de DynamoDB pequeña con recuperación a un momento dado activada (se cobra por tamaño: con unos pocos elementos, céntimos como mucho). Espera diez minutos, apunta la hora y borra tres elementos. Pasados otros diez, restaura a un minuto antes del borrado, con otro nombre. Mide cuánto tarda.",
+  "Prueba el versionado de S3: crea un bucket, actívalo (viene apagado), sube un archivo, sobrescríbelo, bórralo y recupera la primera versión con la CLI. Escribe los comandos exactos: serán tu procedimiento el día que haga falta.",
+  "Consulta en Service Quotas el límite de vCPU bajo demanda de tu región y de otra región, sin pedir cambios. Compara ambos con lo que necesitaría tu diseño si tuviera que arrancar entero en la segunda.",
+  "Haz un simulacro de mesa de 30 minutos con otra persona, o a solas con un reloj: cae la región a las 10:00. Escribe quién se entera, quién decide, qué se ejecuta y a qué hora vuelve el servicio. Calcula RTO y RPO reales y compáralos con los pedidos.",
+  "Borra las tablas y el bucket con todas sus versiones. Escribe el plan de recuperación en dos páginas: estrategia por sistema, pasos numerados, criterio para conmutar, cómo se vuelve a la región original y fecha del próximo simulacro."
+ ],
+ "check": [
+  "Cada sistema tiene una estrategia que cumple su RTO y RPO, y no una más cara de lo necesario.",
+  "Has recuperado datos borrados y sabes cuántos minutos tardaste.",
+  "Tu lista de puntos únicos de fallo incluye al menos uno que no es un servidor.",
+  "El plan puede ejecutarlo alguien que no lo ha escrito."
+ ],
+ "explain": "Explica a dirección la diferencia entre alta disponibilidad, copias de seguridad y recuperación ante desastres, qué estrategia propones para un sistema con RTO de 30 minutos y RPO de 5, y qué más se pagaría por acercarse a cero.",
+ "cards": [
+  ["¿Qué diferencia hay entre RTO y RPO?", "RTO es cuánto tiempo puedes estar parado; RPO, cuánto tiempo de datos puedes permitirte perder."],
+  ["¿Qué distingue la luz piloto de la espera activa?", "La luz piloto necesita encender servidores para atender; la espera activa ya atiende, aunque con menos capacidad."],
+  ["¿Por qué Multi-AZ no sustituye a las copias?", "Porque la réplica recibe al instante los borrados y errores; solo una copia anterior permite deshacerlos."],
+  ["¿Qué estrategia encaja con RTO de ocho horas y poco presupuesto?", "Copia y restauración, con infraestructura como código para reconstruir el entorno en la otra región."],
+  ["¿Qué hay que revisar en la región de reserva antes del desastre?", "Las cuotas de servicio, porque son por región y podrían impedir arrancar toda la capacidad necesaria."],
+  ["¿Cómo mejoras una aplicación heredada de un solo servidor sin tocarla?", "Con un grupo de Auto Scaling de una instancia, que la recrea en otra zona si falla."],
+  ["¿Qué aporta RDS Proxy durante un cambio de instancia?", "Conserva las conexiones de la aplicación y las dirige a la nueva principal, con menos errores visibles."],
+  ["¿Qué significa infraestructura inmutable?", "Que los servidores no se modifican: se sustituyen por otros creados desde una imagen nueva y probada."],
+  ["¿Qué servicio replica servidores completos para recuperarlos en AWS?", "AWS Elastic Disaster Recovery, que copia los discos de forma continua y arranca instancias al conmutar."],
+  ["¿Por qué vigilar una métrica de negocio además de la CPU?", "Porque los servidores pueden parecer sanos mientras los clientes no consiguen completar sus compras."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

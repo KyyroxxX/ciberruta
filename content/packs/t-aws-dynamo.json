@@ -1,0 +1,48 @@
+{
+ "t": "DynamoDB, ElastiCache y bases de datos de propósito específico",
+ "why": "No todo cabe bien en una base relacional: carritos, sesiones, grafos y sensores piden otra forma de guardar y leer. Elegir por el patrón de acceso, y no por costumbre, es lo que separa un diseño rápido y barato de uno que se atasca.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\n¿Cómo preguntas? -> Con JOIN y consultas libres: RDS o Aurora -> Por clave y a gran escala: DynamoDB\n¿Se repite la lectura? -> Caché delante: DAX o ElastiCache\n```\n\n**Elegir base de datos**\n\n| Datos y consulta | Servicio |\n|---|---|\n| Tablas relacionadas, transacciones, informes variados | RDS / Aurora |\n| Clave-valor o documento, ms constantes, escala enorme | DynamoDB |\n| Documentos compatibles con MongoDB | DocumentDB |\n| Compatible con Cassandra (CQL) | Keyspaces |\n| Relaciones de muchos saltos: fraude, redes | Neptune |\n| Series temporales: sensores, métricas | Timestream for InfluxDB |\n| Analítica sobre millones de filas (columnar) | Redshift |\n| Principal en memoria y duradera | MemoryDB |\n\n**Capacidad de DynamoDB**\n\n| Unidad | Cubre |\n|---|---|\n| 1 RCU | 1 lectura fuerte por segundo de hasta 4 KB, o 2 eventuales |\n| 1 WCU | 1 escritura por segundo de hasta 1 KB |\n| Transacción | El doble en ambos casos |\n\n```\nElemento de 6 KB, 100 lecturas/s, 50 escrituras/s\nLectura fuerte:    6 KB -> 2 bloques de 4 KB -> 2 × 100 = 200 RCU\nLectura eventual:  la mitad                  -> 100 RCU\nEscritura:         6 KB -> 6 × 50            -> 300 WCU\n```\n\n| Modo | Cuándo |\n|---|---|\n| Bajo demanda | Tráfico nuevo, irregular o con picos |\n| Provisionado con autoescalado | Tráfico estable y previsible; admite reserva |\n\n**Caché**\n\n| Opción | Elígela si |\n|---|---|\n| DAX | Lees mucho de DynamoDB, vale consistencia eventual y quieres microsegundos |\n| ElastiCache (Valkey o Redis OSS) | Delante de cualquier base; listas, rankings, sesiones, réplicas |\n| ElastiCache (Memcached) | Caché simple, multihilo, sin réplica |\n\n- **Carga diferida:** la caché se llena al fallar una lectura. Puede servir datos viejos.\n- **Escritura simultánea:** se actualiza al escribir. Datos al día, pero guarda cosas que nadie lee.\n- Ponle siempre un TTL.\n\n> [!warning] Error típico: usar `Scan` con un filtro para buscar. Pagas por todo lo leído, no por lo devuelto: diseña la clave o crea un índice.",
+ "deep": [
+  "En DynamoDB primero se escriben las preguntas («pedidos de un cliente por fecha») y después las claves. La clave de partición reparte la carga y la de ordenación permite rangos. Si todos los accesos van a una sola partición, habrá limitación aunque sobre capacidad en la tabla: añade variedad a la clave.",
+  "Dos índices. El GSI usa otra clave de partición, se crea cuando quieras, tiene su propia capacidad y solo da lectura eventual. El LSI comparte clave de partición, se define al crear la tabla y admite lectura fuerte. Si un GSI provisionado se queda corto, frena también las escrituras de la tabla.",
+  "TTL borra elementos caducados sin gastar capacidad de escritura, pero puede tardar días: filtra por fecha si caducar importa para la seguridad, como en sesiones. DynamoDB Streams entrega cada cambio a Lambda, útil para avisar, auditar o alimentar otra base.",
+  "Protección: recuperación a un punto en el tiempo de 1 a 35 días, que restaura en una tabla nueva, y copias bajo demanda o con AWS Backup para plazos largos. Si el almacenamiento pesa más que el rendimiento en la factura, la clase Standard-IA abarata las tablas que casi no se leen.",
+  "Las tablas globales escriben en varias regiones. Con consistencia eventual, dos escrituras simultáneas del mismo elemento las gana la última y puede haber pérdida mínima; con consistencia fuerte entre regiones el RPO es cero, a cambio de más latencia y tres regiones. Elige según lo que cueste un dato perdido.",
+  "Límite de 400 KB por elemento: guarda el archivo en S3 y en la tabla solo su clave y metadatos. También es más barato, porque una lectura de 400 KB consume 100 RCU aunque solo necesites el título.",
+  "ElastiCache no es fuente de verdad: si un nodo se pierde, la aplicación debe poder reconstruir los datos desde la base. Vigila la tasa de aciertos y las expulsiones. Si caducan muchas claves a la vez, la base recibe todo de golpe; añade un margen aleatorio al TTL.",
+  "Seguridad: se accede a DynamoDB con IAM, y la condición `dynamodb:LeadingKeys` limita a cada usuario a sus propias claves. Usa un punto de enlace de tipo gateway para no salir a Internet. ElastiCache vive en la VPC: cifrado en tránsito, autenticación y grupo de seguridad que admita solo la aplicación."
+ ],
+ "res": ["aws-free", "aws-sb"],
+ "predict": "Un elemento ocupa 5 KB y lo lees 10 veces por segundo con consistencia fuerte. ¿Cuántas RCU necesitas: 10, 13 o 20? Escribe tu respuesta antes de mirar cómo se redondea.",
+ "do": [
+  "Haz a mano seis cálculos de RCU y WCU con elementos de 0,5, 3, 4, 7, 12 y 100 KB, en lectura fuerte, eventual y escritura. Repásalos aplicando el redondeo por bloques: los seis deben salir sin mirar la tabla.",
+  "Escribe las cinco preguntas que haría una aplicación de cursos (alumnos, matrículas, notas) y diseña clave de partición, clave de ordenación e índices. Ninguna pregunta puede necesitar `Scan`.",
+  "Descarga DynamoDB Local en Docker, gratuito y sin cuenta, crea tu tabla con la CLI y `--endpoint-url http://localhost:8000` (la CLI exige región y credenciales, pero valen inventadas), y carga 20 elementos inventados con `put-item` hasta que tus cinco preguntas respondan con `query`.",
+  "Lanza la misma búsqueda con `scan` y filtro y con `query`, añadiendo `--return-consumed-capacity TOTAL`. Anota la diferencia de `ScannedCount` y explica qué pasaría con un millón de elementos.",
+  "Levanta Valkey en Docker y escribe un programa corto que busque primero en la caché y, si falla, en tu tabla, con TTL de 60 segundos. Mide el tiempo de la primera y la segunda lectura, y fuerza un dato obsoleto.",
+  "Asigna base de datos a ocho cargas inventadas: tienda con facturas, sesiones, detección de fraude por relaciones, sensores, aplicación MongoDB, ranking de un juego, informes de ventas de diez años y catálogo con picos. Justifica cada una con su patrón de acceso.",
+  "Escribe una nota de decisión de una página sobre la aplicación de cursos: relacional o DynamoDB, bajo demanda o provisionado, si lleva caché y cuál, copias y qué te haría cambiar de opinión."
+ ],
+ "check": [
+  "Calculas RCU y WCU de cualquier tamaño redondeando por elemento, no por el total.",
+  "Tus cinco consultas funcionan con `query` en DynamoDB Local.",
+  "Muestras con números cuánto lee de más un `scan`.",
+  "Eliges entre DAX, Valkey y Memcached con una razón distinta para cada uno."
+ ],
+ "explain": "Explica a alguien que solo ha usado bases relacionales por qué en DynamoDB se diseñan las preguntas antes que las tablas, qué se gana, qué se pierde y en qué proyecto le aconsejarías no usarlo.",
+ "cards": [
+  ["¿Cuántas RCU gasta una lectura fuerte de 6 KB?", "Dos, porque se redondea hacia arriba en bloques de 4 KB por cada elemento."],
+  ["¿Cuántas WCU gasta escribir un elemento de 2,5 KB?", "Tres, porque la escritura se redondea hacia arriba en bloques de 1 KB."],
+  ["¿Cuándo conviene el modo provisionado de DynamoDB?", "Con tráfico estable y previsible, sobre todo si añades autoescalado o capacidad reservada."],
+  ["¿Qué diferencia práctica hay entre GSI y LSI?", "El GSI se añade en cualquier momento; el LSI solo al crear la tabla, y admite lectura fuerte."],
+  ["¿Cuándo no sirve DAX?", "Cuando la carga es sobre todo de escritura o necesita lecturas con consistencia fuerte."],
+  ["¿Qué motor de ElastiCache eliges para un ranking?", "Valkey o Redis OSS, porque tienen conjuntos ordenados, réplicas y persistencia."],
+  ["¿Qué riesgo tiene la carga diferida en caché?", "Servir datos obsoletos hasta que caduque el TTL y añadir demora en cada fallo."],
+  ["¿Qué base eliges para relaciones de muchos saltos?", "Neptune, porque es una base de grafos y recorre conexiones sin encadenar JOIN."],
+  ["¿Por qué un `Scan` con filtro sale caro?", "Porque consume capacidad por todos los elementos que examina, aunque devuelva solo unos pocos."],
+  ["¿Qué haces con un archivo de 5 MB asociado a un registro?", "Guardarlo en S3 y dejar en DynamoDB su clave, ya que un elemento admite 400 KB."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

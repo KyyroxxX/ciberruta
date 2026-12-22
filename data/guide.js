@@ -66,6 +66,21 @@ export const MODULE_GUIDE = {
     G('flaws2.cloud', 'http://flaws2.cloud/', 'práctica', 'gratis', 'en', 'La continuación, con camino de atacante y de defensor.'),
     G('Pilar de seguridad de Well-Architected', 'https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/welcome.html', 'docs', 'gratis', 'en', 'Cómo dice AWS que hay que diseñar la seguridad.')
   ],
+  m15: [
+    G('AWS Skill Builder', 'https://skillbuilder.aws/', 'curso', 'parcial', 'en', 'El curso base oficial de Cloud Practitioner está aquí y es gratuito.'),
+    G('Documentación de AWS', 'https://docs.aws.amazon.com/', 'docs', 'gratis', 'es', 'La fuente que manda. Acostúmbrate a buscar aquí antes que en un blog.')
+  ],
+  m17: [
+    G('Microsoft Learn: SC-200', 'https://learn.microsoft.com/credentials/certifications/security-operations-analyst/', 'curso', 'gratis', 'es', 'La formación oficial, gratuita y con evaluación de práctica.'),
+    G('KC7', 'https://kc7cyber.com/', 'práctica', 'gratis', 'en', 'Investigaciones completas con KQL, sin licencia ni instalación.'),
+    G('Azure Data Explorer gratuito', 'https://dataexplorer.azure.com/freecluster', 'práctica', 'gratis', 'en', 'Un clúster propio para cargar tus datos y practicar KQL.'),
+    G('Graph Explorer', 'https://developer.microsoft.com/graph/graph-explorer', 'práctica', 'gratis', 'en', 'Prueba llamadas a Microsoft Graph con datos de ejemplo.')
+  ],
+  m16: [
+    G('Cursos de Adrian Cantrill', 'https://learn.cantrill.io/', 'curso', 'pago', 'en', 'Los más completos para entender la arquitectura, no solo aprobar.'),
+    G('Centro de arquitectura de AWS', 'https://aws.amazon.com/architecture/', 'lectura', 'gratis', 'en', 'Diagramas y patrones oficiales: intenta dibujarlos de memoria.'),
+    G('AWS Well-Architected', 'https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html', 'docs', 'gratis', 'en', 'Los criterios con los que se juzga un diseño en el examen y en el trabajo.')
+  ],
   m10: [
     G('Hack The Box Academy', 'https://academy.hackthebox.com/', 'curso', 'parcial', 'en', 'El temario más ordenado para pentesting, con laboratorio en cada módulo.'),
     G('TryHackMe', 'https://tryhackme.com/', 'laboratorio', 'parcial', 'en', 'La ruta Jr Penetration Tester va de cero a tu primera máquina.'),
@@ -112,16 +127,16 @@ export const MODULE_GUIDE = {
 const C = (name, vendor, url, after, pct, why, how, cert = null) => ({ name, vendor, url, after, pct, why, how, cert });
 const METHOD = 'Haz el diagnóstico en Certificaciones, practica tu dominio más flojo cada día y reserva el examen cuando el simulacro te dé como «Listo».';
 
-const SECPLUS = C('CompTIA Security+', 'CompTIA', 'https://www.comptia.org/', ['m1', 'm3'], .6,
+const SECPLUS = C('CompTIA Security+', 'CompTIA', 'https://www.comptia.org/', ['m1', 'm3', 'm4'], .6,
   'La base que más piden las ofertas de entrada. Demuestra que conoces el vocabulario y los conceptos.',
   ['Mira los vídeos gratuitos de Professor Messer siguiendo los objetivos oficiales.', 'Apunta cada dominio con tus palabras y pásalo a tarjetas de repaso.', METHOD], 'comptia-security-plus');
-const BTL1 = C('Blue Team Level 1', 'Security Blue Team', 'https://www.securityblue.team/certifications/blue-team-level-1', ['m2', 'm4', 'm5'], .6,
+const BTL1 = C('Blue Team Level 1', 'Security Blue Team', 'https://www.securityblue.team/certifications/blue-team-level-1', ['m2', 'm3', 'm4', 'm5'], .6,
   'Examen práctico de investigación: lo más parecido al trabajo real de un N1. Muy valorada para tu primer puesto.',
   ['Completa los bloques de logs, SIEM y phishing de tu ruta.', 'Resuelve investigaciones en Blue Team Labs Online y CyberDefenders hasta hacerlas sin ayuda.', 'Practica escribir el informe de cada caso: el examen también lo pide.'], 'blue-team-level-1');
 const SPLUNK = C('Splunk Core Certified Power User', 'Splunk', 'https://www.splunk.com/en_us/training/free-courses/overview.html', ['m4'], .7,
   'Acredita que sabes buscar y construir en el SIEM más extendido.',
   ['Haz los cursos gratuitos oficiales de Splunk.', 'Resuelve Boss of the SOC en tu propio Splunk.', METHOD], 'splunk-core-power-user');
-const SC200 = C('Microsoft SC-200', 'Microsoft', 'https://learn.microsoft.com/credentials/certifications/security-operations-analyst/', ['m4', 'm5'], .7,
+const SC200 = C('Microsoft SC-200', 'Microsoft', 'https://learn.microsoft.com/credentials/certifications/security-operations-analyst/', ['m4', 'm5', 'm7'], .7,
   'La alternativa si tu empresa trabaja con Sentinel y Defender.',
   ['Sigue la ruta gratuita de Microsoft Learn.', 'Aprende KQL con Must Learn KQL y practica en KC7.', METHOD], 'microsoft-sc-200');
 const CYSA = C('CompTIA CySA+', 'CompTIA', 'https://www.comptia.org/', ['m5', 'm6', 'm8'], .5,
@@ -130,10 +145,10 @@ const CYSA = C('CompTIA CySA+', 'CompTIA', 'https://www.comptia.org/', ['m5', 'm
 const GCIH = C('GIAC GCIH', 'GIAC / SANS', 'https://www.giac.org/certifications/certified-incident-handler-gcih/', ['m8'], .7,
   'Referencia en respuesta a incidentes. Es cara: lo habitual es que la pague la empresa.',
   ['Pídela como formación en tu empresa cuando ya seas N2.', 'Va ligada a un curso de SANS; prepárala con sus libros y un índice propio.'], 'giac-gcih');
-const CCP = C('AWS Cloud Practitioner', 'AWS', 'https://aws.amazon.com/certification/', ['m9'], .3,
+const CCP = C('AWS Cloud Practitioner', 'AWS', 'https://aws.amazon.com/certification/', ['m15'], .3,
   'Visión general de AWS. Útil si empiezas de cero en cloud; si ya lo manejas, puedes saltar a la siguiente.',
   ['Haz el curso base gratuito de AWS Skill Builder.', METHOD], 'aws-cloud-practitioner');
-const SAA = C('AWS Solutions Architect Associate', 'AWS', 'https://aws.amazon.com/certification/', ['m9'], .6,
+const SAA = C('AWS Solutions Architect Associate', 'AWS', 'https://aws.amazon.com/certification/', ['m15', 'm16'], .6,
   'La certificación de AWS más pedida: demuestra que entiendes cómo se construye en la nube.',
   ['Sigue un curso completo (Skill Builder o Cantrill) montando cada servicio en tu cuenta.', 'Dibuja de memoria las arquitecturas típicas.', METHOD], 'aws-solutions-architect-associate');
 const SCS = C('AWS Security Specialty', 'AWS', 'https://aws.amazon.com/certification/', ['m9', 'm4'], .8,

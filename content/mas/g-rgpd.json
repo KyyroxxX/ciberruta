@@ -1,0 +1,65 @@
+{
+   "cards" : [
+      [
+         "Un correo de «la policía» pide datos de un cliente. ¿Qué haces antes de nada?",
+         "Confirmar su autenticidad por un canal oficial distinto y pasarlo a legal y al DPO, sin entregar nada todavía."
+      ],
+      [
+         "¿Qué es una retención legal o legal hold?",
+         "La suspensión del borrado de ciertos datos porque pueden ser prueba en un litigio, hasta que se levante por escrito."
+      ],
+      [
+         "¿Desde qué edad consiente un menor en España según la LOPDGDD?",
+         "Desde los catorce años; por debajo hace falta el consentimiento de quien tenga la patria potestad o la tutela."
+      ],
+      [
+         "Usas para publicidad un teléfono recogido para entregas. ¿Qué principio del RGPD falla primero?",
+         "La limitación de la finalidad: el dato se recogió para un fin y se usa para otro incompatible."
+      ]
+   ],
+   "exam" : [
+      {
+         "a" : 3,
+         "cert" : "comptia-security-plus",
+         "d" : "security-program-management-and-oversight",
+         "lvl" : 2,
+         "o" : [
+            "Exportar todos los buzones de la empresa a un disco externo bajo custodia",
+            "Dejar que el borrado siga, porque así lo fija la política",
+            "Borrar cuanto antes los correos relacionados con la demanda",
+            "Suspender el borrado de los datos afectados y avisar a sus custodios"
+         ],
+         "q" : "La empresa recibe aviso de una demanda. El sistema borra correos con más de un año de forma automática. ¿Qué hace primero?",
+         "why" : "La retención legal tiene prioridad sobre el calendario normal de borrado. Seguir borrando o eliminar correos puede ser destrucción de pruebas, y copiarlo todo es desproporcionado y crea otro riesgo."
+      },
+      {
+         "a" : 0,
+         "cert" : "isaca-cism",
+         "d" : "governance",
+         "lvl" : 2,
+         "o" : [
+            "Entregar solo esos accesos y registrar la petición y la entrega",
+            "Entregar el histórico completo por si el juzgado necesita más",
+            "Negarse, porque el RGPD impide ceder datos personales a terceros",
+            "Pedir al usuario su consentimiento antes de contestar al juzgado"
+         ],
+         "q" : "Un requerimiento judicial válido pide los accesos de un usuario durante una semana. ¿Cuál es la respuesta correcta?",
+         "why" : "La obligación legal es base suficiente, pero la entrega se limita a lo pedido y se documenta. Dar de más incumple la minimización, y no hace falta el consentimiento de la persona afectada."
+      },
+      {
+         "a" : 1,
+         "cert" : "isaca-cisa",
+         "d" : "governance-management-it",
+         "lvl" : 2,
+         "o" : [
+            "Integridad y confidencialidad",
+            "Limitación del plazo de conservación",
+            "Exactitud de los datos personales",
+            "Licitud, lealtad y transparencia"
+         ],
+         "q" : "Una clínica cifra sus historiales y limita bien los accesos, pero conserva sin motivo los datos de candidatos rechazados hace nueve años. ¿Qué principio del RGPD incumple con más claridad?",
+         "why" : "Los datos no deben guardarse identificables más tiempo del necesario para su fin. El cifrado y los permisos atienden a la confidencialidad, pero no justifican conservarlos; nada indica que sean inexactos ni que se ocultara su recogida."
+      }
+   ],
+   "mas" : "**Los principios del artículo 5, con ojos de auditor**\n\n| Principio | Se incumple si… | Revisas |\n|---|---|---|\n| Licitud, lealtad y transparencia | Grabas llamadas sin avisar | Base jurídica y aviso |\n| Limitación de la finalidad | Usas el teléfono de entregas para publicidad | Usos reales frente a declarados |\n| Minimización | Pides el DNI para un boletín | Campos del formulario |\n| Exactitud | Sigues escribiendo al domicilio antiguo | Rectificaciones en todos los sistemas |\n| Limitación del plazo de conservación | Guardas currículos de hace diez años | Prueba de borrado |\n| Integridad y confidencialidad | Toda la plantilla ve las nóminas | Permisos y registros |\n| Responsabilidad proactiva | No puedes demostrar lo anterior | Registro de actividades, contratos, formación |\n\n**Opt-in**: nada sin permiso previo. **Opt-out**: vale hasta que alguien se opone.\n\n**Cuando un juzgado o la policía pide datos.** Si la petición es válida, hay que colaborar; si entregas de más, la infracción es tuya. Pasos:\n\n| Paso | Qué compruebas |\n|---|---|\n| 1. Autenticidad | Se confirma por otro canal oficial, nunca con el teléfono del mensaje |\n| 2. Base | Órgano, procedimiento y norma en la que se apoya |\n| 3. Alcance | Persona, datos y fechas concretas |\n| 4. Entrega mínima | Solo lo pedido, por canal cifrado, con hash y recibo |\n| 5. Registro | Quién lo pidió, quién lo aprobó y qué salió |\n\nLo revisan legal y el DPO, nunca soporte solo. Si la orden viene de fuera de la UE, el artículo 48 del RGPD no la reconoce por sí sola: necesita un acuerdo internacional u otra vía de transferencia válida.\n\n**Conservar por un litigio** (*legal hold*). Se suspende el borrado automático solo para los datos afectados, se avisa a quien los custodia y se levanta por escrito al acabar. En España, además, los datos suprimidos pasan antes por un **bloqueo**: quedan reservados para jueces, fiscales y autoridades hasta que prescriban las responsabilidades (art. 32 LOPDGDD).\n\n**Menores**\n\n- En España pueden consentir por sí mismos desde los **14 años** (art. 7 LOPDGDD); por debajo, consienten sus padres o tutores. El RGPD sitúa la edad en 16 y deja a cada país bajarla hasta 13. Hay una reforma española para subirla: comprueba la vigente.\n- Verifica la edad sin pedir más datos de los necesarios.\n\n```text\nApp de deporte escolar (ficticia)\n11 años -> consentimiento del tutor; perfil privado por defecto\n15 años -> consiente él mismo; ubicación desactivada de inicio\n```"
+}

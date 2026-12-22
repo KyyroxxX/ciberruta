@@ -1,0 +1,49 @@
+{
+ "t": "Cliente avanzado: DOM, clickjacking y prototype pollution",
+ "why": "Muchos fallos no pasan por el servidor: ocurren en el JavaScript que corre en el navegador. Los registros no los ven, así que hay que saber leer el código y poner barreras en la página.",
+ "min": 75,
+ "kind": "practicar",
+ "lesson": "```flow\nFuente -> El script lo transforma -> Sumidero -> Efecto en el navegador -> Corregir el código -> Barrera: CSP y cabeceras\n```\n\n**Fuente** es de donde sale el dato que otro controla. **Sumidero** es donde se vuelve peligroso.\n\n| Sumidero | Efecto | Alternativa segura |\n|---|---|---|\n| `innerHTML`, `document.write` | XSS | `textContent` |\n| `eval`, `setTimeout` con texto | Ejecuta código | Funciones, `JSON.parse` |\n| `location = dato` | Redirección abierta o script | Lista de rutas propias |\n| `document.cookie = dato` | Manipular cookies | No construirlas con datos ajenos |\n\nFuentes habituales: `location.hash`, `location.search`, `document.referrer` y los mensajes de otra ventana (`postMessage`).\n\n**Mensajes entre ventanas, corregido**\n\n```\nwindow.addEventListener(\"message\", (e) => {\n  if (e.origin !== \"https://pagos.ejemplo.test\") return;  // exacto\n  if (typeof e.data !== \"string\") return;\n  aviso.textContent = e.data;                              // no innerHTML\n});\n```\n\n**Clickjacking**: tu página se carga invisible dentro de otra y la víctima pulsa sin saberlo. Puede incluir formularios ya rellenos y varios pasos. Se evita en el servidor con `Content-Security-Policy: frame-ancestors 'none'` (o `'self'`) y `X-Frame-Options` para navegadores antiguos.\n\n**Prototype pollution**: en JavaScript casi todos los objetos heredan de un prototipo común. Si una función de mezclar objetos acepta la clave `__proto__` del usuario, este añade propiedades a **todos**. Hacen falta tres piezas: fuente, propiedad que el código usa sin definir (*gadget*) y sumidero.\n\n| Dónde | Efecto posible |\n|---|---|\n| Navegador | XSS en el DOM |\n| Servidor (Node.js) | Cambiar permisos o configuración |\n\n**Corrección**: validar claves, `Object.create(null)` o `Map`, y actualizar bibliotecas. Si la mezcla solo copia las claves que tu código espera, el resto se descarta solo.\n\n> [!warning] Error típico: probar que hay XSS con una ventana de aviso y parar. En el informe hay que explicar qué acción o dato quedaría expuesto y a quién.",
+ "deep": [
+  "Una cookie `HttpOnly` impide leer la sesión desde JavaScript, pero no impide actuar como el usuario mientras la página está abierta. Por eso el impacto de un XSS se describe con acciones, no solo con «robo de cookie».",
+  "Una CSP útil usa `nonce` o hash y evita `'unsafe-inline'`. Permitir dominios enteros de contenidos compartidos suele abrir un rodeo, porque alguno aloja bibliotecas que ejecutan lo que se les pida.",
+  "La CSP se despliega primero en modo informe (`Content-Security-Policy-Report-Only`): enseña qué se rompería y, después, también avisa de intentos reales. Sin alguien que lea esos informes no sirve de mucho.",
+  "El contexto decide el escape: dentro de un atributo, de un script o de una dirección las reglas son distintas. Un filtro común para todo deja huecos; las plantillas que escapan por contexto resuelven casi todos.",
+  "Comprobar `e.origin` con `includes` o `endsWith` repite el fallo de CORS: otro dominio puede contener ese texto. La comparación es exacta, y el que envía también indica el destino en lugar de `*`.",
+  "Las defensas de clickjacking basadas en scripts se pueden desactivar cargando la página en un marco con restricciones. La cabecera la aplica el navegador y no depende de tu código.",
+  "En Node.js, la contaminación del prototipo dura hasta reiniciar el proceso y afecta a todos los usuarios. Las pruebas se hacen en laboratorio: en producción pueden dejar el servicio inestable.",
+  "Node.js admite `--disable-proto=delete`, que elimina `__proto__`. Ayuda, pero queda la vía de `constructor.prototype`: la corrección es validar las claves en la mezcla."
+ ],
+ "res": ["portswigger", "owasp-wstg"],
+ "predict": "Lo que va detrás de `#` en una dirección no se envía al servidor. Si la página lo lee y lo muestra, ¿verías algo raro en tus registros? Responde antes de seguir.",
+ "do": [
+  "Lee el JavaScript de una página tuya y haz una tabla con fuentes, sumideros y si existe camino entre ellos.",
+  "Usa DOM Invader, incluido en el navegador de Burp, en un laboratorio de PortSwigger Academy y compara su resultado con tu lectura manual.",
+  "Resuelve un laboratorio de vulnerabilidades DOM con mensajes entre ventanas, uno de clickjacking con formulario y uno de prototype pollution. Escribe la corrección de cada uno.",
+  "Resuelve los laboratorios de XSS con sesión de otro usuario y con CSP, y describe el impacto en una frase sin tecnicismos.",
+  "Añade a tu página `frame-ancestors` y comprueba con un marco local que el navegador se niega a cargarla.",
+  "Escribe una función que mezcle objetos y rechace claves peligrosas, con pruebas para una clave normal, `__proto__` y `constructor`.",
+  "Despliega una CSP en modo informe en tu página, corrige lo que avise y actívala. Entrega la política final comentada."
+ ],
+ "check": ["Tu tabla une cada fuente con su sumidero o explica por qué no llega.", "La página no se carga dentro de un marco ajeno.", "La función de mezcla rechaza las dos claves peligrosas.", "La CSP final no contiene `'unsafe-inline'` para scripts."],
+ "explain": "Explica el recorrido de un dato desde su fuente hasta su sumidero, y por qué una política CSP es una red de seguridad y no la corrección.",
+ "cards": [
+  ["¿Qué es un sumidero en el DOM?", "Una función o propiedad donde un dato controlado por otro produce un efecto peligroso."],
+  [
+   "¿Por qué el servidor no ve un ataque en location.hash?",
+   "Porque el navegador no envía esa parte de la dirección y todo ocurre en el equipo del usuario."
+  ],
+  ["¿Qué alternativa segura tiene innerHTML para texto?", "textContent, que muestra el valor como texto y no lo interpreta como HTML."],
+  [
+   "¿Qué cabecera evita el clickjacking hoy?",
+   "Content-Security-Policy con frame-ancestors, que indica qué páginas pueden enmarcar la tuya."
+  ],
+  ["¿Qué se comprueba al recibir un mensaje de otra ventana?", "El origen exacto y el tipo de dato, antes de usar el contenido en la página."],
+  ["¿Qué es prototype pollution?", "Añadir propiedades al prototipo común, de modo que aparecen en objetos que nadie modificó."],
+  ["¿Qué es un gadget en prototype pollution?", "Una propiedad que el código usa sin haberla definido y que hereda el valor contaminado."],
+  ["¿Es la CSP la corrección de un XSS?", "No, es una barrera adicional; la corrección es escapar o no interpretar el dato."],
+  ["¿Evita HttpOnly todo el daño de un XSS?", "No, protege la lectura de la cookie, pero el código puede actuar en nombre del usuario."],
+  ["¿Por qué es seguro Object.create(null) para un diccionario?", "Porque el objeto no hereda del prototipo común y no recibe propiedades contaminadas."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

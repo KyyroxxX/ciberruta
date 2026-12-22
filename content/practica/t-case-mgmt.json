@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás retomar un caso ajeno, ordenar observables y tareas, y decidir si está listo para cerrarse.",
+ "mira": "",
+ "caso": {
+  "t": "Te dejan un caso «casi cerrado»",
+  "intro": "Entras de turno el martes 19 de mayo de 2026 a las 14:00 UTC. Tu compañero te pide cerrar el caso 231 y reconectar el portátil PC-114. Antes de firmar, lo revisas.",
+  "files": [
+   {"name": "caso-231.txt", "text": "CASO 231  Phishing con descarga en PC-114\nGravedad: media   TLP:AMBER   PAP:RED   Estado: en curso\nUsuaria: l.soto   Plantilla: Phishing v3\n\nTAREAS\nT1 Analizar el correo                terminada   R. Mas\nT2 Aislar PC-114                     terminada   R. Mas\nT3 Buscar otros destinatarios        terminada   R. Mas\nT4 Cambiar clave y revocar sesiones  pendiente   (sin dueño)\nT5 Eliminar persistencia             en curso    R. Mas\nT6 Informe y cierre                  pendiente   (sin dueño)\n\nOBSERVABLES\nO1 dominio  factura-envios.example        IOC: sí\nO2 ip       203.0.113.48                  IOC: sí\nO3 ip       10.4.3.114 (PC-114)           IOC: sí\nO4 hash     sha256 de factura.js          IOC: sí\nO5 correo   l.soto@distribuidora.test     IOC: no"},
+   {"name": "caso-231-notas.txt", "text": "18-05 15:10 UTC  Correo recibido 14:52. Enlace a O1. Lo recibieron 4.\n18-05 15:22 UTC  PC-114 aislado con EDR. Evidencia: edr_231.json\n18-05 15:40 UTC  Solo l.soto descargó. Evidencia: proxy_231.csv\n18-05 16:05 UTC  Tarea programada «ActualizaVisor» lanza factura.js\n                 cada hora. Evidencia: tareas_231.xml\n19-05 09:30 UTC  Miré la tarea esa. Creo que ya está.\n19-05 11:15 UTC  Subo factura.js a un analizador público para\n                 confirmar. Resultado: malicioso.\n19-05 13:50 UTC  Todo limpio, se puede cerrar."}
+  ],
+  "q": [
+   {"q": "¿Qué observable está mal marcado como IOC? Escribe su código.", "a": ["O3"], "h": "Uno de los marcados pertenece a la víctima, no al atacante.", "e": "La IP del equipo afectado es un observable útil, pero bloquearla o compartirla como indicador sería un error."},
+   {"q": "¿A qué hora se hizo una acción que incumple el PAP del caso? Escribe la hora (hh:mm).", "a": ["11:15", "11:15 UTC", "19-05 11:15"], "h": "Con PAP:RED no se hace nada que el atacante pueda notar.", "e": "Una muestra subida a un servicio público la ve cualquiera, también quien la creó. Hay que anotarlo y suponer que ya lo sabe."},
+   {"q": "¿Qué tarea sin dueño deja abierto el riesgo de que el atacante entre con la cuenta de l.soto? Escribe su código.", "a": ["T4"], "h": "Un equipo aislado no impide usar una contraseña desde otro sitio.", "e": "Sin cambiar la clave y revocar sesiones, el aislamiento de PC-114 no protege el correo ni la nube."},
+   {"q": "¿Qué le falta a la nota del 19-05 a las 09:30?", "o": ["Un nivel de gravedad propio y una captura de toda la pantalla", "La firma de la usuaria afectada y la del responsable de sistemas", "La acción concreta, su resultado y la evidencia que lo prueba", "Una explicación de qué es una tarea programada para dirección"], "a": ["La acción concreta, su resultado y la evidencia que lo prueba"], "h": "Compárala con la nota del 18-05 a las 16:05.", "e": "«Creo que ya está» no dice si se borró la tarea ni cómo se comprobó. No se puede reconectar un equipo con eso."},
+   {"q": "¿Qué haces con la petición de cerrar y reconectar?", "o": ["Cerrar el caso y abrir otro nuevo si PC-114 vuelve a dar una alerta", "Mantener el aislamiento, asignar T4 y comprobar T5 con evidencia", "Reconectar PC-114 y dejar el caso abierto hasta terminar el informe", "Borrar el caso y empezar de nuevo, porque las notas no son fiables"], "a": ["Mantener el aislamiento, asignar T4 y comprobar T5 con evidencia"], "h": "Repasa los criterios para sacar un equipo del aislamiento.", "e": "Credenciales sin cambiar y persistencia sin verificar: no se cumplen los criterios. Se corrige y se anota lo ocurrido; las notas nunca se borran."}
+  ]
+ },
+ "puente": "Ahora crea tu plantilla, trabaja un caso entero y comprueba si otra persona puede continuarlo sin preguntarte."
+}

@@ -1,0 +1,48 @@
+{
+ "t": "Elegir arquitectura según requisitos: casos integrados",
+ "why": "En el trabajo nadie te pide «usa SQS»: te piden que no se pierdan pedidos, que vaya rápido y que cueste poco. Traducir esas frases a un diseño, y defenderlo, es el oficio de arquitectura y también lo que mide el examen.",
+ "min": 75,
+ "kind": "proyecto",
+ "lesson": "```flow\nLeer la última frase -> Marcar obligatorios -> Descartar lo que incumple -> Comparar por la prioridad -> Comprobar el punto débil\n```\n\n**Primero, qué se optimiza.** Varias opciones suelen funcionar; gana la que cumple la prioridad.\n\n| La frase dice | Prioriza | Suele descartar |\n|---|---|---|\n| «menor esfuerzo operativo» | Servicio gestionado | EC2 con software propio |\n| «más rentable» | Lo mínimo que cumple | Multirregión, tamaño para el pico |\n| «sin cambiar el código» | Misma API o motor | Rediseñar a DynamoDB o Lambda |\n| «sin perder mensajes» | Cola duradera | Llamadas directas |\n| «mínimo privilegio» | Rol temporal | Claves guardadas |\n\n**Señal → servicio**\n\n| Requisito | Piensa en |\n|---|---|\n| Picos y tareas que pueden esperar | SQS + consumidores que escalan |\n| Trabajo por lotes de horas, en contenedor | AWS Batch con Spot |\n| Evento corto, de minutos | Lambda |\n| Mismo contenido para todo el mundo | CloudFront + S3 |\n| Lectura repetida de la base | ElastiCache o réplica |\n| Conexiones agotadas | RDS Proxy |\n| Llegar a S3 sin Internet | Punto de enlace de VPC |\n| Caída de una zona | Varias zonas; Multi-AZ |\n| Caída de una región | Réplica en otra; Route 53 |\n\n**Caso resuelto**\n\n```\nPiden: convertir vídeos subidos por usuarios (2 h de CPU cada uno),\n       no perder ninguno, coste mínimo, 5 al día o 500 al día.\n\nObligatorio   2 h de proceso          -> descarta Lambda\nObligatorio   no perder ninguno       -> cola y reintentos\nPrioridad     coste, admite espera    -> Spot, escala a cero\nDiseño        S3 -> EventBridge -> Batch en Spot -> S3\nPunto débil   Spot se interrumpe      -> reintento y copias parciales en S3\nDescartado    EC2 siempre encendida: cumple, pero paga las horas vacías\n```\n\n**Que siga en pie después del diseño**\n\n| Riesgo | Pieza |\n|---|---|\n| Cada servidor acaba distinto | Imagen inmutable: se crea, se prueba y se sustituye |\n| No caben más instancias en el pico | Service Quotas: revisa y pide antes |\n| Lento y no sabes dónde | Trazas de X-Ray |\n| Todo en verde y no hay ventas | Métrica de negocio con alarma |\n\n> [!warning] Error típico: elegir la opción con más servicios porque parece más profesional. Si dos cumplen, gana la que menos se paga y menos se mantiene.",
+ "deep": [
+  "Infraestructura inmutable: no se entra a parchear un servidor, se fabrica una imagen nueva. EC2 Image Builder parte de una base, instala, pasa pruebas y publica la AMI; el grupo de autoescalado renueva las instancias por tandas. Volver atrás es lanzar la versión anterior. Si algo solo funciona porque alguien entró por SSH, se perderá.",
+  "Cuotas y limitación. Cada cuenta tiene topes por región (instancias, concurrencia de Lambda, direcciones IP). Service Quotas muestra uso, permite pedir aumentos y crear alarmas. La región de reserva también los tiene: un plan de desastre falla si allí tu cuota es la inicial. Las plantillas de solicitud los piden para cuentas nuevas.",
+  "Ante un error de limitación (429, `ThrottlingException`), el cliente debe esperar cada vez más y con un margen aleatorio. Reintentar al instante multiplica la avalancha. En la entrada, API Gateway permite límites por cliente: es mejor rechazar a uno que caer para todos.",
+  "X-Ray sigue una petición por balanceador, función y base de datos, y su mapa señala el tramo lento. Instrumenta con OpenTelemetry, porque el SDK propio de X-Ray está en mantenimiento. Métricas dicen que algo va mal, trazas dónde, logs por qué.",
+  "Métrica de negocio: publica en CloudWatch «pedidos completados por minuto» y alarma si baja de lo normal para esa hora. Detecta fallos que la CPU no ve: una pasarela caída o un botón roto. También sirve para decidir una conmutación: menos ventas pesa más que un nodo en rojo.",
+  "Elige el nivel de recuperación por RTO y RPO: copia y restauración (horas, barato), luz piloto (decenas de minutos), espera en caliente (minutos) y activo-activo (casi cero, caro). Pedir activo-activo «por seguridad» en una intranet es tan incorrecto como dejar un banco con copias nocturnas.",
+  "Herramientas de coste, por función: Pricing Calculator estima antes, Budgets avisa, Cost Explorer analiza lo gastado, Compute Optimizer propone tamaños y los informes de costes y uso dan el detalle. Etiqueta desde el primer día: sin dueño ni proyecto, nadie sabe qué puede apagar.",
+  "Coste oculto habitual: la transferencia de datos. Cruza lo mínimo entre zonas y regiones, usa puntos de enlace de tipo gateway para S3 y DynamoDB en lugar de una NAT, y sirve a los usuarios desde CloudFront. Un diseño correcto puede duplicar su factura solo por el camino que siguen los datos."
+ ],
+ "res": ["aws-free", "aws-sb", "aws-iam"],
+ "predict": "«Una empresa necesita procesar pedidos sin perder ninguno, con picos imprevisibles y el menor esfuerzo operativo.» Antes de leer: marca qué es obligatorio, qué es prioridad y qué servicio descartarías primero.",
+ "do": [
+  "Haz una ficha de método de media página con los cinco pasos del diagrama y las frases que marcan prioridad. La usarás en todos los casos siguientes; si un caso te obliga a cambiarla, corrígela.",
+  "Resuelve tres casos por escrito con el formato del ejemplo (obligatorio, prioridad, diseño, punto débil, descartado): una web de noticias con picos, un laboratorio con cálculos nocturnos de 6 horas y una API interna de 50 usuarios. Máximo 20 minutos cada uno.",
+  "Repite el caso de la API interna cambiando una sola condición cada vez: «sin cambiar el código», «más rentable» y «debe resistir la caída de una región». Señala qué pieza cambia y cuál no.",
+  "Calcula en Pricing Calculator dos diseños que cumplan la web de noticias: uno con EC2 y balanceador, y otro sin servidores. Busca con cuántas visitas al mes se igualan y anótalo como criterio de decisión.",
+  "Provoca una limitación en local: escribe una API mínima que devuelva 429 tras 5 peticiones por segundo y un cliente que reintente al instante. Mide los fallos y después añade espera creciente con margen aleatorio hasta que bajen.",
+  "Pide a otra persona, o a un asistente de IA, que ataque tu diseño de noticias con cinco preguntas: qué falla si cae una zona, qué cuota se agota, qué se paga sin uso, qué dato queda expuesto y cómo lo sabrías. Corrige lo que no sepas responder.",
+  "Proyecto final: escribe el documento de arquitectura de una plataforma de citas médicas (web, API, recordatorios, historias en PDF, informes). Incluye diagrama, una decisión por dominio (seguridad, resiliencia, rendimiento, coste) con su alternativa descartada, cuotas, métricas y coste estimado."
+ ],
+ "check": [
+  "En cada caso nombras el requisito que descarta cada opción, no solo la elegida.",
+  "Tu cliente con espera creciente reduce los fallos y puedes enseñar los números.",
+  "El documento final justifica una decisión en cada uno de los cuatro dominios.",
+  "Tienes una métrica de negocio y una alarma de cuota definidas para tu diseño."
+ ],
+ "explain": "Defiende tu plataforma de citas ante tres personas: quien paga pregunta por el coste, quien responde de los datos por los accesos, y quien la mantiene por lo que pasa un domingo de madrugada. Un minuto para cada una.",
+ "cards": [
+  ["¿Qué lees primero en un caso de arquitectura?", "La última frase, porque suele decir qué se optimiza: coste, esfuerzo operativo o rendimiento."],
+  ["¿Qué sugiere «menor esfuerzo operativo»?", "Un servicio gestionado o sin servidores, en lugar de software propio instalado en EC2."],
+  ["¿Qué usas para trabajos de horas en contenedores que admiten interrupciones?", "AWS Batch con instancias Spot, reintentos y resultados parciales guardados en S3."],
+  ["¿Qué es una imagen inmutable?", "Una AMI ya preparada y probada que se sustituye entera, sin parchear servidores en marcha."],
+  ["¿Qué servicio revisa los topes de tu cuenta?", "Service Quotas: muestra límites, permite pedir aumentos y crear alarmas de uso."],
+  ["¿Cómo debe reaccionar un cliente ante un error 429?", "Reintentar con espera creciente y un margen aleatorio, para no agravar la saturación."],
+  ["¿Qué te enseña una traza de X-Ray?", "El recorrido de una petición por cada componente y en cuál se pierde el tiempo."],
+  ["¿Por qué alarmar sobre una métrica de negocio?", "Porque detecta que los usuarios no completan su objetivo aunque los servidores parezcan sanos."],
+  ["¿Qué recuperación encaja con un RTO de un día y poco presupuesto?", "Copia y restauración, la opción más barata cuando se aceptan horas de parada."],
+  ["¿Cómo abaratas el tráfico de una VPC hacia S3?", "Con un punto de enlace de tipo gateway, que evita pagar el paso por la NAT."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

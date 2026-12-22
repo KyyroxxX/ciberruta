@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás revisar un acta de dirección, juzgar si el SGSI funciona y elegir la mejora que más problemas quita.",
+ "mira": "",
+ "caso": {
+  "t": "El acta que da todo por bueno",
+  "intro": "Eres responsable del SGSI en Transportes Ledesma, una empresa inventada. La certificadora viene en julio y relees el acta de la revisión por la dirección. Aún estás a tiempo de convocar una sesión extraordinaria.",
+  "files": [
+   {"name": "acta-revision-direccion.txt", "text": "REVISIÓN POR LA DIRECCIÓN · 2026-04-22\nAsisten: director general, responsable del SGSI, jefe de Sistemas\n\n1. Acciones anteriores: 5 de 5 cerradas.\n2. Cambios: en febrero se abrió el almacén de Huesca, con 30\n   personas y servidor propio. El alcance no lo incluye.\n3. Auditoría interna (marzo): 1 no conformidad menor.\n4. Objetivos:\n   OB-1  Parches críticos en 7 días     meta 95 %    real 96 %\n   OB-2  Accesos revisados a tiempo     meta 100 %   real 62 %\n   OB-3  Avisos de phishing             meta 20 %    real 24 %\n5. Riesgos: 3 altos. Plan de tratamiento en fecha.\n6. Opiniones de clientes y empleados: ninguna queja.\n7. Oportunidades de mejora: se presentan cuatro.\n\nACUERDO: la dirección se da por enterada. El SGSI es eficaz."},
+   {"name": "accesos-fuera-de-plazo.txt", "text": "Por qué se retrasaron las 50 revisiones de acceso\n\nCausa                                        Casos\nEl dueño de la aplicación no está asignado     28\nListado entregado tarde por Sistemas           12\nResponsable de vacaciones                       6\nError en la herramienta                         4"}
+  ],
+  "q": [
+   {"q": "¿Qué objetivo no se ha alcanzado? Escribe su código.", "a": ["OB-2", "ob2"], "h": "Compara meta y resultado.", "e": "62 % frente al 100 %. El acta no lo comenta y aun así declara que el sistema es eficaz."},
+   {"q": "¿Qué porcentaje de los retrasos explica la primera causa?", "a": ["56", "56 %", "56%"], "h": "Divide sus casos entre el total.", "e": "28 de 50 son un 56 %. Con la segunda causa se llega al 80 %."},
+   {"q": "El almacén de Huesca está fuera del alcance. ¿Qué criterio pone en duda?", "o": ["La eficiencia: el sistema cuesta demasiado para lo que aporta", "La eficacia: los controles existentes no logran su resultado", "La idoneidad: el sistema ya no encaja con la empresa actual", "Ninguno, porque el alcance se revisa solo al renovar"], "a": ["La idoneidad: el sistema ya no encaja con la empresa actual"], "h": "¿Qué ha cambiado, los resultados o la empresa?", "e": "La empresa creció y el sistema describe la de antes. Dirección debe decidir si lo amplía o justificar por qué queda fuera."},
+   {"q": "¿Cuál es el fallo principal del acta?", "o": ["Que asistan solo tres personas a la reunión", "Que no contiene ninguna decisión", "Que la auditoría interna sea anterior", "Que haya una no conformidad menor abierta"], "a": ["Que no contiene ninguna decisión"], "h": "Lee la última línea.", "e": "Trata las entradas, pero no decide nada sobre Huesca, OB-2 ni las cuatro mejoras. La auditoría va antes de la revisión y tener una no conformidad es normal."},
+   {"q": "¿Qué decisión pides en la sesión extraordinaria para arreglar OB-2?", "o": ["Bajar la meta al 60 % para reflejar la situación real", "Cambiar de herramienta, porque da errores en las revisiones", "Prohibir las vacaciones durante los periodos de revisión", "Asignar dueño y suplente a cada aplicación, con fecha límite"], "a": ["Asignar dueño y suplente a cada aplicación, con fecha límite"], "h": "Mira qué causa pesa más y quién tiene autoridad para quitarla.", "e": "Ataca el 56 % de los casos, y el suplente resuelve también el 12 % de las vacaciones. Solo dirección puede asignar dueños entre áreas. La herramienta causa un 8 %."}
+  ]
+ },
+ "puente": "Has visto un acta sin decisiones. Ahora prepara la tuya: datos, un Pareto con tus incidencias y tres decisiones que un director pueda tomar."
+}

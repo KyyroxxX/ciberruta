@@ -1,0 +1,58 @@
+{
+ "t": "Burp a fondo: escaneo dirigido, Collaborator y codificaciones",
+ "why": "Burp ahorra horas si le dices dónde mirar. Un escaneo dirigido, una interacción fuera de banda bien leída y entender las codificaciones separan una prueba precisa de una tarde de ruido.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nAlcance -> Navegar -> Elegir la petición -> Escanear un punto -> Interpretar -> Confirmar a mano -> Documentar\n```\n\n| Herramienta | Úsala para | Edición |\n|---|---|---|\n| Repeater | Cambiar una petición y comparar | Community y Pro |\n| Comparer | Ver qué cambia entre dos respuestas | Community y Pro |\n| Decoder | Codificar y descodificar por capas | Community y Pro |\n| Intruder | Repetir con una lista | Community, más lento |\n| **Scanner** | Buscar fallos en puntos elegidos | Pro |\n| **Collaborator** | Ver si el servidor sale fuera | Pro |\n\n**Escaneo dirigido**: en vez de toda la web, eliges una petición o un parámetro. Tarda minutos y toca poco. PortSwigger avisa de que en su examen no hay tiempo para el completo.\n\n**Fuera de banda**: cuando no hay respuesta visible, se provoca que el servidor contacte con un dominio tuyo.\n\n```\nInteracción  DNS   10:41:07   desde 203.0.113.53   (resolutor)\nInteracción  HTTP  10:41:08   desde 203.0.113.20   GET /\n```\n\nSolo DNS: algo resolvió el nombre. DNS y HTTP: además hubo conexión. Hay que comprobar **quién** la hizo: el servidor, un antivirus o tu propio navegador.\n\n**Codificar según el contexto**\n\n| Contexto | Codificación | Quién la deshace |\n|---|---|---|\n| URL | `%27` | Servidor web |\n| HTML | `&#39;` | Navegador |\n| JSON y JavaScript | `\\u0027` | Analizador |\n| XML | `&#x27;` | Analizador XML |\n\nUn filtro que mira **antes** de descodificar no ve lo mismo que el programa que lo usa **después**. Por eso la corrección es descodificar una vez, validar y usar parámetros; nunca una lista de palabras prohibidas.\n\n**Servidor de exploits**: página del laboratorio que hace de web externa. Solo existe en la Academy y en el examen.\n\n> [!warning] Error típico: copiar al informe un aviso del escáner sin repetirlo a mano. «Certain», «Firm» y «Tentative» son grados de confianza, no pruebas.",
+ "deep": [
+  "Antes de escanear, define el alcance en Target y evita acciones con efectos: cerrar sesión, borrar o enviar correos. Un escaneo con sesión de administrador puede modificar datos reales.",
+  "Escanear un parámetro concreto permite marcar partes que Burp no reconoce sola, como un valor dentro de un JSON codificado. Es la forma de aprovechar tu intuición con la paciencia de la máquina.",
+  "La inyección SQL fuera de banda es útil cuando la consulta se ejecuta en segundo plano. Depende del motor, de los permisos de la cuenta y de que haya salida: que no llegue nada no descarta la inyección.",
+  "Enviar datos de un cliente a un servidor de Collaborator público los saca de su control. Se acuerda antes, se usa una instancia privada o se demuestra solo con la interacción, sin contenido.",
+  "Una interacción que llega horas después suele venir de un proceso nocturno o de un analizador de enlaces. Se anota la hora y se usa un nombre distinto por prueba para saber cuál la causó.",
+  "Comparer brilla en respuestas casi iguales: un byte de diferencia puede revelar un usuario que existe. La diferencia se confirma varias veces, porque también cambian fechas y testigos.",
+  "Los filtros fallan por capas: se descodifica dos veces, o se quita una palabra y lo que queda la vuelve a formar. Al revisar código, busca descodificaciones repetidas y sustituciones que no vuelven a comprobar.",
+  "Guarda el proyecto de Burp como evidencia, cifrado y con fecha de borrado: contiene sesiones, contraseñas y datos personales del cliente."
+ ],
+ "res": ["portswigger"],
+ "predict": "Una consulta a la base de datos no muestra ni resultado ni error ni retraso. ¿Cómo podrías saber que se ha ejecutado? Escríbelo antes de leer.",
+ "do": [
+  "Configura el alcance de Burp con un laboratorio de PortSwigger Academy y comprueba que el tráfico ajeno no se registra.",
+  "Con Repeater y Comparer, analiza dos respuestas de acceso, una con usuario existente y otra no, y señala qué byte cambia.",
+  "Toma un texto con tres capas de codificación creado por ti y deshazlo con Decoder. Anota el orden y quién desharía cada capa.",
+  "Si tienes Burp Pro o su prueba, escanea un único parámetro de un laboratorio y confirma a mano el resultado. Con Community, haz la comprobación manual siguiendo la guía de OWASP.",
+  "Resuelve un laboratorio de interacción fuera de banda y escribe qué demuestra y qué no.",
+  "Escribe un filtro defectuoso que busque una palabra antes de descodificar, demuestra con un texto inofensivo que no la ve y corrígelo validando después.",
+  "Entrega una guía personal de una página: qué herramienta de Burp usas en cada situación y con qué límite."
+ ],
+ "check": ["El proyecto solo contiene tráfico del alcance definido.", "Cada aviso del escáner lleva una confirmación manual o un descarte.", "Explicas qué prueba una interacción solo DNS.", "Tu filtro corregido detecta el texto codificado."],
+ "explain": "Explica cuándo usas un escaneo completo, cuándo uno dirigido y cuándo ninguno, y qué demuestra exactamente una interacción de Collaborator.",
+ "cards": [
+  [
+   "¿Cuándo conviene un escaneo dirigido?",
+   "Cuando sospechas de un punto concreto y quieres un resultado rápido sin tocar el resto de la web."
+  ],
+  ["¿Qué demuestra una interacción solo DNS?", "Que algo resolvió tu nombre único, pero todavía no que se conectara ni quién lo hizo."],
+  [
+   "¿Para qué sirve Comparer?",
+   "Para ver diferencias pequeñas entre dos respuestas, como la que revela si un usuario existe."
+  ],
+  ["¿Qué indica «Tentative» en un aviso de Burp?", "Confianza baja: es una pista que debes comprobar a mano antes de incluirla en el informe."],
+  ["¿Por qué falla un filtro que mira antes de descodificar?", "Porque revisa un texto distinto del que después interpreta y utiliza el programa."],
+  [
+   "¿Qué riesgo tiene un Collaborator público con datos de cliente?",
+   "Que esa información sale de su control hacia un servidor ajeno, sin que lo haya autorizado."
+  ],
+  ["¿Descarta la inyección que no llegue ninguna interacción?", "No, puede faltar salida a Internet, permisos o soporte del motor de base de datos."],
+  ["¿Qué hace el servidor de exploits de la Academy?", "Simula una web externa controlada por ti para los laboratorios que necesitan una víctima."],
+  [
+   "¿Por qué se usa un nombre distinto en cada prueba fuera de banda?",
+   "Para saber qué petición causó cada interacción, aunque llegue tarde o venga de otro sistema."
+  ],
+  [
+   "¿Cómo se guarda un proyecto de Burp?",
+   "Cifrado, con acceso limitado y fecha de borrado, porque contiene sesiones y datos del cliente."
+  ]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

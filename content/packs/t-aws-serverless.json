@@ -1,0 +1,48 @@
+{
+ "t": "API Gateway y Lambda: diseño, límites y memoria",
+ "why": "Sin servidores que mantener, un equipo pequeño publica una API que crece sola y no cobra parada. A cambio hay límites que rompen diseños enteros: tiempo, tamaño, concurrencia. Conocerlos antes de construir evita rehacerlo todo.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nCliente -> API Gateway -> Autorización y límites -> Lambda -> Datos y sesión fuera de la función\n```\n\n**1. Qué API**\n\n| | API HTTP | API REST |\n|---|---|---|\n| Precio | Más bajo | Más alto |\n| JWT, IAM, Lambda como autorizador | Sí | Sí |\n| Claves y límite por cliente | No | Sí |\n| WAF, caché, validación de peticiones | No | Sí |\n| API privada para tu VPC | No | Sí |\n\nPara una conexión abierta en los dos sentidos (chat, avisos), usa una API WebSocket.\n\n**2. Límites que deciden el diseño**\n\n| Límite | Valor | Si te pasas |\n|---|---|---|\n| Respuesta de API Gateway | 29 s en REST (ampliable en regionales y privadas); 30 s en HTTP | Trabajo en segundo plano |\n| Duración de Lambda | 30 minutos | Fargate, Batch o Step Functions |\n| Cuerpo de la petición | 10 MB en API Gateway; 6 MB en Lambda síncrona | Subida directa a S3 con URL prefirmada |\n| Ejecuciones a la vez | 1.000 por región, ampliable | Lambda rechaza llamadas y la API responde 500 |\n| Memoria | De 128 MB a 10.240 MB | Contenedor o EC2 |\n\nDurante años el máximo de Lambda fue de 15 minutos y muchos materiales, y quizá el examen, siguen citándolo. Quédate con el criterio: para trabajos largos, otra pieza.\n\n**3. Concurrencia** = peticiones por segundo × duración en segundos. 200 por segundo × 0,5 s = 100 a la vez.\n\n| Control | Para qué |\n|---|---|\n| Reservada | Garantiza un cupo y a la vez lo limita: protege la base de datos |\n| Aprovisionada | Entornos ya calientes: evita el arranque en frío, con coste |\n| SnapStart | Arranca desde una copia ya inicializada |\n\n**4. Memoria.** Más memoria trae más CPU (una vCPU completa a 1.769 MB). Se paga memoria × tiempo, así que a veces subirla sale igual o más barato:\n\n```\nmemoria    duración   GB-segundo\n 512 MB     2.400 ms        1,20\n1024 MB     1.100 ms        1,10   <- más rápida y más barata\n3008 MB     1.000 ms        2,94   <- ya no mejora: pagas de más\n```\n\n**5. Sin estado.** La siguiente petición puede caer en otro entorno. Sesión y datos van a DynamoDB, ElastiCache o S3; así cada microservicio escala por su cuenta.\n\n> [!warning] Error típico: hacer esperar al usuario un informe de 40 segundos. API Gateway corta antes, aunque la función termine bien. Responde 202 con un identificador y procésalo aparte.",
+ "deep": [
+  "Una función sin límite puede agotar las ejecuciones de toda la cuenta y dejar sin servicio a las demás. Reserva cupo a las críticas y pon techo a las que llaman a sistemas frágiles. Con reserva a 0 paras una función por completo: útil en un incidente.",
+  "Cada ejecución simultánea abre su conexión a la base de datos relacional. Con cientos a la vez, la base rechaza clientes aunque su CPU esté baja. RDS Proxy comparte un grupo de conexiones; DynamoDB evita el problema porque se usa por HTTP.",
+  "Conectar una función a tu VPC le da acceso a recursos privados y le quita la salida a Internet: necesitará NAT o endpoints. Si solo usa S3 o DynamoDB públicos, no la metas en la VPC por costumbre; protégela con su rol y las políticas del recurso.",
+  "Los microservicios se separan por capacidad de negocio, cada uno con sus datos y su despliegue. Si dos comparten tablas o hay que publicarlos a la vez, tienes un monolito repartido: más latencia y los mismos acoplamientos. Tres capas bien separadas siguen siendo una buena respuesta.",
+  "Para pasar un monolito a este modelo se usa la higuera estranguladora: API Gateway o un ALB delante, y se desvía una ruta cada vez a la pieza nueva. El resto sigue en el sistema antiguo y se puede volver atrás cambiando una ruta.",
+  "Una invocación asíncrona fallida se reintenta y una petición puede llegar dos veces. Diseña funciones idempotentes: guarda el identificador de la operación y, si ya existe, devuelve el resultado anterior. Configura un destino para los fallos o los perderás.",
+  "El arranque en frío pesa más con paquetes grandes, muchas dependencias o código de inicio lento. Mide el percentil 99, no la media. Antes de pagar concurrencia aprovisionada, reduce el paquete, sube memoria y crea los clientes fuera del manejador para reutilizarlos.",
+  "Limitar es también seguridad y coste: planes de uso por cliente, límites por método y caché de respuestas GET reducen llamadas al fondo. Las claves de API identifican a un cliente, pero no lo autentican: para eso están JWT, IAM o un autorizador propio."
+ ],
+ "res": ["aws-free", "aws-sb"],
+ "predict": "Una función tarda 2 segundos con 512 MB. Si le das 1.024 MB, que cuestan el doble por segundo, ¿pagarás el doble, lo mismo o menos? ¿De qué depende? Contesta antes de medirlo.",
+ "do": [
+  "Crea una función Lambda en Python que calcule algo pesado, por ejemplo los números primos hasta 200.000, sube su tiempo máximo a 1 minuto (el de serie, 3 segundos, puede cortarla) y ejecútala con 128 MB. Anota la duración facturada de la línea REPORT. Este uso cabe en la capa gratuita de Lambda.",
+  "Repite con 512, 1.024 y 1.769 MB, cinco ejecuciones por tamaño, descartando la primera. Haz una tabla con memoria, duración media y GB-segundo, y marca la más barata y la más rápida. Puede que no sean la misma.",
+  "Publica la función con una API HTTP y llámala con `curl`. Guarda un contador en una variable global y haz 10 llamadas a la vez (las cuentas nuevas empiezan con pocas ejecuciones simultáneas) hasta ver que el número no es fiable: acabas de comprobar por qué el estado va fuera.",
+  "Mueve el contador a una tabla de DynamoDB bajo demanda con una actualización atómica (`ADD`). Repite las 10 llamadas hasta que el total sea exacto y dale al rol de la función permiso solo sobre esa tabla.",
+  "Añade una espera de 40 segundos y sube el tiempo máximo de la función a 60. Llama a la API: verás el error de tiempo agotado mientras en los registros la función termina bien. Anota ambos tiempos.",
+  "Rediséñalo en papel para que responda en menos de un segundo: qué devuelve la API, dónde queda el trabajo, quién lo procesa y cómo consulta el usuario el resultado. Señala qué ocurre si el proceso falla a mitad.",
+  "Borra la API, la función, su rol, la tabla y el grupo de registros. Escribe el laboratorio con tu tabla de memoria, la concurrencia que necesitarías a 200 peticiones por segundo y el límite que rompería antes tu diseño."
+ ],
+ "check": [
+  "Tu tabla demuestra con números propios qué memoria es la más barata.",
+  "El contador en DynamoDB da 10 exactos tras 10 llamadas en paralelo.",
+  "Tienes el error de la API y el registro de la función que terminó bien.",
+  "Calculas la concurrencia multiplicando peticiones por segundo y duración."
+ ],
+ "explain": "Explica cuándo una API con Lambda es mejor que servidores siempre encendidos y cuándo no, qué tres límites comprobarías primero y por qué más memoria puede salir más barata.",
+ "cards": [
+  ["¿Cuándo eliges API REST en lugar de API HTTP?", "Cuando necesitas claves por cliente, WAF, caché, validación de peticiones o una API privada."],
+  ["¿Cómo se calcula la concurrencia de una función?", "Multiplicando las peticiones por segundo por la duración media en segundos de cada una de ellas."],
+  ["¿Qué dos efectos tiene la concurrencia reservada?", "Garantiza un cupo a la función y le impide superarlo, lo que protege a los sistemas que llama."],
+  ["¿Para qué sirve la concurrencia aprovisionada?", "Para tener entornos ya iniciados y evitar el arranque en frío, pagando por mantenerlos preparados."],
+  ["¿Por qué subir la memoria puede abaratar una función?", "Porque también recibe más CPU, y si acaba en menos de la mitad de tiempo se paga menos."],
+  ["¿Cómo se acepta un archivo mayor que el límite de la API?", "Entregando al cliente una URL prefirmada para que lo suba directamente a S3."],
+  ["¿Qué respondes a una petición que tardará minutos?", "Un 202 con un identificador; el trabajo sigue en segundo plano y el cliente consulta el estado."],
+  ["¿Dónde se guarda la sesión en una aplicación sin estado?", "Fuera de la función, en DynamoDB o ElastiCache, para que cualquier entorno atienda la petición."],
+  ["¿Qué pierde una función al conectarla a tu VPC?", "La salida a Internet, que hay que devolverle con un NAT gateway o con endpoints."],
+  ["¿Sirve una clave de API para autenticar usuarios?", "No, solo identifica al cliente y aplica su plan; la identidad se comprueba con JWT o IAM."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

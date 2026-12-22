@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás asignar estrategia y herramienta a cada aplicación, y decidir con datos si un corte sigue adelante o se aborta.",
+ "mira": "",
+ "caso": {
+  "t": "El viernes del corte",
+  "intro": "Editorial Marea Alta se muda a AWS. Diriges el corte de esta noche y también debes corregir el plan de las demás aplicaciones. La ventana de parada es de 20:00 a 21:00.",
+  "files": [
+   {"name": "plan.csv", "text": "app,descripcion,requisito,plan_del_equipo\nA1,Pedidos sobre Oracle,quieren dejar la licencia; parada maxima 1 h,DMS directo a Aurora PostgreSQL\nA2,Maquetacion en Windows; codigo perdido,salir del CPD este mes sin cambios,refactorizar a contenedores\nA3,Intranet antigua,0 accesos en 9 meses,MGN a EC2\nA4,Suscripciones sobre PostgreSQL,administrar menos,DMS a RDS for PostgreSQL con CDC"},
+   {"name": "corte-A4.log", "text": "2026-05-22 19:30 tarea dms-a4: carga completa terminada, CDC en curso\n2026-05-22 19:45 retraso CDC 4 s\n2026-05-22 20:00 aplicación en solo lectura\n2026-05-22 20:03 retraso CDC 0 s\n2026-05-22 20:06 validación de filas\n                 clientes       origen  84120   destino  84120\n                 suscripciones  origen 120455   destino 120455\n                 facturas       origen 402981   destino 398214\n2026-05-22 20:07 aviso: facturas, 4767 filas con error de carga en la columna PDF (LOB)\n2026-05-22 20:08 mensaje del director: «el retraso es cero, abrid ya»\n2026-05-22 20:09 copia del origen verificada; origen intacto"}
+  ],
+  "q": [
+   {"q": "¿Qué aplicación no hay que migrar? Escribe su código.", "a": ["A3"], "h": "Busca la que nadie echaría de menos.", "e": "Sin accesos en nueve meses, la estrategia es retirar: guardar una copia y apagarla."},
+   {"q": "¿Qué cambias en el plan de A2?", "o": ["Realojarla con MGN, tal como está", "Convertir su esquema con AWS SCT", "Recomprarla como un SaaS este mes", "Mantener la refactorización a contenedores"], "a": ["Realojarla con MGN, tal como está"], "h": "No hay código y el plazo es de un mes.", "e": "Sin código no se puede refactorizar. MGN replica el servidor y permite probarlo antes del corte."},
+   {"q": "¿Qué le falta al plan de A1?", "o": ["Un agente de DataSync junto al servidor Oracle", "Una réplica de lectura de Oracle en otra región", "Convertir antes el esquema y los procedimientos", "Nada, porque DMS admite Oracle como origen"], "a": ["Convertir antes el esquema y los procedimientos"], "h": "Cambia el motor de la base de datos.", "e": "Es heterogénea: primero Schema Conversion o SCT, después DMS con CDC para que la parada quepa en una hora."},
+   {"q": "¿Cuántas filas de facturas faltan en el destino?", "a": ["4767", "4.767"], "h": "Resta destino a origen.", "e": "402.981 − 398.214 = 4.767, las mismas que el aviso marca con error en la columna PDF."},
+   {"q": "Son las 20:09. ¿Qué decides?", "o": ["Abrir en RDS, porque el retraso de CDC es cero", "Abrir en RDS y pedir a los clientes que reenvíen las facturas", "Borrar el origen para que nadie escriba en él por error", "No abrir en RDS: corregir los LOB o volver al origen"], "a": ["No abrir en RDS: corregir los LOB o volver al origen"], "h": "Retraso cero no significa datos completos.", "e": "La validación falla en datos fiscales. El origen está intacto, así que hay tiempo para revisar el ajuste de LOB de la tarea, recargar esa tabla y volver a validar; si no llega, se reabre el origen."}
+  ]
+ },
+ "puente": "Ahora monta tu réplica lógica en Docker, cronometra el corte y escribe un guion con vuelta atrás."
+}

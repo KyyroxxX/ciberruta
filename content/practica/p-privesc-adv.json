@@ -1,0 +1,48 @@
+{
+ "hilo": "Revisar permisos, búsqueda de DLL y versión del kernel, y probar el riesgo sin poner en peligro el equipo.",
+ "mira": "",
+ "caso": {
+  "t": "Tres caminos y un servidor que no puede caer",
+  "intro": "En un pentest interno autorizado tienes un usuario normal en SRV-RX, el servidor de radiografías de un hospital. Tu compañera te pasa tres candidatos y propone empezar por el tercero.",
+  "files": [
+   {
+    "name": "candidatos.txt",
+    "text": "A · Servicio AgenteImpresion   cuenta: LocalSystem\n    carpeta C:\\Program Files\\Agente\\   Users:(RX)   SYSTEM:(F)\n    Procmon: C:\\Program Files\\Agente\\log.dll  NAME NOT FOUND\n\nB · Servicio EnvioInformes     cuenta: LocalSystem\n    carpeta D:\\Informes\\bin\\           Users:(M)    SYSTEM:(F)\n    Procmon: D:\\Informes\\bin\\pdfx.dll  NAME NOT FOUND\n\nC · Núcleo de Windows sin la actualización de este mes\n    prueba pública: «puede provocar pantallazo azul»"
+   },
+   {
+    "name": "contexto.txt",
+    "text": "SRV-RX atiende urgencias 24 h. Sin ventana hasta el sábado.\nRegla 4: demostrar con la prueba menos invasiva posible.\nCopia del servidor: hace 9 días."
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué candidato cumple las tres condiciones de una DLL peligrosa? Escribe la letra.",
+    "a": ["B", "candidato B"],
+    "h": "Compara los permisos de Users en A y en B.",
+    "e": "En B un usuario puede modificar la carpeta de un servicio SYSTEM que busca una DLL ausente."
+   },
+   {
+    "q": "¿Por qué A no es explotable con tu usuario?",
+    "o": ["Porque Users solo puede leer y ejecutar en su carpeta", "Porque el servicio funciona con una cuenta limitada", "Porque la biblioteca que busca existe y está firmada", "Porque Program Files no se incluye en la búsqueda"],
+    "a": ["Porque Users solo puede leer y ejecutar en su carpeta"],
+    "h": "¿Qué permite RX?",
+    "e": "Con lectura y ejecución no puedes dejar un archivo. La DLL ausente, sola, no es un fallo de privilegios."
+   },
+   {
+    "q": "¿Qué prueba es suficiente para informar de B?",
+    "o": ["Una biblioteca de prueba y el reinicio del servicio afectado", "El permiso, la cuenta del servicio y la búsqueda fallida", "La captura de una consola con permisos de SYSTEM", "La lista completa de servicios que hay en el equipo"],
+    "a": ["El permiso, la cuenta del servicio y la búsqueda fallida"],
+    "h": "Lee la regla 4.",
+    "e": "Permiso, cuenta y búsqueda fallida demuestran el riesgo. Colocar una biblioteca y reiniciar un servicio de urgencias no añade nada al arreglo."
+   },
+   {
+    "q": "¿Qué haces con C?",
+    "o": ["Probarlo esta noche, porque hay una copia de hace 9 días", "Omitirlo, ya que solo se informa de fallos ya demostrados", "Probarlo primero, porque es el que da más privilegios", "Informarlo por versión y pedir que se instale en la ventana"],
+    "a": ["Informarlo por versión y pedir que se instale en la ventana"],
+    "h": "Valora el riesgo de la prueba, la copia y las urgencias.",
+    "e": "La falta de la actualización ya es evidencia. Ni el sábado compensa provocar una caída para demostrar algo conocido."
+   }
+  ]
+ },
+ "puente": "Encuentra una DLL ausente en tu laboratorio, corrige el permiso y demuestra con Procmon que el hueco se ha cerrado."
+}

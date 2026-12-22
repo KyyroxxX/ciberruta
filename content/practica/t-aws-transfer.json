@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás calcular si una migración llega a tiempo y elegir el servicio que mueve cada dato de forma segura.",
+ "mira": "",
+ "caso": {
+  "t": "La mudanza del archivo municipal",
+  "intro": "El Archivo de Villarrosa cierra su sala de servidores dentro de 15 días. Eres quien diseña la mudanza a AWS. La cuenta es nueva, sin soporte Enterprise. Hoy debes decir qué se mueve, cómo y si da tiempo.",
+  "files": [
+   {"name": "inventario.csv", "text": "id,origen,volumen,uso,requisito\nA,NFS con documentos escaneados,40 TB,lectura diaria,migrar una vez a S3 y apagar el servidor\nB,Carpeta SMB de la sede,3 TB,edición diaria,seguir abriéndola en la sede; archivos en S3\nC,Buzon FTP de tres imprentas,20 GB al mes,entrada nocturna,no pueden cambiar de programa; admite FTP y SFTP\nD,Biblioteca de cintas,60 TB,una lectura al año,conservar el programa de copias; no comprar cintas"},
+   {"name": "red.txt", "text": "Línea a Internet:            200 Mbps simétricos\nUso medio disponible:        75 % (el resto es de la oficina)\nDirect Connect alojado:      un partner ofrece 2 Gbps en 5 días, por meses\nFórmula: días = TB x 8.000.000 / (Mbps x uso) / 86.400\nPropuesta del proveedor anterior: «Pedid un Snowball Edge y listo»\nPropuesta de la oficina: «Las imprentas, por FTP como siempre»"}
+  ],
+  "q": [
+   {"q": "¿Cuántos días tarda el conjunto A por la línea actual? Redondea hacia arriba a un número entero.", "a": ["25", "25 días"], "h": "40 × 8.000.000, entre 200 × 0,75, entre 86.400.", "e": "320.000.000 ÷ 150 = 2.133.333 s, que son 24,7 días. No cabe en 15."},
+   {"q": "¿Qué plan cumple el plazo para A?", "o": ["DataSync por la línea actual, solo de noche", "Snowball Edge pedido hoy desde la cuenta nueva", "S3 File Gateway con una caché local de 40 TB", "DataSync sobre el Direct Connect del partner"], "a": ["DataSync sobre el Direct Connect del partner"], "h": "Suma los días de espera y los de copia. Descarta lo que no se puede contratar.", "e": "5 días de alta y unos 2,5 de copia al 75 % de 2 Gbps. Snowball Edge no admite clientes nuevos y el gateway usaría la misma línea lenta."},
+   {"q": "¿Qué servicio de AWS cumple el requisito de B? Escribe su nombre.", "a": ["S3 File Gateway", "Amazon S3 File Gateway", "File Gateway", "Storage Gateway", "AWS Storage Gateway", "S3 File Gateway (Storage Gateway)"], "h": "Carpeta con caché en la sede, archivos en la nube.", "e": "S3 File Gateway presenta SMB en local, con caché, y guarda los archivos como objetos en S3."},
+   {"q": "¿Qué respondes a la oficina sobre las imprentas?", "o": ["Transfer Family con SFTP y una carpeta por imprenta", "Transfer Family con FTP y una contraseña común larga", "URL prefirmadas de S3 enviadas cada noche por correo", "DataSync con un agente instalado en cada imprenta"], "a": ["Transfer Family con SFTP y una carpeta por imprenta"], "h": "Mantén su programa, pero no el protocolo en claro.", "e": "Su programa admite SFTP: el cambio es de configuración, cifra el envío y separa a cada proveedor. FTP expone credenciales y archivos."},
+   {"q": "Para D te proponen restaurar las cintas y copiarlas con DataSync a S3 Standard. ¿Qué decides?", "o": ["Aceptarlo, porque S3 es más duradero que las cintas", "Volume Gateway stored, porque deja los datos en la sede", "Tape Gateway, con las cintas virtuales archivadas en Glacier", "EFS con ciclo de vida, porque se lee una vez al año"], "a": ["Tape Gateway, con las cintas virtuales archivadas en Glacier"], "h": "Relee el requisito: ¿qué quieren conservar?", "e": "Mantiene el programa de copias y archiva barato. Standard sería la clase más cara para algo que se lee una vez al año, y la sala de servidores se cierra."}
+  ]
+ },
+ "puente": "Ahora haz tu propia hoja de cálculo, ensaya una copia incremental y escribe el plan de los 300 TB."
+}

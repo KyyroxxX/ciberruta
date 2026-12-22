@@ -1,0 +1,47 @@
+{
+   "cards" : [
+      [
+         "¿Qué es una carta de atestación tras un pentest?",
+         "Un resumen de una página que acredita alcance, fechas y resultado ante terceros, sin detallar las vulnerabilidades."
+      ],
+      [
+         "¿Qué declaras si usaste IA al redactar un informe?",
+         "Para qué se usó, qué datos recibió y qué persona revisó el resultado antes de firmarlo."
+      ],
+      [
+         "¿Qué cubre un retest y qué no?",
+         "Comprueba los hallazgos ya comunicados; no busca fallos nuevos ni evalúa cambios desplegados después."
+      ]
+   ],
+   "exam" : [
+      {
+         "a" : 1,
+         "cert" : "tcm-pnpt",
+         "d" : "reporting",
+         "lvl" : 2,
+         "o" : [
+            "El informe técnico completo, con los pasos de cada hallazgo",
+            "La carta de atestación, con alcance, fechas y estado tras el retest",
+            "La salida completa del escáner, porque es la evidencia menos manipulable",
+            "Las reglas de enfrentamiento firmadas antes de comenzar"
+         ],
+         "q" : "Un cliente de tu cliente pide pruebas de que se hizo el pentest. ¿Qué documento es el adecuado?",
+         "why" : "La carta acredita el trabajo sin exponer cómo atacar a la empresa. El informe técnico y la salida del escáner revelan demasiado, y las reglas solo prueban que hubo un acuerdo, no un resultado."
+      },
+      {
+         "a" : 2,
+         "cert" : "tcm-pnpt",
+         "d" : "external-pentest",
+         "lvl" : 2,
+         "o" : [
+            "Cambiar la VPN a un puerto distinto y vigilar los intentos",
+            "Rotar la misma clave compartida cada noventa días",
+            "Migrar a IKEv2 con autenticación por certificados",
+            "Limitar la duración de las sesiones a ocho horas"
+         ],
+         "q" : "Una VPN del cliente acepta IKEv1 en modo agresivo con clave compartida. ¿Qué recomendación corrige la causa?",
+         "why" : "El problema es que ese intercambio expone material para probar la clave sin conexión. IKEv2 con certificados elimina la clave compartida; las otras opciones mantienen el diseño débil."
+      }
+   ],
+   "mas" : "**Hallazgos que se repiten en un perímetro externo**\n\n| Hallazgo | Por qué importa | Corrección verificable |\n|---|---|---|\n| VPN con IKEv1 en modo agresivo y clave compartida | Expone material para probar la clave sin conexión | IKEv2 con certificados; si no es posible, modo principal y clave larga aleatoria |\n| Servidor de correo que reenvía para cualquiera | Spam y suplantación desde tu IP | Reenvío solo a usuarios autenticados |\n| RDP, SMB o un panel de gestión en internet | Fuerza bruta y fallos sin parche | Cerrar el puerto y entrar por VPN con MFA |\n| TLS 1.0 o 1.1 y cifrados débiles | Datos en tránsito menos protegidos | Solo TLS 1.2 y 1.3 |\n| Portal de acceso sin MFA | Una contraseña filtrada basta | MFA resistente al phishing |\n\n**Declara el uso de IA.** Si te ayudó a redactar o a revisar, dilo: para qué se usó, qué datos se le dieron y quién comprobó el resultado. No le pases datos del cliente sin permiso escrito. En un examen manda su norma: OffSec, por ejemplo, prohíbe los asistentes de IA también al redactar el informe; comprueba la guía vigente.\n\n**Carta de atestación.** Una página que el cliente enseña a terceros sin revelar sus fallos:\n\n```text\nCARTA DE ATESTACIÓN\nCliente: Norvia Logística (ficticia)   Fechas: 4-15 mayo\nAlcance: perímetro externo, 12 direcciones IP\nMétodo:  PTES · Retest: 2 junio\nResultado: 0 críticos y 1 alto en la prueba; 0 abiertos tras el retest\nEste documento no garantiza la ausencia de otras vulnerabilidades.\n```\n\nEl **retest** comprueba solo los hallazgos comunicados, dentro de un plazo pactado. No es una prueba nueva ni cubre lo desplegado después."
+}

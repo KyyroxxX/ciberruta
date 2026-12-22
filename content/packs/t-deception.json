@@ -1,0 +1,48 @@
+{
+ "t": "Tecnología de engaño: honeypots, honeytokens y cuentas canario",
+ "why": "Un señuelo no tiene uso legítimo, así que quien lo toca se delata. Es de las pocas alertas de un SOC con muy poco ruido y descubre a quien ya está dentro usando credenciales válidas.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nElegir qué proteges -> Colocar señuelo creíble -> Inventariarlo en secreto -> Alerta por cualquier uso -> Descartar conocidos -> Investigar el origen\n```\n\n| Señuelo | Qué es | Qué delata |\n|---|---|---|\n| **Honeypot** | Sistema o servicio falso | Escaneo y movimiento lateral |\n| **Honeynet** | Red de varios honeypots | Conducta completa del intruso |\n| **Honeyfile** | Archivo atractivo, como `claves_2026.xlsx` | Búsqueda de datos, robo interno |\n| **Honeytoken** | Dato falso: clave de API, registro, URL | Que alguien robó y probó ese dato |\n| **Cuenta canario** | Usuario que nadie utiliza | Enumeración, *spraying*, robo de credenciales |\n\n**Interacción**\n\n- **Baja**: imita el saludo de un servicio. Barato y seguro. Ejemplo: OpenCanary.\n- **Media**: finge una sesión y graba lo que se teclea. Ejemplo: Cowrie (SSH y Telnet).\n- **Alta**: sistema real vigilado. Enseña mucho, pero pueden usarlo contra ti.\n\n**Dónde ponerlo**\n\n| Lugar | Para qué sirve |\n|---|---|\n| Red interna, junto a los servidores | Detectar intrusos: alerta de calidad |\n| Expuesto a Internet | Estudiar ataques: mucho ruido, poca urgencia |\n| Dentro de repositorios y equipos | Saber cuándo te roban secretos |\n\n**Reglas para que funcione**\n\n1. Creíble: nombre, sistema y fecha como los de sus vecinos.\n2. Sin salida: el honeypot no puede iniciar conexiones hacia tu red.\n3. Sin valor: ni datos reales ni permisos reales.\n4. Con dueño: figura en un inventario que conocen muy pocos.\n5. Con respuesta escrita: quién recibe la alerta y qué hace.\n\nIntento de SSH contra un señuelo OpenCanary:\n\n```\n{\"local_time\": \"2026-05-12 02:14:09.112233\",\n \"node_id\": \"srv-nas-02\", \"logtype\": 4002,\n \"src_host\": \"10.4.3.57\", \"src_port\": 51544,\n \"dst_host\": \"10.4.7.20\", \"dst_port\": 22,\n \"logdata\": {\"USERNAME\": \"svc_backup\", \"PASSWORD\": \"***\"}}\n```\n\nLectura: `4002` es un intento de inicio por SSH. `10.4.3.57` es un puesto de usuario, a las dos de la madrugada, probando una **cuenta que existe de verdad**. El equipo que hay que investigar es el **origen**, no el señuelo, y la cuenta `svc_backup` se da por expuesta.\n\n> [!warning] Error típico: desplegar señuelos y no excluir el escáner de vulnerabilidades, el inventario y las copias. En una semana la alerta se ignora, justo la que nunca debía fallar.",
+ "deep": [
+  "Para una cuenta canario en Active Directory, alerta sobre cualquier autenticación: 4624 y 4625 en los equipos, 4768, 4771 y 4776 en los controladores. Descarta antes a quien la administra. Si aparece en un *spraying* junto a otras cincuenta, te da la IP de origen con certeza.",
+  "Un honeyfile en Windows necesita dos piezas: la directiva de auditoría del sistema de archivos y una entrada de auditoría (SACL) en ese archivo. Entonces cada lectura deja un 4663 con usuario, proceso y ruta. Si falta una de las dos, el archivo existe pero está mudo.",
+  "El honeytoken acompaña al dato robado. Una clave de nube falsa dentro de un repositorio avisa cuando alguien la usa desde fuera, algo que tu red nunca vería. El aviso trae la IP y el agente de usuario de quien la probó, que suele ser un proxy o una VPN: sirve como pista, no como atribución.",
+  "Un intruso cuidadoso reconoce señuelos: un servidor sin tráfico, una cuenta privilegiada que nunca ha iniciado sesión, un archivo con metadatos vacíos o un saludo de servicio anticuado. Dales historia: fecha de creación creíble, inicios de sesión simulados y un nombre que siga tu nomenclatura.",
+  "El silencio no demuestra que no haya nadie. Un señuelo solo detecta a quien pasa por él, así que cubre huecos y no sustituye a EDR ni al SIEM. Mide cobertura (segmentos y tipos de dato con señuelo) y haz una prueba mensual que confirme que la alerta llega de punta a punta.",
+  "Un honeypot de alta interacción mal aislado es una plataforma regalada para atacar a terceros. Bloquea la salida, limita el ancho de banda, vigílalo desde fuera de la propia máquina y ten lista una instantánea para reconstruirlo. Si no puedes atenderlo, usa baja interacción.",
+  "Aspecto legal: un señuelo registra IP y credenciales tecleadas, que pueden ser datos personales. Documenta finalidad, conservación y acceso. No lo uses para incitar a empleados a caer ni para contraatacar: entrar en el equipo del atacante es delito aunque él empezara.",
+  "MITRE Engage ordena estas actividades en torno a exponer, afectar y obtener información del adversario. Útil para plantear el objetivo antes que la herramienta: si quieres detectar movimiento lateral (TA0008), el señuelo va entre los servidores; si te preocupa el robo de código, va en el repositorio."
+ ],
+ "res": ["mitre", "virtualbox", "win-events"],
+ "predict": "Pones una carpeta señuelo llamada «Contraseñas» en el servidor de archivos. Antes de ver un solo atacante, ¿qué tres procesos o personas legítimas la van a tocar? ¿Cómo lo resuelves sin apagar la alerta?",
+ "do": [
+  "En una máquina virtual Linux aislada, instala OpenCanary en un entorno virtual de Python según su README. Genera la configuración con `opencanaryd --copyconfig`, cambia `device.node_id` por un nombre creíble y deja activos solo FTP y HTTP.",
+  "Arráncalo y haz desde otra VM tres cosas: un escaneo con nmap, un intento de FTP con usuario falso y una visita a la web. Encuentra en su registro qué dejó rastro y qué no, y anota el `logtype` de cada evento.",
+  "Crea un honeyfile en una VM de Windows: activa la auditoría del sistema de archivos, añade la entrada de auditoría de lectura al archivo y ábrelo con otro usuario hasta localizar tu evento 4663 con la ruta completa.",
+  "Crea una cuenta canario local sin ningún privilegio, falla su contraseña desde otra VM y localiza el 4625 con la IP de origen.",
+  "Provoca un falso positivo a propósito: programa una tarea que recorra la carpeta del honeyfile. Escribe la excepción más estrecha posible (cuenta + proceso + equipo) y comprueba que una lectura manual sigue alertando.",
+  "Diseña cinco señuelos para una empresa inventada de 80 personas: tipo, nombre, ubicación, qué detecta, quién lo sabe y qué lo tocará de forma legítima.",
+  "Escribe el procedimiento de respuesta de media página para «se ha usado una cuenta canario»: primeras tres comprobaciones, qué equipo aíslas, a quién avisas y cómo evitas revelar que el señuelo existe."
+ ],
+ "check": [
+  "Tienes tres eventos de OpenCanary explicados campo a campo.",
+  "Tu honeyfile genera un 4663 con una lectura humana y no alerta con la tarea exceptuada.",
+  "Para cada uno de tus cinco señuelos puedes decir qué técnica o etapa delata.",
+  "Tu procedimiento investiga el equipo de origen y no solo el señuelo."
+ ],
+ "explain": "Explica por qué un señuelo produce alertas de tanta confianza, qué hace falta para que esa confianza dure y qué ataques pasarían por delante de los tuyos sin tocarlos.",
+ "cards": [
+  ["¿Por qué un señuelo genera tan pocos falsos positivos?", "Porque nadie tiene motivo legítimo para usarlo: cualquier contacto es, de entrada, un error o un intruso."],
+  ["¿Qué diferencia un honeypot de un honeytoken?", "El honeypot es un sistema o servicio falso; el honeytoken es un dato falso que avisa cuando alguien lo usa."],
+  ["¿Qué es una honeynet?", "Una red de varios honeypots conectados, pensada para observar cómo se mueve un intruso entre sistemas."],
+  ["¿Qué detecta bien una cuenta canario?", "Enumeración, spraying y robo de credenciales, porque ningún proceso ni persona debería autenticarse con ella."],
+  ["¿Qué hace falta para que un honeyfile de Windows registre lecturas?", "La directiva de auditoría del sistema de archivos y una entrada de auditoría en el propio archivo."],
+  ["¿Qué riesgo tiene un honeypot de alta interacción?", "Que el intruso lo controle y lo use para atacar a otros si no está aislado y vigilado."],
+  ["Salta un señuelo interno. ¿Qué equipo se investiga primero?", "El de origen de la conexión: es el que está comprometido o el que usa quien está husmeando."],
+  ["¿Por qué un señuelo expuesto a Internet da alertas de poco valor?", "Porque recibe escaneos automáticos sin parar; sirve para estudiar tendencias, no para detectar una intrusión propia."],
+  ["¿Qué exclusión necesita casi siempre un honeypot interno?", "La del escáner de vulnerabilidades y el inventario, limitada a su IP y a su horario conocidos."],
+  ["¿Qué delata un señuelo ante un atacante experimentado?", "La falta de historia: sin tráfico, sin inicios de sesión previos o con un nombre fuera de la nomenclatura."]
+ ],
+ "tpl": "09-documentar-deteccion"
+}

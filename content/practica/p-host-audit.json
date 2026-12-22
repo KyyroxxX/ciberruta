@@ -1,0 +1,53 @@
+{
+ "hilo": "Inventariar un Windows y un Linux con las mismas ocho preguntas y separar el dato normal del que hay que corregir.",
+ "mira": "",
+ "caso": {
+  "t": "El servidor de facturas, visto por dentro",
+  "intro": "Auditas con permiso el servidor Linux de facturas. Has recogido la salida de varios comandos y tienes que decidir qué se corrige primero.",
+  "files": [
+   {
+    "name": "auditoria-FAC-01.txt",
+    "text": "$ id\nuid=1004(auditor) gid=1004(auditor) groups=1004(auditor)\n\n$ getent group sudo\nsudo:x:27:nuria,backup\n\n$ ss -tlnp\nLISTEN 0.0.0.0:22       sshd\nLISTEN 127.0.0.1:5432   postgres\nLISTEN 0.0.0.0:9000     node (panel de pruebas)\n\n$ ip route\ndefault via 10.20.0.1 dev eth0\n10.20.0.0/24 dev eth0\n10.77.0.0/24 dev eth1"
+   },
+   {
+    "name": "archivos-legibles.txt",
+    "text": "/home/nuria/.ssh/id_ed25519.pub      clave pública de Nuria\n/opt/copias/copia.sh                 línea 6: PGPASSWORD=<oculta por el auditor>\n/etc/passwd                          lista de cuentas\n/var/www/facturas/README.txt         instrucciones de instalación\n/etc/hosts                           10.77.0.15  nominas-bd"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué cuenta de servicio tiene permisos de administración sin que parezca necesario?",
+    "a": ["backup"],
+    "h": "Mira los miembros del grupo sudo.",
+    "e": "Una cuenta de copias necesita leer datos, no administrar todo el sistema."
+   },
+   {
+    "q": "¿Qué puerto publica en toda la red algo que no debería estar en producción?",
+    "a": ["9000", "puerto 9000", "9000/tcp"],
+    "h": "Busca 0.0.0.0 y lee qué programa hay detrás.",
+    "e": "Es un panel de pruebas abierto. PostgreSQL solo escucha en local y SSH es el acceso de administración."
+   },
+   {
+    "q": "¿Qué archivo contiene un secreto que hay que rotar? Escribe la ruta completa.",
+    "a": ["/opt/copias/copia.sh", "copia.sh"],
+    "h": "Dos archivos hablan de claves, pero una es pública por diseño.",
+    "e": "La contraseña está en claro y es legible. La clave pública .pub puede verse sin riesgo."
+   },
+   {
+    "q": "¿Qué te dicen juntas la segunda red de ip route y la línea de /etc/hosts?",
+    "o": ["Que el servidor llega a nóminas y puede servir de puente", "Que nóminas está dentro del mismo servidor de facturas", "Que la red 10.77.0.0/24 es la que da salida hacia Internet", "Que alguien ha entrado ya en la base de datos de nóminas"],
+    "a": ["Que el servidor llega a nóminas y puede servir de puente"],
+    "h": "¿Qué hay en la red de eth1?",
+    "e": "El servidor toca dos redes: quien lo controle tiene un camino hacia nóminas. Es un hallazgo de segmentación."
+   },
+   {
+    "q": "Solo hay tiempo para una corrección hoy. ¿Cuál eliges?",
+    "o": ["Ocultar /etc/passwd para que nadie lea las cuentas", "Borrar la clave pública de Nuria de su carpeta personal", "Cerrar el panel de pruebas y comprobar que no responde", "Mover PostgreSQL a otro puerto menos conocido por todos"],
+    "a": ["Cerrar el panel de pruebas y comprobar que no responde"],
+    "h": "Valora quién puede alcanzarlo ahora mismo y cuánto cuesta cerrarlo.",
+    "e": "El panel está al alcance de toda la red y cerrarlo es inmediato. Los demás exigen haber entrado antes, y /etc/passwd es legible por diseño."
+   }
+  ]
+ },
+ "puente": "Repite las ocho preguntas en tus dos máquinas y entrega una tabla de correcciones comprobadas."
+}

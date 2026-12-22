@@ -1,0 +1,47 @@
+{
+   "cards" : [
+      [
+         "¿De qué responde el dueño de un control?",
+         "De que el control exista, opere y tenga evidencia; no puede aceptar el riesgo si su control falla."
+      ],
+      [
+         "¿Quién suele ser el dueño de un riesgo?",
+         "La persona con autoridad sobre el objetivo o proceso afectado, no quien administra la tecnología que lo soporta."
+      ],
+      [
+         "¿Qué ocurre cuando un control deja de funcionar?",
+         "Su dueño avisa, se recalcula el riesgo residual y el dueño del riesgo decide si invierte, compensa o eleva."
+      ]
+   ],
+   "exam" : [
+      {
+         "a" : 1,
+         "cert" : "isaca-cism",
+         "d" : "risk-management",
+         "lvl" : 2,
+         "o" : [
+            "Que no se haya comprado enseguida una herramienta nueva",
+            "Que acepte el riesgo quien solo es dueño del control",
+            "Que el fallo se comunique antes de tener una solución",
+            "Que un mismo riesgo dependa de más de un control"
+         ],
+         "q" : "Las copias del sistema de pedidos fallan desde hace un mes. El jefe de Sistemas decide «asumirlo» hasta el próximo presupuesto. ¿Qué es incorrecto?",
+         "why" : "Aceptar corresponde al dueño del riesgo, que responde del proceso de pedidos. El dueño del control debe avisar cuanto antes, y es normal que un riesgo se apoye en varios controles."
+      },
+      {
+         "a" : 3,
+         "cert" : "isaca-cism",
+         "d" : "risk-management",
+         "lvl" : 1,
+         "o" : [
+            "El administrador de la red de planta",
+            "El proveedor del cortafuegos industrial",
+            "El auditor interno de sistemas",
+            "El director de producción"
+         ],
+         "q" : "¿Quién es el dueño más adecuado del riesgo de parada de la línea de producción por un ciberataque?",
+         "why" : "Responde del objetivo afectado y puede decidir inversión y paradas. El administrador y el proveedor operan controles, y el auditor perdería su independencia si asumiera el riesgo."
+      }
+   ],
+   "mas" : "**Dos dueños que no conviene mezclar**\n\n| | Dueño del riesgo | Dueño del control |\n|---|---|---|\n| Quién es | Quien responde del objetivo que se vería afectado | Quien hace que el control exista y funcione |\n| Ejemplo | Dir. Operaciones | Jefe de Sistemas |\n| Decide | Tratar, aceptar, cuánto invertir | Cómo implantarlo y mantenerlo |\n| Rinde cuentas de | Que el riesgo siga en el nivel aceptado | Que el control opere, con evidencia |\n| No puede | Decir que «eso es de informática» | Aceptar el riesgo si su control falla |\n\nUn riesgo tiene **un** dueño con nombre y cargo; «el departamento de TI» no es un dueño. Puede apoyarse en varios controles de distintos dueños, y un control puede servir a varios riesgos.\n\n```text\nR-012  Parada del almacén por ransomware\nDueño del riesgo:   Dir. Operaciones    Residual aceptado: MEDIO\nControl             Dueño del control   Indicador            Hoy\nC-08 Copias         Jefe de Sistemas    Restauración < 8 h   14 h  FALLA\nC-15 EDR            Resp. Seguridad     Cobertura > 98 %     99 %  OK\nC-21 Formación      RR. HH.             Tasa de reporte 15 % 17 %  OK\n```\n\n**Qué ocurre cuando C-08 falla**\n\n1. El dueño del control avisa y propone arreglo y fecha.\n2. Seguridad recalcula el residual: ya no es MEDIO, es ALTO.\n3. El dueño del riesgo decide: invertir, compensar o elevarlo a quien tenga autoridad.\n\nEl fallo clásico es que el paso 1 se quede en Sistemas y Operaciones se entere durante el incidente. Evítalo con un aviso automático: control fuera de su indicador, comunicación al dueño del riesgo.\n\n**Cuando alguien se marcha**, sus riesgos y controles se reasignan el mismo día. Busca en tu registro nombres que ya no trabajan en la empresa."
+}

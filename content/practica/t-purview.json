@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás decir qué vio y qué se llevó un atacante en Microsoft 365, con pruebas y sin afirmar de más.",
+ "mira": "",
+ "caso": {
+  "t": "¿Qué se llevaron del buzón?",
+  "intro": "Es 27 de mayo de 2026. La cuenta l.vera estuvo comprometida ayer desde la IP 203.0.113.88. Dirección quiere saber qué se llevaron. Tienes la auditoría de Purview y un resumen de llamadas a Microsoft Graph.",
+  "files": [
+   {"name": "auditoria.csv", "text": "hora,usuario,operacion,ip,detalle\n09:02,l.vera,MailItemsAccessed,198.51.100.10,Bind; 3 mensajes; Bandeja de entrada\n10:14,l.vera,MailItemsAccessed,203.0.113.88,Sync; carpeta Contratos\n10:16,l.vera,SearchQueryInitiatedExchange,203.0.113.88,texto: iban\n10:21,l.vera,MailItemsAccessed,203.0.113.88,Bind; 2 mensajes; carpeta Bancos\n10:25,l.vera,New-InboxRule,203.0.113.88,mover si asunto contiene iban a Archivo\n10:40,l.vera,AnonymousLinkCreated,203.0.113.88,/Finanzas/tarifas_2026.xlsx\n11:05,j.oliva,FileDownloaded,198.51.100.10,/Finanzas/plantilla.docx\n11:30,l.vera,FileDownloaded,198.51.100.10,/Finanzas/agenda.docx\n(198.51.100.10 = salida de la oficina)"},
+   {"name": "graph_resumen.txt", "text": "AppId      NOMBRE               IP             RUTA                      USUARIOS  LLAMADAS  MB\napp-1101   Calendario RRHH      198.51.100.60  /users/{id}/events        38        420       6\napp-2207   PDF Rapido           203.0.113.88   /users/{id}/messages      52        18400     910\napp-3340   Copia de seguridad   198.51.100.61  /users/{id}/messages      120       96000     5200\n\nNota de sistemas: Copia de seguridad es la herramienta contratada, IP fija 198.51.100.61.\nPDF Rapido: alta ayer a las 10:33, consentimiento de l.vera (administradora), permiso Mail.Read."}
+  ],
+  "q": [
+   {"q": "¿Qué carpeta del buzón debes dar por copiada entera?", "a": ["Contratos", "carpeta Contratos"], "h": "Un tipo de acceso descarga carpetas; el otro abre mensajes.", "e": "Hay un Sync desde la IP del atacante. En Bancos fue Bind: se sabe qué dos mensajes abrió."},
+   {"q": "¿Qué archivo quedó accesible para cualquiera con el enlace?", "a": ["tarifas_2026.xlsx", "/Finanzas/tarifas_2026.xlsx"], "h": "Busca la operación de enlace anónimo.", "e": "AnonymousLinkCreated a las 10:40. Hay que revocar el enlace y mirar si alguien lo usó."},
+   {"q": "¿Qué aplicación hay que investigar y revocar?", "o": ["Calendario RRHH", "PDF Rapido", "Copia de seguridad", "Ninguna, porque todas tienen permiso concedido"], "a": ["PDF Rapido"], "h": "No es la que más datos mueve.", "e": "Comparte IP con el atacante, se dio de alta durante la intrusión y lee 52 buzones. La copia de seguridad mueve más, pero es conocida y sale de su IP."},
+   {"q": "¿Cuántos buzones pudo leer el atacante a través de esa aplicación?", "a": ["52", "52 buzones"], "h": "Columna USUARIOS.", "e": "El alcance ya no es un buzón, sino 52. Cambiar la contraseña de l.vera no corta el acceso de la aplicación."},
+   {"q": "¿Qué frase es correcta para el informe a dirección?", "o": ["No hay pruebas de robo: el atacante no descargó ningún archivo", "Se han llevado todos los datos de la empresa durante la mañana", "Copió la carpeta Contratos y una app leyó correos de 52 buzones; falta saber cuáles", "Solo se vio afectado el buzón de l.vera, ya recuperado con la nueva contraseña"], "a": ["Copió la carpeta Contratos y una app leyó correos de 52 buzones; falta saber cuáles"], "h": "Afirma lo probado y di lo que falta.", "e": "Es lo que sostienen los registros. Las dos descargas de archivos salen de la oficina y no son del atacante, pero eso no significa que no se llevara nada."}
+  ]
+ },
+ "puente": "Ahora crea tu propio CSV de auditoría, saca de él la lista de lo afectado y escribe el informe de alcance."
+}

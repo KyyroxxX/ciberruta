@@ -1,0 +1,47 @@
+{
+   "cards" : [
+      [
+         "¿Qué hace un script de recursos en Metasploit?",
+         "Ejecuta en orden una lista de órdenes de consola guardadas en un archivo, para repetir una preparación sin errores de tecleo."
+      ],
+      [
+         "¿Para qué sirve `spool` en un encargo?",
+         "Para copiar a un archivo toda la salida de la consola y poder reconstruir después qué se hizo."
+      ],
+      [
+         "¿Qué peligro tiene `setg RHOSTS`?",
+         "Que el valor queda para todos los módulos y puedes lanzar algo contra un objetivo del proyecto anterior."
+      ]
+   ],
+   "exam" : [
+      {
+         "a" : 1,
+         "cert" : "offsec-oscp",
+         "d" : "exploitation",
+         "lvl" : 1,
+         "o" : [
+            "Dejar la consola abierta hasta el día siguiente",
+            "Guardar las órdenes con `makerc` y cargarlas con `resource`",
+            "Copiar el archivo de `spool` y abrirlo con `workspace`",
+            "Exportar los equipos con `hosts` y volver a importarlos por la mañana"
+         ],
+         "q" : "Has configurado a mano un entorno de trabajo en Metasploit y quieres repetirlo mañana idéntico. ¿Qué haces?",
+         "why" : "`makerc` escribe las órdenes usadas y `resource` las ejecuta de nuevo. El archivo de `spool` es salida de pantalla, no un script, y `hosts` solo lista equipos."
+      },
+      {
+         "a" : 3,
+         "cert" : "giac-gcih",
+         "d" : "hacker-tools",
+         "lvl" : 2,
+         "o" : [
+            "El recuerdo de los evaluadores contrastado en una reunión",
+            "La lista de módulos disponibles en la versión instalada",
+            "El resumen ejecutivo del informe con sus fechas generales",
+            "El registro de consola y de sesiones con marca de hora"
+         ],
+         "q" : "El cliente dice que un servidor se cayó a las 11:42 y pregunta si fue el equipo de pruebas. ¿Qué evidencia responde mejor?",
+         "why" : "Un registro con hora permite confirmar o descartar la relación con esa caída. Los recuerdos no son verificables, y la lista de módulos o el resumen no dicen qué se ejecutó ni cuándo."
+      }
+   ],
+   "mas" : "**Que quede constancia de todo.** En un encargo te preguntarán qué hiciste a las 11:42 contra un servidor que se cayó. La respuesta tiene que salir de un registro, no de tu memoria.\n\n| Orden | Qué guarda |\n|---|---|\n| `workspace -a cliente` | Separa equipos y resultados de cada proyecto |\n| `spool ruta.log` | Copia a un archivo todo lo que sale en consola |\n| `setg SessionLogging true` | Registra lo que ocurre dentro de cada sesión |\n| `setg TimestampOutput true` | Añade la hora a los mensajes |\n| `makerc ruta.rc` | Guarda como script las órdenes que ya has escrito |\n\n**Scripts de recursos.** Un `.rc` es una lista de órdenes de consola que se ejecuta en orden. Se carga al arrancar con `msfconsole -r inicio.rc`, o desde dentro con `resource inicio.rc`. El mejor primer script no ataca nada: prepara el terreno siempre igual.\n\n```text\n# inicio.rc - laboratorio\nworkspace -a lab-enero\nspool /home/ana/lab/consola.log\nsetg TimestampOutput true\nsetg SessionLogging true\ndb_import /home/ana/lab/nmap.xml\nhosts\nservices\n```\n\n- Un script repite tus aciertos y también tus errores: con un `RHOSTS` mal escrito actúas fuera del alcance en segundos. Revisa el objetivo antes de cada ejecución.\n- `setg` fija el valor para todos los módulos. Cómodo, pero fácil de olvidar al cambiar de proyecto: compruébalo con `show options`.\n- Esos registros contienen contraseñas y datos del cliente. Van cifrados y se borran en el plazo pactado.\n- Lee cualquier `.rc` ajeno antes de cargarlo, porque puede incluir código Ruby."
+}

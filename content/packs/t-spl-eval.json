@@ -1,0 +1,48 @@
+{
+ "t": "SPL: funciones de eval, y where frente a search",
+ "why": "Los logs traen fechas como texto, usuarios con mayúsculas distintas y tamaños en bytes. `eval` los convierte en algo comparable y `where` permite preguntas que `search` no sabe hacer, como «¿quién se cambió la contraseña a sí mismo?».",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nCampo en bruto -> eval (convertir) -> where (comparar) -> stats (contar) -> fieldformat (presentar)\n```\n\n| Familia | Función | Resultado |\n|---|---|---|\n| Texto | `lower(user)` `len(x)` `substr(x,1,3)` | Minúsculas, longitud, trozo desde la posición 1 |\n| Texto | `replace(host,\"-old$\",\"\")` | Sustituye por expresión regular |\n| Unir | `dominio.\"\\\\\".user` | El punto concatena textos y números |\n| Fecha | `strptime(t,\"%d/%m/%Y %H:%M:%S\")` | Texto a segundos Unix |\n| Fecha | `strftime(_time,\"%Y-%m-%d %H:%M\")` | Segundos Unix a texto |\n| Conversión | `tonumber(x)` `tostring(x,\"commas\")` | Número; `1234567` pasa a `1,234,567` |\n| Conversión | `tostring(3725,\"duration\")` | `01:02:05` |\n| Decidir | `if(c,a,b)` `case(c1,v1,true(),v2)` | Una condición, o varias con valor por defecto |\n| Nulos | `coalesce(src_ip,ip,\"-\")` | El primer valor que no sea nulo |\n| Prueba | `isnull(x)` `isnotnull(x)` `isnum(x)` | Verdadero o falso |\n\n| | `search` | `where` |\n|---|---|---|\n| Lado derecho sin comillas | Texto literal | **Nombre de campo** |\n| Comparar dos campos | No puede | `where actor=cuenta` |\n| Comodín | `user=adm*` | `like(user,\"adm%\")`; `_` es un solo carácter |\n| Mayúsculas en valores | No distingue | Distingue |\n| Funciones | No | `isnull()`, `cidrmatch()`, `match()`… |\n| Prioridad | `OR` antes que `AND` | `AND` antes que `OR` |\n\n```spl\nindex=gestion accion=reset\n| eval seg=strptime(fin,\"%d/%m/%Y %H:%M:%S\")-strptime(inicio,\"%d/%m/%Y %H:%M:%S\")\n| where lower(actor)=lower(cuenta) OR cidrmatch(\"203.0.113.0/24\",origen)\n| stats count AS total, count(eval(seg>3600)) AS largos BY actor\n```\n\nCondición dentro de `stats`: `count(eval(...))` cuenta solo los eventos que la cumplen y **exige `AS`**.\n\n> [!warning] Error típico: escribir `where user=admin` sin comillas. Splunk busca un campo llamado `admin`, no lo encuentra y devuelve cero resultados sin dar ningún error.",
+ "deep": [
+  "Las comillas cambian el significado en `eval` y `where`: dobles para texto, simples para nombres de campo raros. `'bytes-out'` es un campo; `bytes-out` es una resta, y `\"bytes-out\"` una palabra. Es la causa más habitual de un campo calculado vacío.",
+  "Una operación con un nulo da nulo: si falta `bytes_in`, `bytes_in+bytes_out` queda vacío y ese evento no suma. Protege cada sumando con `coalesce(bytes_in,0)`. Una cadena vacía no es un nulo: `isnull(\"\")` es falso.",
+  "`search a=1 OR b=2 c=3` y `where a=1 OR b=2 AND c=3` no filtran lo mismo, porque la prioridad de `OR` y `AND` está invertida entre ambos comandos. En una detección, pon siempre paréntesis.",
+  "`tostring` devuelve texto y el texto se ordena mal: `9,000` queda por encima de `10,000`. Usa `fieldformat mb=tostring(mb,\"commas\")`, que cambia solo lo que se ve y conserva el número para ordenar y sumar.",
+  "Lo que pueda ir en la búsqueda inicial, que vaya ahí: el índice solo ayuda antes de la primera barra. Un `where` después lee todos los eventos y descarta. Primero acota con índice, sourcetype y términos; luego afina con `where`.",
+  "`where` elimina las filas cuyo resultado es nulo. `where user!=\"admin\"` descarta también los eventos sin `user`. Si esos te interesan, y en seguridad suelen interesar, añade `OR isnull(user)`.",
+  "`case()` devuelve nulo si ninguna condición se cumple; termina siempre con `true(),\"otro\"`. Evalúa en orden y se queda con la primera cierta, así que las condiciones más estrictas van delante.",
+  "`strptime` devuelve nulo si el formato no coincide exactamente. `%d/%m` y `%m/%d` aceptan ambos el 05/06 y dan fechas distintas sin avisar: comprueba el formato con un día mayor que 12, y añade `%z` si el texto trae zona horaria."
+ ],
+ "res": ["splunk-courses", "splunk-dl"],
+ "predict": "Tienes un evento con `actor=ana` y `cuenta=Ana`. ¿Lo devuelve `search actor=cuenta`? ¿Y `where actor=cuenta`? ¿Qué cambiarías para que lo devuelva? Escribe las tres respuestas antes de probar.",
+ "do": [
+  "Crea un evento de prueba con `| makeresults | eval actor=\"ana\", cuenta=\"Ana\", inicio=\"14/05/2026 09:00:00\", fin=\"14/05/2026 10:02:05\", bytes=1234567` y comprueba tu predicción con `search`, con `where` y con `lower()`.",
+  "Calcula la duración con `strptime` y preséntala con `tostring(seg,\"duration\")` hasta que salga `01:02:05`. Cambia después `%d/%m` por `%m/%d` y mira qué le pasa al campo.",
+  "Muestra `bytes` con separador de miles de dos formas: con `eval` y con `fieldformat`. Añade más filas con `append` y ordena por ese campo hasta ver cuál de las dos ordena mal.",
+  "Construye con `append` cinco eventos en los que la IP venga unas veces en `src_ip`, otras en `ip` y una vez en ninguno. Unifícalas con `coalesce` hasta que ninguna fila quede vacía.",
+  "Busca las cuentas que empiezan por `adm` con `search` y con `where like()`. Prueba también `where user=\"adm*\"` y anota cuántos resultados da y por qué.",
+  "Escribe un solo `stats` que devuelva por usuario el total de eventos, los fallos (`count(eval(...))`) y el porcentaje de fallo, calculado con un `eval` posterior y redondeado con `round(x,1)`.",
+  "Redacta una chuleta de una página: las diez funciones que más vas a usar, con un ejemplo de seguridad de cada una y la tabla de `search` frente a `where` hecha de memoria."
+ ],
+ "check": [
+  "Explicas por qué una comparación de dos campos con `search` devuelve cero.",
+  "Conviertes una fecha de texto a segundos y vuelves sin perder la hora.",
+  "Usas `count(eval(...))` con su `AS` sin consultar la chuleta.",
+  "Sabes qué hace tu filtro con los eventos que no tienen el campo."
+ ],
+ "explain": "Explica cuándo filtrarías con search y cuándo con where, con un ejemplo de cada uno que el otro comando no pueda resolver, y qué ocurre en ambos con los eventos a los que les falta el campo.",
+ "cards": [
+  ["¿Qué comando permite comparar dos campos entre sí?", "`where`, porque interpreta el texto sin comillas como nombre de campo; `search` lo toma como valor literal."],
+  ["¿Qué comodín se usa con `like()`?", "El porcentaje sustituye a varios caracteres y el guion bajo a uno solo; el asterisco no funciona."],
+  ["¿Qué devuelve `coalesce(a,b,c)`?", "El primer valor no nulo de la lista, útil cuando cada fuente guarda el dato en otro campo."],
+  ["¿Qué diferencia hay entre `strptime` y `strftime`?", "`strptime` convierte texto en segundos Unix; `strftime` convierte segundos Unix en un texto con formato."],
+  ["¿Qué devuelve `tostring(3725,\"duration\")`?", "El texto `01:02:05`, es decir, los segundos expresados en horas, minutos y segundos."],
+  ["¿Cómo cuentas en `stats` solo los eventos que cumplen una condición?", "Con `count(eval(condición)) AS nombre`; el nombre con `AS` es obligatorio en este caso."],
+  ["¿Por qué usar `fieldformat` en lugar de `eval` con `tostring`?", "Porque solo cambia la presentación y conserva el número original para ordenar y calcular bien."],
+  ["¿Qué significan las comillas simples en `where`?", "Delimitan un nombre de campo con caracteres especiales; las dobles delimitan un texto literal."],
+  ["¿Distinguen mayúsculas los valores en `search` y `where`?", "`search` no las distingue al comparar valores; `where` sí, y por eso se normaliza con `lower()`."],
+  ["¿Qué se evalúa primero en `where`, `AND` u `OR`?", "`AND` va antes que `OR`; en el comando `search` ocurre justo al revés."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

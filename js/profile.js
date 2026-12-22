@@ -36,7 +36,7 @@ export function levels() {
 export function moduleLevel(mod) {
   const l = levels(), q = getQ(); if (!q) return null;
   const exp = { ninguna: 0, practicas: 1, menos1: 1, '1a3': 2, mas3: 3 }[q.experiencia] ?? 0;
-  const m = { m1: exp, m2: Math.round(((+l.windows || 0) + (+l.linux || 0)) / 2), m3: +l.redes || 0, m4: +l.siem || 0, m5: exp, m6: exp, m8: +l.scripting || 0, m9: +l.cloud || 0 };
+  const m = { m1: exp, m2: Math.round(((+l.windows || 0) + (+l.linux || 0)) / 2), m3: +l.redes || 0, m4: +l.siem || 0, m5: exp, m6: exp, m8: +l.scripting || 0, m9: +l.cloud || 0, m15: +l.cloud || 0, m16: +l.cloud || 0 };
   return mod in m ? m[mod] : null;
 }
 /* Módulo cero: se añade solo a quien declara no tener base; se puede forzar o quitar desde Mi ruta */

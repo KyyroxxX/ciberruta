@@ -1,0 +1,47 @@
+{
+   "cards" : [
+      [
+         "¿Por qué un acceso directo puede provocar una autenticación sin abrirlo?",
+         "Porque el Explorador intenta cargar su icono al mostrar la carpeta y, si es remoto, se identifica ante ese servidor."
+      ],
+      [
+         "¿Qué riesgo tiene la cuenta LDAP guardada en una impresora?",
+         "Quien controle su panel puede cambiar el servidor de destino y recibir la credencial, sobre todo sin LDAPS."
+      ],
+      [
+         "¿Por qué desactivar la cola de impresión en los controladores?",
+         "Porque permite forzar que el controlador se autentique ante otro equipo, y un controlador no necesita imprimir."
+      ]
+   ],
+   "exam" : [
+      {
+         "a" : 2,
+         "cert" : "tcm-pnpt",
+         "d" : "active-directory",
+         "lvl" : 2,
+         "o" : [
+            "Los usuarios escriben mal el nombre del servidor de ficheros",
+            "El servidor DNS tiene desactivada la zona de búsqueda inversa",
+            "Un archivo de la carpeta hace referencia a un recurso en otro equipo",
+            "La carpeta tiene activado el cifrado de SMB 3 para todos sus archivos"
+         ],
+         "q" : "Has desactivado LLMNR y NBT-NS, pero siguen llegando autenticaciones NTLM de quienes abren una carpeta común. ¿Qué causa es más probable?",
+         "why" : "Mostrar un archivo que apunta a un icono remoto basta para que Windows se autentique. Escribir mal un nombre explicaría LLMNR, que ya está cerrado, y ni el DNS inverso ni el cifrado provocan esas conexiones."
+      },
+      {
+         "a" : 3,
+         "cert" : "tcm-pnpt",
+         "d" : "active-directory",
+         "lvl" : 2,
+         "o" : [
+            "Aumentar la longitud mínima de las contraseñas de usuario",
+            "Bloquear las cuentas tras cinco intentos fallidos seguidos",
+            "Guardar los registros de los controladores durante un año",
+            "Exigir firma en LDAP y enlace de canal en LDAPS"
+         ],
+         "q" : "¿Qué medida evita que una autenticación forzada de un servidor se aproveche contra LDAP?",
+         "why" : "El relay reenvía una autenticación válida, y la firma y el enlace de canal la ligan a la conexión original. No hay contraseña que adivinar ni intentos fallidos, y guardar registros no lo impide."
+      }
+   ],
+   "mas" : "**LLMNR no es la única forma de provocar una autenticación.** Windows intenta identificarse solo cuando algo le pide abrir una ruta de red. Aunque cierres LLMNR, esto sigue ahí:\n\n| Disparador | Por qué ocurre | Cómo se cierra |\n|---|---|---|\n| Accesos directos y archivos que cargan un icono remoto | El Explorador busca el icono al mostrar la carpeta, sin abrir nada | Limitar quién escribe en recursos comunes, parchear y cortar el 445 de salida |\n| Impresoras multifunción | Guardan una cuenta para LDAP o SMB; si alguien cambia el servidor de destino, la entregan | Contraseña de administración propia, LDAPS y una cuenta sin privilegios |\n| Coerción por servicios (cola de impresión, EFS) | Una llamada remota fuerza a un servidor a autenticarse | Desactivar la cola de impresión en controladores y servidores que no imprimen; parches |\n| DNS por IPv6 | Los clientes aceptan un servidor DHCPv6 que nadie ha puesto | Filtrar DHCPv6 y anuncios de router no autorizados en los conmutadores |\n\n**Cerrar por capas**\n\n```flow\nQuitar disparadores -> Cortar la salida NTLM -> Exigir firma y EPA -> Reducir NTLM -> Vigilar\n```\n\n1. La **firma** en SMB y LDAP, y **EPA** en servicios web, hacen inútil el relay aunque haya captura.\n2. Pon primero la directiva de restricción de NTLM en modo auditoría: su registro operativo dice quién lo usa aún. Bloquea después.\n3. Bloquea el 445 hacia internet: así un archivo recibido por correo no saca credenciales.\n\n**Detección:** un servidor que se autentica contra un puesto de usuario, una cuenta de equipo de un controlador que aparece desde otra IP o la cuenta de la impresora usada fuera de la impresora."
+}

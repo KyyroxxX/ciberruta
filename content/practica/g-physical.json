@@ -1,0 +1,19 @@
+{
+ "hilo": "Sabrás inspeccionar una sala de servidores y su registro de accesos, y decir qué hay que arreglar primero.",
+ "mira": "",
+ "caso": {
+  "t": "La sala que todos cuidan y nadie mira",
+  "intro": "Visitas la sede de Seguros Almarza, una empresa inventada, para revisar su sala de servidores. Llevas tus notas de la inspección y el registro de la puerta del 12 de mayo.",
+  "files": [
+   {"name": "notas-inspeccion.txt", "text": "SALA DE SERVIDORES · 2026-05-12 · 09:30\n- Temperatura de entrada de aire: 24 °C\n- Extinción automática por CO2, revisión vigente. Se dispara sin\n  aviso previo. Dentro trabajan dos operadores de 8:00 a 15:00.\n- Detector de agua bajo el suelo: probado en marzo.\n- SAI: autonomía medida con carga real, 6 minutos (abril).\n- Generador: arranque medido, 9 minutos (abril).\n- Dos climatizadores, uno en reserva. Funciona el cambio.\n- Cámara en la puerta con hora correcta. Guarda 30 días."},
+   {"name": "puerta-sala.csv", "text": "hora;tarjeta;titular;estado_rrhh;evento\n07:58;T-101;operador 1;activo;entrada\n08:01;T-102;operador 2;activo;entrada\n10:15;T-140;técnico de clima;externo;entrada\n10:52;T-140;técnico de clima;externo;salida\n11:20;T-101;operador 1;activo;salida\n11:20;T-133;administrativa;activo;salida\n11:41;T-101;operador 1;activo;entrada\n13:05;T-087;antiguo becario;baja;entrada\n13:09;T-087;antiguo becario;baja;salida\n15:02;T-101;operador 1;activo;salida\n15:03;T-102;operador 2;activo;salida"}
+  ],
+  "q": [
+   {"q": "¿Qué tarjeta salió de la sala sin haber registrado su entrada?", "a": ["T-133", "t133", "133"], "h": "Empareja cada salida con una entrada anterior de la misma tarjeta.", "e": "T-133 aparece solo al salir: es probable que entrara detrás de otra persona. Hay que mirar la cámara y preguntar, no acusar."},
+   {"q": "¿Qué tarjeta debería estar desactivada?", "a": ["T-087", "t087", "087", "87"], "h": "Mira la columna de recursos humanos.", "e": "Es de una persona que ya no trabaja allí y se usó cuatro minutos. La baja no llegó a quien gestiona las tarjetas."},
+   {"q": "Si se va la luz, ¿cuántos minutos quedará la sala sin energía?", "a": ["3", "3 minutos", "tres", "3 min"], "h": "Compara la autonomía del SAI con el arranque del generador.", "e": "El SAI dura 6 minutos y el generador tarda 9. Los dos funcionan por separado, pero juntos no cubren el corte."},
+   {"q": "¿Qué arreglas primero?", "o": ["El SAI, porque un corte de luz apagaría todos los servidores", "La tarjeta T-133, porque alguien se saltó el control de entrada", "La extinción por CO2, porque puede matar a quien está dentro", "La cámara, porque 30 días de grabación no son suficientes"], "a": ["La extinción por CO2, porque puede matar a quien está dentro"], "h": "¿Cuál de los fallos amenaza a las personas y no a los equipos?", "e": "Dos personas trabajan junto a un sistema que quita el oxígeno sin avisar. Todo lo demás es importante, pero la vida va antes. La tarjeta de baja se desactiva también hoy: cuesta un minuto."}
+  ]
+ },
+ "puente": "Has leído la inspección de otra sala. Ahora recorre tu propio espacio con los mismos ojos y escribe tu lista de 20 puntos."
+}

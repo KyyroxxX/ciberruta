@@ -1,0 +1,47 @@
+{
+ "t": "Well-Architected, CAF y estrategias de migración",
+ "why": "Llevar algo a la nube no lo arregla: hay que decidir qué se mueve, cómo y con qué calidad. Estos tres marcos son el idioma común con el que arquitectos, seguridad y dirección hablan de esas decisiones.",
+ "min": 45,
+ "kind": "aprender",
+ "lesson": "```flow\nCAF: preparar la empresa -> 7 R: decidir cada aplicación -> Migrar -> Well-Architected: revisar y mejorar\n```\n\nTres preguntas distintas: **CAF**, ¿está lista la organización? **Las 7 R**, ¿qué hago con esta aplicación? **Well-Architected**, ¿está bien construida?\n\n**Los seis pilares de Well-Architected**\n\n| Pilar | Pregunta que responde | Señal de que falla |\n|---|---|---|\n| Excelencia operativa | ¿Operamos y mejoramos bien? | Cambios a mano, sin registro |\n| Seguridad | ¿Protegemos datos y accesos? | Todos son administradores |\n| Fiabilidad | ¿Se recupera de un fallo? | Copias que nadie ha restaurado |\n| Eficiencia del rendimiento | ¿Usamos el recurso adecuado? | Servidor equivocado para la carga |\n| Optimización de costes | ¿Pagamos solo lo útil? | Máquinas encendidas sin uso |\n| Sostenibilidad | ¿Reducimos el impacto ambiental? | Capacidad ociosa permanente |\n\n**Las 7 R: qué hacer con cada aplicación**\n\n| Estrategia | En una frase |\n|---|---|\n| Retirar | Nadie la usa: se apaga |\n| Retener | De momento se queda donde está |\n| Realojar (*rehost*) | Se mueve tal cual |\n| Reubicar (*relocate*) | Se mueve la plataforma entera |\n| Recomprar (*repurchase*) | Se cambia por un producto SaaS |\n| Replataformar (*replatform*) | Pequeña mejora, como pasar la base de datos a RDS |\n| Refactorizar (*refactor*) | Se reescribe para la nube |\n\n**CAF** (marco de adopción) mira la empresa desde seis perspectivas: negocio, personas, gobierno, plataforma, seguridad y operaciones. Promete cuatro beneficios: menos riesgo, mejor desempeño ambiental y social (ESG), más ingresos y más eficiencia operativa.\n\n```\nFicha: gestor de citas\nUso: 40 personas a diario   Servidor: sin soporte en 2027\nBase de datos: MySQL        Parada permitida: 10 minutos\nDecisión: replataformar\n- Aplicación a EC2 sin cambios\n- Base de datos a RDS con réplica continua (AWS DMS)\n- Corte cuando la réplica esté al día\n```\n\n> [!warning] Error típico: refactorizar todo durante la migración. Es la vía más lenta y arriesgada; casi siempre conviene mover primero y modernizar después.",
+ "deep": [
+  "Principios generales del marco: no adivines la capacidad, prueba a escala de producción, automatiza para poder experimentar, deja que la arquitectura evolucione, decide con datos y ensaya fallos en simulacros (*game days*). Todos se apoyan en que un entorno de prueba se crea y se borra en minutos.",
+  "Pilares que se confunden: fiabilidad es que el sistema haga su función y se recupere; rendimiento es que use bien los recursos; coste es no pagar de más. Añadir una segunda zona mejora la fiabilidad y empeora el coste. El marco no elige por ti: te obliga a decidirlo a sabiendas.",
+  "La AWS Well-Architected Tool es gratuita y está en la consola. Defines una carga de trabajo, contestas preguntas por pilar y te devuelve riesgos altos (HRI) y medios (MRI) con un plan de mejora. Guardas hitos para comparar la revisión de hoy con la de dentro de seis meses.",
+  "El pilar de seguridad agrupa sus prácticas en cuatro áreas: gobierno y operación (con detección y respuesta), identidades y permisos, protección de datos, y protección de infraestructura y aplicaciones. Al evaluar una arquitectura, recorre las cuatro y busca pruebas, no intenciones.",
+  "Una revisión Well-Architected es una conversación para mejorar, no una auditoría ni un certificado. Sus respuestas las escribe el propio equipo, así que valen lo que valga su sinceridad. Los *lenses* añaden preguntas para casos concretos, como aplicaciones sin servidor.",
+  "CAF propone cuatro fases que se repiten: visualizar (qué valor buscamos), alinear (qué carencias tenemos en las seis perspectivas), lanzar (pilotos en producción) y escalar. Muchas migraciones se atascan por personas y gobierno, no por la tecnología.",
+  "Replicar una base de datos permite migrar con poca parada: se copia todo, se siguen enviando los cambios y se corta cuando ambas están iguales. AWS DMS hace esa réplica. Si cambias de motor, por ejemplo de Oracle a PostgreSQL, antes hay que convertir el esquema con SCT o DMS Schema Conversion.",
+  "Recursos de apoyo: Migration Evaluator calcula el caso económico, AWS Transform MGN (antes Application Migration Service) realoja servidores y Prescriptive Guidance da guías paso a paso. Migration Hub y Application Discovery Service siguen en temarios, pero ya no admiten clientes nuevos; su relevo es AWS Transform."
+ ],
+ "res": ["aws-sb", "aws-free"],
+ "predict": "Una empresa tiene un programa de nóminas antiguo que funciona bien, un gestor de correo propio que da problemas cada semana y una web interna que nadie abre desde hace un año. ¿Qué harías con cada uno? Escríbelo antes de leer las 7 R.",
+ "do": [
+  "Escribe los seis pilares de memoria y, al lado de cada uno, una pregunta que harías a un equipo. Repite hasta que te salgan los seis sin mirar.",
+  "Clasifica estas seis situaciones por pilar: copias nunca probadas, claves en el código, servidores de pruebas encendidos de noche, despliegues a mano, base de datos relacional para guardar sesiones y servidores al 5 % de uso todo el año. Si dudas entre dos pilares, anota el motivo.",
+  "Inventa una empresa con ocho aplicaciones (nombre, uso, antigüedad, dependencia). Asigna a cada una una de las 7 R y justifica en una línea. Intenta que aparezcan al menos cinco estrategias distintas.",
+  "Con tu cuenta de pruebas, abre AWS Well-Architected Tool (no tiene coste) y define una carga de trabajo ficticia de una web pequeña. Contesta tres preguntas del pilar de seguridad con sinceridad y mira qué riesgos altos salen. Si no tienes cuenta, haz lo mismo en papel con las cuatro áreas del pilar.",
+  "Guarda un hito, cambia una respuesta como si hubieras corregido el fallo y compara el número de riesgos. Al terminar, borra la carga de trabajo.",
+  "Escribe una propuesta de una página para la empresa que inventaste: qué se migra primero, con qué estrategia, qué perspectiva del CAF está más floja y qué riesgo de seguridad revisarías antes de abrir el servicio."
+ ],
+ "check": [
+  "Dices los seis pilares y distingues fiabilidad, rendimiento y coste con un ejemplo propio.",
+  "Ante una aplicación descrita en tres líneas, eliges una R y descartas otra con un motivo.",
+  "Explicas para qué sirve CAF y en qué se diferencia de Well-Architected.",
+  "Tu propuesta incluye orden, estrategia por aplicación y al menos un riesgo alto con su corrección."
+ ],
+ "explain": "Explica a la dirección de una empresa qué aportan CAF, las 7 R y Well-Architected en una migración, en qué momento se usa cada uno y por qué no conviene reescribir todas las aplicaciones a la vez que se mueven.",
+ "cards": [
+  ["¿Qué pilar se ocupa de recuperarse de un fallo?", "Fiabilidad: que la carga cumpla su función y vuelva a funcionar pronto cuando algo se rompe."],
+  ["¿En qué se diferencian rendimiento y optimización de costes?", "El rendimiento busca usar el recurso adecuado; la de costes, evitar gastos que no aportan valor."],
+  ["¿Qué estrategia es mover una aplicación sin cambiarla?", "Realojar o rehost: se traslada tal cual al servidor en la nube y se mejora más adelante."],
+  ["¿Qué distingue replataformar de refactorizar?", "Replataformar hace un ajuste pequeño, como usar RDS; refactorizar cambia el diseño de la aplicación."],
+  ["¿Cuándo se elige retener una aplicación?", "Cuando tiene dependencias, requisitos o riesgos que aconsejan dejarla donde está por ahora."],
+  ["¿Qué seis perspectivas usa AWS CAF?", "Negocio, personas, gobierno, plataforma, seguridad y operaciones, cada una con sus propios responsables."],
+  ["¿Qué cuatro beneficios asocia CAF a la adopción de la nube?", "Menor riesgo de negocio, mejor desempeño ESG, más ingresos y mayor eficiencia operativa."],
+  ["¿Qué devuelve la AWS Well-Architected Tool?", "Una lista de riesgos altos y medios por pilar, con un plan para corregirlos y seguirlos."],
+  ["¿Por qué replicar la base de datos al migrar?", "Para mantener origen y destino iguales y hacer el corte con una parada muy corta."],
+  ["¿Qué es un simulacro o game day?", "Un ensayo programado de un fallo para comprobar si el sistema y las personas responden bien."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

@@ -1,0 +1,54 @@
+{
+ "hilo": "Resolver aplicaciones sin pistas con un método por etapas, un reloj y notas que permitan repetir y corregir cada fallo.",
+ "mira": "",
+ "caso": {
+  "t": "Cuatro horas de Bruno",
+  "intro": "Bruno ha hecho un simulacro propio de cuatro horas con dos aplicaciones de laboratorio. Te pasa su hoja y sus notas para que le digas qué entrenar.",
+  "files": [
+   {
+    "name": "hoja.txt",
+    "text": "MIN  APP  ETAPA  HIPÓTESIS                      SEÑAL                          DECISIÓN\n0    A    -      escaneo completo de A          -                              esperar\n55   A    1      buscador refleja texto         aparece en un atributo         seguir\n80   A    1      lo anterior                    usuario conseguido             etapa 2\n85   A    2      cambiar id de pedido           403 siempre                    descartar\n95   A    2      orden de la tabla              error al cambiar el valor      seguir\n120  A    2      lo anterior                    administrador conseguido       etapa 3\n125  A    3      importar catálogo en XML       acepta el documento            seguir\n200  A    3      lo anterior                    sin señal nueva desde el 130   insistir\n235  B    1      primer vistazo                 «volver a» con una dirección   sin tiempo"
+   },
+   {
+    "name": "notas.txt",
+    "text": "- «En la portada de B vi una cabecera X-Cache, pero no la miré.»\n- «El XML de A: probé once variantes del mismo cambio.»\n- «Laboratorios de XXE: los hice todos mirando la solución.»\n- «No hice el examen de práctica oficial.»"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Cuántos minutos perdió esperando antes de su primera hipótesis?",
+    "a": ["55", "55 minutos"],
+    "h": "Mira las dos primeras filas.",
+    "e": "Esperó a un escaneo completo sin hacer nada más. Debió dibujar el mapa mientras tanto y escanear solo puntos concretos."
+   },
+   {
+    "q": "Con la regla de 20 minutos sin señal, ¿en qué minuto debió cambiar de hipótesis en la etapa 3?",
+    "a": ["150", "minuto 150"],
+    "h": "Suma 20 al momento de la última señal.",
+    "e": "La última señal fue en el 130. Siguió hasta el 200 y dejó sin tiempo la aplicación B."
+   },
+   {
+    "q": "¿Qué explica mejor su bloqueo con el XML?",
+    "o": ["La aplicación A no tenía ningún fallo en la tercera etapa", "Reconocía el tema, pero nunca lo había resuelto sin ayuda", "El escaneo completo del principio bloqueó la importación", "Le faltó un ordenador más rápido para probar variantes"],
+    "a": ["Reconocía el tema, pero nunca lo había resuelto sin ayuda"],
+    "h": "Relaciona dos de sus notas.",
+    "e": "Reconoció la función correcta, pero no sabía completarla sola: había visto las soluciones y no las repitió."
+   },
+   {
+    "q": "¿Qué señal de la aplicación B desaprovechó?",
+    "o": ["El error al cambiar el orden de tabla", "El código 403 al cambiar el pedido", "La cabecera de caché en la portada", "El documento XML que sí se aceptaba"],
+    "a": ["La cabecera de caché en la portada"],
+    "h": "Lee la primera nota.",
+    "e": "Una caché en la portada merece revisar qué cabeceras cambian la respuesta y si están en la clave."
+   },
+   {
+    "q": "¿Qué plan le propones para las dos próximas semanas?",
+    "o": ["Repetir XXE sin ayuda y hacer laboratorios misteriosos con reloj", "Estudiar un tema nuevo cada día y dejar los simulacros para después", "Repetir los laboratorios de XSS, que es donde consiguió su usuario", "Aprender a lanzar escaneos completos con más opciones activadas"],
+    "a": ["Repetir XXE sin ayuda y hacer laboratorios misteriosos con reloj"],
+    "h": "Debe atacar la causa y el reparto del tiempo.",
+    "e": "Necesita autonomía en los temas vistos con ayuda y ensayo con reloj. Aprender temas nuevos o repetir lo que ya sabe no corrige lo observado."
+   }
+  ]
+ },
+ "puente": "Pon el reloj, abre un laboratorio misterioso y anota cada hipótesis antes de probarla."
+}

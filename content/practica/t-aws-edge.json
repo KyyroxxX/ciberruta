@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás combinar CloudFront, Global Accelerator, Route 53, WAF y Shield según el tráfico, la avería o el ataque.",
+ "mira": "",
+ "caso": {
+  "t": "La segunda región nunca entró en juego",
+  "intro": "Una web de entradas inventada tiene copia en dos regiones. Ayer cayó la principal durante 40 minutos y nadie llegó a la segunda. Revisas el DNS, las métricas del borde y dos avisos pendientes.",
+  "files": [
+   {"name": "zona-entradas.txt", "text": "Zona: entradas.example\n\nnombre   tipo  política      rol         destino         TTL   comprobación\nwww      A     conmutación   principal   203.0.113.10    60    (ninguna)\nwww      A     conmutación   secundario  198.51.100.20   60    hc-irl\napi      A     ponderada     peso 90     203.0.113.11    60    hc-api-1\napi      A     ponderada     peso 10     198.51.100.21   60    hc-api-2\n\nComprobaciones\nhc-fra    203.0.113.10    /salud   cada 30 s, 3 fallos   sin usar\nhc-irl    198.51.100.20   /salud   cada 30 s, 3 fallos   sana"},
+   {"name": "borde-y-avisos.txt", "text": "CloudFront (imagenes.entradas.example), abril de 2026\n  Datos servidos a usuarios      50.000 GB\n  Aciertos de caché en bytes     92 %\n\nAviso A  Salas de voz en directo por UDP para clientes en\n         cuatro continentes. Sus empresas piden IP fijas.\nAviso B  Desde las 20:00, 900.000 peticiones GET por minuto a\n         /buscar, todas HTTP correctas, desde 3.000 IP. La red\n         va bien; la aplicación, no. El ALB de origen admite\n         tráfico de 0.0.0.0/0."}
+  ],
+  "q": [
+   {"q": "¿Qué comprobación de estado hay que asociar al registro principal de www?", "a": ["hc-fra", "hc fra"], "h": "Existe, apunta a la IP correcta y nadie la usa.", "e": "Sin comprobación, Route 53 da por sano el registro principal y no conmuta nunca. hc-fra ya vigila esa IP."},
+   {"q": "Con esa comprobación, ¿cuántos segundos tardaría aproximadamente en conmutar? Cuenta el TTL.", "a": ["150", "150 s", "150 segundos"], "h": "Intervalo por número de fallos, más lo que el cliente guarda la respuesta.", "e": "30 × 3 + 60 = 150 segundos. Bajar el intervalo a 10 s recorta 60 s; dejar el TTL en la mitad, solo 30."},
+   {"q": "¿Cuántos GB de imágenes salieron del origen hacia CloudFront en abril?", "a": ["4000", "4.000", "4000 GB", "4.000 GB"], "h": "Es la parte que no fue un acierto de caché.", "e": "El 8 % de 50.000 GB son 4.000 GB. Todo lo demás se sirvió con copias del borde, sin tocar el origen."},
+   {"q": "¿Qué servicio propones para el aviso A?", "o": ["CloudFront, con una distribución por continente y sin caché", "Route 53 con geolocalización y un servidor en cada continente", "Global Accelerator, con servidores de voz en varias regiones", "CloudFront, con un NLB como origen y direcciones elásticas"], "a": ["Global Accelerator, con servidores de voz en varias regiones"], "h": "Dos palabras del aviso descartan casi todo.", "e": "UDP e IP fijas para clientes repartidos por el mundo: Global Accelerator. CloudFront sirve HTTP y Route 53 solo contesta nombres, no fija las IP de entrada."},
+   {"q": "¿Qué haces primero con el aviso B?", "o": ["Límite de peticiones por IP en WAF sobre CloudFront y cerrar el ALB al resto", "Contratar Shield Advanced y esperar a que su equipo filtre la inundación de red", "Pasar www a geolocalización y no responder a los países con más IP", "Poner un NLB delante del ALB para que absorba las conexiones nuevas"], "a": ["Límite de peticiones por IP en WAF sobre CloudFront y cerrar el ALB al resto"], "h": "¿En qué capa está el problema? ¿Y qué pasa si el atacante va directo al ALB?", "e": "Son 300 peticiones por minuto y por IP, válidas: capa 7. El límite por IP las frena en el borde y cerrar el ALB evita que se lo salten. La red no está saturada, así que lo demás no ataca la causa."}
+  ]
+ },
+ "puente": "Ahora monta tu propia distribución con el bucket cerrado y mira en las cabeceras cuándo responde el borde y cuándo el origen."
+}

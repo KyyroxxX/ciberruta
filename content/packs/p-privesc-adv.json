@@ -1,0 +1,58 @@
+{
+ "t": "Escalada avanzada: DLL, kernel y el riesgo de tumbar el equipo",
+ "why": "Hay fallos de privilegios que se demuestran leyendo permisos y otros que pueden dejar un servidor sin arrancar. Saber cuál es cuál evita un incidente y produce un informe que el administrador puede aplicar.",
+ "min": 75,
+ "kind": "aprender",
+ "lesson": "```flow\nInventario -> Permiso débil -> ¿Quién lo ejecuta? -> Riesgo de caída -> Prueba mínima -> Corregir -> Comprobar\n```\n\n**DLL**: si un programa pide una biblioteca solo por su nombre, Windows la busca en orden. Simplificado, con el modo seguro activo (viene así):\n\n| Orden | Lugar |\n|---|---|\n| 1 | Bibliotecas ya cargadas y *Known DLLs* |\n| 2 | Carpeta del programa |\n| 3 | `System32` y carpeta de Windows |\n| 4 | Carpeta actual |\n| 5 | Carpetas del `PATH` |\n\nHay riesgo cuando se cumplen **las tres**: falta la DLL o se busca antes en otro sitio, un usuario normal puede escribir en ese sitio, y el programa corre con más privilegios.\n\n**Kernel**: antes de pensar en un exploit\n\n| Paso | Windows | Linux |\n|---|---|---|\n| Versión exacta | `winver`, `systeminfo` | `uname -r` y paquete |\n| ¿Corregido? | Actualización acumulada | Aviso de la distribución |\n| Riesgo | Pantallazo azul | *Kernel panic*, datos dañados |\n\n**Orden sensato**: configuración, credenciales, servicio, y kernel al final.\n\nLectura de permisos:\n\n```\nicacls \"C:\\Apps\\Copia\"\n  BUILTIN\\Users:(OI)(CI)(M)\n  NT AUTHORITY\\SYSTEM:(OI)(CI)(F)\n\nServicio: CopiaNocturna   Cuenta: LocalSystem\nProcmon:  C:\\Apps\\Copia\\idioma.dll   NAME NOT FOUND\n```\n\n`M` es modificar: cualquier usuario puede dejar archivos donde un servicio SYSTEM busca código. La prueba está en esas líneas; no hace falta ejecutar nada. Si `Users` tuviera solo `RX`, la biblioteca ausente sería un detalle sin riesgo para los privilegios.\n\n**Corrección**: quitar la escritura, instalar en `Program Files`, cargar por ruta completa y dar al servicio una cuenta con pocos permisos.\n\n> [!warning] Error típico: probar un exploit de kernel «a ver si funciona» en producción. Si falla, no pierdes una sesión: pierde el servicio tu cliente.",
+ "deep": [
+  "En ATT&CK, el abuso de DLL es T1574.001 y aprovechar un fallo para subir privilegios es T1068. Sysmon 7 registra bibliotecas cargadas y Sysmon 6, controladores; el 7 genera mucho volumen, así que se filtra por carpetas donde los usuarios escriben.",
+  "Una DLL sin firmar cargada desde una carpeta de usuario por un proceso firmado es buena señal de detección. El programa es legítimo y su firma válida; lo extraño es el lugar de donde sale la biblioteca.",
+  "UAC no es una frontera de seguridad entre usuarios: separa el uso normal del elevado de un mismo administrador. La medida real es trabajar con una cuenta sin administración y elevar con otra.",
+  "En Linux, compara el paquete del kernel con el aviso de la distribución. Dirty Pipe (CVE-2022-0847) afecta desde la versión 5.8 y se corrigió en 5.16.11, 5.15.25 y 5.10.102. Tu distribución puede llevar el arreglo con otro número: `uname -r` por sí solo no cierra la pregunta.",
+  "Los exploits que dependen de una carrera, como los de Dirty COW (CVE-2016-5195), pueden bloquear el sistema aunque la versión sea la correcta. En laboratorio se hace con instantánea; en producción se informa por versión.",
+  "Un NFS exportado con `no_root_squash` deja que el root de otro equipo sea root en los archivos. Se comprueba leyendo `/etc/exports` y se corrige devolviendo `root_squash` y limitando clientes.",
+  "Un servicio que solo escucha en local no es inofensivo: cualquiera con una sesión en el equipo lo alcanza. Se revisa con qué cuenta corre y si exige autenticación.",
+  "Las defensas de Windows contra controladores vulnerables son la integridad de memoria (HVCI) y la lista de bloqueo de Microsoft. Se comprueba que estén activas, porque firmar un controlador no lo hace seguro."
+ ],
+ "res": ["gtfobins", "lolbas", "sysmon"],
+ "predict": "Un servicio que corre como SYSTEM busca una biblioteca que no existe. ¿Qué dos condiciones más tienen que darse para que sea un problema? Escríbelas antes de leer.",
+ "do": [
+  "Con instantánea previa, abre Procmon en tu Windows de laboratorio y filtra por `NAME NOT FOUND` y rutas terminadas en `.dll`. Anota tres búsquedas y si un usuario normal puede escribir allí.",
+  "Crea una carpeta de prueba con permiso de modificación para `Users`, compruébalo con `icacls`, corrígelo y verifica con una cuenta normal que ya no puede escribir.",
+  "En tu Linux, compara la versión del paquete del kernel con el aviso de seguridad de la distribución para un CVE conocido y escribe si estás afectado y por qué.",
+  "Revisa `/etc/exports`, `sudo -l` y los puertos locales de tu laboratorio. Señala cuál daría privilegios por configuración y corrígelo.",
+  "Completa una sala de escalada en TryHackMe o un laboratorio de OffSec. En cada vía, anota si había riesgo de caída y si existía una prueba menos agresiva.",
+  "Escribe una regla que avise de DLL cargadas desde carpetas de usuario por procesos con privilegios. Pruébala con el evento 7 de Sysmon en el laboratorio.",
+  "Entrega dos hallazgos redactados: uno de permisos, demostrado sin ejecutar nada, y otro de kernel, demostrado solo por versión."
+ ],
+ "check": ["Enumeras las tres condiciones que hacen peligrosa una DLL ausente.", "El permiso corregido se demuestra con una escritura rechazada.", "Tu conclusión sobre el kernel cita el paquete y el aviso.", "Cada hallazgo indica el riesgo de caída y por qué no se explotó."],
+ "explain": "Explica por qué el permiso de escritura en una carpeta puede equivaler a ser administrador, y por qué un exploit de kernel es el último recurso en producción.",
+ "cards": [
+  [
+   "¿Qué tres condiciones hacen peligrosa una DLL ausente?",
+   "Que se busque en un lugar escribible, que un usuario normal pueda escribir y que el programa tenga más privilegios."
+  ],
+  ["¿Dónde busca primero Windows una DLL no cargada ni conocida?", "En la carpeta del programa, antes que en System32, la carpeta actual y las del PATH."],
+  [
+   "¿Qué significa (M) para Users en icacls?",
+   "Que cualquier usuario puede modificar y crear archivos en esa carpeta, incluidas bibliotecas del programa."
+  ],
+  [
+   "¿Por qué el kernel va al final del orden de pruebas?",
+   "Porque un intento fallido puede tumbar el equipo, mientras que un fallo de configuración se demuestra leyendo."
+  ],
+  [
+   "¿Es UAC una frontera de seguridad?",
+   "No, separa el uso normal del elevado; la medida real es trabajar sin cuenta de administrador."
+  ],
+  ["¿Qué evento de Sysmon registra las bibliotecas cargadas?", "El evento 7, que conviene filtrar por rutas escribibles porque genera un volumen muy alto."],
+  ["¿Basta uname -r para afirmar que un Linux es vulnerable?", "No, hay que comparar la revisión del paquete con el aviso de seguridad de la distribución."],
+  ["¿Qué riesgo introduce no_root_squash en NFS?", "Que el administrador de un equipo cliente actúe como root sobre los archivos del servidor."],
+  [
+   "¿Cómo se corrige una carpeta de servicio escribible?",
+   "Quitando la escritura a usuarios, instalando en Program Files y reduciendo la cuenta del servicio."
+  ],
+  ["¿Cómo se informa un fallo de kernel en producción?", "Con versión, aviso y arreglo, explicando que no se explotó por el riesgo de caída."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

@@ -8,6 +8,12 @@ import { spec } from '../core.js';
 import { byId, st, readiness, nextDomain, weakDomains, pick, record, saveSim, report, setExam, setTarget, daysTo, available, posterior } from '../certs.js';
 import { addXP, confetti } from '../quiz.js';
 import { certPlan, certCard } from '../guide.js';
+import { topicById } from '../../data/syllabus.js';
+import { stepById } from '../../data/course.js';
+
+const covCache = {};
+const coverage = id => covCache[id] ||= fetch(`content/coverage/${id}.json`).then(r => r.ok ? r.json() : null).catch(() => null);
+const COV = { si: ['Cubierto', 'ok'], parcial: ['En parte', 'warn'], no: ['Fuera de la ruta', 'bad'] };
 
 const pc = x => Math.round(x * 100);
 const VERD = { datos: ['Faltan datos', 'warn'], no: ['Aún no', 'bad'], casi: ['Casi listo', 'warn'], listo: ['Listo', 'ok'] };
@@ -41,7 +47,7 @@ function list(root) {
 
 /* ---------------- Detalle ---------------- */
 async function detail(root, cert) {
-  const state = st(cert.id), r = readiness(cert, state), post = r.post, wk = weakDomains(cert, state), left = daysTo(state.exam), av = await available(cert);
+  const state = st(cert.id), r = readiness(cert, state), post = r.post, wk = weakDomains(cert, state), left = daysTo(state.exam), [av, cov] = await Promise.all([available(cert), coverage(cert.id)]);
   const v = VERD[r.key];
   root.innerHTML = `<a class="btn ghost sm" href="#/certs" style="margin:-8px 0 14px -10px">${icon('back', 15)} Certificaciones</a>
   ${pageH(esc(cert.name), esc(cert.vendor + ' · ' + cert.code + ' · ' + cert.level))}
@@ -59,6 +65,8 @@ async function detail(root, cert) {
     <div class="dbar">${p.raw ? `<i style="width:${pc(p.mean)}%"></i><u style="left:${pc(Math.max(0, p.mean - p.sd * 1.28))}%;width:${pc(Math.min(1, p.mean + p.sd * 1.28) - Math.max(0, p.mean - p.sd * 1.28))}%"></u>` : ''}<s style="left:${pc(r.T)}%"></s></div></span>
     <span class="big" style="font-size:22px">${p.raw ? pc(p.mean) + '%' : '—'}</span><a class="btn sm" href="#/certs/${cert.id}/practice/${d.id}">Practicar</a></div>`; }).join('')}</div>
   <div class="xs faint" style="margin-top:8px">La barra sombreada es el margen de la estimación; la marca vertical es tu objetivo (${pc(r.T)} %).</div>
+
+  ${cov ? coverageHTML(cert, cov) : ''}
 
   <div class="mod-h"><h2>Tu plan de estudio</h2></div>
   <div class="card">${state.log.length < 10 ? '<p class="muted">Haz primero el diagnóstico: con tus respuestas la app ordena aquí los dominios por «lo que más puntos te da mejorar».</p>' :
@@ -87,6 +95,17 @@ async function detail(root, cert) {
   $('#exd', root).addEventListener('change', e => { setExam(cert.id, e.target.value); detail(root, cert); });
   $('#tgt', root).addEventListener('change', e => { setTarget(cert.id, +e.target.value); detail(root, cert); });
   $('.man', root)?.addEventListener('change', e => store.update(s => { s.certs[cert.id].manual = e.target.checked; }));
+}
+/* Objetivo a objetivo: qué pide el temario oficial, qué sesiones lo enseñan y cuáles llevas */
+function coverageHTML(cert, cov) {
+  const pr = store.get().progress, isD = id => !!pr[id]?.done, ses = [...new Set(cov.obj.flatMap(o => o.s))], dn = ses.filter(isD).length;
+  const n = k => cov.obj.filter(o => o.c === k).length, name = id => (stepById[id] || topicById[id] || {}).t;
+  const seen = o => o.s.length > 0 && o.s.every(isD), doms = [...cert.domains, ...(cov.obj.some(o => !cert.domains.some(d => d.id === o.d)) ? [{ id: '*', t: 'Otros' }] : [])];
+  return `<div class="mod-h"><h2>Lo que entra y dónde lo aprendes</h2><span class="sp"></span><span class="xs faint">${dn} de ${ses.length} sesiones hechas</span></div>
+  <div class="card"><p class="sm" style="margin:0 0 10px">Temario oficial, objetivo a objetivo: <b>${n('si')}</b> cubiertos${n('parcial') ? `, <b>${n('parcial')}</b> en parte` : ''}${n('no') ? ` y <b>${n('no')}</b> fuera de la ruta` : ''}, de ${cov.obj.length}.${n('parcial') + n('no') ? ' Lo que falta está escrito para que lo busques aparte.' : ''}</p>${cov.previa ? '<p class="callout warn sm" style="margin:0 0 10px">Esta medición es anterior a las últimas sesiones de pentesting y respuesta. Puede haber más temario cubierto del que se indica, pero no está comprobado.</p>' : ''}<p class="xs faint" style="margin:0 0 10px">«Cubierto» significa que está explicado aquí. Para aprobar, haz además las tareas y laboratorios de cada sesión y un simulacro oficial antes de pagar el examen.</p>
+  ${doms.map(d => { const l = cov.obj.filter(o => d.id === '*' ? !cert.domains.some(x => x.id === o.d) : o.d === d.id); if (!l.length) return ''; const k = l.filter(seen).length;
+    return `<details class="more cov"><summary>${esc(d.t)} <span class="xs faint">· ${k}/${l.length} vistos</span></summary>${l.map(o => `<div class="cov-o"><div class="row" style="gap:10px;align-items:flex-start;flex-wrap:nowrap"><span class="dot ${seen(o) ? 'done' : ''}">${seen(o) ? icon('check', 12) : ''}</span><span class="t" style="flex:1;min-width:0"><b>${o.n ? esc(o.n) + ' · ' : ''}${esc(o.o)}</b>${o.falta ? `<span class="xs faint" style="display:block">Falta: ${esc(o.falta)}</span>` : ''}<span class="cov-s">${o.s.filter(name).map(id => `<a href="#/paso/${id}" class="${isD(id) ? 'ok' : ''}">${esc(name(id))}</a>`).join('')}</span></span><span class="pill ${COV[o.c][1]}">${COV[o.c][0]}</span></div></div>`).join('')}</details>`; }).join('')}
+  <div class="xs faint" style="margin-top:10px">Comparado con <a href="${esc(cov.fuente)}" target="_blank" rel="noopener">el temario oficial</a>${cov.version ? ` (${esc(cov.version)})` : ''}. Los objetivos están resumidos con nuestras palabras.</div></div>`;
 }
 function studyFor(cert, d) {
   const c = (cert.courses || []).find(x => x.type !== 'pago') || (cert.courses || [])[0]; return c ? ` · <span class="xs faint">estudia con <a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.t)}</a></span>` : '';

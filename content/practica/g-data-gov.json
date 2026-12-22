@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás aplicar un calendario de retención: qué se borra, qué se bloquea y qué borrado no está demostrado.",
+ "mira": "",
+ "caso": {
+  "t": "El borrado que nadie puede demostrar",
+  "intro": "Eres responsable de cumplimiento en Academia Sauce, una empresa inventada. Hoy, 20 de mayo de 2026, revisas qué datos han vencido y la retirada de cuatro portátiles.",
+  "files": [
+   {"name": "retencion-y-lotes.txt", "text": "CALENDARIO DE RETENCIÓN\nDato         Dueño        Empieza a contar      Plazo\nMatrículas   Secretaría   fin del curso         6 años\nCurrículos   RR. HH.      fin de la selección   1 año\nVídeo        Seguridad    grabación             30 días\n\nLOTES EN EL ARCHIVO\nLote  Dato         Fecha de inicio del plazo   Nota\nL1    Matrículas   2019-06-30\nL2    Matrículas   2021-06-30\nL3    Currículos   2025-02-15                  bloqueo legal LIT-04\nL4    Currículos   2025-09-10\nL5    Vídeo        2026-05-02"},
+   {"name": "portatiles-retirados.csv", "text": "serie;disco;destino;metodo;certificado\nSN-4410;SSD cifrado desde el alta;donación;borrado criptográfico;CB-31\nSN-4411;HDD;reutilización interna;sobrescritura (limpiar);CB-32\nSN-4412;SSD sin cifrar;donación;sobrescritura (limpiar);CB-33\nSN-4413;HDD averiado;reciclaje;destrucción física;"}
+  ],
+  "q": [
+   {"q": "¿Qué lote hay que borrar hoy?", "a": ["L1", "lote L1", "el L1"], "h": "Suma el plazo a la fecha de inicio y mira si hay algo que impida borrar.", "e": "L1 venció el 30 de junio de 2025. L2 vence en 2027, L4 en septiembre y L5 el 1 de junio."},
+   {"q": "¿Qué lote ha vencido y, aun así, no se puede borrar?", "a": ["L3", "lote L3", "el L3"], "h": "Lee la columna de notas.", "e": "Su plazo acabó en febrero de 2026, pero el bloqueo LIT-04 obliga a conservarlo hasta que legal lo levante."},
+   {"q": "¿Qué portátil no tiene prueba de su retirada? Escribe el número de serie.", "a": ["SN-4413", "sn4413", "4413"], "h": "Busca el campo vacío.", "e": "La destrucción es un buen método, pero sin certificado nadie puede demostrar que se hizo."},
+   {"q": "¿Qué portátil retirado te preocupa más por el método usado?", "o": ["SN-4410, porque el borrado criptográfico no elimina los datos", "SN-4411, porque un disco magnético no se puede sobrescribir", "SN-4412, porque el SSD sale fuera y solo se ha limpiado", "SN-4413, porque un disco averiado debe repararse antes"], "a": ["SN-4412, porque el SSD sale fuera y solo se ha limpiado"], "h": "Cruza dos columnas: el tipo de disco y el destino.", "e": "Un SSD guarda celdas que la sobrescritura no alcanza y además el equipo sale de la empresa: había que purgarlo. SN-4410 estuvo cifrado siempre, así que destruir la clave es válido."},
+   {"q": "Secretaría pide guardar L1 «por si acaso». ¿Qué respondes?", "o": ["Se guarda, porque el dueño decide sin necesidad de motivo", "Se borra, salvo que den un motivo legal o una necesidad escrita", "Se guarda en una copia de seguridad fuera del archivo", "Se borra hoy, y también L2 para simplificar el archivo"], "a": ["Se borra, salvo que den un motivo legal o una necesidad escrita"], "h": "¿De dónde puede salir un plazo de conservación?", "e": "El dueño decide el plazo, pero necesita una razón. Moverlo a una copia es esconderlo, y L2 sigue dentro de su plazo."}
+  ]
+ },
+ "puente": "Has aplicado las reglas de otra empresa. Ahora escribe tu calendario de retención y comprueba en un disco virtual qué borra de verdad."
+}

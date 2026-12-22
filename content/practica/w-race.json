@@ -1,0 +1,48 @@
+{
+ "hilo": "Encontrar la ventana entre comprobar y usar, demostrarla en laboratorio y cerrarla con una operación atómica.",
+ "mira": "",
+ "caso": {
+  "t": "La tarjeta regalo que se multiplicaba",
+  "intro": "En Librería Zarzal, el contable encuentra una tarjeta regalo de 30 € que ha pagado más de lo que tenía. Revisas el código y el registro.",
+  "files": [
+   {
+    "name": "canjear.py",
+    "text": " 1  def canjear(tarjeta_id, importe):\n 2      t = db.uno(\"SELECT saldo FROM tarjetas WHERE id=%s\", tarjeta_id)\n 3      if t.saldo < importe:\n 4          return error(\"saldo insuficiente\")\n 5      registrar_pago(tarjeta_id, importe)\n 6      nuevo = t.saldo - importe\n 7      db.ejecutar(\"UPDATE tarjetas SET saldo=%s WHERE id=%s\", nuevo, tarjeta_id)\n 8      return ok()"
+   },
+   {
+    "name": "pagos.txt",
+    "text": "HORA           TARJETA  IMPORTE  RESULTADO            SERVIDOR\n18:20:04.110   G-12     25       ok                   web-1\n18:31:40.502   G-77     30       ok                   web-1\n18:31:40.503   G-77     30       ok                   web-2\n18:31:40.505   G-77     30       ok                   web-1\n18:31:40.590   G-77     30       saldo insuficiente   web-2\n18:45:12.001   G-12     10       saldo insuficiente   web-1\n\nSaldo inicial: G-12 = 30 €, G-77 = 30 €"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Cuántos euros de más se pagaron con G-77?",
+    "a": ["60", "60 €", "60€", "60 euros"],
+    "h": "Suma los pagos correctos y resta el saldo inicial.",
+    "e": "Tres pagos de 30 son 90 y la tarjeta tenía 30: sobran 60."
+   },
+   {
+    "q": "¿Entre qué líneas está la ventana?",
+    "o": ["Entre el registro de la 5 y el cálculo de la 6", "Entre la definición de la 1 y la lectura de la 2", "Entre el guardado de la 7 y la respuesta de la 8", "Entre la lectura de la 2 y el guardado de la 7"],
+    "a": ["Entre la lectura de la 2 y el guardado de la 7"],
+    "h": "¿Dónde se lee el saldo y dónde se guarda el nuevo?",
+    "e": "El saldo se lee en la 2 y no cambia en la base de datos hasta la 7. Todo lo que ocurra entre medias usa el dato viejo."
+   },
+   {
+    "q": "Un compañero propone un bloqueo en memoria dentro de cada servidor web. ¿Funcionaría?",
+    "o": ["Sí, porque los tres pagos usaron la misma tarjeta", "No, porque las peticiones llegaron a dos servidores", "Sí, porque la memoria es más rápida que la base", "No, porque Python no permite bloqueos en memoria"],
+    "a": ["No, porque las peticiones llegaron a dos servidores"],
+    "h": "Mira la columna del servidor.",
+    "e": "Hubo peticiones en web-1 y en web-2 a la vez, y ninguno ve la memoria del otro."
+   },
+   {
+    "q": "¿Qué corrección eliges?",
+    "o": ["Esperar un segundo entre la lectura y el guardado de cada saldo", "Leer el saldo dos veces seguidas antes de registrar cada pago", "Restar con UPDATE si hay saldo, y pagar solo si cambió una fila", "Desactivar el botón de pagar tras la primera pulsación en la web"],
+    "a": ["Restar con UPDATE si hay saldo, y pagar solo si cambió una fila"],
+    "h": "Debe comprobar y restar a la vez, y decidir el pago con el resultado.",
+    "e": "La actualización condicionada es atómica. Si no modifica ninguna fila, no hay pago. Las pausas y los botones no cierran la ventana."
+   }
+  ]
+ },
+ "puente": "Dibuja la línea de tiempo de cada laboratorio y corrige después tu propia tienda de prueba."
+}

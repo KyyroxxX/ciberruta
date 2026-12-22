@@ -1,0 +1,48 @@
+{
+ "t": "Grafos de caza, radio de impacto e inteligencia en Defender",
+ "why": "Una tabla te dice qué pasó. Un grafo te dice qué puede pasar ahora: desde esta cuenta, ¿se llega al controlador de dominio? Con esa respuesta decides qué cortar primero.",
+ "min": 75,
+ "kind": "practicar",
+ "lesson": "```flow\nEntidad comprometida -> Relaciones -> Caminos -> Activo crítico -> Cortar el paso común\n```\n\n**Dos palabras**\n\n| Término | Es | Ejemplo |\n|---|---|---|\n| Nodo | Una entidad | Usuario, equipo, grupo, almacén de datos |\n| Relación (arista) | Lo que las une, **con dirección** | `eva` administra → `PC-07` |\n\nUn atacante recorre relaciones: con `eva` entra en `PC-07`; allí hay una sesión de `adm-luis`; `adm-luis` administra `SRV-DC1`. Tres saltos.\n\n**Tres grafos, tres momentos**\n\n| Herramienta | Dónde | Responde a |\n|---|---|---|\n| **Radio de impacto** | Grafo del incidente > nodo > `View blast radius` | Desde este nodo comprometido, ¿a qué activos críticos se llega? |\n| **Grafo de caza** | `Advanced hunting` > `Create new` > `Hunting graph` | Preguntas preparadas: caminos entre dos entidades, a un activo crítico, a un almacén de claves |\n| **Grafo propio de Sentinel** | Notebook en VS Code; se consulta en `Graphs` | Lo que tú modeles: correo → clic → proceso → equipo |\n\nLos dos primeros salen con Sentinel data lake activado y permiso de lectura en Exposure Management. **Compruébalo en tu tenant**: Microsoft los limita según la fecha de alta en el data lake.\n\n**Cómo leer un radio de impacto**\n\n1. Mira los caminos mejor puntuados y la lista completa de destinos.\n2. Busca el **punto de paso**: el nodo que se repite en casi todos.\n3. Corta ahí: cierra sesiones, quita el permiso o aísla.\n4. Recuerda que son caminos **posibles**, no pruebas de que se hayan usado.\n\n**Con KQL**, sobre `ExposureGraphNodes` y `ExposureGraphEdges`:\n\n```kql\nExposureGraphEdges\n| make-graph SourceNodeId --> TargetNodeId with ExposureGraphNodes on NodeId\n| graph-match (origen)-[paso*1..3]->(destino)\n    where origen.NodeName == \"eva\" and destino.NodeName == \"SRV-DC1\"\n    project origen.NodeName, Relaciones = paso.EdgeLabel, destino.NodeName\n```\n\nEl grafo propio se consulta con **GQL**, que dibuja el camino:\n\n```\nMATCH (u:Usuario)-[r]->{1,3}(s:Servidor)\nWHERE u.nombre = 'eva'\nRETURN *\n```\n\n**Inteligencia en el portal**\n\n| Dónde | Qué da |\n|---|---|\n| **Threat analytics** | Informe por amenaza: análisis, incidentes tuyos relacionados, activos afectados, exposición y acciones recomendadas |\n| **Intel explorer** | Buscar actores, campañas, herramientas, vulnerabilidades e indicadores |\n| Página de una IP, URL o archivo | Reputación e informes que la mencionan |\n\n> [!warning] Error típico: leer un informe sobre un actor famoso y ponerse a buscarlo. Mira antes tu exposición y tus incidentes relacionados: puede que no te toque.",
+ "deep": [
+  "El radio de impacto trabaja con un máximo de saltos y con vectores conocidos. Que diga que no hay camino significa que no lo conoce. Si faltan sensores o nadie ha marcado los activos críticos, saldrá limpio y será falso.",
+  "También se recorta según tus permisos: los caminos que pasan por nodos fuera de tu ámbito no se muestran. Si dos analistas ven grafos distintos del mismo incidente, compara sus ámbitos antes de discutir.",
+  "Los escenarios preparados del grafo de caza cubren clásicos: caminos a administradores del dominio, cuentas expuestas a Kerberoasting, cuentas de servicio con RDP a equipos críticos o invitados con permisos en la nube. Úsalos antes de un incidente, para corregir.",
+  "Las tablas del grafo de exposición describen el estado, no la actividad. Que `eva` pueda entrar en un servidor no significa que haya entrado: compruébalo en `DeviceLogonEvents`. El grafo da la hipótesis y las tablas de eventos la confirman.",
+  "Un grafo propio creado en una sesión interactiva desaparece al cerrarla. Un trabajo bajo demanda lo conserva 30 días y uno programado lo reconstruye. Crearlo y consultarlo se factura aparte: empieza con pocos datos.",
+  "Para crear grafos propios hace falta permiso de gestión de datos sobre el data lake, y guardarlos en el tenant exige un rol como Security Operator o Security Administrator. Quien tiene un ámbito limitado no puede crearlos.",
+  "Threat analytics clasifica sus informes: actividad, actor, técnica, herramienta, vulnerabilidad y visión general, además de artículos de fuentes abiertas. Un informe de actor explica motivación y objetivos; uno de técnica te sirve para escribir detecciones.",
+  "Lleva la inteligencia a la acción: enlaza una detección personalizada con su informe de Threat analytics. Si salta, el incidente aparece en el informe y dirección ve de un vistazo si esa amenaza te ha tocado."
+ ],
+ "res": ["mitre", "navigator"],
+ "predict": "Una cuenta de soporte está comprometida y tiene acceso a cuarenta puestos. ¿Qué dato necesitas para saber si el atacante puede llegar al controlador de dominio?",
+ "do": [
+  "Dibuja en papel una empresa inventada con diez nodos (usuarios, puestos, servidores, un grupo) y sus relaciones con dirección. Marca dos activos críticos y busca todos los caminos desde un usuario normal.",
+  "Encuentra el punto de paso: el nodo que, al quitarlo, corta más caminos. Escribe qué harías en él sin parar el negocio.",
+  "En un clúster gratuito de Azure Data Explorer, crea con `datatable` una tabla de nodos y otra de relaciones con tu dibujo. Usa `make-graph` y `graph-match` hasta que la consulta devuelva los mismos caminos que tu papel.",
+  "Cambia la consulta a cuatro saltos y luego quita la relación del punto de paso. Anota cuántos caminos quedan en cada caso.",
+  "Elige en MITRE ATT&CK un grupo con varias técnicas documentadas y escribe media página como un informe de Threat analytics: qué hace, a quién ataca, qué lo detectaría y tres medidas. No hace falta licencia.",
+  "Comprueba esas técnicas contra un entorno que conozcas, como tu laboratorio, y colorea en ATT&CK Navigator lo que detectarías y lo que no.",
+  "Redacta el aviso de radio de impacto de tu empresa inventada: nodo comprometido, activos alcanzables, camino más corto, dónde cortar y qué no sabes."
+ ],
+ "check": [
+  "Lees un grafo respetando la dirección de las relaciones.",
+  "Tu consulta con `graph-match` devuelve los mismos caminos que tu dibujo.",
+  "Distingues un camino posible de una prueba de que se ha recorrido.",
+  "Tu informe de amenaza acaba en acciones concretas, no en una biografía del grupo."
+ ],
+ "explain": "Explica a alguien de dirección qué es el radio de impacto de una cuenta robada con un ejemplo de oficina, y por qué un grafo vacío no significa que estés a salvo.",
+ "cards": [
+  ["¿Qué representan los nodos y las relaciones de un grafo?", "Los nodos son entidades, y las relaciones indican con dirección qué puede hacer una sobre otra."],
+  ["¿Qué responde el radio de impacto?", "A qué activos críticos podría llegar un atacante desde el nodo comprometido que has elegido."],
+  ["¿Dónde se abre el radio de impacto?", "En el grafo del incidente, en el menú del nodo, con la opción View blast radius."],
+  ["¿Para qué sirve el grafo de caza?", "Para explorar relaciones con escenarios preparados, como los caminos entre dos entidades o hacia un activo."],
+  ["¿Qué es un punto de paso?", "Un nodo que se repite en muchos caminos, y por eso el mejor lugar para cortarlos."],
+  ["¿Qué operadores de KQL trabajan con grafos?", "make-graph construye el grafo desde las relaciones y graph-match busca en él un patrón de caminos."],
+  ["¿Con qué lenguaje se consulta un grafo propio de Sentinel?", "Con GQL, que describe el patrón de nodos y relaciones dentro de una cláusula MATCH."],
+  ["¿Qué aporta Threat analytics además del análisis?", "Tus incidentes relacionados, los activos afectados, tu exposición y las acciones recomendadas para esa amenaza."],
+  ["¿Para qué sirve Intel explorer?", "Para buscar y filtrar actores, campañas, herramientas, vulnerabilidades, informes e indicadores desde el portal."],
+  ["¿Por qué puede salir vacío un radio de impacto?", "Porque faltan datos, permisos o activos críticos marcados, no necesariamente porque no exista ningún camino."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás elegir el balanceador y la métrica de escalado, y calcular cuántas instancias necesita una cola.",
+ "mira": "",
+ "caso": {
+  "t": "La cola crece y los servidores descansan",
+  "intro": "Una plataforma inventada convierte vídeos de cursos. Los profesores se quejan de esperas de más de media hora, pero el panel dice que la CPU está bien. Tienes la configuración, las métricas y una petición de otro equipo.",
+  "files": [
+   {"name": "conversor-asg.txt", "text": "AutoScalingGroupName   conversor-asg\nMinSize                4\nDesiredCapacity        4\nMaxSize                10\nHealthCheckType        EC2\nZonas                  eu-west-1a, eu-west-1b\nPolítica               TargetTrackingScaling, CPU media al 60 %\n\nMétricas, 12 de mayo de 2026\nhora    mensajes pendientes   instancias   CPU media\n09:00                   400            4        24 %\n10:00                  1900            4        26 %\n11:00                  4800            4        25 %\n\nDato del equipo: cada mensaje tarda 2 s. Casi todo ese tiempo\nes espera a un servicio externo. La espera que el negocio\nacepta en la cola es de 10 minutos."},
+   {"name": "peticion-pagos.txt", "text": "Servicio nuevo: recepción de ficheros de bancos\n- Protocolo propio sobre TCP, puerto 9443\n- Los bancos solo autorizan direcciones IP fijas en su cortafuegos\n- El cifrado debe terminar en nuestros servidores, no antes\n- Dos zonas"}
+  ],
+  "q": [
+   {"q": "¿Cuántos mensajes pendientes tiene cada instancia a las 11:00?", "a": ["1200", "1.200"], "h": "Divide los pendientes entre las instancias en marcha.", "e": "4.800 / 4 = 1.200. A 2 segundos cada uno, el último espera 40 minutos: por eso se quejan."},
+   {"q": "¿Cuántas instancias harían falta a las 11:00 para cumplir la espera aceptada?", "a": ["16", "16 instancias"], "h": "Primero calcula cuántos mensajes caben en 10 minutos por instancia.", "e": "600 s / 2 s = 300 mensajes por instancia. 4.800 / 300 = 16."},
+   {"q": "Aunque corrijas la métrica, ¿qué parámetro del grupo impediría llegar a esa cifra?", "a": ["MaxSize", "Max Size", "el máximo", "maximo"], "h": "Es un tope.", "e": "MaxSize está en 10. La política nunca pasa del máximo, así que hay que subirlo y revisar la cuota de la cuenta."},
+   {"q": "¿Por qué no ha escalado el grupo y qué cambias?", "o": ["Las instancias son pequeñas: hay que pasar a un tipo con más CPU", "La CPU no refleja la espera: usar mensajes pendientes por instancia", "El objetivo es alto: basta con bajar la CPU media del 60 % al 40 %", "La cola no avisa: usar el total de mensajes pendientes como objetivo"], "a": ["La CPU no refleja la espera: usar mensajes pendientes por instancia"], "h": "Mira cómo cambia la CPU mientras la cola se multiplica por doce.", "e": "El trabajo es esperar a otro servicio, así que la CPU no sube de 26 % ni con la cola llena; un objetivo del 40 % tampoco saltaría. El total de mensajes no baja en proporción a las instancias."},
+   {"q": "¿Qué balanceador necesita el servicio de los bancos?", "o": ["ALB con una regla por ruta para cada banco y certificado propio", "GWLB delante de los servidores, con un destino en cada zona", "ALB con dos zonas y las IP que devuelva su nombre DNS", "NLB con una IP elástica por zona y un listener TCP en el 9443"], "a": ["NLB con una IP elástica por zona y un listener TCP en el 9443"], "h": "Tres requisitos apuntan a la misma capa.", "e": "Protocolo TCP propio, IP fijas y cifrado que termina en el servidor: el NLB pasa el flujo sin abrirlo. Las IP de un ALB cambian y solo entiende HTTP; GWLB es para equipos de inspección."}
+  ]
+ },
+ "puente": "Ahora crea un grupo pequeño, mátale una instancia y llévalo a su máximo para ver con datos cómo decide."
+}

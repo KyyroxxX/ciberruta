@@ -1,0 +1,47 @@
+{
+ "t": "Vigilar cargas en AWS: salud, anomalías, paneles y datos sensibles",
+ "why": "Poner alarmas a todo produce ruido y poner solo las de CPU deja pasar una fuga. Aquí aprendes a deducir de la arquitectura qué hay que vigilar, a juntar señales para avisar una vez y a saber qué buckets guardan datos sensibles.",
+ "min": 75,
+ "kind": "practicar",
+ "lesson": "```flow\nDiagrama de la carga -> Qué puede fallar o robarse -> Señal por componente -> Alarma -> Persona y acción\nAlarmas sueltas -> Alarma compuesta -> Un solo aviso\n```\n\n**De la arquitectura a los requisitos**\n\nPara cada componente contesta: ¿está expuesto?, ¿qué datos toca?, ¿qué identidad usa?, ¿cómo sabría que falla?, ¿cómo sabría que abusan de él?\n\n| Componente | Señal de salud | Señal de seguridad |\n|---|---|---|\n| Web pública (ALB) | `UnHealthyHostCount`, 5XX | Pico de 4XX y bloqueos de WAF |\n| EC2 | `StatusCheckFailed` | Hallazgos de GuardDuty, `NetworkOut` anómalo |\n| Lambda | `Errors`, `Throttles` | Pico de `Invocations`, cambio de código |\n| Base de datos | Conexiones, espacio libre | Ingresos fallidos, instantánea compartida |\n| S3 con datos | Errores 5xx | `BytesDownloaded` anómalo, hallazgos de Macie |\n\n**Comprobaciones de salud: quién pregunta**\n\n| Tipo | Detecta |\n|---|---|\n| Estado de EC2: sistema o instancia | Fallo del hardware de AWS o fallo de tu sistema operativo |\n| Grupo de destino del balanceador | Un servidor no responde bien; deja de recibir tráfico |\n| Route 53: punto de acceso, calculada o por alarma | El servicio no responde desde fuera; permite conmutar DNS |\n| Canario de Synthetics | El recorrido del usuario falla o la página ha cambiado |\n\n**Avisar una vez y con motivo**\n\n```\naws cloudwatch put-composite-alarm \\\n  --alarm-name posible-fuga-informes \\\n  --alarm-rule 'ALARM(\"s3-descarga-anomala\") AND\n     (ALARM(\"api-denegadas\") OR ALARM(\"login-sin-mfa\"))' \\\n  --actions-suppressor ventana-mantenimiento \\\n  --actions-suppressor-wait-period 60 \\\n  --actions-suppressor-extension-period 60 \\\n  --alarm-actions arn:aws:sns:eu-west-1:111122223333:guardia\n```\n\n- **Umbral fijo**: cuando un solo caso ya importa (uso de la cuenta raíz).\n- **Detección de anomalías**: cuando lo normal cambia con la hora (descargas, invocaciones). Compara la métrica con una banda aprendida.\n- **Alarma compuesta**: cuando cada señal sola es ruido y juntas significan algo.\n\n`BytesDownloaded` no existe hasta que activas las métricas de solicitudes de S3 en el bucket, que se cobran como métricas propias.\n\n**Macie** busca datos sensibles en buckets de S3 y avisa si uno se hace público, se comparte o pierde protección.\n\n> [!warning] Error típico: usar una comprobación de salud que devuelve 200 siempre. Si no prueba la base de datos ni el inicio de sesión, todo parecerá sano durante la caída.",
+ "deep": [
+  "El fallo de estado del sistema suele resolverse moviendo la instancia a otro hardware (recuperación automática o parar y arrancar); el de instancia, arreglando el sistema o reiniciando. En una sospecha de intrusión no reinicies por reflejo: pierdes la memoria. La alarma de salud debe consultar antes si la máquina está bajo investigación.",
+  "Si todos los destinos de un grupo fallan la comprobación, el balanceador «falla en abierto» y reparte entre todos. Verás tráfico hacia servidores marcados como no sanos: no es un error, es que ya no queda ninguno bueno. Por eso `HealthyHostCount` necesita alarma propia.",
+  "Las comprobaciones de Route 53 a un punto público llegan desde Internet: el cortafuegos debe admitir sus rangos. Para un recurso privado puedes usar una comprobación de punto privado o una basada en una alarma de CloudWatch. Las métricas de estas comprobaciones están en `us-east-1`; buscarlas en tu región da «sin datos».",
+  "Un canario sigue un recorrido (abrir, entrar, buscar) desde una Lambda y guarda capturas. Además de disponibilidad, compara la pantalla con una base y detecta una página modificada. Usa una cuenta de prueba con permisos mínimos y guarda su contraseña en Secrets Manager, nunca en el código.",
+  "La detección de anomalías aprende también lo malo: si el modelo se entrena durante una exfiltración lenta, la dará por normal. Excluye del entrenamiento los periodos de incidente, elige si te interesa solo por encima de la banda y no la uses para eventos raros, donde el umbral 1 es mejor.",
+  "Los datos sensibles se descubren de dos formas con Macie: el descubrimiento automático muestrea a diario todo el inventario; un trabajo analiza a fondo los buckets elegidos. Hallazgos `Policy:` hablan del bucket y `SensitiveData:` del objeto. Si el objeto usa una clave KMS del cliente, el rol de Macie debe poder descifrar.",
+  "Un panel útil responde una pregunta por fila: ¿funciona?, ¿lo atacan?, ¿han salido datos? Pon arriba el estado de las alarmas, debajo las métricas con su banda y abajo una consulta de Logs Insights. CloudWatch permite paneles con métricas de varias regiones y, con observabilidad entre cuentas, de varias cuentas.",
+  "El silencio también es una señal. `treat-missing-data breaching` tiene sentido en una métrica que debe llegar siempre, como el latido de un agente, y `notBreaching` en la que cuenta sucesos raros. Al revés, tendrás una alarma permanente o un agente muerto que nadie nota."
+ ],
+ "res": ["aws-free", "aws-gd"],
+ "predict": "Una tienda en línea recibe diez veces más visitas en rebajas. ¿Qué alarmas con umbral fijo saltarían sin que haya un ataque y cuáles seguirían teniendo sentido? Escribe dos de cada antes de seguir.",
+ "do": [
+  "Elige una aplicación que conozcas y rellena para cada componente las cinco preguntas de la lección, una señal de salud, una de seguridad, quién recibe el aviso y qué hace. Termina cuando ninguna alarma se quede sin acción concreta.",
+  "Publica una métrica propia con `aws cloudwatch put-metric-data` durante unos minutos y crea dos alarmas de umbral sobre ella y una alarma compuesta con `AND` (la compuesta cuesta 0,50 dólares al mes, prorrateados; bórrala al acabar). Usa `set-alarm-state` para probar las cuatro combinaciones y comprueba que la compuesta solo salta en una.",
+  "Añade una tercera alarma que simule una ventana de mantenimiento y úsala como supresor de acciones. Comprueba que la compuesta cambia de estado, pero no envía el aviso mientras el supresor está activo.",
+  "Escribe en tu ordenador una página de salud para una aplicación de prueba con dos versiones: una que siempre devuelve 200 y otra que consulta la base de datos. Apaga la base de datos y anota qué ve cada comprobación.",
+  "Diseña sin activarlo un plan de Macie (tiene prueba de 30 días y después cobra): qué buckets entran en el descubrimiento automático, cuáles necesitan un trabajo a fondo, qué identificador propio crearías para un número de cliente inventado y qué haces con un hallazgo `SensitiveData`.",
+  "Construye un panel de CloudWatch con tres filas (funciona, atacan, salen datos), aunque sea con métricas de prueba, y guarda su JSON con `get-dashboard`. Después borra alarmas y panel, y escribe una nota con la regla que seguirás para elegir umbral fijo, anomalía o alarma compuesta."
+ ],
+ "check": [
+  "Cada señal de tu tabla tiene un destinatario y una primera acción escrita.",
+  "Has visto la alarma compuesta en `ALARM` y en `OK` con las cuatro combinaciones posibles.",
+  "Puedes explicar cuándo usarías cada tipo de comprobación de salud con un ejemplo distinto.",
+  "Sabes qué hallazgo de Macie habla del bucket y cuál del contenido."
+ ],
+ "explain": "Explica cómo decidirías qué vigilar en una aplicación con web pública, Lambda, base de datos y un bucket con facturas, y cómo evitarías que la guardia reciba veinte avisos por el mismo problema.",
+ "cards": [
+  ["¿Por dónde empiezas para saber qué vigilar en una carga?", "Por su arquitectura: exposición, datos, identidad y modo de fallo de cada componente, antes de elegir ninguna métrica."],
+  ["¿Qué distingue el fallo de estado del sistema del de instancia?", "El de sistema apunta a la infraestructura de AWS y el de instancia al sistema operativo o su configuración."],
+  ["¿Qué hace un balanceador si todos sus destinos están mal?", "Reparte el tráfico entre todos, aunque estén marcados como no sanos, porque no queda ninguno mejor."],
+  ["¿Qué aporta un canario que no aporta una comprobación simple?", "Recorre los pasos de un usuario y detecta fallos de función o cambios visuales, aunque el servidor responda."],
+  ["¿Cuándo prefieres detección de anomalías a un umbral fijo?", "Cuando el valor normal cambia con la hora o el día y ningún número fijo sirve para todos."],
+  ["¿Para qué sirve una alarma compuesta?", "Para combinar el estado de varias alarmas y enviar un único aviso cuando el conjunto significa algo."],
+  ["¿Qué hace un supresor de acciones en una alarma compuesta?", "Evita que se envíen avisos durante una situación conocida, como un mantenimiento, sin ocultar el cambio de estado."],
+  ["¿Qué indica un hallazgo de Macie que empieza por `Policy:`?", "Un cambio que reduce la protección del bucket, como hacerlo público, no el contenido de sus objetos."],
+  ["¿Por qué Macie puede no analizar un objeto cifrado?", "Porque su rol no tiene permiso para descifrar con la clave KMS del cliente que protege ese objeto."],
+  ["¿Cuándo tratas la falta de datos como un fallo?", "Cuando la métrica debe llegar siempre, por ejemplo el latido de un agente que se ejecuta cada minuto."]
+ ],
+ "tpl": "09-documentar-deteccion"
+}

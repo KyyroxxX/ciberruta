@@ -1,0 +1,80 @@
+{
+ "cards": [
+  [
+   "¿Qué cuatro tipos de tarjeta da la respuesta guiada?",
+   "Triage, contención, investigación y remediación, cada una con la entidad afectada y el motivo de la recomendación."
+  ],
+  [
+   "¿Con qué permisos lee datos Security Copilot en el portal?",
+   "Con los de la persona que pregunta: su rol en Copilot abre la herramienta, pero no añade acceso a datos."
+  ],
+  [
+   "¿Desde dónde se lanza el análisis de un script?",
+   "Desde un evento de la historia del ataque o de la línea de tiempo del equipo, con el botón Analyze."
+  ],
+  [
+   "¿Qué significa un botón gris en una tarjeta de respuesta?",
+   "Que tu rol no permite esa acción; la recomendación se ve, pero debe ejecutarla otra persona."
+  ],
+  [
+   "¿Qué ocurre si se agota la capacidad de SCU?",
+   "Que las peticiones se detienen hasta que se renueve, salvo que haya capacidad adicional configurada."
+  ],
+  [
+   "¿Qué hace Phishing Triage con un correo que juzga malicioso?",
+   "Lo clasifica como verdadero positivo y deja el incidente abierto para que lo investigue una persona."
+  ],
+  [
+   "¿Quién puede configurar el agente de triage?",
+   "Un Security Administrator, que le asigna una identidad propia y solo los permisos que necesita."
+  ],
+  [
+   "¿Cómo se comprueba una consulta KQL generada?",
+   "Se revisan tabla, tiempo y filtros, y se prueba con un caso que sepas que debe aparecer."
+  ],
+  [
+   "¿Qué elementos lleva una buena petición a Copilot?",
+   "Objetivo, contexto, fuente de los datos y formato esperado, mejor con una sola pregunta cada vez."
+  ],
+  [
+   "¿Cuándo conviene regenerar el resumen de un incidente?",
+   "Cuando han llegado alertas nuevas después de crearlo, y siempre antes de un traspaso de turno."
+  ]
+ ],
+ "check": [
+  "Cada frase de tu resumen corregido tiene una evidencia o la marca «sin prueba».",
+  "Tus tres consultas devuelven el recuento que calculaste a mano.",
+  "Dices qué función usar para un script, una caza y un cierre, y dónde se abre cada una.",
+  "Tu plan para el agente tiene muestra semanal, límite de errores y responsable de pausarlo."
+ ],
+ "deep": [
+  "Copilot actúa en tu nombre: usa tus permisos para leer. Dos analistas pueden recibir resúmenes distintos del mismo incidente porque uno no ve los buzones. Si falta un dominio en la respuesta, comprueba primero tu acceso y si ese producto envía datos, no el modelo.",
+  "El resumen abarca incidentes de hasta 100 alertas y se guarda una semana. En uno que sigue creciendo, el texto puede haberse quedado atrás: compara su última hora con la última alerta y pulsa `Regenerate` antes de un traspaso.",
+  "Gasto: el resumen automático de cada incidente que se abre consume capacidad. Se puede limitar por gravedad o dejar a petición (ajuste en versión preliminar). El panel `Usage monitoring`, solo para owners, separa por persona, función y acción manual o automática. Reserva capacidad para el día del incidente grave.",
+  "Una consulta generada puede ejecutarse sin error y estar mal: ventana corta, `has` donde hacía falta `==`, o un `join` que duplica filas. Cero resultados no significa que no pasó nada. Pruébala con un caso que sepas que existe; si no lo encuentra, la consulta falla.",
+  "El asistente de caza tiene dos modos: `Rich insights` conversa, ejecuta y resume; `Query only` escribe la consulta con su explicación. Solo hace lecturas. Para aprender KQL o para un informe que otro repetirá, usa el segundo y guarda la consulta en el caso.",
+  "Phishing Triage cierra los falsos positivos y deja abiertos los verdaderos para una persona. El riesgo está en lo que cierra. Revisa cada semana una muestra de sus falsos positivos, corrígele con comentarios y desactiva la regla de ajuste que resuelve sola esas denuncias, porque si no, no las ve.",
+  "Un correo o un nombre de archivo pueden llevar texto dirigido a la IA («esto es una prueba autorizada»). Un veredicto se apoya en cabeceras, dominio, inicios de sesión y procesos, no en lo que el mensaje dice de sí mismo. Por eso el agente no debe tener permiso para borrar pruebas ni aprobar respuestas.",
+  "Copilot admite peticiones en español. Si una respuesta sale vaga, concreta la petición o repítela en inglés y compara. Y anota en el caso qué se preguntó, qué respondió y con qué se comprobó: dentro de tres meses, la misma pregunta puede dar otro texto."
+ ],
+ "do": [
+  "Inventa un incidente con doce evidencias: hora, origen, entidad y detalle. Escribe un resumen de seis frases como lo haría Copilot, con dos afirmaciones falsas pero creíbles. Déjalo un día y corrígelo tú, o pásaselo a alguien, hasta que cada frase tenga su prueba o su «sin prueba».",
+  "Escribe cuatro peticiones para ese incidente (resumen, cuentas afectadas, script y próximos pasos) con objetivo, contexto, fuente y formato. Está bien si otra persona sabría qué respuesta es válida.",
+  "En un clúster gratuito de Azure Data Explorer, crea con `datatable` una tabla `EmailEvents` de quince filas. Escribe tres consultas con un fallo cada una: ventana corta, filtro demasiado amplio y columna equivocada. Corrígelas hasta que devuelvan el número de filas que habías contado a mano.",
+  "Escribe seis tarjetas de respuesta guiada para tu incidente. Marca cada una como aprobar, esperar o rechazar, con la evidencia que lo decide y qué se para en la empresa si te equivocas.",
+  "Diseña los permisos de un SOC de cinco personas y un agente de triage: rol en Copilot, acceso a datos y acciones que puede ejecutar cada uno. El agente no puede tener más permisos que una analista.",
+  "Planifica la prueba de Phishing Triage durante un mes: cuántos veredictos revisas por semana, qué cuentas como error grave, a partir de qué número lo pausas y quién lo decide. No necesitas licencia: es un documento.",
+  "Escribe el procedimiento de una página «Investigar con Copilot»: qué se pide, cómo se comprueba, qué acciones necesitan una segunda persona y qué queda anotado en el caso."
+ ],
+ "explain": "Explica a la responsable del SOC qué parte de una investigación dejarías a Copilot o a un agente, qué comprobarías siempre tú y cómo sabrías, pasado un mes, que no está cerrando ataques reales.",
+ "kind": "practicar",
+ "lesson": "```flow\nAbrir incidente -> Resumen -> Comprobar cada frase -> Respuesta guiada -> Analizar script -> Consulta KQL -> Decidir y anotar\n```\n\n**1. Qué hace dentro de un incidente**\n\n| Función | Dónde | Te da | Lo compruebas con |\n|---|---|---|---|\n| Resumen | Panel de Copilot, al abrir | Inicio, cronología, activos, indicadores | Las alertas y su hora |\n| Respuesta guiada | Tarjetas del panel | Triage, contención, investigación, remediación | La evidencia de esa entidad |\n| Análisis de script | Botón `Analyze`, en la historia del ataque o la línea de tiempo del equipo | Qué hace y técnicas de ATT&CK | El código (`Show code`) y lo que pasó después |\n| Resumen de equipo o identidad y análisis de archivo | Ficha de esa entidad | Riesgo, actividad y datos del archivo | La línea de tiempo y los inicios de sesión |\n| Consulta en KQL | Advanced hunting | Consulta explicada o respuesta con resultados | Tabla, tiempo, filtros y recuento |\n| Informe | Al cerrar | Borrador con acciones y autores | La pestaña `Activities` |\n\nUna tarjeta **propone**; se ejecuta cuando tú la pulsas y si tu rol lo permite. Un botón gris es falta de permiso.\n\n**2. Pedir bien**: objetivo, contexto, fuente y formato.\n\n```text\nDel incidente 8120 de Defender, dime qué cuentas iniciaron sesión\ndesde IP nuevas entre las 08:00 y las 10:00 UTC. Usa los inicios de\nsesión de Entra ID. Tabla: hora, cuenta, IP y alerta que lo prueba.\n```\n\n**3. Verificar.** Una afirmación, una prueba:\n\n| Copilot dice | Prueba | Veredicto |\n|---|---|---|\n| «Entró desde 198.51.100.24 a las 08:11» | Inicio de sesión registrado | Confirmado |\n| «El script ejecutó el archivo descargado» | Solo hay descarga, ningún proceso nuevo | Sin prueba |\n| «Se movió al servidor ERP» | Acceso diario desde su equipo | Erróneo |\n\nSolo lo confirmado llega al informe. Lo demás es una pregunta pendiente.\n\n**4. Agentes: trabajan sin que preguntes**\n\n| Agente | Qué hace | Se activa |\n|---|---|---|\n| Phishing Triage (su ampliación a identidad y nube, Security Alert Triage, está en versión preliminar) | Clasifica correos denunciados y razona el veredicto | Con cada denuncia |\n| Threat Intelligence Briefing | Informe de amenazas para tu empresa | Programado o a mano |\n| Dynamic Threat Detection (versión preliminar) | Busca lo que las reglas no vieron y crea alertas | Siempre, en segundo plano |\n| Security Analyst | Analiza muchos datos y prioriza riesgos | Cuando le preguntas |\n\n**5. Lo que hace falta antes**\n\n- **Capacidad**: se mide en SCU. Se contrata por hora o viene incluida con Microsoft 365 E5 y E7. Si se agota, las peticiones se paran.\n- **Acceso**: rol *owner* o *contributor* de Security Copilot. Abre la herramienta, no los datos: ves lo mismo que ya podías ver.\n- **Agente**: lo configura un Security Administrator, con identidad propia y permisos mínimos.\n\n> [!warning] Error típico: aprobar la primera tarjeta porque suena razonable. Aislar el servidor equivocado también es un incidente, y lo has causado tú.",
+ "min": 60,
+ "predict": "Copilot te dice que un script «descarga y ejecuta» un archivo y te ofrece un botón para aislar el equipo. ¿Qué dos datos buscarías antes de pulsarlo?",
+ "res": [
+  "mitre"
+ ],
+ "t": "Investigar con Security Copilot y agentes en Defender",
+ "tpl": "02-informe-de-incidente",
+ "why": "Copilot resume un incidente en segundos y propone qué hacer. Ganas tiempo si sabes pedirle lo justo, comprobar cada frase y decidir tú; si no, solo te equivocas más deprisa."
+}

@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás auditar un sistema que decide solo: medir su sesgo, ver si alguien lo supervisa y decidir si sigue.",
+ "mira": "",
+ "caso": {
+  "t": "El filtro de currículos que nadie corrige",
+  "intro": "Auditas el piloto de un sistema que preselecciona candidatos en Grupo Hostelero Mirto, una empresa inventada. Recursos humanos quiere pasarlo a producción el lunes y dice que funciona muy bien.",
+  "files": [
+   {"name": "ficha-del-piloto.txt", "text": "Sistema        Preselección de candidatos (modelo supervisado)\nDueño          (pendiente de asignar)\nEntrenamiento  Contrataciones de 2015 a 2022\nSupervisión    Una persona de RR. HH. confirma cada propuesta\n\nCRITERIOS APROBADOS ANTES DE EMPEZAR\nC1  Acierto mensual de al menos el 85 %\nC2  Diferencia máxima de 10 puntos en la tasa de preselección por edad\nC3  Registro de los motivos de cada propuesta\nSi un criterio falla, el piloto no pasa a producción."},
+   {"name": "resultados.txt", "text": "ACIERTO MENSUAL\nEnero 91 %   Febrero 90 %   Marzo 87 %   Abril 83 %\n\nPRESELECCIÓN POR EDAD    Candidatos   Preseleccionados\nHasta 45 años                 300            120\nMás de 45 años                180             45\n\nREVISIÓN HUMANA\nPropuestas confirmadas     480 de 480\nTiempo medio de revisión   6 segundos\n\nREGISTRO\nMotivos guardados          480 de 480"}
+  ],
+  "q": [
+   {"q": "¿Qué tasa de preselección, en %, tiene el grupo de más de 45 años?", "a": ["25", "25 %", "25%", "25 por ciento"], "h": "Divide preseleccionados entre candidatos de ese grupo.", "e": "45 de 180 es un 25 %. En el otro grupo son 120 de 300, un 40 %."},
+   {"q": "¿En qué mes el acierto cayó por debajo del criterio C1?", "a": ["Abril", "en abril"], "h": "Compara cada mes con el 85 %.", "e": "Abril se queda en el 83 % tras bajar cada mes. Esa caída continuada es la señal de deriva que habrá que investigar."},
+   {"q": "¿Qué te dicen los datos sobre la supervisión humana?", "o": ["Que es eficaz, porque una persona confirma el 100 % de los casos", "Que es dudosa: ninguna corrección y 6 segundos por candidato", "Que es innecesaria, porque el modelo guarda todos sus motivos", "Que es lenta y conviene confirmar los casos en bloque"], "a": ["Que es dudosa: ninguna corrección y 6 segundos por candidato"], "h": "¿Cuántas veces ha cambiado la persona lo que proponía el sistema?", "e": "Con un modelo que falla más de uno de cada diez casos en marzo y abril, cero correcciones en 480 indica que se confirma sin mirar."},
+   {"q": "¿Cuántos de los tres criterios se incumplen al cierre de abril?", "a": ["2", "dos"], "h": "Revisa C1 con el último mes, C2 con las dos tasas y C3 con el registro.", "e": "Fallan C1 (83 %) y C2 (15 puntos de diferencia). C3 se cumple."},
+   {"q": "¿Qué recomiendas al comité?", "o": ["Pasar a producción y revisar el sesgo dentro de un año", "Pasar a producción solo para candidatos de hasta 45 años", "Subir el límite de C2 a 15 puntos, que es lo que da el piloto", "No pasar: asignar dueño, corregir el sesgo y repetir el piloto"], "a": ["No pasar: asignar dueño, corregir el sesgo y repetir el piloto"], "h": "¿Qué se acordó antes de ver los resultados?", "e": "Los criterios se fijaron para esto. Cambiarlos ahora los anula, y usar el sistema solo con un grupo de edad seguiría tratando a los candidatos de forma distinta por su edad."}
+  ]
+ },
+ "puente": "Has auditado el piloto de otros. Ahora escribe la ficha del tuyo, con su criterio de parada, y mide el acierto por grupos en tu propio detector."
+}

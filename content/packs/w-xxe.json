@@ -1,0 +1,58 @@
+{
+ "t": "XXE: por qué un XML puede leer archivos y cómo evitarlo",
+ "why": "Facturas, documentos de oficina, imágenes SVG y accesos corporativos usan XML. Si el programa que lo lee acepta referencias externas, un documento puede sacar archivos del servidor. Se arregla con una opción bien puesta.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nEntra un XML -> El analizador lee su DTD -> Hay una entidad externa -> Va a buscarla -> El contenido sale -> Corregir el analizador\n```\n\nUn XML puede traer una **DTD**, una cabecera donde se definen **entidades**: abreviaturas que el analizador sustituye por su valor. Si la entidad es **externa**, su valor se pide a una ruta o una URL. Quien la resuelve es el servidor, con sus permisos.\n\n| Variante | Qué se observa | Impacto |\n|---|---|---|\n| Con respuesta | El contenido vuelve en la página | Lectura de archivos |\n| Hacia dentro (SSRF) | El servidor visita una URL interna | Llegar a servicios internos |\n| Ciega, fuera de banda | Solo una consulta DNS o HTTP saliente | Confirmar y sacar datos poco a poco |\n| Ciega, por error | El dato aparece en un mensaje de error | Lectura de archivos |\n| Expansión de entidades | Memoria y CPU disparadas | Caída del servicio |\n\n**Dónde se esconde XML**: `.docx`, `.xlsx`, SVG, SOAP, SAML, RSS y API que aceptan XML aunque su web solo use JSON.\n\n**Código con el fallo y su arreglo** (Python, `lxml`):\n\n```\n# Inseguro: resuelve entidades y permite red\np = etree.XMLParser(resolve_entities=True, no_network=False)\n\n# Corregido\np = etree.XMLParser(resolve_entities=False, no_network=True,\n                    load_dtd=False)\ndoc = etree.fromstring(datos, p)\nif doc.getroottree().docinfo.doctype:\n    raise ValueError(\"DTD no permitida\")\n```\n\nLa regla general, en cualquier lenguaje: **prohibir la DTD**. En Java, la opción `disallow-doctype-decl` puesta a `true`.\n\n**Cómo se detecta**: lecturas de archivos raros por el proceso web, conexiones salientes que antes no existían y errores del analizador en el registro.\n\n> [!warning] Error típico: filtrar palabras del XML en vez de configurar el analizador. El texto puede venir en otra codificación; la opción del analizador no se deja engañar.",
+ "deep": [
+  "Hay casos donde no controlas el documento entero, solo un valor que el servidor mete en su XML. Ahí entra XInclude, otra función que también carga recursos: el arreglo es desactivarla y escapar los valores al construir el documento.",
+  "Las variantes ciegas necesitan que el servidor salga a Internet. Restringir la salida reduce mucho el impacto y además genera un registro claro de intentos bloqueados; no sustituye a corregir el analizador.",
+  "PHP con libxml 2.9 o posterior no sustituye entidades por defecto, y así no carga las externas; `LIBXML_NOENT` lo reactiva y `LIBXML_DTDLOAD` también abre la puerta. Su nombre despista: significa «sustituir entidades», no «sin entidades». Desde PHP 8.4 con libxml 2.13, `LIBXML_NO_XXE` bloquea las externas.",
+  "Cambiar el tipo de contenido de JSON a XML descubre API que aceptan ambos sin que el equipo lo sepa. La corrección es admitir solo los formatos previstos y responder 415 al resto.",
+  "Los permisos del proceso marcan el daño: un servidor web que no puede leer claves ni configuraciones ajenas convierte un fallo alto en uno contenido. Es defensa en profundidad y se comprueba con el propio usuario del servicio.",
+  "En OWASP Top 10 de 2021, XXE quedó dentro de A05, configuración insegura. La clasificación CWE es CWE-611 para entidades externas y CWE-776 para la expansión recursiva.",
+  "En un pentest se demuestra leyendo un archivo inocuo, como el nombre del equipo, y no secretos. Las pruebas de expansión que agotan memoria no se hacen en producción.",
+  "Una prueba automática evita regresiones: un XML con DTD debe ser rechazado siempre. Si alguien cambia de biblioteca o de versión, la prueba falla y avisa."
+ ],
+ "res": ["portswigger", "owasp-top10"],
+ "predict": "Tu aplicación solo acepta archivos .docx y nunca habla de XML. ¿Puede tener este fallo? Responde y razona por qué antes de leer.",
+ "do": [
+  "Haz inventario: busca en un proyecto propio o de código abierto todas las bibliotecas que leen XML y anota sus opciones.",
+  "Descomprime un `.docx` propio y localiza tres archivos XML. Escribe qué programa los leería en un servidor que acepta subidas.",
+  "Resuelve los dos primeros laboratorios de XXE de PortSwigger Academy y uno de los ciegos. Por cada uno, apunta qué viste y qué lo evitaría.",
+  "Escribe un lector de XML pequeño con el analizador seguro de la lección y pruébalo con un documento normal y con otro que solo declare una DTD vacía. El segundo debe rechazarse.",
+  "Convierte esa comprobación en una prueba automática y demuestra que falla si activas la opción insegura.",
+  "Diseña una regla de detección: conexión saliente nueva iniciada por el proceso web. Indica qué destinos son normales.",
+  "Redacta el hallazgo completo: dónde, impacto, prueba inocua, corrección en el analizador y verificación."
+ ],
+ "check": ["Nombras cinco formatos que contienen XML sin que se note.", "Tu lector acepta el documento normal y rechaza el que lleva DTD.", "Distingues una variante con respuesta de una ciega por lo observado.", "Tu informe propone configurar el analizador, no filtrar palabras."],
+ "explain": "Explica a una desarrolladora qué es una entidad externa, por qué su lector de XML la obedece y qué línea de configuración corta el problema.",
+ "cards": [
+  ["¿Quién resuelve una entidad externa?", "El analizador XML del servidor, con los permisos y la red del proceso que lo ejecuta."],
+  ["¿Cuál es la corrección general de XXE?", "Prohibir la DTD en el analizador o, si no es posible, desactivar las entidades externas."],
+  [
+   "¿Por qué un .docx puede llevar este fallo a una web?",
+   "Porque es un archivo comprimido con varios XML dentro que el servidor analiza al procesarlo."
+  ],
+  [
+   "¿Cómo se confirma un XXE ciego?",
+   "Observando una conexión DNS o HTTP que el servidor inicia hacia un destino que controla quien prueba."
+  ],
+  ["¿Qué hace LIBXML_NOENT en PHP?", "Activa la sustitución de entidades, justo lo contrario de lo que su nombre parece indicar."],
+  [
+   "¿Por qué no basta con filtrar palabras del XML?",
+   "Porque el documento puede llegar en otra codificación y el analizador lo entenderá igualmente."
+  ],
+  ["¿Qué impacto tiene la expansión recursiva de entidades?", "Agota memoria y procesador y puede tumbar el servicio, aunque no lea ningún archivo."],
+  [
+   "¿Qué relación hay entre XXE y SSRF?",
+   "Una entidad externa con una URL hace que el servidor visite direcciones internas en tu nombre."
+  ],
+  ["¿Qué respuesta debe dar una API JSON al recibir XML?", "Rechazarlo con un código 415, porque solo debe admitir los formatos previstos."],
+  [
+   "¿Qué se lee para demostrar XXE en un pentest?",
+   "Un archivo inocuo, como el nombre del equipo, suficiente para probar la lectura sin exponer secretos."
+  ]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

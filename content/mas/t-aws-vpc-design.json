@@ -1,0 +1,43 @@
+{
+ "cards": [
+  [
+   "¿Qué necesita un usuario de Client VPN para llegar a una red?",
+   "Una ruta hacia esa red en el endpoint y una regla que autorice a su grupo."
+  ],
+  [
+   "¿Qué hace el túnel dividido en Client VPN?",
+   "Envía por la VPN solo el tráfico hacia las redes de su tabla de rutas; el resto sale directo."
+  ]
+ ],
+ "exam": [
+  {
+   "a": 1,
+   "cert": "aws-security-specialty",
+   "d": "data-protection",
+   "lvl": 2,
+   "o": [
+    "Un certificado de cliente para cada uno de los usuarios",
+    "Una regla de autorización para la red de la VPC",
+    "Una conexión de peering entre el endpoint y la VPC",
+    "Una segunda subred asociada en otra zona"
+   ],
+   "q": "Los usuarios se conectan a Client VPN con SAML y reciben dirección, pero no llegan a ningún servidor de la VPC. La subred está asociada y la ruta a la VPC existe. ¿Qué falta?",
+   "why": "Por defecto se deniega todo destino sin regla de autorización. El certificado de cliente es de la autenticación mutua, el endpoint no usa peering y la segunda subred aporta disponibilidad, no acceso."
+  },
+  {
+   "a": 2,
+   "cert": "aws-security-specialty",
+   "d": "data-protection",
+   "lvl": 3,
+   "o": [
+    "Autenticación mutua, con el nombre de usuario en el certificado",
+    "Autenticación SAML, con túnel completo para todo el tráfico",
+    "Autenticación mutua y SAML a la vez, ambas obligatorias",
+    "Autenticación SAML, con una regla para el grupo de administradores"
+   ],
+   "q": "Una empresa quiere que los administradores entren en la VPC con la identidad corporativa y su MFA, desde equipos que lleven además un certificado emitido por la empresa. ¿Cómo configuras el endpoint?",
+   "why": "La combinación exige certificado e identidad con el MFA del IdP. Solo mutua no pide MFA, y las otras dos no comprueban el certificado del equipo."
+  }
+ ],
+ "mas": "**Client VPN: una persona entra en la red, y solo hasta donde le toca**\n\n```flow\nCertificado en ACM -> Endpoint -> Asociar subredes -> Rutas -> Reglas de autorización -> Registro\n```\n\n**1. Quién eres.** El endpoint siempre necesita un certificado de servidor en ACM. Después eliges cómo se identifica el cliente:\n\n| Autenticación | Identifica a | Úsala si |\n|---|---|---|\n| Mutua (certificado) | Un equipo o persona con su certificado | No tienes directorio; hay que revocar uno a uno |\n| Active Directory | Usuario y grupo | Ya usas Managed Microsoft AD o AD Connector |\n| SAML | Usuario y grupo del IdP | Quieres inicio único y el MFA del IdP |\n\nLa mutua se combina con una de las otras dos: entonces hacen falta ambas.\n\n**2. Por dónde entras.** Asocia una subred por zona: con una funciona, con dos sobrevives a la caída de una zona. El rango de clientes va de `/22` a `/12`, no puede solaparse con la VPC ni cambiarse después. El grupo de seguridad que pongas al endpoint se cita como origen en los de tus servidores.\n\n**3. A dónde llegas.** Hacen falta **ruta y regla**. Sin regla, se deniega.\n\n| Grupo | Destino autorizado | Resultado |\n|---|---|---|\n| Desarrollo | `10.20.16.0/20` | Solo la capa de aplicación |\n| Bases de datos | `10.20.4.0/23` | Solo la capa de datos |\n| Todos | `10.20.0.10/32` | El DNS interno |\n\nLas reglas solo permiten; no existe una que deniegue. Gana el prefijo más largo: si una regla de Desarrollo cubre `/16` y otra de Bases de datos cubre `/23`, Desarrollo no entra en ese `/23`.\n\n**4. Qué tráfico va por el túnel**\n\n| Modo | Pasa por AWS | Pierdes |\n|---|---|---|\n| Completo (por defecto) | Todo, también Internet: añade ruta y regla `0.0.0.0/0` | Pagas más transferencia |\n| Dividido | Solo las redes de la tabla de rutas | No ves la navegación del equipo |\n\n**5. Qué queda escrito.** Activa el registro hacia un grupo de CloudWatch Logs:\n\n```json\n{ \"connection-log-type\": \"connection-attempt\",\n  \"connection-attempt-status\": \"successful\",\n  \"username\": \"p.gil\", \"device-ip\": \"203.0.113.40\",\n  \"client-ip\": \"10.50.0.23\" }\n```\n\n`device-ip` es la dirección pública y `client-ip`, la que recibe dentro: con ella buscas en los flujos de VPC. Los intentos fallidos de autenticación mutua no se registran: probar con un certificado revocado no deja rastro aquí."
+}

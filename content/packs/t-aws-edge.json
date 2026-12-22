@@ -1,0 +1,48 @@
+{
+ "t": "CloudFront, Global Accelerator y políticas de Route 53",
+ "why": "El borde es donde entra cada usuario y también cada ataque. Con las piezas bien combinadas, la web responde rápido en cualquier país, sobrevive a la caída de una región y paga menos por sacar datos; mal combinadas, el atacante llega directo al servidor.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nUsuario -> Route 53 -> CloudFront o Global Accelerator -> WAF y Shield -> Balanceador -> Aplicación\n```\n\n**1. Qué puerta de entrada**\n\n| | CloudFront | Global Accelerator |\n|---|---|---|\n| Qué hace | Guarda copias en el borde y sirve HTTP(S) | Lleva TCP y UDP por la red de AWS hasta la región |\n| ¿Caché? | Sí | No |\n| ¿IP fijas? | No de serie | Sí, dos IPv4 anycast |\n| Úsalo para | Webs, API, vídeo, descargas | Juegos, voz, IP fijas, cambio rápido de región |\n| Ahorro | Menos salida de datos y menos carga en origen | Ninguno en transferencia: mejora latencia y conmutación |\n\n**2. Políticas de Route 53**\n\n| Política | Pregunta que responde |\n|---|---|\n| Simple | Un solo destino |\n| Ponderada | ¿Qué porcentaje a cada versión? |\n| Latencia | ¿Qué región responde antes a este usuario? |\n| Conmutación por error | ¿Está vivo el principal? Si no, el secundario |\n| Geolocalización | ¿Desde qué país pregunta? (idioma, normativa) |\n| Geoproximidad | ¿Qué recurso está más cerca, con un sesgo que ajustas? |\n| Multivalor | Devuelve hasta ocho registros sanos |\n\n**3. Tiempo de conmutación por DNS** ≈ intervalo × fallos seguidos + TTL. Con 30 s, 3 fallos y TTL 60: unos 150 s. Un registro **alias** apunta a recursos de AWS y sirve en la raíz del dominio, donde un CNAME no puede.\n\n**4. Según el ataque**\n\n| Ataque | Combinación |\n|---|---|\n| Inundación de red o transporte (SYN, UDP) | CloudFront, Route 53 o Global Accelerator: Shield Standard ya actúa |\n| Muchas peticiones HTTP válidas | CloudFront con caché y WAF con regla de límite por IP |\n| Inyección SQL, bots | Reglas gestionadas de WAF |\n| Ataque grande a un negocio crítico | Shield Advanced: detección a medida, equipo de respuesta y protección de costes |\n| Saltarse el borde e ir al origen | Origen privado: OAC en S3, VPC origins para ALB, NLB o EC2 |\n\nSentencia para la política de un bucket que solo acepta a tu distribución (OAC); va dentro de `Statement`:\n\n```\n{\"Effect\": \"Allow\",\n \"Principal\": {\"Service\": \"cloudfront.amazonaws.com\"},\n \"Action\": \"s3:GetObject\",\n \"Resource\": \"arn:aws:s3:::web-demo-ejemplo/*\",\n \"Condition\": {\"StringEquals\": {\"AWS:SourceArn\":\n   \"arn:aws:cloudfront::111122223333:distribution/E1EJEMPLO\"}}}\n```\n\n> [!warning] Error típico: poner WAF en CloudFront y dejar el balanceador abierto a Internet. Quien descubra su dirección se salta todas las reglas.",
+ "deep": [
+  "La tasa de aciertos manda en el rendimiento y en la factura. Si la clave de caché incluye todas las cookies y parámetros, casi nada se repite y todo va al origen. Incluye solo lo que cambia la respuesta y pon versiones en el nombre de los archivos en vez de invalidar a menudo.",
+  "La transferencia desde orígenes de AWS hacia CloudFront no se cobra; se paga la salida desde el borde y las peticiones. Por eso una CDN abarata incluso contenido poco cacheable, y hay planes de tarifa plana sin cargos por exceso si quieres un gasto previsible.",
+  "La conmutación de origen de CloudFront actúa en cada petición y solo con GET, HEAD y OPTIONS. Sirve para que una web siga leyéndose desde otra región, no para que los pagos (POST) cambien de sitio. Para eso, Route 53 o Global Accelerator.",
+  "Un registro de conmutación principal que no es alias necesita una comprobación de estado asociada; sin ella, Route 53 lo da siempre por sano. En un alias a un balanceador se activa «evaluar el estado del destino». Es el motivo más común de que un plan B no salte.",
+  "Los comprobadores de Route 53 están fuera de tu VPC. Para vigilar algo privado se crea una comprobación basada en una alarma de CloudWatch. Y vigila algo que importe: una página que consulta la base de datos, no un archivo estático que responde aunque todo lo demás esté caído.",
+  "DNS conmuta despacio porque hay clientes que ignoran el TTL. Global Accelerator mantiene las mismas IP y desvía las conexiones nuevas en cuanto un destino deja de estar sano. Si el requisito dice «IP fijas» o «sin depender de la caché de DNS», apunta ahí.",
+  "Limitar peticiones tiene capas: regla de WAF por IP en el borde, planes de uso por cliente en API Gateway y límite de cuenta detrás. Cuanto antes se descarta, menos se paga. Devuelve 429 y pide al cliente que reintente con esperas crecientes.",
+  "El certificado de un dominio propio en CloudFront se gestiona desde us-east-1, igual que la ACL web de ámbito CloudFront. Geolocalización no es un control de seguridad: una VPN la engaña. Para bloquear países usa la restricción geográfica de CloudFront o WAF, sabiendo ese límite."
+ ],
+ "res": ["aws-free", "aws-sb"],
+ "predict": "Tu web está en Fráncfort y en Irlanda con conmutación por DNS: comprobación cada 30 segundos, 3 fallos y TTL de 300. ¿Cuánto tarda un usuario en llegar a la segunda región? ¿Qué cambiarías primero? Escríbelo.",
+ "do": [
+  "Calcula el tiempo de conmutación con tres configuraciones: 30 s, 3 fallos y TTL 300; 30 s, 3 fallos y TTL 60; 10 s, 2 fallos y TTL 60. Ordénalas y anota qué parte pesa más en cada una.",
+  "Crea un bucket privado con una página de prueba y una distribución de CloudFront con OAC delante; con el plan gratuito o un uso mínimo el coste es nulo o de céntimos. No elijas un plan de pago: se cobra el mes entero y no podrás borrar la distribución hasta que acabe. Si vas por uso, no actives las protecciones de WAF, que se cobran aparte. Comprueba que la página carga por CloudFront y que la dirección directa de S3 da acceso denegado.",
+  "Sube otro archivo que nadie haya pedido aún, pídelo dos veces con `curl -sI` y busca la cabecera `x-cache`: la primera debería indicar fallo y la segunda acierto. Añade un parámetro distinto a la URL y averigua si tu política de caché lo trata como otro objeto.",
+  "Cambia la página en S3 y vuelve a pedirla: seguirás viendo la antigua. Soluciónalo de dos formas, con una invalidación y publicando el archivo con otro nombre, y decide cuál usarías en cada despliegue.",
+  "Ejercicio de diseño, sin crear nada: una tienda en tres continentes, un juego por UDP y una API de un banco que exige IP fijas. Elige CloudFront, Global Accelerator, política de Route 53 y protección para cada uno, con el requisito que lo decide.",
+  "Si usaste el plan gratuito, cancélalo primero: con un plan activo la distribución no se deja borrar. Después desactiva y borra la distribución y, por último, el bucket. La distribución tarda unos minutos en desactivarse antes de poder borrarse: no lo dejes a medias.",
+  "Escribe una nota de una página, «Qué hago según el ataque», con cuatro filas propias: qué se ve en las métricas, qué capa lo para, qué activas primero y qué comprobarías para no bloquear a clientes legítimos."
+ ],
+ "check": [
+  "Tus tres tiempos son aproximadamente 390, 150 y 80 segundos.",
+  "La página se sirve por CloudFront y el acceso directo al bucket está denegado.",
+  "Has visto un fallo y un acierto de caché en la cabecera de respuesta.",
+  "Cada elección del diseño cita un requisito y no queda nada creado."
+ ],
+ "explain": "Explica cuándo eliges CloudFront, cuándo Global Accelerator y cuándo te basta con Route 53, y cómo combinarías caché, WAF y Shield Advanced frente a una inundación de red y frente a una de peticiones HTTP válidas.",
+ "cards": [
+  ["¿Qué servicio de borde da IP fijas y admite UDP?", "Global Accelerator, con dos IPv4 anycast fijas y sin caché, hacia uno o varios destinos regionales."],
+  ["¿Qué política de Route 53 reparte el 10 % a una versión nueva?", "La ponderada, porque reparte las respuestas en la proporción de pesos que asignas a cada registro."],
+  ["¿En qué se diferencian geolocalización y latencia?", "Geolocalización decide por el lugar del usuario; latencia, por la región que le responde más rápido."],
+  ["¿Por qué usar un registro alias en la raíz del dominio?", "Porque un CNAME no se permite ahí y el alias apunta directamente al recurso de AWS."],
+  ["¿Qué hace OAC con un bucket de S3?", "Permite leerlo solo a tu distribución de CloudFront, de modo que el bucket siga siendo privado."],
+  ["¿Qué métodos conmutan de origen en CloudFront?", "Solo GET, HEAD y OPTIONS; una petición POST fallida no se reenvía al origen secundario."],
+  ["¿Qué frena una avalancha de peticiones HTTP válidas?", "La caché de CloudFront y una regla de WAF que limita peticiones por IP en una ventana."],
+  ["¿Qué añade Shield Advanced frente a Shield Standard?", "Detección ajustada a tus recursos, ayuda de especialistas durante el ataque y protección frente a los costes provocados."],
+  ["¿Por qué puede no saltar una conmutación por error?", "Porque el registro principal no tiene comprobación de estado y Route 53 lo considera siempre sano."],
+  ["¿Cómo abarata CloudFront la salida de datos?", "Sirve copias desde el borde y no se cobra la transferencia desde orígenes de AWS hasta CloudFront."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

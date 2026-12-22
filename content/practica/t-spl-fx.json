@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás crear un campo con el asistente de Splunk, elegir el método correcto y cazar los valores mal extraídos.",
+ "mira": "",
+ "caso": {
+  "t": "Una ruta en el campo de la IP",
+  "intro": "En Clínica Ribera, una empresa inventada, se ha dado de alta el log de la VPN y el del control de acceso. Una compañera creó dos extracciones con el Field Extractor y te pide revisarlas antes de compartirlas con el SOC.",
+  "files": [
+   {"name": "vpn_lab.txt", "text": "Extracción 1 (regex):  from (?P<src_ip>\\S+)      Permiso: Owner\n\n1  May 12 08:01:14 gw1 vpnd[812]: login ok for ana.ruiz from 198.51.100.9\n2  May 12 08:03:10 gw1 vpnd[812]: login failed for j.mora from 203.0.113.45\n3  May 12 08:03:31 gw1 vpnd[812]: login failed for j.mora from 203.0.113.45\n4  May 12 08:04:00 gw1 vpnd[812]: config loaded from /etc/vpn/main.conf\n5  May 12 08:05:52 gw1 vpnd[812]: login failed for root from 203.0.113.80\n6  May 12 08:09:17 gw1 vpnd[812]: login ok for p.rey from 198.51.100.31"},
+   {"name": "acceso_lab.txt", "text": "Extracción 2 (delimitador: barra). Muestra: línea 1.\nfield1=hora  field2=puerta  field3=ip_lector  field4=user  field5=estado\n\n1  08:00:12|P1|10.4.1.20|ana.ruiz|OK|312\n2  08:02:40|P1|10.4.1.20|c.leal|OK|298\n3  08:05:40|P3|10.4.1.77|RECHAZADO|0\n4  08:06:02|P3|10.4.1.77|RECHAZADO|0\n5  08:07:33|P2|10.4.1.21|p.rey|OK|305\n6  08:09:58|P3|10.4.1.77|m.soto|OK|340"}
+  ],
+  "q": [
+   {"q": "¿Qué valor incorrecto extrae la extracción 1 como src_ip?", "a": ["/etc/vpn/main.conf", "etc/vpn/main.conf"], "h": "Busca la palabra «from» en una línea que no sea un acceso.", "e": "La regex coge cualquier cosa tras «from», también en la línea de configuración."},
+   {"q": "Quieres contar solo los orígenes de accesos fallidos. ¿Qué texto obligatorio pones en la extracción?", "a": ["login failed", "failed", "login failed for"], "h": "Ha de estar en las líneas 2, 3 y 5 y en ninguna otra.", "e": "Con ese texto obligatorio la expresión solo se aplica a los accesos fallidos, y la línea de configuración queda fuera."},
+   {"q": "En la extracción 2, ¿qué valor tiene «user» en las líneas 3 y 4?", "a": ["RECHAZADO"], "h": "Cuenta las barras: en esas líneas falta una columna.", "e": "Sin usuario, todo se desplaza una posición y el estado cae en el campo user. Splunk no avisa."},
+   {"q": "¿Cómo arreglas la extracción 2?", "o": ["Cambiando el separador por un espacio en blanco", "Usando la línea 3 como evento de muestra", "Con dos extracciones por regex y texto obligatorio", "Renombrando field4 como user_o_estado"], "a": ["Con dos extracciones por regex y texto obligatorio"], "h": "Hay dos formatos distintos dentro del mismo log.", "e": "Los delimitadores exigen la misma posición en todos los eventos. Con dos patrones, cada uno necesita su extracción."},
+   {"q": "Ya está todo corregido, pero el SOC sigue sin ver src_ip. ¿Qué haces?", "o": ["Volver a indexar el log para que el campo se guarde", "Pasar el permiso de Owner a App tras avisar al equipo", "Pedir a cada analista que cree su propia extracción", "Añadir un rex al principio de cada búsqueda del SOC"], "a": ["Pasar el permiso de Owner a App tras avisar al equipo"], "h": "Fíjate en la primera línea del archivo de la VPN.", "e": "Con permiso Owner solo la autora ve el campo. Se aplica en tiempo de búsqueda, así que no hace falta reindexar nada."}
+  ]
+ },
+ "puente": "Ahora crea tus dos archivos con estas mismas trampas y no guardes hasta que Non-Matches y los valores cuadren."
+}

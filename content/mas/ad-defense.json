@@ -1,0 +1,47 @@
+{
+   "cards" : [
+      [
+         "¿Quién conoce la contraseña de una gMSA?",
+         "Ninguna persona: la calcula el controlador de dominio y solo la recuperan los equipos autorizados."
+      ],
+      [
+         "¿Qué define PrincipalsAllowedToRetrieveManagedPassword?",
+         "Qué equipos o grupos pueden pedir al controlador de dominio la contraseña de esa gMSA."
+      ],
+      [
+         "¿Qué riesgo mantiene una gMSA con permisos excesivos?",
+         "Quien controle un servidor autorizado puede actuar como ella y heredar todos sus permisos."
+      ]
+   ],
+   "exam" : [
+      {
+         "a" : 3,
+         "cert" : "comptia-security-plus",
+         "d" : "security-architecture",
+         "lvl" : 2,
+         "o" : [
+            "Una cuenta local distinta en cada servidor",
+            "Una cuenta de administrador del dominio",
+            "Una cuenta de usuario con contraseña sin caducidad",
+            "Una cuenta de servicio gestionada de grupo (gMSA)"
+         ],
+         "q" : "Un mismo servicio de Windows corre en cuatro servidores con una cuenta de dominio cuya contraseña no cambia desde hace años. ¿Qué solución la rota sin intervención y sirve para los cuatro?",
+         "why" : "La gMSA comparte identidad entre varios servidores y Active Directory cambia la contraseña. Las cuentas locales no dan una identidad común, la de administrador multiplica el daño y la que no caduca es el problema actual."
+      },
+      {
+         "a" : 1,
+         "cert" : "comptia-security-plus",
+         "d" : "security-architecture",
+         "lvl" : 3,
+         "o" : [
+            "Fijar a mano una contraseña más larga",
+            "Limitar el grupo a los servidores del servicio",
+            "Convertirla en una cuenta de usuario normal",
+            "Añadirla al grupo de administradores"
+         ],
+         "q" : "Al revisar una gMSA ves que el grupo autorizado a recuperar su contraseña es «Equipos del dominio». ¿Qué corriges?",
+         "why" : "Con ese grupo, cualquier equipo comprometido puede obtener la contraseña. Ya es larga y aleatoria, una cuenta normal pierde la rotación y hacerla administradora agrava el riesgo."
+      }
+   ],
+   "mas" : "**gMSA: una cuenta de servicio cuya contraseña nadie sabe.** Una cuenta de servicio normal suele tener una contraseña puesta a mano hace años, igual en cuatro servidores y apuntada en un documento. La **cuenta de servicio gestionada de grupo** (gMSA) lo resuelve así:\n\n```flow\nClave raíz KDS -> El DC calcula la contraseña -> Equipo autorizado la pide -> El servicio arranca\n```\n\n| Pregunta | Respuesta |\n|---|---|\n| ¿Quién la crea? | El controlador de dominio: 240 bytes aleatorios |\n| ¿Cada cuánto cambia? | Cada 30 días si no indicas otra cosa; el intervalo solo se fija al crearla |\n| ¿Quién puede leerla? | Los equipos o grupos que tú autorizas |\n| ¿Para qué sirve? | Servicios de Windows, grupos de aplicaciones de IIS y tareas programadas, en uno o varios servidores |\n\n```powershell\nNew-ADServiceAccount -Name gmsa-inf -DNSHostName gmsa-inf.lab.test `\n  -PrincipalsAllowedToRetrieveManagedPassword GG-Servidores-Informes\n# En cada servidor del grupo: debe responder True\nTest-ADServiceAccount -Identity gmsa-inf\n```\n\n**Límites**\n\n- La aplicación tiene que admitirla. El propio clúster de conmutación por error no la admite, aunque sí muchos servicios que corren en él.\n- Pide Windows Server 2012 o posterior y una clave raíz KDS en el dominio.\n- No es para personas ni para programas que exigen teclear una contraseña.\n- No quita permisos: si está en un grupo privilegiado, quien controle un servidor autorizado hereda ese poder.\n\n**Qué revisar:** que el grupo autorizado tenga solo los servidores del servicio, nunca «Equipos del dominio»; que la cuenta no sea administradora y que use AES. Así, un ticket robado con Kerberoasting no se puede romper en la práctica, porque la contraseña no se adivina."
+}

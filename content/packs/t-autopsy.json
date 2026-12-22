@@ -1,0 +1,48 @@
+{
+ "t": "Analizar un disco con Autopsy",
+ "why": "Una imagen de disco trae cientos de miles de archivos y una sola pregunta. Autopsy, gratuito y abierto, la indexa, recupera lo borrado y te deja ir marcando pruebas hasta tener un informe que otra persona puede comprobar.",
+ "min": 75,
+ "kind": "proyecto",
+ "lesson": "```flow\nBloquear escritura -> Crear imagen -> Verificar hash -> Caso en Autopsy -> Módulos -> Búsqueda y etiquetas -> Informe\n```\n\n**1. Conseguir la evidencia, de más a menos volátil**\n\n| Paso | Cómo |\n|---|---|\n| RAM, si está encendido | FTK Imager > File > **Capture Memory**, con destino externo |\n| Disco | Bloqueador de escritura entre disco y equipo; luego **Create Disk Image** |\n| Hash | El de la imagen debe ser igual al del original; apúntalo |\n\n| Formato | Ventaja |\n|---|---|\n| Raw (`.dd`, `.001`) | Copia bit a bit que abre cualquier herramienta |\n| E01 | Comprime y guarda dentro el hash y los datos del caso |\n\n**2. Crear el caso:** New Case > nombre y carpeta > Add Data Source > **Disk Image or VM File** > zona horaria **del equipo investigado** > módulos.\n\n| Módulo | Te da |\n|---|---|\n| Recent Activity | Navegación, USB, programas, documentos recientes |\n| Hash Lookup | Descarta archivos conocidos y marca los malos |\n| Extension Mismatch | Archivos cuya firma no cuadra con su extensión |\n| Keyword Search | Índice de texto, correos, IP y URL |\n| Picture Analyzer | EXIF: cámara, fecha, GPS |\n| Data Source Integrity | Comprueba el hash de la imagen |\n| PhotoRec Carver | Recupera archivos del espacio sin asignar |\n\n**3. Investigar**\n\n| Herramienta | Uso |\n|---|---|\n| Keyword Search | Palabra exacta, parcial o expresión regular |\n| Timeline | Vistas Counts, Details y List: acota la hora y amplía |\n| Tags | *Bookmark*, *Follow Up*, *Notable Item*, con comentario |\n| Generate Report | HTML o Excel, con todo o solo lo etiquetado |\n\n**4. Lo borrado y lo escondido**\n\n*Carving* es buscar firmas de inicio y fin en bruto, sin usar el índice. Recupera contenido, **no** nombre, ruta ni fechas.\n\n```bash\nsha256sum usb.dd                         # antes y después de trabajar\nscalpel -c scalpel.conf -o salida usb.dd # activa antes los tipos en el .conf\nexiftool foto.jpg                        # comentarios y tamaños raros\nbinwalk foto.jpg                         # ¿hay otro archivo pegado detrás?\nsteghide info foto.jpg                   # ¿datos ocultos? Pide clave\n```\n\n> [!warning] Error típico: activar todos los módulos y esperar horas. Escribe primero la pregunta, elige los que la responden y lanza el resto después.",
+ "deep": [
+  "Autopsy referencia la imagen, no la copia dentro del caso: si mueves el `.dd`, te pedirá localizarlo. Guarda juntas imagen, carpeta del caso e informe, y trabaja sobre una segunda copia de la imagen.",
+  "Data Source Integrity solo verifica si tiene con qué comparar: el hash que trae un E01 o el que tú escribes al añadir una imagen raw. Si no hay ninguno, se limita a calcularlo, y eso no demuestra que la copia sea fiel.",
+  "La zona horaria se elige al añadir la imagen y afecta a fuentes que guardan hora local, como FAT. Si te equivocas, los hechos del USB aparecen desplazados frente a los de NTFS. Compruébala con un suceso cuya hora conozcas.",
+  "PhotoRec solo actúa si has marcado que se procese el espacio sin asignar, y deja lo recuperado en `$CarvedFiles`. Los archivos fragmentados salen cortados o mezclados: que un JPEG recuperado no abra no significa que no existiera.",
+  "Scalpel trae todos los patrones comentados: hay que quitar la almohadilla de los que interesan. La carpeta de salida debe estar vacía y `audit.txt` anota la posición de cada hallazgo. Ya no se mantiene; en el trabajo real se usa más PhotoRec, pero el método es el mismo.",
+  "La esteganografía no se ve, se sospecha: una herramienta instalada, dos versiones de una foto con distinto hash, un tamaño excesivo o una clave en una nota. Steghide admite JPEG, BMP, WAV y AU, no PNG, y sin la clave no confirma nada.",
+  "Extension Mismatch da muchos falsos positivos: cachés y temporales de programas legítimos. Cruza el resultado con la carpeta y el usuario; un ejecutable llamado `.jpg` en Descargas pesa mucho más que cien en la caché del navegador.",
+  "Un buen informe se puede repetir: hash de la imagen, versión de Autopsy, módulos, zona horaria, ruta de cada prueba y cómo llegaste. Etiqueta sobre la marcha con un comentario que explique por qué importa; al final nadie se acuerda."
+ ],
+ "res": ["cyberdefenders", "sans-cheat", "virtualbox"],
+ "predict": "Borras una foto llamada `plano_obra.jpg` de un USB y otra persona la recupera por carving. ¿Qué verá: el nombre, la carpeta, la fecha, la imagen? Decide cuáles de las cuatro cosas antes de seguir.",
+ "do": [
+  "Fabrica tu evidencia en Linux: `dd if=/dev/zero of=usb.dd bs=1M count=64`, `mkfs.vfat usb.dd` y móntala con `sudo mount -o loop`. Copia fotos y documentos sin datos personales, un ejecutable renombrado a `.jpg`, borra dos archivos y desmonta.",
+  "Calcula el SHA-256 de `usb.dd`, haz una segunda copia y comprueba que coincide. Trabajarás solo con la copia, y el hash debe seguir igual al terminar.",
+  "Crea un caso en Autopsy con esa imagen: pega el hash, elige tu zona horaria y activa File Type, Extension Mismatch, Picture Analyzer, Keyword Search, Integrity y PhotoRec, con el espacio sin asignar marcado.",
+  "Encuentra el ejecutable disfrazado y los dos borrados. Anota de cada uno qué conservas (nombre, ruta, fecha, contenido) y si salió por el índice o por carving.",
+  "Repite la recuperación con Scalpel activando solo JPEG y PDF. Compara `audit.txt` con lo que encontró PhotoRec y explica una diferencia.",
+  "Oculta un texto en una copia de un JPEG con `steghide embed -cf foto.jpg -ef nota.txt`. Compara hash y tamaño con el original, y extráelo con `steghide extract -sf foto.jpg`.",
+  "Busca una palabra, acota una hora en Timeline, etiqueta cinco pruebas con comentario y genera el HTML solo con lo etiquetado. Añade una página propia: pregunta, método, hallazgos, límites y hash final."
+ ],
+ "check": [
+  "El hash de la imagen es el mismo antes y después del análisis.",
+  "Explicas qué se pierde al recuperar un archivo por carving.",
+  "Cada prueba etiquetada tiene un comentario que dice por qué importa.",
+  "Otra persona puede repetir tus hallazgos leyendo el informe."
+ ],
+ "explain": "Explica el recorrido completo desde un disco conectado con bloqueador de escritura hasta el informe de Autopsy, y qué papel tienen el hash, los módulos, el carving y las etiquetas.",
+ "cards": [
+  ["¿Para qué sirve un bloqueador de escritura?", "Para leer el disco original sin que el equipo pueda modificar ni un solo byte de él."],
+  ["¿Qué ventaja tiene el formato E01 frente al raw?", "Comprime la imagen y guarda dentro el hash y los datos del caso para poder verificarla."],
+  ["¿Qué se recoge antes, la RAM o el disco?", "La RAM, porque es más volátil y se pierde en cuanto se apaga el equipo investigado."],
+  ["¿Qué zona horaria se elige al añadir una imagen en Autopsy?", "La del equipo investigado, no la del analista, para interpretar bien las horas guardadas en local."],
+  ["¿Qué hace el módulo Hash Lookup?", "Compara los archivos con listas conocidas para descartar los normales y señalar los que son maliciosos."],
+  ["¿Qué detecta el módulo Extension Mismatch?", "Archivos cuya firma interna no corresponde a su extensión, con bastantes falsos positivos en las cachés."],
+  ["¿Qué necesita PhotoRec Carver para funcionar en Autopsy?", "Que se haya marcado la opción de procesar el espacio sin asignar al configurar los módulos."],
+  ["¿Qué pierde un archivo recuperado por carving?", "Su nombre, su ruta y sus fechas, porque se localiza por la firma y no por el índice."],
+  ["¿Qué hay que configurar antes de ejecutar Scalpel?", "Quitar el comentario a los tipos que interesan en `scalpel.conf` y usar una carpeta vacía."],
+  ["¿Qué indicios apuntan a esteganografía en un equipo?", "Una herramienta como Steghide, copias de una foto con distinto hash o una clave anotada."]
+ ],
+ "tpl": "02-informe-de-incidente"
+}

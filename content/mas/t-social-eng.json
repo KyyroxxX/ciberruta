@@ -1,0 +1,47 @@
+{
+   "cards" : [
+      [
+         "¿Por qué funciona un falso soporte por Teams o Slack?",
+         "Porque la gente asocia esas herramientas a compañeros y olvida que también pueden escribirle personas externas."
+      ],
+      [
+         "¿Qué diferencia hay entre acceso externo e invitado en Teams?",
+         "El externo solo chatea, llama o se reúne; el invitado entra en un equipo y ve sus canales y archivos."
+      ],
+      [
+         "¿Qué ajuste reduce más el engaño desde otras organizaciones en Teams?",
+         "Permitir solo los dominios externos con los que se trabaja, en vez de aceptarlos todos."
+      ]
+   ],
+   "exam" : [
+      {
+         "a" : 2,
+         "cert" : "comptia-security-plus",
+         "d" : "threats-vulnerabilities-and-attacks",
+         "lvl" : 2,
+         "o" : [
+            "Filtrar los adjuntos en la pasarela de correo",
+            "Exigir contraseñas más largas a la plantilla",
+            "Limitar el acceso externo a dominios aprobados",
+            "Desactivar la grabación de las reuniones"
+         ],
+         "q" : "Varios empleados reciben un chat de «Soporte TI» desde otra organización de Microsoft 365, seguido de una llamada que pide abrir una sesión de asistencia remota. ¿Qué medida evita que el próximo mensaje llegue?",
+         "why" : "El contacto entra por el acceso externo de la herramienta de colaboración, así que ahí se corta. La pasarela de correo no ve ese chat, la contraseña no interviene en el engaño y grabar o no una reunión no lo impide."
+      },
+      {
+         "a" : 0,
+         "cert" : "comptia-cysa-plus",
+         "d" : "security-operations",
+         "lvl" : 2,
+         "o" : [
+            "Chats creados por el mismo inquilino externo",
+            "Correos recibidos desde el dominio de la víctima",
+            "Inicios de sesión fallidos de la víctima",
+            "Archivos que la víctima borró ese día"
+         ],
+         "q" : "Investigas un falso soporte por Teams. ¿Qué búsqueda te dice mejor a cuántas personas más contactó?",
+         "why" : "El rastro común es el inquilino externo que abre los chats. Las otras tres miran solo a la víctima o a otro canal, y no muestran a quién más escribió el atacante."
+      }
+   ],
+   "mas" : "**La misma trampa, dentro de Teams o Slack.** En el chat de la empresa bajamos la guardia: parece que solo hay compañeros. No es así.\n\n| Engaño | Cómo se ve | Qué ajuste lo frena |\n|---|---|---|\n| Falso soporte | Un externo llamado «Soporte TI» te escribe y luego llama para «arreglarlo» | Acceso externo solo a dominios aprobados |\n| Invitado externo | Alguien añadido a un equipo hace meses sigue leyendo y preguntando | Quién puede invitar, caducidad y revisión de invitados |\n| Archivo compartido | Enlace a un documento que pide iniciar sesión otra vez | Análisis de enlaces y archivos; compartir limitado |\n| Cuenta robada de un compañero | Tono raro, prisa, un enlace | MFA resistente y verificar por otra vía |\n\nEn Teams, el **acceso externo** permite chatear, llamar y reunirse con otras organizaciones, y de fábrica acepta todos los dominios. El **invitado** va más allá: entra en un equipo y ve sus canales y archivos. En Slack, vigila los canales compartidos con otras empresas (Slack Connect) y quién puede aceptarlos.\n\n**Qué registro mirar.** La auditoría de Microsoft 365 guarda `ChatCreated` (chat creado), `MessageSent` (mensaje), `MemberAdded` (alguien añadido) y `CallParticipantDetail` (quién estuvo en la llamada).\n\n```text\n09:12 ChatCreated            «Soporte TI» (inquilino externo) -> l.soto\n09:15 CallParticipantDetail  «Soporte TI», l.soto   14 min\n09:21 EDR  PC-114            se abre una herramienta de asistencia remota\n```\n\nNinguna línea es grave sola; las tres juntas son un incidente. Aísla PC-114 y busca más chats del mismo inquilino. En ATT&CK, el mensaje por un servicio de terceros es T1566.003.\n\n**Regla para la plantilla:** soporte nunca pide control remoto por un chat que tú no has iniciado. Cierra y abre tú el tique."
+}

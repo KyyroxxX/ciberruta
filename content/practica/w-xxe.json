@@ -1,0 +1,47 @@
+{
+ "hilo": "Encontrar dónde se lee XML, reconocer una configuración insegura del analizador y comprobar que el arreglo aguanta.",
+ "mira": "",
+ "caso": {
+  "t": "La factura que llamó a casa",
+  "intro": "La Gestoría Lumbre recibe facturas en XML. Tras una actualización, el cortafuegos avisa de una conexión rara del servidor. Revisas el código y los registros.",
+  "files": [
+   {
+    "name": "leer_factura.py",
+    "text": " 1  from lxml import etree\n 2\n 3  def leer_factura(datos):\n 4      p = etree.XMLParser(resolve_entities=True, no_network=False)\n 5      doc = etree.fromstring(datos, p)\n 6      return doc.findtext(\"total\")\n 7\n 8  def leer_tarifas():\n 9      p = etree.XMLParser(resolve_entities=False, no_network=True)\n10      return etree.parse(\"/app/tarifas.xml\", p)"
+   },
+   {
+    "name": "registros.txt",
+    "text": "10:01  web  POST /facturas  200  cliente 118   4 KB\n10:03  web  POST /facturas  200  cliente 204   5 KB\n10:07  web  POST /facturas  500  cliente 377   1 KB  \"falta el campo total\"\n10:07  cortafuegos  SALIDA  servidor-web -> 203.0.113.80:80  permitida\n10:09  web  POST /facturas  200  cliente 118   4 KB\nNota: el servidor de facturas no necesita iniciar conexiones a Internet."
+   }
+  ],
+  "q": [
+   {
+    "q": "¿En qué número de línea está la configuración insegura?",
+    "a": ["4", "línea 4"],
+    "h": "Compara las opciones de los dos analizadores.",
+    "e": "Resuelve entidades y permite red, justo con el documento que envía un tercero."
+   },
+   {
+    "q": "¿Qué cliente envió el documento sospechoso? Escribe su número.",
+    "a": ["377", "cliente 377"],
+    "h": "Mira qué ocurre en el mismo minuto que la conexión de salida.",
+    "e": "A las 10:07 coinciden una factura sin total y una conexión saliente del servidor."
+   },
+   {
+    "q": "La web respondió 500 sin mostrar ningún archivo. ¿Puedes descartar la fuga?",
+    "o": ["Sí: un error 500 detiene siempre al analizador", "Sí: el documento pesaba menos que los demás", "No: los datos pudieron salir por esa conexión", "No: el código 500 confirma que se leyó una clave"],
+    "a": ["No: los datos pudieron salir por esa conexión"],
+    "h": "Fíjate en la segunda línea de las 10:07.",
+    "e": "Hubo una conexión hacia fuera. En la variante ciega los datos salen por ahí, no por la página."
+   },
+   {
+    "q": "¿Qué corrección ataca la causa?",
+    "o": ["Bloquear al cliente 377 y vigilar sus próximos envíos", "Rechazar los documentos que contengan la palabra SYSTEM", "Cerrar la salida a Internet y no tocar nada del código", "Dejar de resolver entidades y rechazar documentos con DTD"],
+    "a": ["Dejar de resolver entidades y rechazar documentos con DTD"],
+    "h": "Piensa en qué hace que el servidor obedezca al documento.",
+    "e": "El analizador deja de resolver entidades y rechaza la DTD. Cerrar la salida es un buen añadido, pero deja la lectura con respuesta."
+   }
+  ]
+ },
+ "puente": "Resuelve los laboratorios de XXE y, después de cada uno, escribe la opción del analizador que lo habría evitado."
+}

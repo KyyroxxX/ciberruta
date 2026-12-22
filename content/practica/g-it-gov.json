@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás leer el gobierno de TI de una empresa y señalar qué decisión, función o indicador está en el sitio equivocado.",
+ "mira": "",
+ "caso": {
+  "t": "Un comité que elige impresoras",
+  "intro": "Eres auditora interna de Conservas Albaida, una empresa inventada. Preparas la auditoría de gobierno de TI y tienes el acta del último comité, el reparto de funciones y el cuadro de indicadores.",
+  "files": [
+   {"name": "acta-comite-direccion-ti.txt", "text": "COMITÉ DE DIRECCIÓN DE TI · 2026-04-21\nAsisten: jefe de TI, técnico de sistemas, responsable de soporte\nExcusan: finanzas, operaciones, comercial (tercera ausencia seguida)\n\n1. Se elige el modelo de impresora para la planta 2.\n2. El proyecto PR-07 (nuevo ERP) lleva 5 meses de retraso.\n   Se toma nota. Sin acuerdo.\n3. Presupuesto 2027: lo prepara el jefe de TI."},
+   {"name": "funciones-ti.csv", "text": "persona;funciones\nr.luna;desarrollo del ERP|pase a producción\nm.cobo;administración de base de datos\nt.vidal;soporte a usuarios|inventario de equipos\ns.arce;administración de red|copias de seguridad\nj.pons;revisión de registros de base de datos|formación"},
+   {"name": "indicadores-ti.txt", "text": "Perspectiva             Indicador                          Meta    Real\nUsuarios                Satisfacción con soporte (1-5)     4,0     4,3\nExcelencia operativa    Cambios que causan avería          <5 %    14 %\nExcelencia operativa    Copias terminadas sin error        98 %    99 %\nFuturo                  Puestos clave con sustituto        100 %   25 %\nAportación al negocio   (sin definir)                      -       -"}
+  ],
+  "q": [
+   {"q": "¿Qué persona reúne dos funciones incompatibles? Escribe su usuario.", "a": ["r.luna", "r luna", "luna"], "h": "Busca a quien podría cambiar un programa y ponerlo en marcha sin que nadie lo viera.", "e": "Desarrolla y pasa a producción. Con la base de datos no ocurre: administra m.cobo y revisa los registros j.pons."},
+   {"q": "¿Qué perspectiva del cuadro de mando no se mide?", "a": ["Aportación al negocio", "aportacion", "la aportación al negocio", "negocio"], "h": "Hay una fila sin indicador.", "e": "Sin ella, TI puede ir bien por dentro y no aportar nada a la empresa, y el comité no lo vería."},
+   {"q": "¿Qué indicador incumplido encaja mejor con el problema de funciones que has encontrado?", "o": ["Satisfacción con el soporte", "Cambios que causan avería", "Copias terminadas sin error", "Puestos clave con sustituto"], "a": ["Cambios que causan avería"], "h": "Piensa qué pasa cuando nadie distinto revisa un cambio antes de ponerlo en marcha.", "e": "Un 14 % de cambios con avería es lo esperable si el mismo programador los sube sin otra mirada. Es un indicio que habrá que comprobar en la auditoría."},
+   {"q": "¿Cuál es el hallazgo de gobierno más importante del acta?", "o": ["Que se dedicara un punto del orden del día a las impresoras", "Que el jefe de TI prepare la primera versión del presupuesto", "Que negocio no asista y un retraso de 5 meses quede sin decisión", "Que el técnico de sistemas asista a un comité de dirección"], "a": ["Que negocio no asista y un retraso de 5 meses quede sin decisión"], "h": "¿Para qué existe este comité y quién falta para que pueda cumplirlo?", "e": "Sin negocio ni finanzas, el comité no puede priorizar ni repartir recursos. Las impresoras son el síntoma; que TI proponga el presupuesto es normal si otros lo aprueban."}
+  ]
+ },
+ "puente": "Has auditado el gobierno de otra empresa. Ahora diseña el de la tuya: quién decide, qué funciones separas y qué cuatro cosas mides."
+}

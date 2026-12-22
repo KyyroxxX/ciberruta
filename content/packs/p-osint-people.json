@@ -1,0 +1,64 @@
+{
+ "t": "OSINT de personas y filtraciones: límites legales y reducción de la exposición",
+ "why": "Un atacante empieza por las personas: correos, cargos y contraseñas filtradas. En un pentest se busca lo mismo, pero con permiso, guardando lo mínimo y con un informe que sirva para reducir esa exposición.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nPermiso escrito -> Empresa -> Personas -> Filtraciones -> Verificar -> Informe -> Borrar datos\n```\n\n| Qué buscas | Dónde | Qué guardas |\n|---|---|---|\n| Filiales y cargos | Registro mercantil, web, memorias | Nombre legal y relación |\n| Correos | theHarvester, buscadores, documentos | Formato y dirección corporativa |\n| Alias de usuario | Buscadores de nombres, redes | Solo cuentas ligadas al trabajo |\n| Filtraciones | Have I Been Pwned, con dominio verificado | Cuenta, fecha y tipo de dato |\n| Fotos y documentos | `exiftool`, detalles visibles | Lugar, equipo, tarjeta visible |\n| Redes wifi | WiGLE | Nombre de red y zona |\n| Equipos expuestos | Shodan, Censys | IP, puerto y fecha del dato |\n\n**Tres límites**\n\n- **Alcance**: el permiso de la empresa cubre sus sistemas, no la vida privada ni las cuentas personales de su plantilla.\n- **Credenciales**: encontrarlas no autoriza a usarlas. Se prueban solo si las reglas lo dicen, y nunca en servicios personales.\n- **Datos personales**: rige el RGPD. Recoge lo mínimo, cífralo y fija fecha de borrado.\n\n**Subdominios, en orden**: descubrir en fuentes pasivas, quitar repetidos, comprobar cuáles responden y capturar pantalla. Los dos últimos pasos ya tocan al objetivo: son activos.\n\n**Grado de confianza**: alto si dos fuentes independientes coinciden; medio con una fuente fiable; bajo si es una deducción.\n\nFicha de informe:\n\n```\nID          O-04\nDato        Formato de correo: inicial + apellido\nFuentes     PDF público (2026-03) · página de prensa\nConfianza   Alta (2 fuentes independientes)\nRiesgo      Permite adivinar cuentas y preparar phishing\nMedida      MFA resistente al phishing · buzón genérico en prensa\nPersonas    No se citan nombres; lista cifrada, borrado a 30 días\n```\n\n> [!warning] Error típico: llenar el informe de datos personales para que impresione. Al cliente le sirve el patrón y la medida; el resto es una filtración nueva con tu firma.",
+ "deep": [
+  "Validar un correo no es inocuo: preguntar al servidor SMTP o al portal de acceso si la cuenta existe deja rastro y ya es una prueba activa. La validación pasiva consiste en ver la dirección publicada o deducir el formato con varias muestras.",
+  "Las cuentas de investigación (sock puppets) sirven para mirar sin mostrar tu perfil. Muchas redes las prohíben en sus condiciones y contactar con alguien haciéndote pasar por otro ya es ingeniería social: necesita autorización expresa.",
+  "Una filtración antigua sigue importando por la reutilización y el patrón: quien usó el nombre de la empresa y el año probablemente repita la fórmula. Se informa del patrón, no de la contraseña.",
+  "Descargar una filtración completa puede suponer tratar datos de miles de personas ajenas al encargo. La consulta por dominio verificado da la respuesta útil sin poseer el resto.",
+  "Muchas redes sociales eliminan los metadatos EXIF al publicar, así que su ausencia no prueba nada. Los documentos colgados en la web propia sí suelen conservar autor, programa y rutas internas.",
+  "Geolocalizar una foto es comparar carteles, relieve, sombras y mapas. El resultado es una hipótesis con grado de confianza, no una certeza, y no se hace sobre domicilios particulares.",
+  "Shodan y Censys muestran lo que vieron el día que pasaron. Un puerto que aparece allí puede estar cerrado hoy, y una IP en la nube puede haber cambiado de dueño: se comprueba antes de informar.",
+  "En ATT&CK esto es reconocimiento: T1589 (identidad de la víctima) y T1591 (información de la organización). Ocurre fuera de tu red, así que la defensa es reducir lo publicado, no detectarlo."
+ ],
+ "res": ["hacktricks"],
+ "predict": "Encuentras en una filtración la contraseña de una empleada de tu cliente. Antes de seguir: ¿puedes probarla en su correo? ¿Y en su red social? Escribe qué necesitarías para cada cosa.",
+ "do": [
+  "Escribe una autorización de media página para investigarte a ti: qué se busca, qué no, dónde se guarda y cuándo se borra. Termina cuando otra persona pueda decir qué está prohibido.",
+  "Busca tu nombre, tus alias y tu correo en dos buscadores y anota cada resultado con fuente, fecha y confianza, hasta tener al menos ocho filas.",
+  "Consulta tus propios correos en Have I Been Pwned. Para cada filtración escribe qué dato salió y qué medida tomas; cambia las contraseñas reutilizadas.",
+  "Haz una foto con el móvil, léela con `exiftool` y localiza modelo, fecha y, si existe, posición. Quita los metadatos y comprueba que han desaparecido.",
+  "Practica con retos legales de OSINT en TryHackMe, que usan personajes ficticios, hasta completar una sala y poder justificar cada dato con su fuente.",
+  "Reduce tu exposición: aplica tres cambios de privacidad y repite la búsqueda una semana después para comprobar cuáles han funcionado.",
+  "Redacta un informe de una página sobre tu exposición con cinco fichas como la de la lección, sin copiar ninguna contraseña ni dato de terceros."
+ ],
+ "check": ["Cada dato de tu informe tiene fuente, fecha, confianza y medida.", "Sabes señalar qué pasos fueron pasivos y cuáles tocaron un sistema.", "El informe no contiene contraseñas ni datos de personas ajenas.", "Has borrado los datos de trabajo en la fecha que fijaste."],
+ "explain": "Explica a un cliente qué información de sus empleados vas a buscar, con qué permiso, qué guardarás, qué borrarás y qué no harás aunque lo encuentres.",
+ "cards": [
+  [
+   "¿Autoriza una empresa a investigar las cuentas personales de su plantilla?",
+   "No, su permiso cubre los sistemas propios; las cuentas personales pertenecen a cada empleado y quedan fuera."
+  ],
+  [
+   "Has encontrado una contraseña filtrada, ¿cuándo puedes probarla?",
+   "Solo cuando las reglas escritas lo permiten, en sistemas del alcance y nunca en servicios personales."
+  ],
+  [
+   "¿Por qué validar un correo contra el servidor es una prueba activa?",
+   "Porque envía peticiones al objetivo y deja rastro en sus registros, aunque no intente entrar."
+  ],
+  ["¿Cuándo tiene confianza alta un dato de OSINT?", "Cuando lo confirman dos fuentes independientes, y no dos páginas que se copian entre sí."],
+  [
+   "¿Qué ventaja da consultar filtraciones por dominio verificado?",
+   "Obtienes las cuentas afectadas de tu cliente sin descargar datos de miles de personas ajenas."
+  ],
+  [
+   "¿Qué demuestra que una foto de una red social no tenga EXIF?",
+   "Nada concluyente, porque muchas plataformas eliminan los metadatos cuando se publica la imagen."
+  ],
+  ["¿Qué límite tiene un resultado de Shodan?", "Refleja lo que se vio en una fecha pasada y debe comprobarse antes de incluirlo."],
+  [
+   "¿Qué convierte el uso de un perfil ficticio en ingeniería social?",
+   "Contactar con alguien y engañarle, algo que requiere una autorización expresa en las reglas."
+  ],
+  ["¿Qué se informa de una contraseña filtrada?", "La cuenta, la fecha y el patrón de riesgo, pero nunca la contraseña completa en claro."],
+  [
+   "¿En qué orden se tratan los subdominios encontrados?",
+   "Se descubren de forma pasiva, se depuran, se comprueba cuáles responden y se capturan sus pantallas."
+  ]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

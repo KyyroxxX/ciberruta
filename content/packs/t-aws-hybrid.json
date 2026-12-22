@@ -1,0 +1,48 @@
+{
+ "t": "Red híbrida: VPN, Direct Connect, MACsec y DNS",
+ "why": "Casi ninguna empresa vive solo en la nube: hay sedes, fábricas y centros de datos que deben hablar con AWS sin cortes ni escuchas. Elegir mal el enlace significa pagar de más, quedarse sin ancho de banda o creer que algo va cifrado cuando no lo está.",
+ "min": 75,
+ "kind": "proyecto",
+ "lesson": "```flow\nSede -> Router del cliente -> VPN o Direct Connect -> Transit Gateway -> VPC -> DNS en los dos sentidos\n```\n\n**1. Qué enlace elegir**\n\n| Opción | Camino | Cifrado | Encaja cuando |\n|---|---|---|---|\n| VPN de sitio a sitio | Internet | IPsec | Hace falta ya, con poco coste y tráfico moderado |\n| VPN acelerada | Entra por el borde de AWS | IPsec | La sede está lejos y la latencia varía; exige Transit Gateway |\n| Direct Connect (DX) | Enlace dedicado | **Ninguno por defecto** | Mucho volumen o latencia estable; se tarda semanas o más |\n| VPN sobre DX | Enlace dedicado | IPsec, hasta AWS | Enlace estable y cifrado de red a red |\n| DX con MACsec | Enlace dedicado | Capa 2, de tu router a DX | Cifrado a gran velocidad en ese tramo |\n\n- Cada VPN trae **dos túneles** en zonas distintas: configura los dos.\n- Túnel normal: hasta 1,25 Gbps. Túnel de gran ancho de banda: hasta 5 Gbps, solo con Transit Gateway o Cloud WAN.\n- Para sumar túneles (ECMP) necesitas Transit Gateway y enrutado dinámico con BGP.\n\n**2. Interfaz virtual (VIF) de Direct Connect**\n\n| VIF | Llega a |\n|---|---|\n| Privada | VPC, por sus IP privadas |\n| Pública | Servicios públicos de AWS, como S3 |\n| De tránsito | Transit Gateway, a través de un Direct Connect gateway |\n\n**3. DNS entre los dos mundos**\n\n| Quién pregunta | Pieza de Route 53 VPC Resolver |\n|---|---|\n| La sede, por un nombre privado de AWS | Endpoint de **entrada** (inbound) |\n| La VPC, por un nombre de la sede | Endpoint de **salida** (outbound) y regla de reenvío |\n\n**4. ¿Va cifrado de verdad?**\n\n```\n$ aws directconnect describe-connections --query \\\n  'connections[].[connectionName,encryptionMode,portEncryptionStatus]' --output text\ndx-madrid-1   must_encrypt     Encryption Up\ndx-madrid-2   should_encrypt   Encryption Down\n```\n\nLa segunda sigue pasando tráfico, pero en claro: `should_encrypt` permite seguir sin cifrar si MACsec falla.\n\n**5. Cuánto necesitas.** Divide el volumen entre el tiempo: 9 TB en 4 horas son 72.000 Gb / 14.400 s = 5 Gbps sostenidos. Un túnel normal no llega.\n\n> [!warning] Error típico: dar por cifrado Direct Connect porque es «privado». Privado significa que no pasa por Internet, no que nadie pueda leerlo.",
+ "deep": [
+  "MACsec protege un tramo, de tu router al equipo de Direct Connect, no de extremo a extremo. Funciona en conexiones dedicadas de 10, 100 y 400 Gbps y en ubicaciones que lo admiten. Si una norma pide cifrado hasta la aplicación, añade TLS o IPsec por encima.",
+  "`must_encrypt` corta el tráfico si MACsec no se establece; `should_encrypt`, el valor inicial, lo deja pasar en claro. Es una decisión entre confidencialidad y disponibilidad: se empieza con el segundo, se verifica el estado y se pasa al primero.",
+  "Resiliencia de Direct Connect: una sola conexión es un punto único de fallo. Para cargas críticas, conexiones en dos ubicaciones; para la máxima, además en equipos separados dentro de cada una. La alternativa barata es una VPN de respaldo, si aceptas menos ancho de banda durante la avería.",
+  "Con DX y VPN anunciando las mismas redes por BGP, AWS prefiere Direct Connect y la VPN toma el relevo al caer. Pruébalo de verdad: Direct Connect permite bajar la sesión BGP como simulacro. Un respaldo que nunca se ha probado no es un respaldo.",
+  "Coste: la VPN se paga por hora de conexión más la salida de datos a precio de Internet. Direct Connect se paga por hora de puerto, aunque no lo uses, pero cada GB que sale cuesta menos. Con mucho volumen constante gana DX; con poco o irregular, la VPN.",
+  "Un Direct Connect gateway es global: una conexión en Madrid puede llegar a VPC de varias regiones sin contratar otro enlace. En general no hace de puente entre las VPC asociadas; para eso está Transit Gateway.",
+  "No apuntes los servidores DNS de la sede a la dirección VPC+2: no está soportado desde fuera de la VPC. Se crea un endpoint de entrada con IP en dos zonas y la sede reenvía allí solo los dominios de AWS. Las reglas de salida se comparten entre cuentas.",
+  "Conectar con otra nube suele resolverse con VPN de sitio a sitio entre ambos lados, o con enlaces dedicados que se encuentran en un proveedor común. Los requisitos son los mismos: rangos sin solape, dos caminos, cifrado comprobado y límites claros de qué red alcanza a cuál."
+ ],
+ "res": ["aws-sb"],
+ "predict": "Tu empresa contrata un Direct Connect para mover historiales médicos. El proveedor dice que «es un enlace privado, así que ya es seguro». ¿Qué le preguntarías y qué comprobarías antes de aceptar? Escríbelo ahora.",
+ "do": [
+  "Calcula el ancho de banda que necesitan tres sedes inventadas: 200 GB en 8 horas, 9 TB en 4 horas y 40 TB en 24 horas. Usa 1 TB = 8.000 Gb y deja las operaciones a la vista. Está bien cuando sabes decir cuál cabe en un túnel normal de 1,25 Gbps.",
+  "Para cada sede, elige VPN, VPN con varios túneles, DX o DX con respaldo. Añade a cada una un plazo de entrega, un nivel de disponibilidad y una exigencia de cifrado, y justifica la elección con esos datos. Es un ejercicio de diseño: no contrates nada.",
+  "Monta en tu ordenador una VPN de sitio a sitio entre dos máquinas virtuales con WireGuard o strongSwan, cada una con una red detrás. Captura con Wireshark la interfaz externa hasta ver que el contenido de un ping entre redes no se lee.",
+  "Para la VPN y captura en la misma interfaz un ping en claro entre las dos máquinas. Compara las dos capturas y escribe qué ve alguien que escuche en el medio en cada caso. Es exactamente la diferencia entre DX sin MACsec y DX cifrado.",
+  "Simula el DNS híbrido con dnsmasq en esas máquinas: la «sede» resuelve `sede.test` y la «nube» resuelve `nube.test`, y cada una reenvía a la otra solo ese dominio. Comprueba con `dig` que ambos nombres resuelven desde los dos lados.",
+  "Dibuja la red final de la sede más crítica: enlaces, ubicaciones, túneles, VIF, Transit Gateway y endpoints de DNS. Marca con un color cada tramo sin cifrar y con otro cada punto único de fallo, hasta que no quede ninguno sin explicación.",
+  "Escribe un plan de prueba de una página: cómo simulas la caída del enlace principal, qué mides, cuánto tarda el respaldo y quién decide volver. Incluye el comando que confirma el estado de MACsec."
+ ],
+ "check": [
+  "Tus cálculos dan 0,06, 5 y 3,7 Gbps aproximadamente, y de ahí sale cada elección.",
+  "Tienes dos capturas en las que se ve la diferencia entre tráfico cifrado y en claro.",
+  "Cada dominio de prueba se resuelve desde los dos lados.",
+  "Tu diseño señala qué tramo cifra cada tecnología y qué ocurre si cae cada enlace."
+ ],
+ "explain": "Explica a dirección por qué una conexión dedicada puede ser estable y privada sin estar cifrada, qué añade MACsec, qué añade una VPN por encima y cuándo una simple VPN por Internet es la mejor compra.",
+ "cards": [
+  ["¿Cifra Direct Connect el tráfico por defecto?", "No; hay que añadir MACsec, una VPN con IPsec o cifrado en la propia aplicación."],
+  ["¿Qué tramo protege MACsec en Direct Connect?", "El enlace de capa 2 entre tu router y el equipo de Direct Connect, no de extremo a extremo."],
+  ["¿Qué ocurre con `must_encrypt` si MACsec falla?", "La conexión deja de pasar tráfico, así que se pierde disponibilidad pero nada viaja en claro."],
+  ["¿Cuántos túneles trae una VPN de sitio a sitio y por qué?", "Dos, terminados en zonas distintas, para que el mantenimiento o fallo de uno no corte la conexión."],
+  ["¿Qué hace falta para sumar el ancho de banda de varios túneles?", "Transit Gateway y enrutado dinámico con BGP, porque ECMP no funciona con rutas estáticas."],
+  ["¿Qué VIF se usa para llegar a un Transit Gateway?", "La interfaz virtual de tránsito, asociada a un Direct Connect gateway que se une al Transit Gateway."],
+  ["¿Qué endpoint de DNS necesita la sede para resolver nombres privados de AWS?", "El endpoint de entrada de Route 53 VPC Resolver, al que los servidores de la sede reenvían esos dominios."],
+  ["¿Cuándo sale más rentable Direct Connect que una VPN?", "Con mucho volumen constante de salida, porque cada GB cuesta menos aunque pagues el puerto por hora."],
+  ["¿Qué respaldo barato puede tener un Direct Connect?", "Una VPN de sitio a sitio por Internet, aceptando menos ancho de banda mientras dure la avería."],
+  ["¿Qué enlace eliges si debe funcionar esta misma semana?", "Una VPN de sitio a sitio, porque Direct Connect exige instalación física y suele tardar semanas o más."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

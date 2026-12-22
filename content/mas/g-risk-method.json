@@ -1,0 +1,47 @@
+{
+   "cards" : [
+      [
+         "¿Se puede certificar una empresa en ISO 31000?",
+         "No: ofrece directrices para gestionar cualquier riesgo, no requisitos auditables para certificar como los de ISO 27001."
+      ],
+      [
+         "¿Qué diferencia el apetito de la tolerancia al riesgo?",
+         "El apetito es cuánto riesgo se quiere asumir en general; la tolerancia, la desviación admisible en un objetivo concreto."
+      ],
+      [
+         "¿Por qué se agregan los riesgos de TI antes de llevarlos al consejo?",
+         "Para mostrar pocos riesgos comparables con el resto y descubrir concentraciones que por separado no se ven."
+      ]
+   ],
+   "exam" : [
+      {
+         "a" : 0,
+         "cert" : "isaca-cisa",
+         "d" : "governance-management-it",
+         "lvl" : 2,
+         "o" : [
+            "Dirección no puede compararlos ni priorizarlos con los demás",
+            "Los controles técnicos dejan de funcionar como se diseñaron",
+            "La empresa incumple un requisito certificable de ISO 31000",
+            "Los riesgos de TI quedan aceptados de forma automática"
+         ],
+         "q" : "El área de TI puntúa sus riesgos de 0 a 10 y el registro corporativo usa cinco niveles sin equivalencia definida. ¿Cuál es la principal consecuencia?",
+         "why" : "Sin una escala común no hay prioridad global. Los controles operan igual, ISO 31000 no se certifica y ningún riesgo se acepta por una diferencia de formato."
+      },
+      {
+         "a" : 2,
+         "cert" : "isaca-cism",
+         "d" : "risk-management",
+         "lvl" : 2,
+         "o" : [
+            "Mantener los tres como medios, porque ya están valorados",
+            "Quedarse con el más alto y cerrar los otros dos registros",
+            "Valorar la concentración como un riesgo agregado y con su propio dueño",
+            "Sumar las tres puntuaciones y comunicar al consejo el total resultante"
+         ],
+         "q" : "Tres aplicaciones con riesgo medio dependen del mismo proveedor de identidad. ¿Qué debe hacer quien gestiona el riesgo?",
+         "why" : "Un solo fallo las tiraría a la vez, y eso no lo refleja ningún registro por separado. Cerrar registros pierde información y sumar puntuaciones ordinales da un número sin significado."
+      }
+   ],
+   "mas" : "**Tu análisis no vive solo.** La empresa ya gestiona riesgos financieros, laborales o de mercado. Si el de TI llega con otra escala, el consejo no puede compararlo.\n\n| Marco | Qué es | Para qué te sirve |\n|---|---|---|\n| ISO 31000 | Directrices para gestionar cualquier riesgo: principios, marco y proceso. No se certifica | Vocabulario y proceso comunes; ISO 27005 sigue su lógica |\n| COSO ERM | Marco que une riesgo, estrategia y rendimiento, en cinco componentes | Hablar con consejo, finanzas y auditoría |\n| ISO/IEC 27005 y MAGERIT | Método para seguridad de la información | El detalle técnico |\n\nLos componentes de COSO ERM son gobierno y cultura; estrategia y objetivos; desempeño; revisión; e información, comunicación y reporte.\n\n**Traducir de TI a la empresa**\n\n```text\nRegistro de TI          R-031 Ransomware en BD de pedidos: MUY ALTO (0-10)\nPregunta de negocio     ¿Qué objetivo se rompe?  Entregar en 24 h\nImpacto corporativo     3 días sin expedir = 180 000 € + penalizaciones\nEscala corporativa      Impacto 4/5 · Probabilidad 3/5 -> 12/25\nRegistro corporativo    RC-07 Interrupción de operaciones (dueño: COO)\nAgrupa                  R-031, R-014 (proveedor de nube), R-022 (incendio)\n```\n\n- **Agrega** los riesgos: al consejo suben cinco o diez, no doscientos.\n- Compara con el **apetito**: cuánto riesgo quiere asumir la empresa para lograr sus objetivos. La **tolerancia** es la desviación admisible en un objetivo concreto.\n- Algunos riesgos solo se ven juntos: tres sistemas «medios» con el mismo proveedor forman uno alto.\n\n**Si te toca auditar el programa**, busca cinco cosas: una sola escala, dueños de negocio, un camino definido desde el registro de TI hasta el corporativo, decisiones que cambiaron por esa información y revisión cuando cambia la estrategia."
+}

@@ -1,0 +1,47 @@
+{
+   "cards" : [
+      [
+         "¿Cuándo hace falta una técnica fuera de banda en SQLi?",
+         "Cuando la respuesta no cambia, no muestra errores ni tarda más, y solo otro canal puede confirmar el fallo."
+      ],
+      [
+         "¿Qué segundo fallo revela una SQLi fuera de banda?",
+         "Que el servidor de base de datos puede iniciar conexiones a internet, algo que casi nunca necesita."
+      ],
+      [
+         "¿Por qué falla un filtro que valida antes de decodificar?",
+         "Porque inspecciona un texto distinto del que recibe el motor cuando otra capa lo decodifica después."
+      ]
+   ],
+   "exam" : [
+      {
+         "a" : 3,
+         "cert" : "portswigger-bscp",
+         "d" : "server-side",
+         "lvl" : 2,
+         "o" : [
+            "Ocultar los errores SQL y ampliar el tiempo de espera",
+            "Filtrar la palabra SELECT y cambiar el servidor DNS",
+            "Reiniciar la base de datos y rotar las contraseñas de todos los usuarios",
+            "Parametrizar la consulta y cortar la salida a internet del servidor"
+         ],
+         "q" : "Una prueba autorizada provoca una consulta DNS desde el servidor de base de datos hacia el servidor de control. ¿Qué par de medidas corrige la causa y limita el canal?",
+         "why" : "Parametrizar elimina la inyección y restringir la salida deja sin camino ese canal. Ocultar errores no afecta a algo que ya era ciego, y filtrar palabras se esquiva."
+      },
+      {
+         "a" : 0,
+         "cert" : "offsec-oscp",
+         "d" : "exploitation",
+         "lvl" : 2,
+         "o" : [
+            "Repetir a mano y ver si el retraso sigue siempre a la condición",
+            "Aceptarlo, porque la herramienta ya hizo varias comprobaciones",
+            "Descartarlo, porque las inyecciones temporales suelen ser falsas",
+            "Lanzarla otra vez con más hilos para acelerar la confirmación"
+         ],
+         "q" : "Una herramienta automática marca inyección temporal en un parámetro. ¿Cómo lo validas antes de incluirlo?",
+         "why" : "Si el retraso depende de la condición de forma repetible, hay relación causal. Una red lenta engaña a la herramienta, y con más hilos aumenta la carga y el ruido de la medida."
+      }
+   ],
+   "mas" : "**Cuando la respuesta no dice nada: fuera de banda.** A veces la página no cambia, no da error ni tarda más. En la variante **fuera de banda** la confirmación llega por otro camino: la propia base de datos hace una consulta DNS o HTTP hacia un servidor que controla quien prueba. En los laboratorios de PortSwigger ese papel lo hace Burp Collaborator.\n\nComo defensor te dice que la inyección existe y que tu base de datos puede hablar con internet. Son dos fallos.\n\n| Capa | Corrección |\n|---|---|\n| Código | Consulta parametrizada: la única que quita la causa |\n| Red | El servidor de base de datos no sale a internet y su DNS está limitado |\n| Motor | Retirar permisos sobre funciones que abren conexiones o leen archivos |\n| Detección | Alerta ante cualquier DNS o HTTP externo que nazca en esa máquina |\n\n**Filtros y codificación.** Un filtro que mira el texto antes de que otra capa lo decodifique (URL, XML, JSON) revisa algo distinto de lo que llegará al motor. Decodifica una vez, valida y parametriza siempre.\n\n**Límites de las herramientas automáticas**\n\n- *Falso negativo*: no ven la inyección de segundo orden, ni lo que exige sesión, un token por petición o varios pasos.\n- *Falso positivo*: una página lenta parece inyección temporal. Repite la medida antes de afirmarlo.\n- *Daño*: pueden lanzar miles de peticiones o tocar consultas que escriben. Acota parámetro, técnica y ritmo.\n- *Examen*: OffSec prohíbe `sqlmap` en el OSCP+; otros suyos lo permiten.\n\n«La herramienta no encontró nada» significa eso, no que el parámetro sea seguro. En el informe explica qué consulta se rompe y por qué."
+}

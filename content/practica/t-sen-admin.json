@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás dar el rol justo a cada persona y decidir en qué nivel y cuánto tiempo se guarda cada tabla de Sentinel.",
+ "mira": "",
+ "caso": {
+  "t": "La revisión de permisos y de factura",
+  "intro": "Acabas de heredar el Sentinel de una empresa de logística inventada. La factura se ha disparado y dos analistas se quejan de que no pueden trabajar. Te pasan los permisos y la lista de tablas.",
+  "files": [
+   {"name": "permisos.txt", "text": "PERSONA  LO QUE NECESITA HACER                     ROL ACTUAL                     AMBITO\nNora     Ver, comentar y cerrar incidentes          Microsoft Sentinel Reader      rg-soc\nIvan     Gestionar incidentes y lanzar playbooks    Microsoft Sentinel Responder   rg-soc\nLucia    Crear reglas y workbooks                   Microsoft Sentinel Contributor rg-soc\nPau      Consultar datos durante sus practicas      Owner                          suscripcion\n\nLos playbooks tambien estan en rg-soc."},
+   {"name": "tablas.txt", "text": "TABLA              NIVEL      ANALITICA  TOTAL  GB/DIA  REGLAS ACTIVAS QUE LA CONSULTAN\nSecurityEvent      Analytics  90 d       365 d  12      14\nSigninLogs         Analytics  90 d       90 d   3       9\nCommonSecurityLog  Analytics  180 d      180 d  60      0\nSyslog             Analytics  90 d       180 d  8       4\nConsultasDNS_CL    Data lake  -          365 d  25      1\n\nNotas:\n- CommonSecurityLog solo trae trafico permitido del cortafuegos.\n  Nadie la ha consultado en 30 dias. Auditoria exige guardarla 1 ano.\n- La regla sobre ConsultasDNS_CL no ha dado una alerta desde el cambio de nivel."}
+  ],
+  "q": [
+   {"q": "¿Qué rol mínimo de Sentinel necesita Nora para poder cerrar incidentes?", "a": ["Microsoft Sentinel Responder", "Sentinel Responder", "Responder"], "h": "Su rol actual solo deja mirar. Busca el siguiente escalón.", "e": "Responder añade la gestión de incidentes sin dar permiso para tocar reglas ni contenido."},
+   {"q": "Iván ya gestiona incidentes. ¿Qué rol hay que añadirle para que lance playbooks a mano?", "a": ["Microsoft Sentinel Playbook Operator", "Sentinel Playbook Operator", "Playbook Operator"], "h": "Tiene que poder lanzarlos, no editarlos.", "e": "Playbook Operator permite verlos y ejecutarlos; Logic App Contributor le dejaría además modificarlos."},
+   {"q": "¿Cuántos días de SecurityEvent están guardados solo en el data lake?", "a": ["275", "275 días", "275 d"], "h": "Compara la retención total con la analítica.", "e": "365 de retención total menos 90 de analítica: 275 días que se consultan desde el lake."},
+   {"q": "¿Qué tabla tiene una regla que no puede funcionar por el nivel en el que está?", "a": ["ConsultasDNS_CL", "ConsultasDNS"], "h": "Hay un nivel que no alimenta reglas analíticas.", "e": "Está solo en data lake, así que la regla analítica se quedó sin datos cuando se cambió el nivel."},
+   {"q": "¿Qué haces con CommonSecurityLog?", "o": ["Subir la retención analítica a 365 días para cumplir con auditoría", "Pasarla a data lake con 365 días y anotar el motivo del cambio", "Dejar de recogerla, porque ninguna regla la usa y es la más cara", "Bajar la analítica a 90 días y dejar la retención total en 180"], "a": ["Pasarla a data lake con 365 días y anotar el motivo del cambio"], "h": "Junta tres datos: reglas que la usan, volumen y lo que exige auditoría.", "e": "No alimenta detecciones y es la más voluminosa, pero hay que conservarla un año: el data lake cumple el plazo con menos coste."}
+  ]
+ },
+ "puente": "Ahora haz lo mismo con tablas reales del entorno de demostración: mide lo que ocupan, decide su nivel y defiende el cambio por escrito."
+}

@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás leer el informe de un proyecto, calcular cuánto costará de verdad y decir qué decisión hay que pedir.",
+ "mira": "",
+ "caso": {
+  "t": "El semáforo verde que no cuadra",
+  "intro": "Eres auditor interno en Editorial Bruma, una empresa inventada. El proyecto de la nueva tienda digital está a la mitad y su informe dice «todo en verde». Comprueba si es cierto antes del comité.",
+  "files": [
+   {"name": "informe-proyecto.txt", "text": "PROYECTO TIENDA DIGITAL · 2026-04-30       Estado: VERDE\n\nPresupuesto total                 200 000 EUR\nTrabajo previsto a esta fecha     100 000 EUR  (PV)\nTrabajo terminado y aceptado       80 000 EUR  (EV)\nGastado                           100 000 EUR  (AC)\n\n«Hemos gastado justo lo previsto, así que vamos bien.»\n\nCASO DE NEGOCIO APROBADO\nVAN con un coste de 200 000 EUR:   +30 000 EUR\nRegla del comité: si el coste previsto sube más de un 10 %,\nse revisa el caso de negocio antes de seguir gastando."},
+   {"name": "tareas-pendientes.csv", "text": "tarea;semanas;depende_de\nA diseño de pagos;3;-\nB desarrollo de pagos;5;A\nC catálogo;2;A\nD pruebas completas;4;B y C\nE formación;3;C\nF puesta en marcha;1;D y E"}
+  ],
+  "q": [
+   {"q": "¿Qué CPI tiene el proyecto?", "a": ["0,8", "0.8", "0,80", "0.80"], "h": "Divide el trabajo terminado entre lo gastado.", "e": "80 000 / 100 000 = 0,8. Gastar lo previsto no significa haber hecho lo previsto."},
+   {"q": "Si el ritmo no cambia, ¿cuánto costará al final, en euros?", "a": ["250000", "250 000", "250.000", "250 000 EUR", "250000 EUR", "250.000 €", "250 000 €"], "h": "Presupuesto total dividido entre el CPI.", "e": "200 000 / 0,8 = 250 000. Es un 25 % más de lo aprobado."},
+   {"q": "¿Cuántas semanas dura, como mínimo, lo que queda?", "a": ["13", "13 semanas", "trece"], "h": "Suma cada camino desde A hasta F y quédate con el más largo.", "e": "A, B, D y F suman 3 + 5 + 4 + 1 = 13. Los otros caminos duran 10 (A-C-D-F) y 9 (A-C-E-F)."},
+   {"q": "Hay una persona libre durante dos semanas. ¿Dónde ayuda a terminar antes?", "o": ["En C, porque de ella dependen otras dos tareas", "En B, porque está en la ruta crítica", "En E, porque la formación siempre se retrasa", "En cualquiera, porque todas suman trabajo"], "a": ["En B, porque está en la ruta crítica"], "h": "¿Qué pasa con la fecha final si C dura una semana menos?", "e": "C y E tienen holgura: acortarlas no mueve la fecha. B sí está en la cadena más larga."},
+   {"q": "¿Qué pides al comité?", "o": ["Que siga igual, porque ya se han gastado 100 000 EUR", "Que apruebe 50 000 EUR más y mantenga el estado en verde", "Que cancele hoy, porque un CPI menor que 1 lo exige", "Que revise el caso de negocio antes de seguir gastando"], "a": ["Que revise el caso de negocio antes de seguir gastando"], "h": "Lee la regla del comité y compara el sobrecoste con el VAN.", "e": "El sobrecoste previsto supera el 10 % y sus 50 000 EUR se comen un VAN de 30 000. Puede que convenga recortar, seguir o parar, pero lo decide el comité con el caso actualizado."}
+  ]
+ },
+ "puente": "Has desmontado un semáforo verde con tres divisiones. Ahora planifica tu propio proyecto, calcula su ruta crítica y contrólalo a mitad de camino."
+}

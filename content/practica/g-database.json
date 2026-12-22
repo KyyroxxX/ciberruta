@@ -1,0 +1,19 @@
+{
+ "hilo": "Sabrás revisar tablas, permisos y registros de una base de datos y encontrar lo que la aplicación no deja ver.",
+ "mira": "",
+ "caso": {
+  "t": "El pago que la aplicación no permitía",
+  "intro": "Auditas los pagos de Bodegas Tresviso, una empresa inventada. Financiero asegura que la aplicación impide que una persona cree y apruebe el mismo pago. Tienes un extracto de la base de datos, sus permisos y el registro.",
+  "files": [
+   {"name": "extracto.txt", "text": "CLIENTES           FACTURAS\nid   nombre        id    cliente_id   importe\n10   Norte SL      701   10           1 200,00\n11   Sur SL        702   11             850,00\n12   Este SL       703   19             430,00\n                   704   12           2 100,00\n\nPAGOS\nid   factura_id   importe    creado_por   aprobado_por\n1    701          1 200,00   a.rey        m.sanz\n2    702            850,00   a.rey        m.sanz\n3    704          2 100,00   d.lago       d.lago\n4    702            850,00   a.rey        m.sanz"},
+   {"name": "permisos-y-registro.txt", "text": "PERMISOS SOBRE LA TABLA PAGOS\napp_pagos    SELECT, INSERT, UPDATE\nd.lago       SELECT, INSERT, UPDATE, DELETE   (administrador)\nauditoria    SELECT\n\nREGISTRO DE LA BASE DE DATOS\n2026-04-14 10:12   app_pagos   INSERT pagos id=1\n2026-04-14 10:20   app_pagos   INSERT pagos id=2\n2026-04-18 23:47   d.lago      INSERT pagos id=3\n2026-04-20 09:05   app_pagos   INSERT pagos id=4\n\nUbicación del registro: mismo servidor. Puede borrarlo: administrador."}
+  ],
+  "q": [
+   {"q": "¿Qué factura apunta a un cliente que no existe? Escribe su id.", "a": ["703", "factura 703", "la 703"], "h": "Busca cada cliente_id en la tabla de clientes.", "e": "El cliente 19 no existe. Falta una clave ajena que lo impida, así que puede haber más casos."},
+   {"q": "¿Qué factura se ha pagado dos veces? Escribe su id.", "a": ["702", "factura 702", "la 702"], "h": "Agrupa los pagos por factura_id.", "e": "Los pagos 2 y 4 son de la 702, con el mismo importe y seis días de diferencia."},
+   {"q": "¿Cómo llegó el pago 3 a la tabla si la aplicación prohíbe crear y aprobar a la vez?", "o": ["La aplicación tuvo un fallo y aceptó el mismo usuario dos veces", "El administrador lo insertó directamente en la base de datos", "La cuenta de auditoría lo añadió por error durante una revisión", "Se creó por duplicado al reintentar el pago de la factura 702"], "a": ["El administrador lo insertó directamente en la base de datos"], "h": "Compara qué cuenta hizo cada INSERT.", "e": "Los otros pagos entran con app_pagos; el 3 lo hizo d.lago a las 23:47, sin pasar por la aplicación. La cuenta auditoria solo puede leer."},
+   {"q": "¿Qué recomendación reduce antes el riesgo de que esto se repita sin que nadie lo vea?", "o": ["Mandar los registros a otro sistema y que otra persona los revise", "Cifrar la base de datos completa en el disco del servidor", "Pedir a d.lago que firme cada año la política de uso", "Quitar todos los permisos al administrador desde hoy mismo"], "a": ["Mandar los registros a otro sistema y que otra persona los revise"], "h": "El administrador necesita permisos. ¿Qué es lo que no debería poder hacer?", "e": "Hoy puede actuar y borrar el rastro. El cifrado no frena a quien tiene permiso, una firma no detecta nada y sin administrador no hay copias ni mantenimiento."}
+  ]
+ },
+ "puente": "Has encontrado tres anomalías leyendo a mano. Ahora créalas en tu propia base de datos y haz que las encuentren tus consultas."
+}

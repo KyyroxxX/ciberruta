@@ -1,0 +1,54 @@
+{
+ "hilo": "Decidir qué puede guardarse en una caché, qué entra en su clave y de dónde sale el dominio de cada enlace.",
+ "mira": "",
+ "caso": {
+  "t": "Los datos de otra persona en mi pantalla",
+  "intro": "En la web de Seguros Tejo, un cliente ha visto la ficha de otra persona. Tienes el registro de la CDN y su configuración. Averigua qué se guardó y qué regla lo permitió.",
+  "files": [
+   {
+    "name": "cdn.txt",
+    "text": "HORA   RUTA                        COOKIE  CACHÉ  TIPO        IP\n12:00  /css/estilo.css             no      hit    text/css    203.0.113.5\n12:04  /mi-ficha                   sí      miss   text/html   198.51.100.8\n12:05  /mi-ficha                   sí      miss   text/html   198.51.100.8\n12:09  /mi-ficha/foto.css          sí      miss   text/html   198.51.100.8\n12:11  /mi-ficha/foto.css          no      hit    text/html   192.0.2.44\n12:15  /recuperar                  no      miss   text/html   192.0.2.44"
+   },
+   {
+    "name": "reglas-cdn.txt",
+    "text": "1  Guardar 1 hora todo lo que termine en .css, .js o .png\n2  No guardar /mi-ficha\n3  Clave: dominio + ruta\n4  Pasar X-Forwarded-Host del cliente al servidor sin cambios\n\nAplicación: el enlace de /recuperar usa X-Forwarded-Host si existe"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿A qué hora se entregó la ficha de otra persona desde la caché?",
+    "a": ["12:11"],
+    "h": "Busca un acierto de tipo text/html y sin cookie.",
+    "e": "Sin sesión y con hit, recibió la copia guardada a las 12:09."
+   },
+   {
+    "q": "¿Qué detalle delata que esa ruta no era una hoja de estilos?",
+    "o": ["El tiempo que tarda en responder", "La dirección IP del primer cliente", "El tipo de contenido es text/html", "La hora en la que se hizo la petición"],
+    "a": ["El tipo de contenido es text/html"],
+    "h": "Compara la primera línea con la de las 12:09.",
+    "e": "Una hoja de estilos responde text/css. Aquí el servidor ignoró el final y devolvió la ficha."
+   },
+   {
+    "q": "¿Qué número de regla permitió guardarla?",
+    "a": ["1", "regla 1"],
+    "h": "¿Qué regla se fija solo en cómo termina la ruta?",
+    "e": "La regla 2 solo cubre la ruta exacta. La 1 guarda por extensión sin mirar el tipo."
+   },
+   {
+    "q": "¿Qué fue esto?",
+    "o": ["Engaño de caché contra la persona de la IP 198.51.100.8", "Envenenamiento de caché contra todos los visitantes", "Robo de contraseña mediante el formulario de recuperar", "Fallo de la hoja de estilos al publicar una versión nueva"],
+    "a": ["Engaño de caché contra la persona de la IP 198.51.100.8"],
+    "h": "¿Se guardó algo privado o se repartió algo alterado?",
+    "e": "Se hizo guardar la página privada de la víctima para leerla después: engaño de caché."
+   },
+   {
+    "q": "Además de la regla 1, ¿qué riesgo debes corregir ya?",
+    "o": ["La regla 3: la clave debería incluir la hora de la petición", "La regla 4: el cliente puede decidir el dominio del enlace", "La regla 2: la ficha debería guardarse al menos un minuto", "La primera línea: los estilos no deberían guardarse nunca"],
+    "a": ["La regla 4: el cliente puede decidir el dominio del enlace"],
+    "h": "Une la regla 4 con la última línea.",
+    "e": "El cliente controla esa cabecera y el enlace de recuperación se construye con ella: el testigo podría ir a otra web."
+   }
+  ]
+ },
+ "puente": "Mide ahora en el laboratorio qué cabeceras cambian la respuesta y si forman parte de la clave de caché."
+}

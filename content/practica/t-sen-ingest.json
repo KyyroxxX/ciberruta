@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás elegir conector, agente, filtro y tabla para cada fuente, y ver por qué unos datos faltan o llegan dos veces.",
+ "mira": "",
+ "caso": {
+  "t": "Seis fuentes y un plan con agujeros",
+  "intro": "Una compañera ha preparado el plan para conectar las fuentes de una cadena de talleres inventada a Sentinel. Te pide que lo revises antes de ponerlo en marcha.",
+  "files": [
+   {"name": "fuentes.txt", "text": "ID  FUENTE                 DONDE ESTA                 QUE GENERA\nF1  12 servidores Windows  Azure                      Registro Security\nF2  3 servidores Windows   Sala propia, sin gestionar Registro Security\nF3  300 portatiles         Reenvian por WEF a WEC01   Security de cada portatil\nF4  Cortafuegos            Oficina central            CEF por syslog, facility local4\nF5  8 servidores Linux     Azure                      Syslog: auth y daemon\nF6  Aplicacion de citas    Servidor propio            JSON, una linea por accion\n\nMuestra de F6:\n{\"Fecha\":\"2026-05-11T08:02:14Z\",\"Nivel\":\"info\",\"Usuario\":\"r.sanz\",\"Clave\":\"Taller2026\",\"Accion\":\"login\"}\n\nNota: WEC01 ya tiene Azure Arc y AMA."},
+   {"name": "dcr-linux.json", "text": "\"syslog\": [\n  { \"name\": \"Cortafuegos\",\n    \"streams\": [\"Microsoft-CommonSecurityLog\"],\n    \"facilityNames\": [\"local4\"],\n    \"logLevels\": [\"Info\",\"Notice\",\"Warning\",\"Error\",\"Critical\",\"Alert\",\"Emergency\"] },\n  { \"name\": \"Servidores\",\n    \"streams\": [\"Microsoft-Syslog\"],\n    \"facilityNames\": [\"auth\",\"daemon\",\"local4\"],\n    \"logLevels\": [\"Warning\",\"Error\",\"Critical\",\"Alert\",\"Emergency\"] }\n]"}
+  ],
+  "q": [
+   {"q": "¿Qué hay que instalar en los servidores de F2 antes que el agente AMA?", "a": ["Azure Arc", "Arc", "el agente de Azure Arc"], "h": "No son máquinas de Azure.", "e": "AMA solo se despliega en máquinas que Azure conoce; Arc da de alta las que están fuera."},
+   {"q": "¿En qué tabla de Sentinel aparecerán los eventos de F3?", "a": ["WindowsEvent"], "h": "No es la misma tabla que la de F1.", "e": "Los eventos reenviados van a WindowsEvent aunque vengan del registro Security."},
+   {"q": "¿Qué facility hará que algunos mensajes se guarden dos veces?", "a": ["local4"], "h": "Compara las dos listas de facilityNames.", "e": "local4 está en los dos flujos: los avisos del cortafuegos caerían en CommonSecurityLog y en Syslog."},
+   {"q": "Una regla de serie que consulta SecurityEvent no salta con los portátiles. ¿Qué haces?", "o": ["Cambiar el conjunto de eventos de F1 a All events", "Adaptar la consulta para que lea WindowsEvent", "Instalar Azure Arc otra vez en el recolector", "Bajar el nivel mínimo de la facility auth"], "a": ["Adaptar la consulta para que lea WindowsEvent"], "h": "Los datos están, pero en otro sitio.", "e": "La regla mira una tabla donde los portátiles no escriben. Se adapta la consulta o se usa un parser ASIM que lea las dos."},
+   {"q": "¿Cómo conectas F6?", "o": ["Con el conector de Syslog, y se avisa a los analistas de que no miren la clave", "Con una tabla propia y una regla programada que borre la clave cada noche", "Con una tabla propia y una DCR cuya transformación quite la columna Clave", "Con el conector CEF, que descarta los campos que no reconoce al guardar"], "a": ["Con una tabla propia y una DCR cuya transformación quite la columna Clave"], "h": "El formato es propio y hay un dato que nunca debe llegar a guardarse.", "e": "La transformación actúa antes de guardar, así la contraseña no entra en Sentinel. Además hay que pedir que la aplicación deje de registrarla."}
+  ]
+ },
+ "puente": "Ahora prueba tú los filtros XPath en tu Windows, envía un mensaje CEF a tu Linux y quita un campo sensible con una transformación."
+}

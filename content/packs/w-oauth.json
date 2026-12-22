@@ -1,0 +1,58 @@
+{
+ "t": "OAuth: fallos de implementación y cómo revisarlos",
+ "why": "«Entrar con otra cuenta» delega la puerta de tu aplicación en otro. El protocolo está bien estudiado; los fallos nacen al integrarlo, y uno solo puede regalar la cuenta de cualquiera.",
+ "min": 75,
+ "kind": "practicar",
+ "lesson": "```flow\nUsuario pulsa Entrar -> Aplicación crea state y PKCE -> Proveedor autentica -> Vuelve un código -> Aplicación canjea -> Valida identidad -> Sesión\n```\n\n**OAuth** da permiso para usar algo en tu nombre. **OpenID Connect** añade la identidad, con el `id_token`. Usar un token de acceso como prueba de quién eres es una confusión peligrosa.\n\n| Pieza | Para qué sirve | Si falla |\n|---|---|---|\n| `redirect_uri` | Adónde vuelve el código | Se entrega a otra web |\n| `state` | Une la respuesta con quien la pidió | Vinculación forzada de cuentas |\n| PKCE | Une el código con quien inició el flujo | Un código robado se puede usar |\n| `scope` | Permisos concedidos | Se obtiene más de lo aceptado |\n| `aud`, `iss`, firma | Para quién y de quién es el token | Vale el de otra aplicación |\n\n**Vinculación forzada**: la víctima acaba con la cuenta social del atacante unida a la suya, porque la aplicación aceptó una respuesta que ella nunca pidió.\n\nRevisión de una configuración:\n\n```\nflujo                 : code\nredirect_uri permitida: https://app.ejemplo.test/*      <- comodín\nstate                 : valor fijo \"app1\"               <- no sirve\nPKCE                  : no exigido                      <- falta\ncorreo del proveedor  : se acepta sin verificar         <- falta\n```\n\n**Corregido**: dirección exacta, `state` aleatorio y ligado a la sesión, PKCE con `S256`, y unir cuentas por el identificador del proveedor (`iss` + `sub`), nunca solo por el correo.\n\n**JWT, tres comprobaciones**: el algoritmo lo fija el servidor, no la cabecera; la clave sale de una lista propia, no de la que trae el token; y las claves simétricas son largas y aleatorias.\n\n**Rastro**: el mismo código canjeado dos veces, respuestas sin petición previa y `redirect_uri` rechazadas.\n\n> [!warning] Error típico: comprobar que `state` existe, pero no que coincide con el de esa sesión.",
+ "deep": [
+  "El flujo implícito devuelve el token en la URL del navegador, donde acaba en historiales y referencias. La guía de buenas prácticas de OAuth (RFC 9700, de 2025) lo desaconseja y recomienda código con PKCE también para aplicaciones con servidor.",
+  "Una redirección abierta en tu propia web convierte una `redirect_uri` correcta en un trampolín: el código llega a tu dominio y sale hacia otro. Por eso un fallo que suelto parece menor sube de gravedad junto a OAuth.",
+  "Si la aplicación registra cuentas con un correo que el proveedor no ha verificado, alguien puede crear allí una cuenta con el correo de la víctima. Se exige `email_verified` y, para unir cuentas existentes, volver a autenticarse.",
+  "El registro dinámico de clientes puede aceptar direcciones de logotipo o de claves que el proveedor visita: es un SSRF. Se limita quién registra y a qué destinos sale el servidor.",
+  "La confusión de algoritmo en JWT ocurre cuando el servidor usa la clave pública como si fuera un secreto compartido. La biblioteca debe recibir el algoritmo esperado de forma explícita y rechazar cualquier otro.",
+  "Las cabeceras `jwk`, `jku` y `kid` indican con qué clave verificar. Si se obedecen sin control, el token trae su propia llave. Se aceptan solo claves del emisor conocido y `kid` se trata como texto no fiable.",
+  "Los códigos de autorización son de un solo uso y duran muy poco. Si un código se presenta dos veces, lo recomendado es negar el segundo canje y revocar los tokens emitidos con él.",
+  "Al cerrar sesión en tu aplicación, el token del proveedor puede seguir vivo. Hay que decidir qué se revoca, y probarlo: es una pregunta frecuente en auditorías."
+ ],
+ "res": ["portswigger", "owasp-wstg"],
+ "predict": "Un usuario pulsa «vincular mi cuenta social». ¿Qué pasaría si la respuesta que llega a la aplicación no corresponde a la petición que él inició? Escribe tu idea.",
+ "do": [
+  "Dibuja el flujo de código con PKCE y escribe en cada flecha quién comprueba qué. Compáralo con la lección hasta que no falte ninguna comprobación.",
+  "Captura con Burp el inicio de sesión de un laboratorio de OAuth de PortSwigger Academy y localiza `state`, `redirect_uri`, `scope` y el canje.",
+  "Resuelve los laboratorios de OAuth de nivel aprendiz y dos de nivel intermedio. Por cada uno, anota la comprobación que faltaba.",
+  "Resuelve los laboratorios de JWT sobre firma no verificada, clave débil y cabecera con clave propia, y escribe la línea de configuración que los cierra.",
+  "Escribe una función que genere, guarde y compare `state`, con tres pruebas: correcto, ausente y de otra sesión.",
+  "Prepara una lista de revisión de diez puntos para una integración OAuth y pásala a un proyecto de código abierto o al tuyo.",
+  "Redacta el hallazgo «vinculación forzada»: qué ve la víctima, impacto, corrección y prueba."
+ ],
+ "check": ["Señalas en una captura las cinco piezas de la tabla.", "Tu función rechaza un `state` ausente y uno de otra sesión.", "Explicas por qué un token de acceso no demuestra identidad.", "Tu lista de revisión distingue lo que comprueba cada parte."],
+ "explain": "Explica el flujo de código de autorización con PKCE a alguien que programa, señalando qué comprueba cada parte y qué ocurre si esa comprobación falta.",
+ "cards": [
+  [
+   "¿Qué une state con seguridad?",
+   "La respuesta del proveedor con la sesión del navegador que inició la petición, evitando vinculaciones forzadas."
+  ],
+  [
+   "¿Qué evita PKCE?",
+   "Que quien robe un código de autorización pueda canjearlo sin conocer el secreto del inicio."
+  ],
+  [
+   "¿Cómo debe compararse redirect_uri?",
+   "Por igualdad exacta con direcciones registradas, sin comodines ni coincidencias parciales de ruta o dominio."
+  ],
+  [
+   "¿Qué diferencia OAuth de OpenID Connect?",
+   "OAuth concede permisos sobre recursos; OpenID Connect añade un token que demuestra la identidad."
+  ],
+  [
+   "¿Por qué no se unen cuentas solo por correo?",
+   "Porque el proveedor puede no haberlo verificado y alguien podría registrar allí el correo de otra persona."
+  ],
+  ["¿Qué comprueba aud en un token?", "Que se emitió para tu aplicación y no para otra que también usa el mismo proveedor."],
+  ["¿Quién decide el algoritmo al verificar un JWT?", "El servidor, con un valor fijo en su configuración, nunca la cabecera del propio token."],
+  ["¿Qué riesgo tiene obedecer la cabecera jwk?", "Que el token traiga la clave con la que se verifica a sí mismo y siempre parezca válido."],
+  ["¿Qué hace grave una redirección abierta junto a OAuth?", "Que puede desviar hacia otra web un código que llegó correctamente a tu dominio."],
+  ["¿Qué indica un código canjeado dos veces?", "Un posible robo; se niega el segundo canje y conviene revocar los tokens ya emitidos."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

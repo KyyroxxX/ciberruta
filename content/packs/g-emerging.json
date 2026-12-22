@@ -1,0 +1,47 @@
+{
+ "t": "Tecnologías emergentes para GRC: IA, big data e internet de las cosas",
+ "why": "La tecnología nueva entra por marketing o por una planta antes que por seguridad. Tu trabajo es verla venir, valorar qué gana y qué arriesga la empresa y saber qué pedir para auditarla, sin frenarla por sistema.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nVigilar -> Ficha de valoración -> Piloto con límites -> Decidir -> Controles y dueño -> Revisar\n```\n\n| Tecnología | Qué es, sin humo | Gana | Arriesga |\n|---|---|---|---|\n| Big data | Mucho volumen, a mucha velocidad y muy variado (las tres V) | Patrones que no se veían | Reidentificar personas, datos sin dueño, permisos amplios |\n| Aprendizaje automático | Un modelo que aprende de ejemplos en vez de seguir reglas escritas | Clasificar y predecir | Sesgo, datos malos, decisiones sin explicación |\n| IA generativa | Modelos que producen texto, imagen o código | Redactar, resumir | Errores convincentes, fuga de datos al proveedor |\n| Internet de las cosas | Sensores y aparatos conectados | Medir y actuar a distancia | Claves de fábrica, sin parches, daño físico |\n| Cadena de bloques | Registro compartido difícil de alterar | Confianza entre partes que no se fían | Un error queda grabado; perder la clave es definitivo |\n| Automatización (RPA) | Robots que repiten clics | Rapidez | Cuentas con mucho permiso y sin dueño |\n\n**Dos palabras que se confunden**\n\n- **IA débil o estrecha**: hace bien una tarea concreta. Es toda la que se usa hoy.\n- **IA fuerte o general**: igualaría a una persona en cualquier tarea. Sigue siendo una idea.\n\n**Cómo aprende un modelo**: *supervisado* con ejemplos etiquetados (correo bueno o malo), *no supervisado* buscando grupos o rarezas, *por refuerzo* con premios y castigos.\n\nEjemplo: ficha de valoración de Norvia Logística (ficticia).\n\n```text\nTecnología    Sensores de temperatura en 40 camiones\nObjetivo      Menos mercancía estropeada (hoy, 2 % de los envíos)\nDatos         Temperatura y posición -> la posición revela al conductor\nPeor caso     Lectura manipulada: se entrega comida en mal estado\nExigencias    Clave única por aparato, red separada, parches 5 años\nPiloto        4 camiones, 60 días, dueño: Dir. Operaciones\nSeguir si     <1 % estropeada y ninguna lectura sin autenticar\nParar si      el fabricante no publica parches en 30 días\n```\n\nFíjate en las dos últimas líneas: el piloto tiene criterio de salida **antes** de empezar.\n\n**Auditar un sistema que decide**\n\n1. ¿Quién es el dueño y para qué se aprobó?\n2. ¿Con qué datos aprendió y a quién no representan?\n3. ¿Acierta igual en todos los grupos?\n4. ¿Puede una persona corregirlo, y lo hace alguna vez?\n5. ¿Queda registro para reconstruir una decisión?\n\n> [!warning] Error típico: valorar solo el riesgo de adoptar. No hacerlo también tiene coste, y si prohíbes sin alternativa la gente lo usará igual, a escondidas.",
+ "deep": [
+  "Vigilar tecnología es un proceso, no curiosidad: fuentes fijas (ENISA, INCIBE, fabricantes, sector), un responsable, una lista con estado (observar, probar, adoptar, evitar) y revisión trimestral en el comité. La pregunta útil no es si está de moda, sino qué riesgo, control u obligación de nuestro programa cambiaría si se adopta.",
+  "El perfil de amenazas de la empresa cambia con cada tecnología. Descríbelo en una página: qué tenemos que interese, quién lo querría, por dónde entraría y qué ha pasado en el sector. Se actualiza al adoptar algo nuevo y mira tendencias de varios trimestres; un titular aislado no es una tendencia.",
+  "Un modelo se degrada aunque nadie lo toque: el mundo cambia y sus datos de entrenamiento no. Se llama deriva. Se controla midiendo el acierto cada mes contra un umbral, con dueño y plan para reentrenar o apagar. Un modelo en producción sin esa medición es un control que nadie prueba.",
+  "Que haya una persona en el proceso no garantiza supervisión. Si acepta el 100 % de las propuestas en segundos, solo pone su nombre. Pide la tasa de correcciones, el tiempo de revisión y si puede ver los motivos. En la UE, el artículo 22 del RGPD limita además las decisiones basadas únicamente en tratamiento automatizado con efectos jurídicos o que afecten de modo similar. Hay excepciones (contrato, ley, consentimiento explícito), con garantías.",
+  "El Reglamento europeo de IA ordena por riesgo: prácticas prohibidas, alto riesgo (empleo, crédito, educación y otros), deber de transparencia y riesgo mínimo. El Reglamento (UE) 2026/1744 retrasó el alto riesgo: 2 de diciembre de 2027 para los usos del anexo III, como el empleo, y 2 de agosto de 2028 para el integrado en productos regulados. Para gobernarlo sirven ISO/IEC 42001, que es certificable, y el marco de riesgos de IA del NIST.",
+  "En big data el riesgo nace de juntar. Dos ficheros inocentes, cruzados, señalan a una persona. Además los datos se copian a un lago sin clasificar ni caducar. Controles: dueño por conjunto, finalidad escrita, permisos por columna, retención desde el primer día y veracidad comprobada, porque un análisis enorme sobre datos falsos solo se equivoca más deprisa.",
+  "En internet de las cosas el contrato pesa más que la configuración: años de parches, clave única de fábrica, componentes declarados, aviso de vulnerabilidades y qué pasa si el fabricante apaga su nube. En la empresa: inventario, red aparte, sin acceso directo desde Internet y retirada con borrado. Un sensor viejo es una puerta con pilas.",
+  "La cadena de bloques no convierte en verdad un dato falso: solo impide cambiarlo después. Al auditarla, mira la entrada del dato, quién guarda las claves, quién puede cambiar el programa que ejecuta las reglas y si de verdad hacía falta. Si todas las partes confían en una, una base de datos con registro de auditoría es más simple."
+ ],
+ "res": ["enisa", "incibe"],
+ "predict": "Recursos humanos quiere un sistema que descarte currículos solo. Escribe el mayor beneficio, el mayor riesgo y la única prueba que pedirías si solo pudieras pedir una.",
+ "do": [
+  "Elige tres tecnologías de la tabla y escribe para cada una un uso real en una empresa de 100 personas, el dato que trata y quién sería su dueño. Descarta una y justifica por qué hoy no aporta.",
+  "Rellena la ficha de valoración completa de una de ellas, incluido el peor caso y los criterios para seguir y para parar. Los dos criterios deben poder medirse.",
+  "Haz un detector sencillo sin programar: 30 mensajes inventados, etiqueta 20 como fraude o normal y escribe reglas a partir de ellos. Pruébalas con los otros 10 y anota aciertos, falsas alarmas y fraudes no detectados.",
+  "Repite la prueba separando los mensajes en dos grupos, por ejemplo formales y coloquiales. Compara el acierto en cada grupo y explica de dónde sale la diferencia.",
+  "Escribe el programa de auditoría de un sistema que decide: diez comprobaciones con la prueba que pedirías en cada una y qué resultado sería un hallazgo.",
+  "Crea la lista de vigilancia tecnológica de tu empresa inventada: seis entradas con estado, fuente, responsable y qué parte del programa de seguridad cambiaría. Preséntala al comité en una página."
+ ],
+ "check": [
+  "Tu piloto tiene criterio de seguir y criterio de parar, ambos con número.",
+  "Sabes explicar la diferencia entre aprendizaje supervisado y no supervisado con un ejemplo de seguridad.",
+  "Mediste el acierto por grupo y no solo el total.",
+  "Tu programa de auditoría pide datos de correcciones humanas, no solo su existencia."
+ ],
+ "explain": "Explica al comité por qué un sistema con un 92 % de acierto puede ser inaceptable y otro con un 80 % puede servir perfectamente.",
+ "cards": [
+  ["¿Cuáles son las tres V del big data?", "Volumen, velocidad y variedad: cantidad de datos, rapidez con que llegan y diversidad de formatos."],
+  ["¿En qué se diferencian la IA débil y la fuerte?", "La débil resuelve una tarea concreta; la fuerte igualaría a una persona en cualquiera y no existe."],
+  ["¿Qué distingue el aprendizaje supervisado del no supervisado?", "El supervisado aprende de ejemplos etiquetados; el no supervisado busca grupos o anomalías sin respuestas previas."],
+  ["¿Qué es la deriva de un modelo?", "La pérdida de acierto con el tiempo porque los datos reales dejan de parecerse a los de entrenamiento."],
+  ["¿Cómo se comprueba que la supervisión humana es real?", "Midiendo cuántas propuestas se corrigen, cuánto dura la revisión y qué información ve quien decide."],
+  ["¿Por qué agregar datos aumenta el riesgo de privacidad?", "Porque el cruce de conjuntos inocuos puede identificar a una persona que ninguno identificaba por separado."],
+  ["¿Qué no garantiza una cadena de bloques?", "Que el dato registrado sea cierto; solo hace muy difícil modificarlo una vez escrito."],
+  ["¿Qué exiges al fabricante de un aparato conectado?", "Parches durante un plazo escrito, clave única por equipo y aviso de las vulnerabilidades que aparezcan."],
+  ["¿Qué debe existir antes de arrancar un piloto?", "Un dueño, un límite de alcance y criterios medibles para continuar o para detenerlo."],
+  ["¿Qué riesgo típico tienen los robots de automatización?", "Funcionan con cuentas de muchos permisos, sin dueño claro y fuera de la revisión de accesos."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

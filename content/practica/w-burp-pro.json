@@ -1,0 +1,48 @@
+{
+ "hilo": "Elegir la herramienta de Burp adecuada, dirigir el escaneo a un punto y leer una interacción sin sacar conclusiones de más.",
+ "mira": "",
+ "caso": {
+  "t": "Tres interacciones y una conclusión",
+  "intro": "En un pentest autorizado has probado tres parámetros de la web de Editorial Nácar con un nombre distinto cada uno. Llegan interacciones y un informe del escáner. Decide qué es real.",
+  "files": [
+   {
+    "name": "interacciones.txt",
+    "text": "Pruebas enviadas (hora, nombre, parámetro):\n14:00  a1  buscar\n14:05  b2  url_imagen\n14:10  c3  comentario\n\nRecibidas:\n14:05:02  b2  DNS   desde 198.51.100.53\n14:05:03  b2  HTTP  desde 198.51.100.20\n14:10:40  c3  DNS   desde 192.0.2.9\n14:10:41  c3  HTTP  desde 192.0.2.9   agente: AnalizadorEnlaces/3"
+   },
+   {
+    "name": "datos.txt",
+    "text": "Servidor web del cliente ....... 198.51.100.20\nResolutor DNS del cliente ...... 198.51.100.53\n192.0.2.9 ...................... servicio externo que revisa enlaces de comentarios\n\nEscáner, parámetro buscar: «SQL injection», confianza Tentative\nPrueba manual de buscar: con y sin comilla, respuesta idéntica, 5 veces"
+   }
+  ],
+  "q": [
+   {
+    "q": "¿Qué parámetro hace que el servidor del cliente visite una dirección?",
+    "a": ["url_imagen"],
+    "h": "Une el nombre recibido con la IP del servidor web.",
+    "e": "b2 llega por HTTP desde 198.51.100.20, que es el servidor web."
+   },
+   {
+    "q": "¿Qué explica la interacción c3?",
+    "o": ["Un fallo del servidor web al procesar el texto del comentario", "Un error del reloj, porque la respuesta llegó 40 segundos tarde", "Una segunda visita del servidor web desde otra dirección propia", "Un servicio externo que revisa los enlaces de los comentarios"],
+    "a": ["Un servicio externo que revisa los enlaces de los comentarios"],
+    "h": "¿De quién es 192.0.2.9?",
+    "e": "La hizo un servicio externo que revisa enlaces. No demuestra que el servidor web sea vulnerable."
+   },
+   {
+    "q": "¿Cómo informas del parámetro buscar?",
+    "o": ["No confirmado, con las pruebas que se hicieron a mano", "Inyección SQL crítica, porque así lo indica el escáner", "Inyección SQL ciega, porque las respuestas son idénticas", "Seguro, porque una prueba con comilla lo descarta todo"],
+    "a": ["No confirmado, con las pruebas que se hicieron a mano"],
+    "h": "Lee la confianza y la prueba manual.",
+    "e": "El aviso era de confianza baja y la comprobación no lo apoya. Se anota lo probado, sin inventar un hallazgo ni asegurar que no existe."
+   },
+   {
+    "q": "¿Qué corrección pides para url_imagen?",
+    "o": ["Codificar la dirección dos veces antes de que se envíe", "Ocultar el parámetro para que no se vea en el formulario", "Lista de destinos permitidos y sin acceso a la red interna", "Bloquear el dominio de pruebas utilizado durante el pentest"],
+    "a": ["Lista de destinos permitidos y sin acceso a la red interna"],
+    "h": "¿A qué destinos debería poder ir el servidor?",
+    "e": "Es un SSRF: el servidor visita lo que diga el usuario. Se limita a destinos previstos, sin acceso a la red interna."
+   }
+  ]
+ },
+ "puente": "Repite el recorrido en la Academy: elige un punto, escanéalo, confirma a mano y escribe la prueba."
+}

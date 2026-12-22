@@ -1,0 +1,20 @@
+{
+ "hilo": "Sabrás decidir con datos qué regla ASR pasa a bloqueo, qué exclusión crear y en qué grupo cae cada equipo.",
+ "mira": "",
+ "caso": {
+  "t": "Dos semanas en auditoría",
+  "intro": "Es 20 de mayo de 2026. Una empresa inventada lleva 14 días con cuatro reglas ASR en auditoría en el piloto de 40 puestos. Tienes el resumen y los grupos de dispositivos. Decide qué se bloquea.",
+  "files": [
+   {"name": "asr_resumen.csv", "text": "regla,modo,proceso_origen,archivo,equipos,veces\nOffice crea procesos hijo,Audit,EXCEL.EXE,C:\\Program Files\\Conta\\asiento.exe,9,412\nOffice crea procesos hijo,Audit,WINWORD.EXE,C:\\Windows\\System32\\cmd.exe,1,1\nRobo de credenciales LSASS,Audit,-,-,0,0\nScripts ofuscados,Audit,powershell.exe,C:\\Users\\j.oliva\\AppData\\Local\\Temp\\a1.ps1,1,3\nUSB sin firmar,Audit,explorer.exe,E:\\visor_planos.exe,4,22"},
+   {"name": "grupos.txt", "text": "RANGO  GRUPO               CRITERIO                    CORRECCION             ACCESO\n1      Piloto-ASR          Etiqueta = piloto           Completa               SOC\n2      Puestos             Nombre empieza por PC-      Completa               SOC, Soporte\n3      Servidores criticos Etiqueta = critico          Semi, todas las carp.  SOC-Senior\n-      Sin agrupar         (resto)                     Completa               Todos\n\nEQUIPO       ETIQUETAS         DETALLE\nPC-CON02     piloto            Contabilidad\nPC-FACT01    critico           Facturacion; es un servidor con nombre antiguo\nSRV-NOM01    critico           Nominas\nTAB-ALM3     -                 Tableta de almacen"}
+  ],
+  "q": [
+   {"q": "¿Qué regla puedes pasar ya a bloqueo sin crear ninguna exclusión?", "o": ["Office crea procesos hijo", "Robo de credenciales LSASS", "USB sin firmar", "Scripts ofuscados"], "a": ["Robo de credenciales LSASS"], "h": "Busca cero actividad en 14 días.", "e": "No ha tocado nada legítimo y es de protección estándar. Las demás tienen actividad que hay que resolver o investigar antes."},
+   {"q": "¿Qué archivo necesita una exclusión para que contabilidad siga trabajando? Escribe la ruta o el nombre.", "a": ["C:\\Program Files\\Conta\\asiento.exe", "asiento.exe"], "h": "Muchas veces, en varios equipos y siempre igual.", "e": "412 usos en 9 equipos y en una carpeta donde solo escribe un administrador. La exclusión se limita a esa regla y a ese archivo."},
+   {"q": "Hay dos filas con un solo equipo que hay que investigar, no excluir. ¿Qué archivo de una de ellas está en una carpeta temporal?", "a": ["a1.ps1", "C:\\Users\\j.oliva\\AppData\\Local\\Temp\\a1.ps1"], "h": "La auditoría también sirve para detectar.", "e": "Un script ofuscado en Temp y un Word que abre cmd.exe, cada uno en un equipo, parecen un ataque, no trabajo diario. Se abre una investigación."},
+   {"q": "¿En qué grupo ha caído PC-FACT01?", "a": ["Puestos"], "h": "Gana el grupo de mayor rango que cumpla.", "e": "Cumple dos criterios, pero Puestos tiene rango 2 y Servidores críticos rango 3. Tiene corrección completa y lo toca Soporte."},
+   {"q": "¿Cómo lo corriges para que no vuelva a pasar?", "o": ["Subiendo Servidores críticos por encima de Puestos", "Quitando la corrección automática en todos los grupos", "Añadiendo la etiqueta piloto a PC-FACT01", "Dando acceso a SOC-Senior al grupo Puestos"], "a": ["Subiendo Servidores críticos por encima de Puestos"], "h": "El problema es el orden, no el equipo.", "e": "Con mayor rango, la etiqueta crítico manda sobre el nombre en este equipo y en los próximos. Lo demás parchea o debilita."}
+  ]
+ },
+ "puente": "Ahora activa dos reglas en auditoría en tu máquina virtual y decide con tus propios eventos cuál pasarías a bloqueo."
+}
