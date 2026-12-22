@@ -1,0 +1,71 @@
+{
+    "t":  "Plan de certificaciones ofensivas: PNPT, OSCP y cÃ³mo prepararlas",
+    "why":  "Elegir bien la certificaciÃ³n y prepararla con mÃ©todo te ahorra dinero y meses. Estas credenciales abren puertas en el mundo del pentesting.",
+    "min":  45,
+    "kind":  "aprender",
+    "lesson":  "```flow\nElegir cert -\u003e Base prÃ¡ctica (lab) -\u003e Simulacros -\u003e Reservar fecha -\u003e Examen + informe\n```\n\n| Cert | Enfoque | Formato (verifÃ­calo en la web oficial) |\n|---|---|---|\n| PNPT (TCM Security) | Pentest de red interna, AD, informe | Examen prÃ¡ctico de varios dÃ­as + informe + defensa en directo |\n| OSCP (OffSec) | Pentest prÃ¡ctico, incluye AD | Examen prÃ¡ctico de 24 h + entrega de informe |\n\n- Regla de oro: una cert a la vez, con fecha reservada.\n- El informe puntÃºa: practica escribirlo tanto como atacar.\n\n```\n# Calendario de ejemplo (plantilla, no fechas reales)\nSemanas 1-6: base (enumeraciÃ³n, web, AD de este curso)\nSemanas 7-10: simulacros cronometrados + informes\nSemana 11: reservar fecha; examen cuando \u003e80% en 2 simulacros\n```\n\n\u003e [!warning] Error tÃ­pico: pagar el examen antes de estar listo; reserva la fecha como meta, pero presÃ©ntate solo tras superar el 80% en dos simulacros seguidos.",
+    "deep":  [
+                 "PNPT y OSCP son prÃ¡cticas (no tipo test): se aprueban haciendo, no memorizando; por eso todo el laboratorio de este mÃ³dulo es preparaciÃ³n directa.",
+                 "Ambas exigen un informe profesional que puntÃºa; mucha gente suspende por el informe, no por el ataque, asÃ­ que el mÃ³dulo de informes es clave.",
+                 "El Active Directory pesa mucho en las dos: Kerberoasting, movimiento lateral y escalado de dominio son justo lo que has practicado aquÃ­.",
+                 "Los precios, la duraciÃ³n exacta y las polÃ­ticas cambian: compruÃ©balos siempre en la web oficial antes de planificar o pagar.",
+                 "Prepararse con lÃ­mite de tiempo (simulacros cronometrados) entrena la gestiÃ³n del estrÃ©s y del reloj, que es la mitad del examen.",
+                 "No hace falta pagar laboratorios caros para empezar: VulnHub, tu propio lab de AD y plataformas con parte gratuita cubren la base.",
+                 "En entrevistas, una cert prÃ¡ctica demuestra que sabes hacer, no solo hablar; combÃ­nala con un portfolio (tus write-ups) para destacar."
+             ],
+    "res":  [
+                "vulnhub",
+                "hacktricks"
+            ],
+    "predict":  "Si hoy no tienes experiencia laboral pero sÃ­ este laboratorio de AD montado, Â¿quÃ© certificaciÃ³n prÃ¡ctica crees que encaja mejor como primera meta y por quÃ©?",
+    "do":  [
+               "Entra en las webs oficiales de PNPT y OSCP y apunta, de cada una, enfoque, formato del examen y quÃ© hay que entregar.",
+               "Comprueba el precio y la polÃ­tica actual de cada una en su web oficial (no te fÃ­es de cifras de terceros).",
+               "Haz una tabla comparando ambas: temario, formato, informe requerido y coste.",
+               "Marca quÃ© temas de este mÃ³dulo (enumeraciÃ³n, Kerberoasting, lateral, escalado) cubre cada examen.",
+               "DiseÃ±a tu calendario realista: fase de base, fase de simulacros cronometrados y fecha objetivo de examen.",
+               "Define tu regla de \"estoy listo\" (por ejemplo superar el 80% en dos simulacros seguidos) antes de pagar.",
+               "Escribe tu plan en una nota: cert elegida, por quÃ©, calendario y criterio para presentarte."
+           ],
+    "check":  [
+                  "Tengo una tabla comparando PNPT y OSCP con datos de las webs oficiales.",
+                  "Mi calendario tiene fases y una fecha objetivo realista.",
+                  "He definido un criterio medible de \"estoy listo\" antes de pagar el examen."
+              ],
+    "explain":  "Explica por quÃ© estas certificaciones se aprueban \"haciendo\" y por quÃ© el informe puede suspenderte aunque hayas comprometido todas las mÃ¡quinas.",
+    "cards":  [
+                  [
+                      "Â¿QuÃ© tipo de examen son PNPT y OSCP?",
+                      "ExÃ¡menes prÃ¡cticos de pentesting: se aprueban comprometiendo mÃ¡quinas reales y entregando un informe, no respondiendo un test."
+                  ],
+                  [
+                      "Â¿Por quÃ© suspende mucha gente pese a comprometer las mÃ¡quinas?",
+                      "Porque ambos exigen un informe profesional que puntÃºa; un ataque exitoso mal documentado no basta para aprobar."
+                  ],
+                  [
+                      "Â¿QuÃ© enfoque tiene la certificaciÃ³n PNPT?",
+                      "Un pentest de red interna con mucho Active Directory, informe y una defensa en directo del trabajo realizado."
+                  ],
+                  [
+                      "Â¿CÃ³mo es el examen de OSCP a grandes rasgos?",
+                      "Un examen prÃ¡ctico de 24 horas seguido de la entrega de un informe; incluye tambiÃ©n escenarios de Active Directory."
+                  ],
+                  [
+                      "Â¿CuÃ¡l es la regla de oro al preparar certificaciones?",
+                      "Una certificaciÃ³n a la vez, con la fecha reservada como meta, presentÃ¡ndote solo cuando estÃ©s realmente listo."
+                  ],
+                  [
+                      "Â¿Por quÃ© hay que verificar precio y formato en la web oficial?",
+                      "Porque precios, duraciÃ³n y polÃ­ticas cambian con frecuencia y las cifras de terceros pueden estar desactualizadas."
+                  ],
+                  [
+                      "Â¿CÃ³mo se entrena la gestiÃ³n del tiempo para estos exÃ¡menes?",
+                      "Con simulacros cronometrados, que preparan tanto para el estrÃ©s y el reloj como para las tÃ©cnicas en sÃ­."
+                  ],
+                  [
+                      "Â¿QuÃ© criterio marca que estÃ¡s listo para pagar el examen?",
+                      "Uno medible, como superar el 80% en dos simulacros seguidos, en vez de una sensaciÃ³n subjetiva."
+                  ]
+              ],
+    "tpl":  "12-nota-de-estudio"
+}

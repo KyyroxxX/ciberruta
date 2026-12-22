@@ -1,0 +1,71 @@
+{
+    "t":  "Abuso de permisos y ACL en el directorio",
+    "why":  "Muchos caminos a Domain Admin no son exploits sino permisos mal puestos sobre objetos del directorio. Encontrarlos y abusarlos (o corregirlos) es de lo mÃ¡s valorado en un pentest interno.",
+    "min":  75,
+    "kind":  "practicar",
+    "lesson":  "```flow\nEnumerar ACL -\u003e Permiso peligroso (GenericAll/WriteDacl...) -\u003e Abusar -\u003e Escalar privilegios\n```\n\n| Permiso | Abuso tÃ­pico |\n|---|---|\n| `GenericAll` | Control total: cambiar pwd, SPN, etc. |\n| `GenericWrite` | Escribir atributos (por ejemplo un SPN para kerberoast) |\n| `WriteDacl` | Reescribir el DACL y auto-concederte control |\n| `WriteOwner` | Hacerte dueÃ±o del objeto |\n| `ForceChangePassword` | Resetear la contraseÃ±a de otra cuenta |\n\n```powershell\n# En tu laboratorio, con PowerView: Â¿sobre quÃ© objetos tengo control?\nFind-InterestingDomainAcl -ResolveGUIDs |\n  Where-Object { $_.IdentityReferenceName -eq \u0027juan\u0027 }\n# Abuso de ForceChangePassword (ejemplo conceptual)\nSet-DomainUserPassword -Identity svc_backup -AccountPassword $nueva\n```\n\n\u003e [!warning] Error tÃ­pico: cambiar la contraseÃ±a de una cuenta de servicio sin avisar; en producciÃ³n puedes tirar un servicio. En pentest se documenta y, si se toca, se restaura.",
+    "deep":  [
+                 "Las ACL mal puestas no son bugs de software sino errores de configuraciÃ³n, por eso escapan a los parches y persisten aÃ±os en entornos reales.",
+                 "WriteDacl y WriteOwner son especialmente peligrosos: permiten auto-concederse GenericAll aunque no lo tengas de inicio.",
+                 "GenericWrite sobre una cuenta permite escribirle un SPN y kerberoastearla (targeted Kerberoasting), encadenando dos tÃ©cnicas.",
+                 "Los permisos se heredan por OU: un permiso puesto arriba puede afectar a cientos de objetos sin que nadie lo note.",
+                 "BloodHound mapea estas aristas de ACL y suele revelar los caminos no evidentes a Domain Admin.",
+                 "DetecciÃ³n: evento 5136 (modificaciÃ³n de objeto del directorio) y 4662 (operaciÃ³n sobre un objeto) con la auditorÃ­a adecuada; el reto es el volumen.",
+                 "MITRE lo relaciona con T1098 (Account Manipulation) y el abuso de permisos de dominio (T1484); en entrevistas se pregunta la diferencia entre WriteDacl y GenericAll."
+             ],
+    "res":  [
+                "mitre",
+                "hacktricks"
+            ],
+    "predict":  "Si tu cuenta tiene WriteDacl sobre un grupo pero no eres miembro ni admin, Â¿crees que puedes llegar a controlarlo? Â¿CÃ³mo?",
+    "do":  [
+               "En tu laboratorio, siembra o localiza un permiso peligroso: por ejemplo GenericAll de un usuario normal sobre otra cuenta o grupo.",
+               "Con PowerView o BloodHound, enumera sobre quÃ© objetos tiene control tu cuenta de bajo privilegio.",
+               "Abusa de ForceChangePassword o GenericAll para tomar control de una cuenta objetivo y restaura luego su estado.",
+               "Encadena: usa GenericWrite para escribir un SPN a una cuenta y kerberoastearla (targeted Kerberoasting).",
+               "Con WriteDacl, auto-concÃ©dete GenericAll sobre un objeto y comprueba que antes no lo tenÃ­as.",
+               "Activa la auditorÃ­a y provoca una modificaciÃ³n; localiza el evento 5136 y/o 4662 en el DC.",
+               "Escribe una ficha: el permiso abusado, los pasos, cÃ³mo lo revertiste y cÃ³mo lo detectarÃ­as y corregirÃ­as."
+           ],
+    "check":  [
+                  "EscalÃ© privilegios abusando de un permiso del directorio sin usar ningÃºn exploit.",
+                  "RestaurÃ© el estado de las cuentas que modifiquÃ©.",
+                  "LocalicÃ© el evento 5136 o 4662 de mi modificaciÃ³n y lo documentÃ©."
+              ],
+    "explain":  "Explica por quÃ© un permiso como WriteDacl es tan peligroso aunque no te dÃ© control directo, y por quÃ© estos fallos no se arreglan con parches.",
+    "cards":  [
+                  [
+                      "Â¿QuÃ© permite el permiso GenericAll sobre un objeto del directorio?",
+                      "Control total: cambiar su contraseÃ±a, escribir atributos como el SPN o modificar sus permisos a voluntad."
+                  ],
+                  [
+                      "Â¿Por quÃ© es tan peligroso WriteDacl aunque no dÃ© control directo?",
+                      "Porque permite reescribir el DACL del objeto y auto-concederte GenericAll, logrando el control de forma indirecta."
+                  ],
+                  [
+                      "Â¿QuÃ© es el targeted Kerberoasting mediante GenericWrite?",
+                      "Escribir un SPN a una cuenta sobre la que tienes GenericWrite para luego pedir y crackear su ticket de servicio."
+                  ],
+                  [
+                      "Â¿Por quÃ© las ACL mal puestas persisten aÃ±os en entornos reales?",
+                      "Porque son errores de configuraciÃ³n, no bugs de software, asÃ­ que ningÃºn parche las corrige automÃ¡ticamente."
+                  ],
+                  [
+                      "Â¿CÃ³mo se propagan los permisos peligrosos por el directorio?",
+                      "Por herencia de la OU: un permiso puesto arriba puede afectar a cientos de objetos sin que nadie lo note."
+                  ],
+                  [
+                      "Â¿QuÃ© eventos ayudan a detectar el abuso de ACL?",
+                      "El 5136 (modificaciÃ³n de objeto del directorio) y el 4662 (operaciÃ³n sobre un objeto), con la auditorÃ­a activada."
+                  ],
+                  [
+                      "Â¿QuÃ© herramienta revela los caminos de ataque basados en ACL?",
+                      "BloodHound, que mapea aristas como GenericAll, WriteDacl y WriteOwner y muestra rutas no evidentes a Domain Admin."
+                  ],
+                  [
+                      "Â¿QuÃ© precauciÃ³n hay que tomar al abusar de permisos en un pentest?",
+                      "Documentar y restaurar lo tocado; cambiar la contraseÃ±a de una cuenta de servicio puede tirar un servicio en producciÃ³n."
+                  ]
+              ],
+    "tpl":  "13-laboratorio-write-up"
+}

@@ -1,0 +1,71 @@
+{
+    "t":  "BloodHound: ver los caminos de ataque",
+    "why":  "BloodHound convierte miles de relaciones del directorio en un grafo donde ves de un vistazo el camino mÃ¡s corto a Domain Admin. Es la herramienta estrella del pentest interno.",
+    "min":  60,
+    "kind":  "practicar",
+    "lesson":  "```flow\nSharpHound recolecta -\u003e Importar datos -\u003e Grafo -\u003e \"Shortest path to DA\" -\u003e Planear abuso\n```\n\n- **Nodos**: usuarios, grupos, equipos, OU, GPO, dominios.\n- **Aristas (edges)**: `MemberOf`, `AdminTo`, `GenericAll`, `WriteDacl`, `ForceChangePassword`, `CanRDP`.\n- Recolector: SharpHound (mÃ©todos `All`, `Session`, `ACL`).\n\n```\n// Consulta Cypher: cuentas con SPN y camino a Domain Admins\nMATCH (u:User {hasspn:true})\nMATCH p=shortestPath((u)-[*1..]-\u003e(g:Group {name:\"DOMAIN ADMINS@LAB.EJEMPLO.TEST\"}))\nRETURN p\n```\n\n| Arista | QuÃ© permite |\n|---|---|\n| `GenericAll` | Control total del objeto |\n| `WriteDacl` | Reescribir permisos y auto-concederte control |\n| `ForceChangePassword` | Cambiar la contraseÃ±a de otra cuenta |\n\n\u003e [!warning] Error tÃ­pico: fiarte solo del \"shortest path\" y no leer las aristas; si no entiendes quÃ© abuso hay tras cada flecha, el grafo no te sirve.",
+    "deep":  [
+                 "BloodHound solo muestra lo que el recolector vio: sin datos de sesiones no verÃ¡s dÃ³nde estÃ¡n logados los admins, que suele ser la pieza clave.",
+                 "Las aristas de ACL (GenericAll, WriteDacl, WriteOwner, GenericWrite) son las rutas mÃ¡s valiosas y las que menos se auditan en entornos reales.",
+                 "SharpHound con el mÃ©todo All es ruidoso (consulta sesiones en muchos equipos); en un cliente real se recolecta por fases y con tacto.",
+                 "BloodHound CE cambiÃ³ el backend respecto a la versiÃ³n antigua; el concepto (nodos, aristas y Cypher) es el mismo, pero despliegue y recolectores difieren.",
+                 "Saber Cypher bÃ¡sico te deja hacer preguntas que las consultas predefinidas no cubren, como quÃ© cuentas de servicio tienen camino a un DC.",
+                 "Defensivamente, el mismo grafo sirve para encontrar y cortar caminos de ataque antes de que alguien los use (gestiÃ³n de attack paths).",
+                 "En entrevistas se valora que expliques que BloodHound no explota nada: solo revela relaciones; el abuso lo haces tÃº con otras herramientas."
+             ],
+    "res":  [
+                "hacktricks",
+                "mitre"
+            ],
+    "predict":  "Antes de recolectar: Â¿quÃ© crees que darÃ¡ mÃ¡s valor, la lista de quiÃ©n es admin de quÃ© equipo o la lista de dÃ³nde hay sesiones de administradores abiertas?",
+    "do":  [
+               "Despliega el backend de BloodHound (Neo4j / BloodHound CE) en tu host atacante hasta que la interfaz cargue.",
+               "Ejecuta SharpHound contra tu dominio de laboratorio recogiendo sesiones y ACL, y obtÃ©n los ficheros de datos.",
+               "Importa los datos y ejecuta la consulta predefinida Shortest Path to Domain Admins.",
+               "Elige una arista del camino (por ejemplo ForceChangePassword o GenericAll) y escribe con tus palabras quÃ© abuso representa.",
+               "Escribe una consulta Cypher propia que liste las cuentas con SPN que tengan algÃºn camino hacia un grupo privilegiado.",
+               "Marca como owned la cuenta que controlas y vuelve a calcular el camino para ver cÃ³mo cambia.",
+               "Exporta o dibuja el camino mÃ¡s corto que encontraste y anota el abuso concreto de cada paso."
+           ],
+    "check":  [
+                  "BloodHound carga los datos de mi dominio de laboratorio.",
+                  "IdentifiquÃ© un camino a Domain Admins y sÃ© quÃ© abuso hay en cada arista.",
+                  "EscribÃ­ al menos una consulta Cypher propia que devuelve resultados."
+              ],
+    "explain":  "Explica quÃ© hace y quÃ© NO hace BloodHound, y por quÃ© el dato de sesiones de administradores suele ser el mÃ¡s valioso del grafo.",
+    "cards":  [
+                  [
+                      "Â¿QuÃ© representan los nodos y las aristas en un grafo de BloodHound?",
+                      "Los nodos son objetos del directorio (usuarios, grupos, equipos) y las aristas son relaciones o permisos abusables entre ellos."
+                  ],
+                  [
+                      "Â¿QuÃ© hace la arista GenericAll sobre un objeto?",
+                      "Da control total sobre ese objeto, permitiendo entre otras cosas cambiar su contraseÃ±a o reescribir sus permisos."
+                  ],
+                  [
+                      "Â¿Por quÃ© es clave recolectar sesiones con SharpHound?",
+                      "Porque revelan en quÃ© equipos estÃ¡n logados los administradores, dato que suele abrir el camino hacia Domain Admin."
+                  ],
+                  [
+                      "Â¿BloodHound explota vulnerabilidades por sÃ­ mismo?",
+                      "No; solo recolecta y revela relaciones del directorio, el abuso de cada arista lo ejecutas tÃº con otras herramientas."
+                  ],
+                  [
+                      "Â¿Para quÃ© sirve saber Cypher en BloodHound?",
+                      "Para hacer preguntas propias al grafo que las consultas predefinidas no cubren, afinando la bÃºsqueda de caminos."
+                  ],
+                  [
+                      "Â¿Por quÃ© el mÃ©todo de recolecciÃ³n All es ruidoso?",
+                      "Porque consulta sesiones en muchos equipos a la vez, lo que genera trÃ¡fico y eventos que delatan al atacante."
+                  ],
+                  [
+                      "Â¿QuÃ© aristas suelen ser las rutas mÃ¡s valiosas y menos auditadas?",
+                      "Las de permisos sobre objetos: GenericAll, WriteDacl, WriteOwner y GenericWrite, por abuso de ACL poco vigilado."
+                  ],
+                  [
+                      "Â¿CÃ³mo ayuda BloodHound a la defensa?",
+                      "El mismo grafo permite encontrar y cortar los caminos de ataque antes de que alguien los aproveche."
+                  ]
+              ],
+    "tpl":  "13-laboratorio-write-up"
+}

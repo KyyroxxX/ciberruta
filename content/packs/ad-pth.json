@@ -1,0 +1,71 @@
+{
+    "t":  "Pass-the-hash y pass-the-ticket",
+    "why":  "Explican por quÃ© robar una contraseÃ±a en claro no siempre hace falta: con el hash o el ticket te autenticas igual. Es la base del movimiento lateral en Windows.",
+    "min":  75,
+    "kind":  "practicar",
+    "lesson":  "```flow\nPtH: hash NTLM robado -\u003e inyectar -\u003e autenticar por NTLM -\u003e acceso remoto\nPtT: ticket Kerberos (TGT/TGS) robado -\u003e inyectar -\u003e acceso sin contraseÃ±a\n```\n\n| TÃ©cnica | QuÃ© reutiliza | Protocolo |\n|---|---|---|\n| Pass-the-hash | Hash NTLM | NTLM |\n| Overpass-the-hash | Hash para pedir TGT | Kerberos |\n| Pass-the-ticket | TGT o TGS | Kerberos |\n\n```\n# En tu laboratorio (ejemplos conceptuales)\n# PtH: usar un hash NTLM sin conocer la contraseÃ±a\nsekurlsa::pth /user:admin /domain:LAB /ntlm:\u003chash\u003e\n# PtT: inyectar un ticket .kirbi en la sesiÃ³n\nkerberos::ptt ticket.kirbi\n```\n\n\u003e [!warning] Error tÃ­pico: confundir el hash NTLM (sirve para PtH por NTLM) con el NetNTLMv2 de red (NO sirve para PtH: hay que crackearlo o hacer relay).",
+    "deep":  [
+                 "El hash NTLM sirve para autenticar por NTLM directamente; cambiar la contraseÃ±a invalida el hash, pero no el ticket ya emitido hasta que caduca.",
+                 "Pass-the-ticket con un TGT robado da acceso a cualquier servicio al que la cuenta tenga permiso, sin tocar su contraseÃ±a.",
+                 "Overpass-the-hash usa el hash para pedir un TGT legÃ­timo: asÃ­ pasas de NTLM a Kerberos y dejas rastro mÃ¡s parecido al uso normal.",
+                 "La mitigaciÃ³n clave es evitar credenciales reutilizables en memoria: Credential Guard, no reutilizar cuentas locales (LAPS) y el grupo Protected Users.",
+                 "DetecciÃ³n: 4624 tipo 3 con NTLM donde esperarÃ­as Kerberos, logons desde equipos raros o en horarios inusuales; ninguna seÃ±al es infalible por sÃ­ sola.",
+                 "MITRE: T1550.002 (Pass the Hash) y T1550.003 (Pass the Ticket), dentro de Use Alternate Authentication Material.",
+                 "En entrevistas se pregunta por quÃ© cambiar la contraseÃ±a no corta un pass-the-ticket en curso: el ticket sigue vÃ¡lido hasta caducar."
+             ],
+    "res":  [
+                "mitre",
+                "hacktricks"
+            ],
+    "predict":  "Si robas el hash NTLM de un administrador y Ã©l cambia su contraseÃ±a una hora despuÃ©s, Â¿crees que tu hash sigue sirviendo? Â¿Y si lo que robaste fue un ticket Kerberos?",
+    "do":  [
+               "En tu laboratorio, extrae de un equipo comprometido un hash NTLM de una cuenta (reutiliza el material del tema de credenciales).",
+               "Usa ese hash para autenticarte en otro equipo del dominio sin conocer la contraseÃ±a (pass-the-hash) hasta ejecutar un comando remoto.",
+               "Haz overpass-the-hash: usa el hash para pedir un TGT y comprueba que luego accedes por Kerberos.",
+               "Exporta un ticket (TGT o TGS) y haz pass-the-ticket desde otra sesiÃ³n para acceder a un servicio.",
+               "Cambia la contraseÃ±a de la cuenta y comprueba quÃ© deja de funcionar (el hash) y quÃ© sigue funcionando hasta caducar (el ticket).",
+               "Revisa en el destino el evento 4624 y anota el tipo de logon y si fue NTLM o Kerberos.",
+               "Escribe una nota comparando las tres tÃ©cnicas: quÃ© reutiliza cada una, quÃ© rastro deja y quÃ© defensa la frena."
+           ],
+    "check":  [
+                  "Me movÃ­ a otro equipo de mi laboratorio sin conocer la contraseÃ±a.",
+                  "ComprobÃ© que cambiar la contraseÃ±a invalida el hash pero no un ticket ya emitido.",
+                  "Mi nota compara pass-the-hash, overpass y pass-the-ticket con su rastro y su mitigaciÃ³n."
+              ],
+    "explain":  "Explica la diferencia entre el hash NTLM (sirve para pass-the-hash) y el NetNTLMv2 de red, y por quÃ© cambiar la contraseÃ±a no detiene un pass-the-ticket en curso.",
+    "cards":  [
+                  [
+                      "Â¿QuÃ© reutiliza el pass-the-hash y quÃ© protocolo usa?",
+                      "Reutiliza el hash NTLM de la cuenta para autenticarse por NTLM sin conocer la contraseÃ±a en claro."
+                  ],
+                  [
+                      "Â¿QuÃ© diferencia hay entre el hash NTLM y el NetNTLMv2 de red?",
+                      "El NTLM sirve para pass-the-hash; el NetNTLMv2 capturado no, hay que crackearlo o hacer relay."
+                  ],
+                  [
+                      "Â¿QuÃ© es overpass-the-hash?",
+                      "Usar el hash NTLM para pedir un TGT legÃ­timo y asÃ­ autenticarse por Kerberos en vez de por NTLM."
+                  ],
+                  [
+                      "Â¿Por quÃ© cambiar la contraseÃ±a no corta un pass-the-ticket en curso?",
+                      "Porque el ticket Kerberos ya emitido sigue siendo vÃ¡lido hasta que caduca, al margen de la nueva contraseÃ±a."
+                  ],
+                  [
+                      "Â¿QuÃ© defensas reducen el pass-the-hash en Windows?",
+                      "Credential Guard, el grupo Protected Users y evitar cuentas locales reutilizadas (LAPS), que limitan credenciales en memoria."
+                  ],
+                  [
+                      "Â¿QuÃ© da acceso un TGT robado mediante pass-the-ticket?",
+                      "Acceso a cualquier servicio al que la cuenta tenga permiso, sin necesidad de conocer su contraseÃ±a."
+                  ],
+                  [
+                      "Â¿CÃ³mo se intenta detectar el pass-the-hash?",
+                      "Buscando logons 4624 tipo 3 con NTLM donde se esperarÃ­a Kerberos, y accesos desde equipos u horarios inusuales."
+                  ],
+                  [
+                      "Â¿CÃ³mo cataloga MITRE estas tÃ©cnicas?",
+                      "Como T1550.002 (Pass the Hash) y T1550.003 (Pass the Ticket), uso de material de autenticaciÃ³n alternativo."
+                  ]
+              ],
+    "tpl":  "13-laboratorio-write-up"
+}

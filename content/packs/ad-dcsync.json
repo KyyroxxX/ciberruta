@@ -1,0 +1,71 @@
+{
+    "t":  "DCSync y persistencia en el dominio",
+    "why":  "DCSync permite sacar los hashes de cualquier cuenta (incluido krbtgt) imitando a un controlador de dominio; es la puerta a persistencia total como el golden ticket. Detectarlo es crÃ­tico.",
+    "min":  75,
+    "kind":  "practicar",
+    "lesson":  "```flow\nPermiso de replicaciÃ³n -\u003e imitar DC (DRSUAPI) -\u003e pedir hashes -\u003e robar krbtgt -\u003e golden ticket (persistencia)\n```\n\n- Requiere permisos de replicaciÃ³n: **DS-Replication-Get-Changes** y **-All** (los tienen Domain Admins y el propio DC).\n- Con el hash de `krbtgt` se forjan golden tickets vÃ¡lidos hasta cambiar krbtgt dos veces.\n\n```\n# En tu laboratorio, con una cuenta con permisos de replicaciÃ³n\nlsadump::dcsync /domain:lab.ejemplo.test /user:krbtgt\n# Evento esperado en el DC: 4662 (acceso a objeto) con los GUID de replicaciÃ³n\n```\n\n| Concepto | Dato |\n|---|---|\n| Evento clave | 4662 con derechos de replicaciÃ³n |\n| Cuenta mÃ¡s valiosa | krbtgt (permite golden ticket) |\n| Reset de krbtgt | Hay que hacerlo dos veces, con margen |\n\n\u003e [!warning] Error tÃ­pico: resetear la contraseÃ±a de krbtgt una sola vez; hace falta dos veces para invalidar de verdad los golden tickets, respetando el margen de replicaciÃ³n.",
+    "deep":  [
+                 "DCSync no toca el disco del DC: usa la API de replicaciÃ³n (DRSUAPI) legÃ­tima, por eso es sigiloso si no auditas el 4662.",
+                 "El objetivo estrella es krbtgt: su hash permite forjar golden tickets que sobreviven a cambios de contraseÃ±a de los usuarios.",
+                 "Invalidar golden tickets exige cambiar krbtgt dos veces con margen para la replicaciÃ³n; un solo cambio no basta.",
+                 "Cualquier cuenta a la que, por error de ACL, se le concedan los derechos de replicaciÃ³n puede hacer DCSync sin ser Domain Admin.",
+                 "DetecciÃ³n fiable: evento 4662 con los GUID de DS-Replication-Get-Changes y Get-Changes-All desde un origen que NO es un DC.",
+                 "Persistencia relacionada: golden ticket (krbtgt), silver ticket (hash de servicio), DCShadow (registrar un DC falso); DCSync suele ser el paso previo.",
+                 "MITRE: T1003.006 (OS Credential Dumping: DCSync); en entrevistas preguntan por quÃ© basta un permiso de replicaciÃ³n y no hace falta estar en el DC."
+             ],
+    "res":  [
+                "mitre",
+                "win-events"
+            ],
+    "predict":  "Â¿QuÃ© nivel de acceso crees que hace falta para ejecutar DCSync: estar fÃ­sicamente en el controlador de dominio, o basta con cierto permiso desde cualquier equipo?",
+    "do":  [
+               "En tu laboratorio, confirma quÃ© cuentas tienen los derechos de replicaciÃ³n del dominio.",
+               "Con una cuenta con esos permisos, ejecuta DCSync contra una cuenta de prueba y luego contra krbtgt.",
+               "Activa la auditorÃ­a de acceso a objetos del directorio en el DC si no estaba.",
+               "Repite el DCSync y localiza el evento 4662 con los GUID de replicaciÃ³n, comprobando que el origen no es un DC.",
+               "Forja un golden ticket con el hash de krbtgt y Ãºsalo para acceder a un recurso (solo en lab).",
+               "Resetea la contraseÃ±a de krbtgt dos veces (con margen) y comprueba que el golden ticket deja de funcionar.",
+               "Escribe una ficha de detecciÃ³n para el 4662 de replicaciÃ³n desde orÃ­genes que no son DC."
+           ],
+    "check":  [
+                  "EjecutÃ© DCSync y obtuve el hash de krbtgt en mi laboratorio.",
+                  "LocalicÃ© el evento 4662 con derechos de replicaciÃ³n desde un origen que no es DC.",
+                  "ComprobÃ© que invalidar el golden ticket exige dos cambios de krbtgt."
+              ],
+    "explain":  "Explica por quÃ© DCSync es tan sigiloso (no toca el disco del DC) y por quÃ© el hash de krbtgt es la joya de la corona para la persistencia.",
+    "cards":  [
+                  [
+                      "Â¿QuÃ© hace DCSync?",
+                      "Imita a un controlador de dominio usando la API de replicaciÃ³n para pedir los hashes de cualquier cuenta, incluida krbtgt."
+                  ],
+                  [
+                      "Â¿QuÃ© permisos necesita una cuenta para ejecutar DCSync?",
+                      "Los derechos de replicaciÃ³n DS-Replication-Get-Changes y Get-Changes-All, sin necesidad de estar en el propio DC."
+                  ],
+                  [
+                      "Â¿Por quÃ© DCSync es sigiloso?",
+                      "Porque usa la API de replicaciÃ³n legÃ­tima y no escribe en el disco del DC, pasando inadvertido si no auditas el 4662."
+                  ],
+                  [
+                      "Â¿QuÃ© evento delata un DCSync?",
+                      "El evento 4662 con los GUID de los derechos de replicaciÃ³n, sobre todo si el origen no es un controlador de dominio."
+                  ],
+                  [
+                      "Â¿Por quÃ© el hash de krbtgt es tan valioso?",
+                      "Porque permite forjar golden tickets vÃ¡lidos que sobreviven incluso a los cambios de contraseÃ±a de los usuarios."
+                  ],
+                  [
+                      "Â¿CÃ³mo se invalidan los golden tickets forjados con krbtgt?",
+                      "Cambiando la contraseÃ±a de krbtgt dos veces con margen para la replicaciÃ³n; un solo cambio no basta."
+                  ],
+                  [
+                      "Â¿QuÃ© diferencia hay entre un golden ticket y un silver ticket?",
+                      "El golden usa el hash de krbtgt y abre todo el dominio; el silver usa el hash de un servicio concreto."
+                  ],
+                  [
+                      "Â¿CÃ³mo cataloga MITRE el ataque DCSync?",
+                      "Como T1003.006 (OS Credential Dumping: DCSync), dentro del robo de credenciales del sistema."
+                  ]
+              ],
+    "tpl":  "09-documentar-deteccion"
+}

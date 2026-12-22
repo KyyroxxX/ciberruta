@@ -1,0 +1,71 @@
+{
+    "t":  "Servicios de certificados (AD CS): por quÃ© importan",
+    "why":  "AD CS mal configurado permite, a veces con una sola peticiÃ³n, conseguir credenciales de administrador de dominio. Es de los vectores mÃ¡s potentes y revisados en pentests recientes.",
+    "min":  75,
+    "kind":  "aprender",
+    "lesson":  "```flow\nPlantilla vulnerable -\u003e pedir certificado (como otro) -\u003e autenticar con el cert -\u003e privilegios de la vÃ­ctima\n```\n\n| Caso | Idea del fallo |\n|---|---|\n| ESC1 | La plantilla deja al solicitante indicar el sujeto (SAN) y sirve para autenticar |\n| ESC2 | Plantilla con uso \"cualquier propÃ³sito\" |\n| ESC3 | Abuso del agente de inscripciÃ³n |\n| ESC4 | Permisos de escritura sobre la plantilla (control) |\n| ESC8 | Relay NTLM al endpoint web de inscripciÃ³n (HTTP) |\n\n```\n# En tu laboratorio: encontrar plantillas vulnerables (solo enumeraciÃ³n)\ncertipy find -u juan@lab.ejemplo.test -p \u0027Clave\u0027 -dc-ip 10.10.0.10 -vulnerable\n# Salida: \"ESC1\" en la plantilla \"UsuarioLab\"\n```\n\n\u003e [!warning] Error tÃ­pico: tratar la PKI como \"cosa de sistemas\" y no revisarla en un pentest interno; un solo ESC1 puede dar Domain Admin saltÃ¡ndose todo lo demÃ¡s.",
+    "deep":  [
+                 "La idea comÃºn a casi todos los ESC: un certificado que sirve para autenticaciÃ³n de cliente y cuyo sujeto puedes influir equivale a suplantar a quien quieras.",
+                 "ESC1 es el clÃ¡sico: plantilla que permite al solicitante especificar el SAN y cuyo EKU incluye autenticaciÃ³n de cliente; pides un cert como administrador y te autenticas.",
+                 "ESC8 no depende de una plantilla: es relay NTLM contra el endpoint web de inscripciÃ³n si estÃ¡ activo por HTTP sin protecciÃ³n.",
+                 "Un certificado robado da persistencia larga: vale hasta que caduca o se revoca, aunque cambien la contraseÃ±a del usuario.",
+                 "Herramientas como Certipy (y Certify) enumeran y abusan; para el defensor, la misma enumeraciÃ³n sirve de auditorÃ­a de quÃ© plantillas son vulnerables.",
+                 "MitigaciÃ³n: quitar el permiso de que el solicitante indique el sujeto, revisar el EKU, restringir quiÃ©n puede inscribir y proteger o deshabilitar el endpoint web HTTP.",
+                 "DetecciÃ³n: registros de peticiÃ³n y emisiÃ³n de certificados en la CA, y un 4768 (TGT) obtenido mediante certificado; en entrevistas recientes AD CS es tema estrella."
+             ],
+    "res":  [
+                "mitre",
+                "hacktricks"
+            ],
+    "predict":  "Si una plantilla de certificado deja que quien la pide indique \"para quiÃ©n es\" y sirve para iniciar sesiÃ³n, Â¿quÃ© crees que podrÃ­a hacer un atacante con ella?",
+    "do":  [
+               "En tu laboratorio, instala el rol AD CS con una CA empresarial y una plantilla de certificado configurable.",
+               "Con una herramienta de enumeraciÃ³n (por ejemplo Certipy), lista las plantillas y marca cuÃ¡les aparecen como vulnerables.",
+               "Configura a propÃ³sito una plantilla tipo ESC1 (el solicitante indica el sujeto y sirve para autenticaciÃ³n de cliente).",
+               "Como usuario de bajo privilegio, pide un certificado indicando como sujeto una cuenta privilegiada (solo en lab) y Ãºsalo para autenticarte.",
+               "Corrige la plantilla (quita el permiso de indicar el sujeto, revisa el EKU) y comprueba que el abuso ya no funciona.",
+               "Revisa en la CA quÃ© registros dejan las peticiones y emisiones de certificados.",
+               "Escribe un resumen de las plantillas mal configuradas mÃ¡s comunes y una lista de comprobaciÃ³n para revisarlas."
+           ],
+    "check":  [
+                  "EnumerÃ© las plantillas de mi CA de laboratorio e identifiquÃ© una vulnerable.",
+                  "AbusÃ© de una plantilla tipo ESC1 para autenticarme como otra cuenta y luego la corregÃ­.",
+                  "Tengo una lista de comprobaciÃ³n de revisiÃ³n de plantillas de AD CS."
+              ],
+    "explain":  "Explica, sin jerga, por quÃ© un certificado para autenticaciÃ³n de cliente cuyo sujeto puedes elegir equivale a suplantar a cualquier usuario del dominio.",
+    "cards":  [
+                  [
+                      "Â¿QuÃ© idea comparten casi todos los abusos de AD CS?",
+                      "Un certificado que sirve para autenticaciÃ³n de cliente y cuyo sujeto puedes influir equivale a suplantar a esa cuenta."
+                  ],
+                  [
+                      "Â¿En quÃ© consiste el caso ESC1?",
+                      "Una plantilla deja que el solicitante indique el sujeto (SAN) y sirve para autenticaciÃ³n, permitiendo pedir un cert como administrador."
+                  ],
+                  [
+                      "Â¿QuÃ© caracteriza al abuso ESC8?",
+                      "Es un relay NTLM contra el endpoint web de inscripciÃ³n de la CA cuando estÃ¡ activo por HTTP sin protecciÃ³n adecuada."
+                  ],
+                  [
+                      "Â¿Por quÃ© un certificado robado da persistencia duradera?",
+                      "Porque sigue siendo vÃ¡lido hasta que caduca o se revoca, aunque cambien la contraseÃ±a del usuario suplantado."
+                  ],
+                  [
+                      "Â¿QuÃ© herramienta se usa para enumerar plantillas vulnerables de AD CS?",
+                      "Certipy (o Certify), que para el defensor sirve tambiÃ©n como auditorÃ­a de quÃ© plantillas estÃ¡n mal configuradas."
+                  ],
+                  [
+                      "Â¿CÃ³mo se mitiga un ESC1?",
+                      "Quitando el permiso de que el solicitante indique el sujeto, revisando el EKU y restringiendo quiÃ©n puede inscribirse."
+                  ],
+                  [
+                      "Â¿Por quÃ© no hay que tratar la PKI como cosa solo de sistemas?",
+                      "Porque una plantilla mal configurada puede dar Domain Admin con una sola peticiÃ³n, saltÃ¡ndose el resto de defensas."
+                  ],
+                  [
+                      "Â¿QuÃ© evento confirma el uso de un certificado para autenticarse?",
+                      "Un evento 4768 (TGT) obtenido mediante certificado, junto con los registros de peticiÃ³n y emisiÃ³n de la CA."
+                  ]
+              ],
+    "tpl":  "12-nota-de-estudio"
+}

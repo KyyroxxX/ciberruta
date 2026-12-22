@@ -1,0 +1,71 @@
+{
+    "t":  "Contar una cadena de ataque en un informe interno",
+    "why":  "Un pentest sin informe claro no sirve de nada. Saber contar la misma cadena de ataque a un directivo y a un tÃ©cnico es lo que convierte tu trabajo en decisiones y arreglos.",
+    "min":  60,
+    "kind":  "proyecto",
+    "lesson":  "```flow\nResumen ejecutivo -\u003e Narrativa de la cadena -\u003e Evidencias -\u003e Impacto/riesgo -\u003e Recomendaciones priorizadas\n```\n\n| SecciÃ³n | Para quiÃ©n | QuÃ© incluye |\n|---|---|---|\n| Resumen ejecutivo | DirecciÃ³n | QuÃ© pasÃ³ e impacto, en 1 pÃ¡gina, sin jerga |\n| Narrativa tÃ©cnica | TÃ©cnicos | Pasos, comandos, cuentas, hosts |\n| Hallazgos | Ambos | Riesgo, prueba, recomendaciÃ³n |\n\n```\n# Ejemplo de hallazgo (sintÃ©tico)\nTÃ­tulo: Kerberoasting de cuenta de servicio con contraseÃ±a dÃ©bil\nRiesgo: Alto Â· Afecta: svc_sql (lab.ejemplo.test)\nEvidencia: ticket 4769 (RC4) + contraseÃ±a crackeada en diccionario\nRecomendaciÃ³n: gMSA o contraseÃ±a larga + AES. Prioridad 1.\n```\n\n\u003e [!warning] Error tÃ­pico: llenar el resumen ejecutivo de tÃ©rminos tÃ©cnicos; la direcciÃ³n necesita impacto y decisiÃ³n, no \"kerberoast\" ni \"NTLM relay\".",
+    "deep":  [
+                 "El mismo hallazgo se cuenta en dos registros: la direcciÃ³n quiere impacto de negocio y coste de arreglarlo; el tÃ©cnico quiere pasos reproducibles y evidencia.",
+                 "La cadena de ataque se narra como una historia (\"de usuario normal a Domain Admin en 4 pasos\"): eso comunica riesgo mejor que una lista de tÃ©cnicas sueltas.",
+                 "Cada hallazgo necesita severidad justificada (impacto por explotabilidad), no una etiqueta \"crÃ­tico\" sin mÃ¡s; CVSS puede ayudar, pero no sustituye al contexto.",
+                 "Las recomendaciones se priorizan y se hacen accionables: \"activa LAPS\" es mejor que \"mejora la gestiÃ³n de credenciales\".",
+                 "Las evidencias deben ser reproducibles pero seguras: datos sintÃ©ticos, nada de contraseÃ±as reales en claro ni capturas con informaciÃ³n sensible.",
+                 "Mapear los hallazgos a MITRE ATT\u0026CK ayuda al equipo defensor a saber quÃ© detecciones le faltan.",
+                 "En el trabajo real, la capacidad de escribir claro distingue a un pentester senior; un gran ataque mal contado no se arregla."
+             ],
+    "res":  [
+                "cvss",
+                "mitre"
+            ],
+    "predict":  "Si tuvieras que contar tu cadena \"de usuario normal a Domain Admin\" a un director que no es tÃ©cnico, Â¿quÃ© dato pondrÃ­as primero y cuÃ¡l dejarÃ­as fuera?",
+    "do":  [
+               "Reconstruye la cadena de ataque que lograste en tu laboratorio como una secuencia numerada de pasos (de acceso inicial a dominio comprometido).",
+               "Escribe un resumen ejecutivo de media pÃ¡gina: quÃ© pasÃ³, quÃ© estaba en riesgo y la recomendaciÃ³n principal, sin jerga.",
+               "Escribe la narrativa tÃ©cnica: cada paso con la cuenta/host, la tÃ©cnica y la evidencia (datos sintÃ©ticos).",
+               "Redacta 3 hallazgos con tÃ­tulo, severidad justificada, evidencia y recomendaciÃ³n priorizada.",
+               "Mapea cada paso de la cadena a una tÃ©cnica de MITRE ATT\u0026CK.",
+               "Pide a otra persona (o a una IA) que lea el resumen ejecutivo y marque lo que no se entiende; corrÃ­gelo.",
+               "Entrega el informe final (ejecutivo mÃ¡s tÃ©cnico) como pieza de portfolio, sin datos sensibles."
+           ],
+    "check":  [
+                  "Mi resumen ejecutivo se entiende sin conocimientos tÃ©cnicos.",
+                  "La narrativa tÃ©cnica permite reproducir la cadena paso a paso.",
+                  "Cada hallazgo tiene severidad justificada, evidencia y recomendaciÃ³n priorizada."
+              ],
+    "explain":  "Explica por quÃ© el mismo hallazgo debe contarse de forma distinta a la direcciÃ³n y a los tÃ©cnicos, y quÃ© pierde un informe que mezcla ambos registros.",
+    "cards":  [
+                  [
+                      "Â¿QuÃ© busca la direcciÃ³n en el resumen ejecutivo de un informe?",
+                      "El impacto de negocio y la decisiÃ³n a tomar, en poco espacio y sin jerga tÃ©cnica como \"kerberoast\"."
+                  ],
+                  [
+                      "Â¿Por quÃ© se narra la cadena de ataque como una historia?",
+                      "Porque \"de usuario normal a Domain Admin en 4 pasos\" comunica el riesgo mejor que una lista de tÃ©cnicas sueltas."
+                  ],
+                  [
+                      "Â¿CÃ³mo se justifica la severidad de un hallazgo?",
+                      "Combinando impacto y explotabilidad con el contexto; CVSS ayuda, pero no sustituye al criterio sobre el entorno."
+                  ],
+                  [
+                      "Â¿QuÃ© hace accionable a una recomendaciÃ³n?",
+                      "Ser concreta y priorizada, como \"activa LAPS\", en vez de un consejo vago como \"mejora la gestiÃ³n de credenciales\"."
+                  ],
+                  [
+                      "Â¿QuÃ© cuidado hay que tener con las evidencias del informe?",
+                      "Que sean reproducibles pero seguras: datos sintÃ©ticos, sin contraseÃ±as reales en claro ni capturas sensibles."
+                  ],
+                  [
+                      "Â¿Para quÃ© sirve mapear los hallazgos a MITRE ATT\u0026CK?",
+                      "Para que el equipo defensor sepa quÃ© tÃ©cnicas se usaron y quÃ© detecciones le faltan por cubrir."
+                  ],
+                  [
+                      "Â¿QuÃ© secciones mÃ­nimas incluye un informe de pentest?",
+                      "Resumen ejecutivo, narrativa tÃ©cnica de la cadena, hallazgos con evidencia e impacto, y recomendaciones priorizadas."
+                  ],
+                  [
+                      "Â¿Por quÃ© un gran ataque mal contado pierde valor?",
+                      "Porque lo que no se comunica con claridad no se arregla; la escritura clara distingue a un pentester senior."
+                  ]
+              ],
+    "tpl":  "02-informe-de-incidente"
+}
