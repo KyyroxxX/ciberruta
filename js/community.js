@@ -5,6 +5,7 @@ import { percent, spec, routeSteps, isDone, routeModules } from './core.js';
 import { modById } from '../data/course.js';
 import { levelOf } from './quiz.js';
 import { certPlan } from './guide.js';
+import * as hrs from './hours.js';
 
 export const isPublic = () => !!store.get().settings.publicProfile;
 export function summary() {
@@ -13,7 +14,11 @@ export function summary() {
   return { route: spec().t.slice(0, 80), percent: percent(), level: levelOf(s.xp), xp: Math.min(5_000_000, s.xp || 0), sessions: routeSteps().filter(x => isDone(x.id)).length, cases,
     investigations: Object.values(s.capstone || {}).reduce((a, c) => a + (c.n || 0), 0), streak: store.streak(), certs: certPlan().filter(c => c.have).map(c => c.name).slice(0, 12),
     sessions_total: routeSteps().length,
-    modules: routeModules().map(m => { const it = routeSteps().filter(x => x.mod === m), d = it.filter(x => isDone(x.id)).length; return { t: (modById[m]?.t || m).slice(0, 60), done: d, total: it.length, pct: it.length ? Math.round(100 * d / it.length) : 0 }; }).slice(0, 20) };
+    /* Cada módulo lleva sus horas (h) y si está demostrado en la prueba de nivel (ok). Las horas de fuera de la ruta van en una entrada final sin sesiones. */
+    modules: (() => { const by = hrs.byModule(), r1 = v => Math.round(v * 10) / 10, rm = routeModules();
+      const l = rm.map(m => { const it = routeSteps().filter(x => x.mod === m), d = it.filter(x => isDone(x.id)).length, h = by[m] ? r1(by[m].app + by[m].ext) : 0; return { t: (modById[m]?.t || m).slice(0, 60), done: d, total: it.length, pct: it.length ? Math.round(100 * d / it.length) : 0, ...(h ? { h } : {}), ...(s.placed?.[m]?.pass ? { ok: 1 } : {}) }; }).slice(0, 20);
+      const rest = r1(Object.entries(by).filter(([m]) => !rm.includes(m)).reduce((a, [, x]) => a + x.app + x.ext, 0)); if (rest) l.push({ t: 'Otros', done: 0, total: 0, pct: 0, h: rest });
+      return l; })() };
 }
 export async function publishProfile() {
   const s = cloud.session(); if (!s || store.isDemo() || !isPublic()) return false;

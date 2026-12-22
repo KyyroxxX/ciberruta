@@ -13,8 +13,8 @@
   var en = (me.getAttribute('data-lang') || document.documentElement.lang || 'es').slice(0, 2).toLowerCase() === 'en';
   var showMods = me.getAttribute('data-modules') !== 'no';
   var T = en
-    ? { done: 'Path completed', ses: 'Sessions', lvl: 'Level', cases: 'Hands-on cases', inv: 'Investigations', streak: 'Day streak', certs: 'Certifications', by: 'Progress on', upd: 'updated' }
-    : { done: 'Ruta completada', ses: 'Sesiones', lvl: 'Nivel', cases: 'Casos prácticos', inv: 'Investigaciones', streak: 'Días seguidos', certs: 'Certificaciones', by: 'Progreso en', upd: 'actualizado el' };
+    ? { done: 'Path completed', ses: 'Sessions', lvl: 'Level', cases: 'Hands-on cases', inv: 'Investigations', streak: 'Day streak', hrs: 'Hours studied', proven: 'proven', certs: 'Certifications', by: 'Progress on', upd: 'updated' }
+    : { done: 'Ruta completada', ses: 'Sesiones', lvl: 'Nivel', cases: 'Casos prácticos', inv: 'Investigaciones', streak: 'Días seguidos', hrs: 'Horas estudiadas', proven: 'demostrado', certs: 'Certificaciones', by: 'Progreso en', upd: 'actualizado el' };
   var esc = function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var num = function (v, max) { v = Math.round(+v || 0); return Math.max(0, Math.min(max || 1e7, v)); };
 
@@ -38,6 +38,7 @@
     .then(function (r) { return r.ok ? r.json() : []; })
     .then(function (rows) {
       var d = rows && rows[0]; if (!d) { host.remove(); return; }
+      var all = Array.isArray(d.modules) ? d.modules : [], hours = Math.round(all.reduce(function (a, m) { return a + (m && +m.h > 0 && +m.h < 20000 ? +m.h : 0); }, 0) * 10) / 10, fh = function (h) { return String(h >= 10 ? Math.round(h) : h).replace('.', en ? '.' : ',') + ' h'; };
       var pct = num(d.percent, 100), mods = showMods && Array.isArray(d.modules) ? d.modules.filter(function (m) { return m && +m.total > 0; }).slice(0, 20) : [];
       var certs = Array.isArray(d.certs) ? d.certs.slice(0, 12) : [];
       var kpi = function (v, l) { return '<div><b>' + esc(v) + '</b><span>' + esc(l) + '</span></div>'; };
@@ -47,9 +48,9 @@
         + '<div class="bar" role="img" aria-label="' + pct + ' %"><i style="width:' + pct + '%"></i></div>'
         + '<div class="k">' + kpi(pct + ' %', T.done)
         + kpi(num(d.sessions) + (num(d.sessions_total) ? '/' + num(d.sessions_total) : ''), T.ses)
-        + kpi(num(d.level) || 1, T.lvl) + kpi(num(d.cases), T.cases)
+        + (hours ? kpi(fh(hours), T.hrs) : '') + kpi(num(d.level) || 1, T.lvl) + kpi(num(d.cases), T.cases)
         + (num(d.investigations) ? kpi(num(d.investigations), T.inv) : '') + (num(d.streak) ? kpi(num(d.streak), T.streak) : '') + '</div>'
-        + (mods.length ? '<div class="m">' + mods.map(function (m) { var p = num(m.pct, 100); return '<div><div class="r"><span>' + esc(m.t) + '</span><em>' + num(m.done) + '/' + num(m.total) + ' · ' + p + ' %</em></div><div class="bar"><i style="width:' + p + '%"></i></div></div>'; }).join('') + '</div>' : '')
+        + (mods.length ? '<div class="m">' + mods.map(function (m) { var p = num(m.pct, 100); return '<div><div class="r"><span>' + esc(m.t) + '</span><em>' + (m.ok ? T.proven + ' · ' : '') + num(m.done) + '/' + num(m.total) + ' · ' + p + ' %' + (+m.h > 0 ? ' · ' + fh(Math.round(+m.h * 10) / 10) : '') + '</em></div><div class="bar"><i style="width:' + p + '%"></i></div></div>'; }).join('') + '</div>' : '')
         + (certs.length ? '<div class="t" aria-label="' + T.certs + '">' + certs.map(function (c) { return '<span>' + esc(c) + '</span>'; }).join('') + '</div>' : '')
         + '<div class="f">' + T.by + ' <a href="' + APP + '" target="_blank" rel="noopener">CiberRuta</a>' + (date && date !== 'Invalid Date' ? ' · ' + T.upd + ' ' + esc(date) : '') + '</div></div>';
     })
