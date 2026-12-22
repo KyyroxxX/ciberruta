@@ -14,7 +14,7 @@ export function caseWidget(el, c, { ans = [], onAns = () => {}, onSolved = () =>
   el.querySelectorAll('[data-cp]').forEach(b => b.addEventListener('click', async () => toast((await copy(c.files[+b.dataset.cp].text)) ? 'Copiado' : 'No se pudo copiar')));
   el.querySelectorAll('[data-dl]').forEach(b => b.addEventListener('click', () => download(c.files[+b.dataset.dl].name, c.files[+b.dataset.dl].text)));
   const mark = () => c.questions.map((q, i) => { const ok = !!val(i).trim() && q.ok(val(i)); const r = $(`#${u}r${i}`); r.textContent = val(i).trim() ? (ok ? '✓' : '✗') : ''; r.className = 'case-r ' + (ok ? 'ok' : 'bad'); return ok; });
-  $('[data-go]').addEventListener('click', () => { const res = mark(), good = res.filter(Boolean).length; if (good === res.length) onSolved(); else { play('bad'); toast(`${good} de ${res.length}. Revisa las marcadas con ✗`); } });
+  $('[data-go]').addEventListener('click', () => { const res = mark(), good = res.filter(Boolean).length; if (good === res.length) { play('solved'); onSolved(); } else { play('bad'); toast(`${good} de ${res.length}. Revisa las marcadas con ✗`); } });
   $('[data-hint]').addEventListener('click', () => { const i = mark().findIndex(x => !x); if (i < 0) return toast('Ya las tienes todas'); $(`#${u}h${i}`).hidden = false; $(`#${u}q${i}`).focus(); });
   return { mark, allOk: () => mark().every(Boolean) };
 }

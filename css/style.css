@@ -603,3 +603,41 @@ details.more[open]>summary{margin-bottom:10px}
 .case-q{margin-top:12px}.case-q input{max-width:420px;font-family:var(--mono)}
 .case-r{font-weight:800;font-size:17px;width:1.2em}.case-r.ok{color:var(--ok)}.case-r.bad{color:var(--bad)}
 .mono{font-family:var(--mono)}
+
+/* ── Movimiento: entrada escalonada, barras que crecen, pulsaciones y logros ── */
+@keyframes fxRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes fxGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes fxPop{0%{transform:scale(.6)}55%{transform:scale(1.25)}100%{transform:scale(1)}}
+@keyframes fxToast{from{opacity:0;transform:translate(-50%,14px) scale(.96)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes fxGlow{0%,100%{box-shadow:0 0 0 3px var(--acc-bg)}50%{box-shadow:0 0 0 7px transparent}}
+@keyframes fxShine{from{background-position:-160% 0}to{background-position:260% 0}}
+.fx-in>*{animation:fxRise .42s cubic-bezier(.2,.7,.2,1) both}
+.fx-in>*:nth-child(2){animation-delay:.04s}.fx-in>*:nth-child(3){animation-delay:.08s}.fx-in>*:nth-child(4){animation-delay:.12s}
+.fx-in>*:nth-child(5){animation-delay:.16s}.fx-in>*:nth-child(6){animation-delay:.2s}.fx-in>*:nth-child(n+7){animation-delay:.24s}
+.fx-in .list>.item,.fx-in .kpis>*,.fx-in .stages>*{animation:fxRise .38s cubic-bezier(.2,.7,.2,1) both}
+.fx-in .list>.item:nth-child(2),.fx-in .kpis>*:nth-child(2),.fx-in .stages>*:nth-child(2){animation-delay:.05s}
+.fx-in .list>.item:nth-child(3),.fx-in .kpis>*:nth-child(3),.fx-in .stages>*:nth-child(3){animation-delay:.1s}
+.fx-in .list>.item:nth-child(4),.fx-in .kpis>*:nth-child(4){animation-delay:.15s}
+.fx-in .list>.item:nth-child(5),.fx-in .kpis>*:nth-child(5){animation-delay:.2s}
+.fx-in .list>.item:nth-child(n+6){animation-delay:.24s}
+.bar i{transform-origin:left center;transition:width .6s cubic-bezier(.2,.7,.2,1)}
+.fx-in .bar i{animation:fxGrow .9s cubic-bezier(.2,.7,.2,1) .15s both}
+.btn{transition:transform .12s,filter .15s,border-color .15s,background .15s,box-shadow .2s}
+.btn:active{transform:scale(.96)}
+.btn.primary:hover{transform:translateY(-1px)}
+a.card:hover,.card.flat.row:hover{transform:translateY(-2px);border-color:var(--line2)}
+a.item:hover .dot:not(.done){border-color:var(--acc)}
+a.item:hover>svg:last-child,.task:hover>svg:last-child{transform:translateX(3px)}
+a.item>svg:last-child,.task>svg:last-child{transition:transform .18s}
+.nav-item:hover{transform:translateX(2px)}
+.nav-item .ic,.nav-item svg{transition:transform .2s}.nav-item.on svg{transform:scale(1.12)}
+.dot{transition:background .25s,border-color .25s,box-shadow .25s}
+.dot.now{animation:fxGlow 2.2s ease-in-out infinite}
+.fx-pop,.qz.right .qz-opt.ok b{animation:fxPop .45s cubic-bezier(.2,.7,.2,1)}
+.pill.ok{background-image:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.28) 50%,transparent 65%);background-size:220% 100%;background-repeat:no-repeat;animation:fxShine 1.6s ease-out .3s 1 both}
+.toast{animation:fxToast .28s cubic-bezier(.2,.7,.2,1) both}
+.seg button,.choice,.qz-opt{transition:background .15s,border-color .15s,transform .12s,box-shadow .2s}
+.qz-opt:hover:not(:disabled){transform:translateX(3px)}.qz-opt:active:not(:disabled){transform:scale(.99)}
+details.item[open]>div,details.more[open]>*:not(summary){animation:fxRise .3s ease both}
+.case,.certstep{transition:border-color .2s,box-shadow .2s}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

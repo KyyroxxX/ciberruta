@@ -15,6 +15,7 @@ export function download(name, text, mime = 'text/plain') {
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
 }
 export function toast(msg, ms = 2200) {
+  import('./sound.js').then(m => m.play('pop')).catch(() => {});
   const t = $('#toast'); t.textContent = msg; t.hidden = false;
   clearTimeout(toast._t); toast._t = setTimeout(() => (t.hidden = true), ms);
 }

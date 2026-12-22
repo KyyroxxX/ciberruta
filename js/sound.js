@@ -22,7 +22,12 @@ const SOUNDS = {
   bad: a => tone(a, 220, 0, .26, 'sine', .13, 150),
   done: a => [523, 659, 784, 1047].forEach((f, i) => tone(a, f, i * .09, .22, 'triangle', .11)),
   level: a => { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(a, f, i * .08, .2, 'triangle', .11)); tone(a, 1568, .42, .5, 'sine', .09); },
-  open: a => tone(a, 440, 0, .09, 'sine', .06, 660)
+  open: a => tone(a, 440, 0, .09, 'sine', .06, 660),
+  nav: a => tone(a, 520, 0, .07, 'sine', .045, 700),
+  tap: a => { tone(a, 740, 0, .05, 'triangle', .05); tone(a, 1110, .04, .07, 'sine', .035); },
+  check: a => { tone(a, 880, 0, .06, 'triangle', .06); tone(a, 1320, .05, .1, 'triangle', .05); },
+  pop: a => tone(a, 300, 0, .1, 'sine', .07, 620),
+  solved: a => [659, 784, 988, 1319].forEach((f, i) => tone(a, f, i * .07, .2, 'triangle', .1))
 };
 export function play(name) {
   if (!enabled() || !SOUNDS[name]) return;

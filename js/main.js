@@ -25,6 +25,7 @@ import * as community from './community.js';
 import * as communityView from './views/community.js';
 import * as placementView from './views/placement.js';
 import * as careerView from './views/career.js';
+import * as fx from './fx.js';
 import { suggested } from './placement.js';
 
 /* Datos de ejemplo para quien solo quiere mirar (no toca tus datos reales) */
@@ -79,7 +80,7 @@ async function router() {
   if (store.isDemo()) view.insertAdjacentHTML('afterbegin', `<div class="banner">${icon('user', 16)} Estás viendo datos de ejemplo; no se guarda nada. <span class="sp"></span><button class="btn sm" id="exitDemo">Salir del modo demo</button></div><div id="vv"></div>`);
   else view.insertAdjacentHTML('afterbegin', '<div id="vv"></div>');
   $('#exitDemo')?.addEventListener('click', () => store.setDemo(false));
-  try { await fn($('#vv'), args); } catch (e) { console.error(e); $('#vv').innerHTML = `<div class="card"><h2>Algo ha fallado</h2><p class="muted">${esc(e.message)}</p><a class="btn" href="#/">Volver al inicio</a></div>`; }
+  try { await fn($('#vv'), args); fx.enter($('#vv')); } catch (e) { console.error(e); $('#vv').innerHTML = `<div class="card"><h2>Algo ha fallado</h2><p class="muted">${esc(e.message)}</p><a class="btn" href="#/">Volver al inicio</a></div>`; }
   window.scrollTo(0, 0);
   chatdock.mount();
 }
@@ -100,7 +101,7 @@ async function boot() {
   applyTheme(effective(store.get()));
   try { window.__feed = await fetch('data/feed.json?v=' + today()).then(r => r.json()); } catch { window.__feed = { items: [], updated: '' }; }
   addEventListener('hashchange', router);
-  notes.repairNotes().catch(() => {}); cloud.init(); community.init();
+  notes.repairNotes().catch(() => {}); cloud.init(); community.init(); fx.init();
   store.onChange(() => { const due = dueCards().length; const b = $('.nav-item[data-h=repaso] .badge'); if (b) b.textContent = due; const f = $('.side-foot'); if (f && !store.isDemo()) f.firstChild.textContent = `Ruta al ${percent()}% · Nivel ${levelOf(store.get().xp)}`; });
   router();
 }
