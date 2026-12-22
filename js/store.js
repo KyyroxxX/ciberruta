@@ -57,6 +57,13 @@ export function exportAll() {
 }
 export function importAll(text) {
   const d = JSON.parse(text);
+  /* Archivo de perfil: se fusiona con lo que ya tienes, sin tocar tu progreso */
+  if (d && d.ciberrutaPerfil && d.profile) {
+    state.profile = { ...state.profile, ...d.profile, q: { ...(state.profile.q || {}), ...(d.profile.q || {}) } };
+    state.onboarded = true; state.memory = state.memory || [];
+    (d.memory || []).forEach(t => { t = String(t).slice(0, 240); if (t && !state.memory.some(m => m.t.toLowerCase() === t.toLowerCase())) state.memory.push({ id: Math.random().toString(36).slice(2, 10), t, date: today(), src: 'perfil' }); });
+    save(); location.hash = '#/'; location.reload(); return;
+  }
   if (!d || typeof d !== 'object' || !d.profile) throw new Error('Archivo no válido');
   state = { ...blank(), ...d }; save(); location.reload();
 }

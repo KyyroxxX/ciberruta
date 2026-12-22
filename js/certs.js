@@ -3,6 +3,7 @@ import * as ai from './ai.js';
 import { today } from './util.js';
 import { CERTS } from '../data/certs.js';
 import { CQ_SYSTEM, buildQPrompt, parseObj, validateQs } from './certprompt.js';
+import * as shared from './shared.js';
 
 export const byId = id => CERTS.find(c => c.id === id);
 const DAY = 864e5, HALF = 45; /* semividas del conocimiento: los aciertos de hace 45 días pesan la mitad */
@@ -58,7 +59,7 @@ export function weakDomains(cert, state = st(cert.id)) {
 
 /* ---------- Preguntas: banco semanal + generadas + las de tu clave ---------- */
 const bankCache = {};
-async function bank(id) { if (!bankCache[id]) bankCache[id] = fetch(`content/certs/${id}.json`).then(r => r.ok ? r.json() : []).catch(() => []); return bankCache[id]; }
+async function bank(id) { if (!bankCache[id]) bankCache[id] = Promise.all([fetch(`content/certs/${id}.json`).then(r => r.ok ? r.json() : []).catch(() => []), store.isDemo() ? [] : shared.questions(id)]).then(([a, b]) => { const seen = new Set(a.map(q => q.id)); return [...a, ...b.filter(q => !seen.has(q.id) && seen.add(q.id))]; }); return bankCache[id]; }
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 export function shuffleOptions(q) { const idx = shuffle([0, 1, 2, 3]); return { ...q, o: idx.map(i => q.o[i]), a: idx.indexOf(q.a) }; }
 
@@ -66,6 +67,7 @@ export async function generate(cert, domain, n, lvl, onStatus) {
   const s = store.get(), have = (s.certq?.[cert.id] || []).filter(q => q.d === domain.id).map(q => q.q);
   const r = await ai.ask({ system: CQ_SYSTEM, messages: [{ role: 'user', content: buildQPrompt(cert, domain, n, lvl, have) }], tier: 'deep', maxTokens: 3500, onProgress: onStatus });
   const qs = validateQs(parseObj(r.text), cert, domain);
+  if (qs.length) shared.share('questions', `${cert.id}:${domain.id}`, qs);
   if (qs.length) store.update(x => { x.certq = x.certq || {}; const l = x.certq[cert.id] = x.certq[cert.id] || []; qs.forEach(q => { if (!l.some(y => y.id === q.id)) l.push(q); }); if (l.length > 400) l.splice(0, l.length - 400); });
   return qs;
 }

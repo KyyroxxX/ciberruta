@@ -90,6 +90,17 @@ export async function sync({ interactive = false } = {}) {
   } catch (e) { set({ state: 'error', msg: e.message }); return 'error'; }
 }
 
+/* ---------- Comunidad: lecturas públicas y escrituras del propio usuario ---------- */
+export async function publicGet(path) {
+  const r = await fetch(`${API}/rest/v1/${path}`, { headers: { apikey: ANON, authorization: 'Bearer ' + ANON } });
+  if (!r.ok) throw new Error(r.status === 404 ? 'Falta ejecutar el SQL 18 en Supabase' : `Error ${r.status}`);
+  return r.json();
+}
+export const mine = path => rest(path);
+export const write = (path, body, prefer = 'return=minimal') => rest(path, { method: 'POST', headers: { Prefer: prefer }, body: JSON.stringify(body) });
+export const remove = path => rest(path, { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
+export async function isAdmin() { try { const s = await token(); const r = await fetch(`${API}/rest/v1/rpc/is_admin`, { method: 'POST', headers: { apikey: ANON, authorization: 'Bearer ' + s.access, 'content-type': 'application/json' }, body: '{}' }); return r.ok && (await r.json()) === true; } catch { return false; } }
+
 export function init() {
   if (!session() || store.isDemo()) return;
   set({ state: 'ok', msg: '' });

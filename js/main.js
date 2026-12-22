@@ -22,6 +22,8 @@ import * as chatdock from './chatdock.js';
 import * as publish from './publish.js';
 import * as capstone from './views/capstone.js';
 import * as cloud from './cloud.js';
+import * as community from './community.js';
+import * as communityView from './views/community.js';
 
 /* Datos de ejemplo para quien solo quiere mirar (no toca tus datos reales) */
 store.registerDemo(() => {
@@ -40,10 +42,10 @@ store.registerDemo(() => {
 
 const SPEC_ICON = { soc: 'shield', detection: 'target', cloud: 'chart', ir: 'flame', pentest: 'lock', grc: 'file' };
 const ROUTES = {
-  '': home.render, ruta: route.render, paso: step.render, notas: notes.notes, biblioteca: notes.library, repaso: review.render, investigacion: capstone.render, certs: certs.render,
+  '': home.render, ruta: route.render, paso: step.render, notas: notes.notes, biblioteca: notes.library, repaso: review.render, investigacion: capstone.render, comunidad: communityView.render, certs: certs.render,
   mercado: market.render, guia: guide.render, perfil: (root) => wizard.run(root, { onDone: () => { location.hash = '#/'; } }), entrenador: coach.render, portfolio: portfolio.render, ajustes: settings.render
 };
-const NAV = [['', 'Hoy', 'home'], ['ruta', 'Mi ruta', 'route'], ['repaso', 'Repaso', 'repeat'], ['certs', 'Certificaciones', 'award'], ['notas', 'Mis notas', 'file'], ['biblioteca', 'Biblioteca', 'book'], ['entrenador', 'Entrenador', 'chat'], ['mercado', 'Mercado', 'chart'], ['portfolio', 'Portfolio', 'user'], ['guia', 'Guía', 'spark']];
+const NAV = [['', 'Hoy', 'home'], ['ruta', 'Mi ruta', 'route'], ['repaso', 'Repaso', 'repeat'], ['certs', 'Certificaciones', 'award'], ['notas', 'Mis notas', 'file'], ['biblioteca', 'Biblioteca', 'book'], ['entrenador', 'Entrenador', 'chat'], ['mercado', 'Mercado', 'chart'], ['portfolio', 'Portfolio', 'user'], ['comunidad', 'Comunidad', 'award'], ['guia', 'Guía', 'spark']];
 
 function shell() {
   const due = dueCards().length;
@@ -96,7 +98,7 @@ async function boot() {
   applyTheme(effective(store.get()));
   try { window.__feed = await fetch('data/feed.json?v=' + today()).then(r => r.json()); } catch { window.__feed = { items: [], updated: '' }; }
   addEventListener('hashchange', router);
-  publish.init(); notes.repairNotes().catch(() => {}); cloud.init();
+  publish.init(); notes.repairNotes().catch(() => {}); cloud.init(); community.init();
   store.onChange(() => { const due = dueCards().length; const b = $('.nav-item[data-h=repaso] .badge'); if (b) b.textContent = due; const f = $('.side-foot'); if (f && !store.isDemo()) f.firstChild.textContent = `Ruta al ${percent()}% · Nivel ${levelOf(store.get().xp)}`; });
   router();
 }

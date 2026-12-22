@@ -7,6 +7,8 @@ import { modById } from '../../data/course.js';
 import { resourcesOf, resourceRow, nextCert } from '../guide.js';
 import { INVESTIGABLE } from '../cases.js';
 import { capstoneDone } from './capstone.js';
+import { bxfProgress, MOD_CATS } from '../community.js';
+import { SITE } from '../cloud.js';
 
 const LV = ['', 'base', 'intermedio', 'avanzado'];
 
@@ -23,6 +25,8 @@ export function render(root) {
       const done = isDone(s.id), now = nxt && nxt.id === s.id;
       const meta = s.known ? 'Ya lo dominas según tu perfil · sáltalo o hazlo de repaso' : s.kind === 'paso' ? 'Paso guiado' : `Tema${LV[s.lv] || ''}${hasContent(s.id) ? ' · sesión lista' : ''}`;
       return `<a class="item" href="#/paso/${s.id}"><span class="dot ${done ? 'done' : now ? 'now' : ''}">${done ? icon('check', 12) : ''}</span><span class="t"><b>${esc(s.t)}</b><span>${meta} · ${s.min} min${isStarted(s.id) && !done ? ' · en curso' : ''}</span></span>${icon('arrow', 15)}</a>`;
-    }).join('')}${INVESTIGABLE.includes(mid) ? `<a class="item" href="#/investigacion/${mid}"><span class="dot ${capstoneDone(mid) ? 'done' : ''}">${capstoneDone(mid) ? icon('check', 12) : ''}</span><span class="t"><b>Investigación final</b><span>Un incidente completo con varios registros y un informe · unos 60 min</span></span>${icon('arrow', 15)}</a>` : ''}</div>${resourcesOf(mid).length ? `<details class="more" style="margin-top:10px"><summary>Dónde aprenderlo a fondo (${resourcesOf(mid).length})</summary>${resourcesOf(mid).map(resourceRow).join('')}</details>` : ''}`;
+    }).join('')}${MOD_CATS[mid] ? `<a class="item" href="${SITE}ctf.html" target="_blank" rel="noopener"><span class="dot"></span><span class="t"><b>Retos en Breaker x Fixer</b><span data-bxf="${mid}">${MOD_CATS[mid].join(' · ')}</span></span>${icon('ext', 15)}</a>` : ''}${INVESTIGABLE.includes(mid) ? `<a class="item" href="#/investigacion/${mid}"><span class="dot ${capstoneDone(mid) ? 'done' : ''}">${capstoneDone(mid) ? icon('check', 12) : ''}</span><span class="t"><b>Investigación final</b><span>Un incidente completo con varios registros y un informe · unos 60 min</span></span>${icon('arrow', 15)}</a>` : ''}</div>${resourcesOf(mid).length ? `<details class="more" style="margin-top:10px"><summary>Dónde aprenderlo a fondo (${resourcesOf(mid).length})</summary>${resourcesOf(mid).map(resourceRow).join('')}</details>` : ''}`;
   }).join('')}`;
+  /* Recuento de retos por módulo, cuando llega */
+  bxfProgress().then(b => root.querySelectorAll('[data-bxf]').forEach(el => { el.textContent = (MOD_CATS[el.dataset.bxf] || []).filter(c => b.by[c]).map(c => `${c} ${b.logged ? b.by[c].solved + '/' : ''}${b.by[c].total}`).join(' · ') + (b.logged ? '' : ' · entra con tu cuenta para ver los tuyos'); })).catch(() => {});
 }

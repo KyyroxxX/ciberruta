@@ -57,7 +57,7 @@ export function render(root) {
     <div class="row" style="margin-top:12px"><button class="btn primary" id="pfs">Guardar y publicar ahora</button><button class="btn ghost" id="pfv">Ver qué se publica</button><span id="pfm" class="sm">${pf.err ? `<b style="color:var(--bad)">${esc(pf.err)}</b>` : pf.last ? `Última publicación: ${esc(pf.last)}` : ''}</span></div>
   </div>
   <div class="card"><h2 style="margin-bottom:6px">Tus datos</h2><p class="muted sm">Sin cuenta, todo está en este navegador. Haz copias de seguridad de vez en cuando.</p>
-    <div class="row" style="margin-top:12px"><button class="btn" id="ex">${icon('download', 16)} Exportar copia</button><button class="btn" id="im">Importar copia</button><input type="file" id="fi" accept=".json" hidden><span class="sp"></span><button class="btn ghost" id="demo">Ver con datos de ejemplo</button><button class="btn ghost" id="rs" style="color:var(--bad)">Borrar todo</button></div></div>`;
+    <div class="row" style="margin-top:12px"><button class="btn" id="ex">${icon('download', 16)} Exportar copia</button><button class="btn" id="im">Importar copia o perfil</button><input type="file" id="fi" accept=".json" hidden><span class="sp"></span><button class="btn ghost" id="demo">Ver con datos de ejemplo</button><button class="btn ghost" id="rs" style="color:var(--bad)">Borrar todo</button></div></div>`;
   const cfg = () => {
     const p = store.get().settings.ai.provider, kk = store.getKeys(); const box = $('#cfg', root);
     if (p === 'anthropic') box.innerHTML = `<label class="f" for="ak">Clave de API de Anthropic</label><input type="password" id="ak" value="${esc(kk.anthropic || '')}" placeholder="sk-ant-…" autocomplete="off">

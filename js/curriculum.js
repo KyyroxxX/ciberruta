@@ -5,6 +5,7 @@ import { TOPICS, topicById, topicsOf } from '../data/syllabus.js';
 import { SPECIALTIES } from '../data/specialties.js';
 import { isKnown } from './profile.js';
 import { buildPrompt, GEN_SYSTEM, validate, parseJSON, fallbackStep } from './genprompt.js';
+import * as shared from './shared.js';
 
 let PACKS = null; const packCache = {};
 async function packIndex() { if (!PACKS) PACKS = await fetch('content/packs/index.json').then(r => r.json()).catch(() => []); return PACKS; }
@@ -43,12 +44,14 @@ export async function ensureContent(id, { allowAI = true, onStatus } = {}) {
   topic.min = topicMin(topic);
   const idx = await packIndex();
   if (idx.includes(id)) { try { const p = await fetch(`content/packs/${id}.json`).then(r => r.json()); packCache[id] = p; store.update(s => { s.gen = s.gen || {}; s.gen[id] = p; }); return p; } catch {} }
+  /* Antes de gastar IA: ¿alguien la generó ya y está aprobada? */
+  if (!store.isDemo()) { const sh = validate(await shared.lesson(id), topic); if (sh) { store.update(s => { s.gen = s.gen || {}; s.gen[id] = { ...sh, shared: true }; }); return store.get().gen[id]; } }
   if (allowAI && ai.hasAI() && !store.isDemo()) {
     onStatus && onStatus('El mentor está preparando tu sesión…');
     try {
       const r = await ai.ask({ system: GEN_SYSTEM, messages: [{ role: 'user', content: buildPrompt(topic, ctx(topic)) }], tier: 'deep', maxTokens: 3800, onProgress: (t) => onStatus && onStatus(t) });
       const v = validate(parseJSON(r.text), topic);
-      if (v) { store.update(s => { s.gen = s.gen || {}; s.gen[id] = v; }); return v; }
+      if (v) { store.update(s => { s.gen = s.gen || {}; s.gen[id] = v; }); shared.share('lesson', id, v); return v; }
     } catch (e) { console.warn('Generación fallida', e); }
   }
   return fallbackStep(topic);
