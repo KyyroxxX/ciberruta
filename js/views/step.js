@@ -7,6 +7,8 @@ import { pageH, resLink, runAI, copyPromptBtn, aiStatus, videoCard, mountVideos 
 import { videosFor } from '../../data/videos.js';
 import { play } from '../sound.js';
 import { resourcesOf, resourceRow } from '../guide.js';
+import { kindFor, build, newSeed } from '../cases.js';
+import { copy, download } from '../util.js';
 import { modById } from '../../data/course.js';
 import { ensureContent, regenerate } from '../curriculum.js';
 import { allCards, nextStep } from '../core.js';
@@ -37,7 +39,7 @@ export async function render(root, [id]) {
       <button class="btn" id="prev" ${ph === 0 ? 'disabled' : ''}>${icon('back', 16)} Anterior</button><span class="sp"></span>
       ${ph < 5 ? `<button class="btn primary" id="next">Siguiente ${icon('arrow', 16)}</button>` : ''}
     </div>`;
-    $('#skip', root)?.addEventListener('click', () => { if (confirm('¿Seguro que ya lo dominas? Se marcará como hecho y sus tarjetas pasarán a tu repaso para comprobarlo.')) { store.update(s => { Object.assign(s.progress[id], { done: true, skipped: true, at: new Date().toISOString() }); }); toast('Marcado como dominado'); location.hash = '#/'; } });
+    $('#skip', root)?.addEventListener('click', () => { if (kindFor(id, st.mod) && !store.get().progress[id].caseOk) { toast('Demuéstralo: resuelve el caso práctico y podrás marcarlo'); save(id, { phase: 3 }); draw(); return; } if (confirm('¿Seguro que ya lo dominas? Se marcará como hecho y sus tarjetas pasarán a tu repaso para comprobarlo.')) { store.update(s => { Object.assign(s.progress[id], { done: true, skipped: true, at: new Date().toISOString() }); }); toast('Marcado como dominado'); location.hash = '#/'; } });
     const box = $('#phase', root);
     const go = n => { play('tick'); store.update(s => { s.progress[id].phase = Math.max(0, Math.min(5, n)); }); draw(); window.scrollTo(0, 0); };
     $$('.phases a', root).forEach(a => a.addEventListener('click', () => go(+a.dataset.p)));
@@ -89,7 +91,7 @@ const PHASES = [
   },
   /* 3 Hacer */
   (box, st, p, id) => {
-    box.innerHTML = `<h2>Hazlo tú</h2>
+    box.innerHTML = `<div id="case"></div><h2>Hazlo tú</h2>
     <ol style="padding-left:1.2em;margin:12px 0">${st.do.map(d => `<li style="margin:6px 0">${md(d).replace(/^<div class="md">|<\/div>$/g, '').replace(/^<p>|<\/p>$/g, '')}</li>`).join('')}</ol>
     ${st.res.map(resLinkSafe).join('')}
     <h3 style="margin:22px 0 4px">Compruébalo</h3>
@@ -102,6 +104,7 @@ const PHASES = [
       <button class="btn primary" id="wkGo">${icon('spark', 16)} Evaluar</button>${!ai.hasAI() ? copyPromptBtn(() => workPrompt(st, store.get().progress[id])) : ''}</div>
     <div id="wkFiles" class="chips" style="margin-top:10px"></div>
     <div id="wkOut" style="margin-top:14px">${p.workFb ? md(p.workFb) : ''}</div>`;
+    drawCase(box, st, id);
     /* Entrega: el texto se guarda en tu navegador; las imágenes solo viven mientras dura esta pantalla */
     const imgs = [];
     const drawFiles = () => { $('#wkFiles', box).innerHTML = imgs.map((f, i) => `<span class="pill">${esc(f.name)} <a data-x="${i}" style="cursor:pointer;margin-left:6px">×</a></span>`).join(''); $$('#wkFiles [data-x]', box).forEach(a => a.addEventListener('click', () => { imgs.splice(+a.dataset.x, 1); drawFiles(); })); };
@@ -178,6 +181,7 @@ const PHASES = [
       location.hash = '#/notas/' + nid;
     });
     $('#fin', box)?.addEventListener('click', () => {
+      if (kindFor(id, st.mod) && !store.get().progress[id].caseOk) { toast('Antes resuelve el caso práctico de «Hacer»'); save(id, { phase: 3 }); draw(); window.scrollTo(0, 0); return; }
       save(id, { done: true, at: new Date().toISOString() }); store.markToday();
       addXP(30); confetti(); toast('¡Paso completado! +30 XP'); const n = nextStep(); setTimeout(() => { location.hash = n ? '#/' : '#/ruta'; }, 400);
     });
@@ -185,6 +189,34 @@ const PHASES = [
 ];
 
 function resLinkSafe(id) { return resLink(id); }
+/* Caso práctico: datos generados, respuestas que se comprueban solas */
+function drawCase(box, st, id) {
+  const kind = kindFor(id, st.mod), el = $('#case', box); if (!kind || !el) return;
+  if (!store.get().progress[id].caseSeed) save(id, { caseSeed: newSeed(), caseAns: [], caseTries: 0 });
+  const p = store.get().progress[id], c = build(kind, p.caseSeed), ans = p.caseAns || [];
+  el.innerHTML = `<div class="case ${p.caseOk ? 'ok' : ''}"><div class="row"><span class="eyebrow" style="margin:0">Caso práctico</span><span class="sp"></span>${p.caseOk ? `<span class="pill ok">Resuelto${p.caseN > 1 ? ' · ' + p.caseN + ' casos' : ''}</span>` : '<span class="pill warn">Necesario para completar el paso</span>'}</div>
+    <h2 style="margin:8px 0 4px">${esc(c.title)}</h2><p class="muted" style="margin:0 0 12px">${esc(c.intro)}</p>
+    ${c.files.map((f, i) => `<div class="case-f"><div class="row"><b class="mono">${esc(f.name)}</b><span class="xs faint">${f.text.split('\n').length} líneas</span><span class="sp"></span><button class="btn sm" data-cp="${i}">Copiar</button><button class="btn sm" data-dl="${i}">Descargar</button></div><pre>${esc(f.text)}</pre></div>`).join('')}
+    ${c.questions.map((q, i) => `<div class="case-q"><label class="f" for="cq${i}">${i + 1}. ${esc(q.q)}</label><div class="row"><input type="text" id="cq${i}" data-i="${i}" autocomplete="off" spellcheck="false" value="${esc(ans[i] || '')}"><span class="case-r" id="cr${i}"></span></div><div class="xs faint" id="ch${i}" hidden>${esc(q.hint)}</div></div>`).join('')}
+    <div class="row" style="margin-top:14px"><button class="btn primary" id="caseGo">Comprobar</button><button class="btn" id="caseHint">Pista</button><span class="sp"></span><button class="btn ghost sm" id="caseNew">Otro caso</button></div>
+    <div class="xs faint" style="margin-top:8px">Datos inventados que cambian en cada caso: no hay respuesta que memorizar.</div></div>`;
+  const val = i => $('#cq' + i, el).value;
+  $$('input[data-i]', el).forEach(inp => inp.addEventListener('input', () => { const a = [...(store.get().progress[id].caseAns || [])]; a[+inp.dataset.i] = inp.value; save(id, { caseAns: a }); }));
+  $$('[data-cp]', el).forEach(b => b.addEventListener('click', async () => toast((await copy(c.files[+b.dataset.cp].text)) ? 'Copiado' : 'No se pudo copiar')));
+  $$('[data-dl]', el).forEach(b => b.addEventListener('click', () => download(c.files[+b.dataset.dl].name, c.files[+b.dataset.dl].text)));
+  const mark = () => c.questions.map((q, i) => { const ok = !!val(i).trim() && q.ok(val(i)); const r = $('#cr' + i, el); r.textContent = val(i).trim() ? (ok ? '✓' : '✗') : ''; r.className = 'case-r ' + (ok ? 'ok' : 'bad'); return ok; });
+  $('#caseGo', el).addEventListener('click', () => {
+    const res = mark(), good = res.filter(Boolean).length;
+    if (good === res.length) {
+      const was = store.get().progress[id].caseOk; save(id, { caseOk: true, caseN: (store.get().progress[id].caseN || 0) + (store.get().progress[id].caseDone === p.caseSeed ? 0 : 1), caseDone: p.caseSeed });
+      if (!was) { addXP(25); confetti(40); toast('Caso resuelto · +25 XP'); } else toast('Otro caso resuelto');
+      drawCase(box, st, id); mark();
+    } else { play('bad'); save(id, { caseTries: (store.get().progress[id].caseTries || 0) + 1 }); toast(`${good} de ${res.length}. Revisa las marcadas con ✗`); }
+  });
+  $('#caseHint', el).addEventListener('click', () => { const res = mark(), i = res.findIndex(x => !x); if (i < 0) return toast('Ya las tienes todas'); $('#ch' + i, el).hidden = false; $('#cq' + i, el).focus(); });
+  $('#caseNew', el).addEventListener('click', () => { save(id, { caseSeed: newSeed(), caseAns: [] }); drawCase(box, st, id); });
+  if (p.caseOk && p.caseDone === p.caseSeed) mark();
+}
 function workPrompt(st, p) {
   return `Paso: "${st.t}". Objetivo: ${st.why}\nTareas que debía hacer:\n${st.do.map((d, i) => `${i + 1}. ${d}`).join('\n')}\nCriterios de éxito: ${st.check.join(' | ')}\nMi predicción previa: ${p.predict || '(vacía)'}\n\nMI TRABAJO:\n${(p.work || '(solo imágenes adjuntas)').slice(0, 24000)}\n\nEvalúalo tarea por tarea.`;
 }

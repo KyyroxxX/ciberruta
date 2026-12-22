@@ -593,3 +593,13 @@ details.more[open]>summary{margin-bottom:10px}
 .certstep[open]>summary::before{content:"−"}
 .res .pill{flex:none}
 @media(max-width:640px){.res{flex-wrap:wrap}.res .t{flex-basis:100%}}
+
+/* ===== Caso práctico ===== */
+.case{border:1px solid var(--line2);border-top:2px solid var(--acc);border-radius:var(--r);padding:18px;margin-bottom:26px;background:var(--sub)}
+.case.ok{border-top-color:var(--ok)}
+.case-f{margin:10px 0;border:1px solid var(--line);border-radius:var(--r2);overflow:hidden;background:var(--panel)}
+.case-f>.row{padding:8px 10px;border-bottom:1px solid var(--line);gap:8px}
+.case-f pre{margin:0;padding:12px;max-height:300px;overflow:auto;font:12px/1.55 var(--mono);white-space:pre;background:transparent;border:0;border-radius:0}
+.case-q{margin-top:12px}.case-q input{max-width:420px;font-family:var(--mono)}
+.case-r{font-weight:800;font-size:17px;width:1.2em}.case-r.ok{color:var(--ok)}.case-r.bad{color:var(--bad)}
+.mono{font-family:var(--mono)}
