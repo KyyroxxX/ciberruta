@@ -35,6 +35,22 @@ export const RESOURCES = [
   R('aws-gd', 'GuardDuty (AWS)', 'https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html', 'si', 'Detección de amenazas gestionada.'),
   R('flaws', 'flAWS.cloud', 'http://flaws.cloud', 'si', 'Reto de errores de configuración en AWS.'),
   R('cloudgoat', 'CloudGoat (Rhino Security)', 'https://github.com/RhinoSecurityLabs/cloudgoat', 'si', 'Escenarios vulnerables en TU cuenta de AWS: vigila los costes.'),
-  R('pwnedlabs', 'Pwned Labs', 'https://pwnedlabs.io', 'mixto', 'Laboratorios de cloud; parte gratuita.')
+  R('pwnedlabs', 'Pwned Labs', 'https://pwnedlabs.io', 'mixto', 'Laboratorios de cloud; parte gratuita.'),
+  R('owasp-top10', 'OWASP Top 10', 'https://owasp.org/www-project-top-ten/', 'si', 'Los riesgos web más frecuentes.'),
+  R('owasp-wstg', 'OWASP Web Security Testing Guide', 'https://owasp.org/www-project-web-security-testing-guide/', 'si', 'Metodología de pruebas web, caso a caso.'),
+  R('gtfobins', 'GTFOBins', 'https://gtfobins.github.io/', 'si', 'Binarios de Linux que permiten escalar privilegios.'),
+  R('lolbas', 'LOLBAS', 'https://lolbas-project.github.io/', 'si', 'Lo mismo para Windows.'),
+  R('hacktricks', 'HackTricks', 'https://book.hacktricks.wiki/', 'si', 'Chuleta enorme de técnicas; úsala como consulta.'),
+  R('payloads', 'PayloadsAllTheThings', 'https://github.com/swisskyrepo/PayloadsAllTheThings', 'si', 'Cargas y trucos por tipo de vulnerabilidad.'),
+  R('exploitdb', 'Exploit Database', 'https://www.exploit-db.com/', 'si', 'Exploits públicos; léelos antes de ejecutarlos.'),
+  R('nmap-doc', 'Guía de referencia de Nmap', 'https://nmap.org/book/man.html', 'si', 'Documentación oficial.'),
+  R('vulnhub', 'VulnHub', 'https://www.vulnhub.com/', 'si', 'Máquinas vulnerables para descargar y atacar en local.'),
+  R('cvss', 'CVSS (FIRST)', 'https://www.first.org/cvss/', 'si', 'Cómo se puntúa la gravedad de una vulnerabilidad.'),
+  R('incibe', 'INCIBE', 'https://www.incibe.es/', 'si', 'Guías y avisos en español.'),
+  R('ens', 'Esquema Nacional de Seguridad (CCN)', 'https://ens.ccn.cni.es/es/', 'si', 'Portal oficial del ENS.'),
+  R('aepd', 'AEPD', 'https://www.aepd.es/', 'si', 'Guías de protección de datos y brechas.'),
+  R('nist-csf', 'NIST Cybersecurity Framework', 'https://www.nist.gov/cyberframework', 'si', 'Marco de referencia más usado.'),
+  R('cis-controls', 'CIS Controls', 'https://www.cisecurity.org/controls', 'si', 'Controles priorizados; descarga gratuita con registro.'),
+  R('enisa', 'ENISA', 'https://www.enisa.europa.eu/', 'si', 'Agencia europea: informes y guías de NIS2.')
 ];
 export const resById = Object.fromEntries(RESOURCES.map(r => [r.id, r]));

@@ -10,7 +10,12 @@ export const MODULES = [
   { id: 'm6', t: 'Informes y escalado', icon: '📝', desc: 'Comunicar como un profesional.' },
   { id: 'm7', t: 'Proyecto: escenario espejo', icon: '🪞', desc: 'Tu mejor pieza de portfolio.' },
   { id: 'm8', t: 'Rumbo a N2', icon: '🚀', desc: 'Detección, hunting, automatización y entrevistas.' },
-  { id: 'm9', t: 'Cloud y AWS Security', icon: '☁️', desc: 'Siguiente especialización mejor pagada.' }
+  { id: 'm9', t: 'Cloud y AWS Security', icon: '☁️', desc: 'Siguiente especialización mejor pagada.' },
+  { id: 'm10', t: 'Pentesting: método y base ofensiva', icon: '🗡️', desc: 'Enumerar, explotar y escalar, siempre en laboratorio.' },
+  { id: 'm11', t: 'Pentesting web', icon: '🕸️', desc: 'Las vulnerabilidades web que más se encuentran.' },
+  { id: 'm12', t: 'Active Directory y post-explotación', icon: '🏰', desc: 'Lo que más pesa en un pentest interno.' },
+  { id: 'm13', t: 'GRC: gobierno y gestión de riesgos', icon: '⚖️', desc: 'Decidir qué proteger y cuánto.' },
+  { id: 'm14', t: 'GRC: normativa, auditoría y cumplimiento', icon: '📑', desc: 'ISO 27001, ENS, RGPD, NIS2 y cómo se audita.' }
 ];
 
 const S = (id, mod, t, min, kind, why, res, doIt, check, predict, explain, cards = [], extra = {}) =>

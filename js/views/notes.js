@@ -1,5 +1,6 @@
 import * as store from '../store.js';
-import { $, esc, today, uid, download, toast, debounce, fmtDate } from '../util.js';
+import { $, esc, today, uid, download, toast, debounce, fmtDate, fetchText, isErrorPage } from '../util.js';
+import { cachedStep } from '../curriculum.js';
 import { icon } from '../icons.js';
 import { md, fillTemplate } from '../md.js';
 import { pageH } from '../ui.js';
@@ -14,7 +15,7 @@ export async function library(root, [id]) {
   if (id) {
     const it = index.find(x => x.id === id);
     if (!it) { root.innerHTML = pageH('No encontrado') + '<a class="btn" href="#/biblioteca">Volver</a>'; return; }
-    const text = await fetch(it.file).then(r => r.text());
+    const text = await fetchText(it.file).catch(() => '> No se pudo cargar este documento. Recarga la página.');
     root.innerHTML = `<a class="btn ghost sm" href="#/biblioteca" style="margin:-8px 0 14px -10px">${icon('back', 15)} Biblioteca</a>${pageH(it.title, '', it.type === 'plantilla' ? 'Plantilla' : 'Nota de referencia')}
     ${it.type === 'plantilla' ? `<div class="row" style="margin-bottom:18px"><button class="btn primary" id="use">${icon('plus', 16)} Usar esta plantilla</button></div>` : ''}
     <div class="card">${md(text)}</div>`;
@@ -23,6 +24,16 @@ export async function library(root, [id]) {
   }
   const sec = (t, type) => `<div class="mod-h"><h2>${t}</h2></div><div class="list">${index.filter(x => x.type === type).map(x => `<a class="item" href="#/biblioteca/${x.id}"><span class="t"><b>${esc(x.title)}</b></span>${icon('arrow', 15)}</a>`).join('')}</div>`;
   root.innerHTML = pageH('Biblioteca', 'Referencias para consultar y plantillas profesionales para tu día a día.') + sec('Plantillas de trabajo', 'plantilla') + sec('Notas de referencia', 'nota');
+}
+
+/* Repara notas que se crearon con la página de error en vez de la plantilla */
+export async function repairNotes() {
+  const bad = store.get().notes.filter(n => isErrorPage(n.body)); if (!bad.length) return;
+  for (const n of bad) {
+    const tpl = (n.step && cachedStep(n.step)?.tpl) || '12-nota-de-estudio';
+    const body = await fetchText(`content/plantillas/${tpl}.md`).then(t => fillTemplate(t, n.title)).catch(() => `# ${n.title}\n\n`);
+    store.update(s => { const x = s.notes.find(y => y.id === n.id); if (x && isErrorPage(x.body)) x.body = body; });
+  }
 }
 
 /* ---------- Mis notas ---------- */

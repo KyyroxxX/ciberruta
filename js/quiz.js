@@ -1,11 +1,12 @@
 import * as store from './store.js';
 import { $, $$, esc } from './util.js';
 import { icon } from './icons.js';
+import { play } from './sound.js';
 
 /* ---------- XP y nivel ---------- */
 export const levelOf = xp => Math.floor(Math.sqrt((xp || 0) / 60)) + 1;
 export const levelProgress = xp => { const l = levelOf(xp), a = 60 * (l - 1) ** 2, b = 60 * l ** 2; return { level: l, pct: Math.round(((xp || 0) - a) / (b - a) * 100), next: b - (xp || 0) }; };
-export function addXP(n) { if (store.isDemo() || !n) return; store.update(s => { s.xp = (s.xp || 0) + n; }); }
+export function addXP(n) { if (store.isDemo() || !n) return; const before = levelOf(store.get().xp); store.update(s => { s.xp = (s.xp || 0) + n; }); if (levelOf(store.get().xp) > before) { setTimeout(() => play('level'), 500); } }
 
 /* ---------- Corrección de texto libre ---------- */
 const STOP = new Set('de la el los las un una unos unas y o u e en con por para que se su sus al del lo es son ser como mas pero sin sobre entre este esta estos estas ese esa cada muy tambien cuando donde desde hasta solo puede pueden segun hay'.split(' '));
@@ -50,7 +51,7 @@ export function ask(box, card, opts = {}) {
       const o = options[+b.dataset.i], ms = Date.now() - t0, fast = ms < 7000;
       $$('.qz-opt', body).forEach((x, i) => { x.disabled = true; if (options[i].ok) x.classList.add('ok'); });
       if (!o.ok) b.classList.add('bad');
-      const q = o.ok ? (fast ? 3 : 2) : 0, xp = o.ok ? (fast ? 12 : 8) : 2; feedback(o.ok, xp);
+      const q = o.ok ? (fast ? 3 : 2) : 0, xp = o.ok ? (fast ? 12 : 8) : 2; feedback(o.ok, xp); play(o.ok ? (fast ? 'fast' : 'ok') : 'bad');
       $('.qz-after', body).innerHTML = `<div class="qz-msg ${o.ok ? 'ok' : 'bad'}"><b>${o.ok ? (fast ? '¡Directo!' : '¡Correcto!') : 'No era esa.'}</b> ${o.ok ? '' : 'La respuesta correcta está marcada. Léela con calma: así se fija.'}</div><button class="btn primary" id="qzNext">${opts.cont || 'Siguiente'} ${icon('arrow', 16)}</button>`;
       $('#qzNext', body).addEventListener('click', () => finish(q, o.ok, 0));
       $('#qzNext', body).focus();
@@ -84,6 +85,7 @@ export function ask(box, card, opts = {}) {
 /* ---------- efectos ---------- */
 function floatXP(root, xp) { const e = document.createElement('div'); e.className = 'xp-float'; e.textContent = '+' + xp + ' XP'; root.append(e); setTimeout(() => e.remove(), 1200); }
 export function confetti(n = 70) {
+  play('done');
   const c = document.createElement('div'); c.className = 'confetti'; document.body.append(c);
   const cols = ['var(--acc)', 'var(--ok)', 'var(--warn)', '#f472b6', '#60a5fa'];
   for (let i = 0; i < n; i++) { const p = document.createElement('i'); p.style.cssText = `left:${Math.random() * 100}%;background:${cols[i % cols.length]};animation-delay:${Math.random() * .5}s;animation-duration:${1.4 + Math.random() * 1.4}s;transform:rotate(${Math.random() * 360}deg);width:${6 + Math.random() * 6}px;height:${8 + Math.random() * 8}px`; c.append(p); }

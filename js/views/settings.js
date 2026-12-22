@@ -8,9 +8,11 @@ import { SPECIALTIES } from '../../data/specialties.js';
 
 import { THEMES, applyTheme, effective } from '../themes.js';
 import * as pub from '../publish.js';
+import { play } from '../sound.js';
 export function render(root) {
   const s = store.get(), c = s.settings.ai, k = store.getKeys(), u = ai.usageSummary(), pf = pub.cfg();
   root.innerHTML = pageH('Ajustes', 'Tu perfil, la IA y tus datos. Todo vive en este navegador.') + `
+  <div class="card" style="margin-bottom:18px"><div class="row"><div style="flex:1"><h2>Sonidos</h2><p class="muted sm" style="margin:4px 0 0">Al acertar, fallar, completar un paso y subir de nivel.</p></div><label class="row sm" style="gap:8px"><input type="checkbox" id="snd" ${s.settings.sound !== false ? 'checked' : ''}> Activados</label><button class="btn sm" id="sndT">Probar</button></div></div>
   <div class="card"><h2 style="margin-bottom:6px">Apariencia</h2><p class="muted sm">Elige el aspecto de la app. Se guarda en este navegador.</p>
     <div class="themes">${THEMES.map(([id, n, d, bg, ac, mode]) => `<button class="theme ${effective(s) === id ? 'on' : ''}" data-t="${id}"><i style="background:linear-gradient(135deg,${bg} 52%,${ac})"><em style="background:${ac}"></em></i><b>${n}</b><span>${d}</span><small>${mode}</small></button>`).join('')}</div></div>
   <div class="card"><h2 style="margin-bottom:6px">Tu perfil</h2>
@@ -65,6 +67,8 @@ export function render(root) {
       <label class="row sm" style="margin-top:12px;gap:8px"><input type="checkbox" id="rm" ${c.remember ? 'checked' : ''}> Recordar la clave en este equipo</label><div class="row" style="margin-top:12px"><button class="btn primary" id="sv">Guardar y probar</button><span id="tr" class="sm"></span></div>`;
     else if (p === 'webllm') box.innerHTML = `<div class="sm muted" style="margin-top:10px">${ai.webgpuOk() ? 'Tu navegador es compatible (WebGPU). El modelo se descarga al usar la IA por primera vez.' : '<b style="color:var(--bad)">Tu navegador no tiene WebGPU.</b> Usa Chrome o Edge actualizados, u otra opción.'}</div><div class="row" style="margin-top:12px"><button class="btn primary" id="wl" ${ai.webgpuOk() ? '' : 'disabled'}>Descargar y probar el modelo</button><span id="tr" class="sm"></span></div>`;
     else box.innerHTML = '';
+    $('#snd', root)?.addEventListener('change', e => { store.update(st => { st.settings.sound = e.target.checked; }); play('ok'); });
+    $('#sndT', root)?.addEventListener('click', () => play('done'));
     $('#sv', root)?.addEventListener('click', async () => {
       const remember = $('#rm', root).checked, tr = $('#tr', root);
       if (p === 'anthropic') { store.setKeys({ ...store.getKeys(), anthropic: $('#ak', root).value.trim() }, remember); store.update(st => { st.settings.ai.anthropicModel = $('#am', root).value; st.settings.ai.remember = remember; }); }

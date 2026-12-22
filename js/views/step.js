@@ -1,10 +1,11 @@
 import * as store from '../store.js';
 import * as ai from '../ai.js';
-import { $, $$, esc, today, toast } from '../util.js';
+import { $, $$, esc, today, toast, fetchText } from '../util.js';
 import { icon } from '../icons.js';
 import { md, fillTemplate } from '../md.js';
 import { pageH, resLink, runAI, copyPromptBtn, aiStatus, videoCard, mountVideos } from '../ui.js';
 import { videosFor } from '../../data/videos.js';
+import { play } from '../sound.js';
 import { modById } from '../../data/course.js';
 import { ensureContent, regenerate } from '../curriculum.js';
 import { allCards, nextStep } from '../core.js';
@@ -37,7 +38,7 @@ export async function render(root, [id]) {
     </div>`;
     $('#skip', root)?.addEventListener('click', () => { if (confirm('¿Seguro que ya lo dominas? Se marcará como hecho y sus tarjetas pasarán a tu repaso para comprobarlo.')) { store.update(s => { Object.assign(s.progress[id], { done: true, skipped: true, at: new Date().toISOString() }); }); toast('Marcado como dominado'); location.hash = '#/'; } });
     const box = $('#phase', root);
-    const go = n => { store.update(s => { s.progress[id].phase = Math.max(0, Math.min(5, n)); }); draw(); window.scrollTo(0, 0); };
+    const go = n => { play('tick'); store.update(s => { s.progress[id].phase = Math.max(0, Math.min(5, n)); }); draw(); window.scrollTo(0, 0); };
     $$('.phases a', root).forEach(a => a.addEventListener('click', () => go(+a.dataset.p)));
     $('#prev', root).addEventListener('click', () => go(ph - 1));
     $('#next', root)?.addEventListener('click', () => go(ph + 1));
@@ -135,7 +136,7 @@ const PHASES = [
     ${st.tpl ? `<div class="row" style="margin-top:18px"><button class="btn" id="mkNote">${icon('file', 16)} Crear nota</button><span class="xs faint">${st.portfolio ? 'Vale para tu portfolio' : ''}</span></div>` : ''}
     <div class="row" style="margin-top:20px">${done ? `<a class="btn primary" href="#/">Volver a Hoy</a>` : `<button class="btn primary lg" id="fin">${icon('check', 18)} Completar</button>`}</div>`;
     $('#mkNote', box)?.addEventListener('click', async () => {
-      const t = await fetch(`content/plantillas/${st.tpl}.md`).then(r => r.text()).catch(() => '');
+      const t = await fetchText(`content/plantillas/${st.tpl}.md`).catch(() => `# ${st.t}\n\n`);
       const nid = Math.random().toString(36).slice(2, 9);
       store.update(s => s.notes.unshift({ id: nid, title: st.t, body: fillTemplate(t, st.t), date: today(), portfolio: !!st.portfolio, step: id }));
       location.hash = '#/notas/' + nid;

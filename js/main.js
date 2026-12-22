@@ -94,7 +94,7 @@ async function boot() {
   applyTheme(effective(store.get()));
   try { window.__feed = await fetch('data/feed.json?v=' + today()).then(r => r.json()); } catch { window.__feed = { items: [], updated: '' }; }
   addEventListener('hashchange', router);
-  publish.init();
+  publish.init(); notes.repairNotes().catch(() => {});
   store.onChange(() => { const due = dueCards().length; const b = $('.nav-item[data-h=repaso] .badge'); if (b) b.textContent = due; const f = $('.side-foot'); if (f && !store.isDemo()) f.firstChild.textContent = `Ruta al ${percent()}% · Nivel ${levelOf(store.get().xp)}`; });
   router();
 }

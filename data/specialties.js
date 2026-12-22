@@ -41,14 +41,15 @@ export const SPECIALTIES = {
     t: 'Pentesting / Red team', icon: '⚔️', blurb: 'Atacar para mejorar. Ya tienes eJPT: buena base.',
     pay: '28–50k junior; 45–70k senior (estimación; ofertas reales en Mercado)',
     stages: [
-      { id: 'p1', t: 'Base ofensiva', months: '0–12', skills: ['Web', 'Redes', 'Linux', 'AD básico'], steps: ['m3'], certs: ['eJPT (ya)', 'PNPT o equivalente'] },
-      { id: 'p2', t: 'Pentester', months: '12–30', skills: ['Active Directory', 'Web avanzada', 'Informes'], steps: [], certs: ['OSCP (muy pedida en ofertas)'] }
+      { id: 'p1', t: 'Base ofensiva', months: '0–12', skills: ['Web', 'Redes', 'Linux', 'AD básico'], steps: ['m3', 'm10', 'm11'], certs: ['eJPT (ya)', 'PNPT o equivalente'] },
+      { id: 'p2', t: 'Pentester', months: '12–30', skills: ['Active Directory', 'Web avanzada', 'Informes'], steps: ['m12', 'm2'], certs: ['OSCP (muy pedida en ofertas)'] }
     ]
   },
   grc: {
     t: 'GRC / Gestión de riesgos', icon: '📋', blurb: 'Normativa, auditoría y riesgos. Menos técnico, buena progresión.',
     pay: '35–60k (estimación)', stages: [
-      { id: 'g1', t: 'Base', months: '0–18', skills: ['ISO 27001', 'ENS', 'Riesgos'], steps: ['m1'], certs: ['ISO 27001 Lead Implementer/Auditor (comprobar)'] }
+      { id: 'g1', t: 'Base y riesgos', months: '0–12', skills: ['Riesgos', 'Controles', 'Políticas'], steps: ['m1', 'm13'], certs: ['ISO 27001 Foundation (comprobar)'] },
+      { id: 'g2', t: 'Normativa y auditoría', months: '12–30', skills: ['ISO 27001', 'ENS', 'RGPD', 'NIS2', 'Auditoría'], steps: ['m14', 'm6'], certs: ['ISO 27001 Lead Implementer/Auditor (comprobar)'] }
     ]
   }
 };

@@ -35,3 +35,7 @@ export async function copy(text) {
     let ok = false; try { ok = document.execCommand('copy'); } catch {} ta.remove(); return ok;
   }
 }
+
+/* Texto de un archivo del sitio. Falla si no existe: nunca devuelve la página de error como si fuera el contenido. */
+export const isErrorPage = t => /^\s*<!DOCTYPE html/i.test(t || '');
+export async function fetchText(url) { const r = await fetch(url); if (!r.ok) throw new Error('No se pudo cargar ' + url); const t = await r.text(); if (isErrorPage(t)) throw new Error('No se pudo cargar ' + url); return t; }
