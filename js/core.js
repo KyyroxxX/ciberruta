@@ -4,6 +4,7 @@ import { modById } from '../data/course.js';
 import { isDue } from './srs.js';
 import { today, addDays } from './util.js';
 import { queue, routeModules, cachedStep, topicMin } from './curriculum.js';
+import { dueCases } from './casesrs.js';
 
 export const spec = () => SPECIALTIES[store.get().profile.goal] || SPECIALTIES.soc;
 export { routeModules };
@@ -43,7 +44,9 @@ export function todayPlan(extra = 0) {
   const p = store.get().profile, due = dueCards(), q0 = queue().filter(x => !isDone(x.id)), q = q0.some(x => !x.known) ? q0.filter(x => !x.known) : q0;
   const budget = Math.round((p.hours || 1) * 60) + extra * 60;
   const items = []; let used = 0;
-  if (due.length) { const m = Math.min(25, Math.ceil(due.length * 0.7) + 3); items.push({ kind: 'warm', t: `Repaso: ${due.length} tarjetas pendientes`, mins: m, href: '#/repaso', why: 'Empiezas siempre repasando: lo que se recuerda con esfuerzo, se queda.' }); used += m; }
+  const dcs = dueCases().length;
+  if (dcs && !due.length) items.push({ kind: 'warm', t: `Repaso: ${dcs} caso${dcs > 1 ? 's' : ''} práctico${dcs > 1 ? 's' : ''}`, mins: 15, href: '#/repaso', why: 'Un caso que ya resolviste vuelve con datos nuevos.' });
+  else if (due.length) { const m = Math.min(25, Math.ceil(due.length * 0.7) + 3); items.push({ kind: 'warm', t: `Repaso: ${due.length} tarjetas pendientes${dcs ? ' y ' + dcs + ' caso' + (dcs > 1 ? 's' : '') : ''}`, mins: m, href: '#/repaso', why: 'Empiezas siempre repasando: lo que se recuerda con esfuerzo, se queda.' }); used += m; }
   else if (Object.keys(store.get().progress).length) items.push({ kind: 'warm', t: 'Repaso al día', mins: 0, href: '#/repaso', why: 'No tienes tarjetas pendientes. Bien.', done: true });
   const weak = weakModule(); const picked = [];
   if (weak) { const w = q.find(x => x.mod === weak.mod); if (w) { picked.push({ ...w, reason: `Estás fallando tarjetas de «${modById[weak.mod]?.t}»: lo refuerzas antes de avanzar.` }); } }

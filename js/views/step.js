@@ -9,6 +9,7 @@ import { play } from '../sound.js';
 import { resourcesOf, resourceRow } from '../guide.js';
 import { kindFor, build, newSeed } from '../cases.js';
 import { copy, download } from '../util.js';
+import { learned } from '../casesrs.js';
 import { modById } from '../../data/course.js';
 import { ensureContent, regenerate } from '../curriculum.js';
 import { allCards, nextStep } from '../core.js';
@@ -209,6 +210,7 @@ function drawCase(box, st, id) {
     const res = mark(), good = res.filter(Boolean).length;
     if (good === res.length) {
       const was = store.get().progress[id].caseOk; save(id, { caseOk: true, caseN: (store.get().progress[id].caseN || 0) + (store.get().progress[id].caseDone === p.caseSeed ? 0 : 1), caseDone: p.caseSeed });
+      learned(kind);
       if (!was) { addXP(25); confetti(40); toast('Caso resuelto · +25 XP'); } else toast('Otro caso resuelto');
       drawCase(box, st, id); mark();
     } else { play('bad'); save(id, { caseTries: (store.get().progress[id].caseTries || 0) + 1 }); toast(`${good} de ${res.length}. Revisa las marcadas con ✗`); }

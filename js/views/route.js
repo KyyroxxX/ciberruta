@@ -5,6 +5,8 @@ import { routeModules, isDone, isStarted, nextStep, percent, spec } from '../cor
 import { queue, hasContent } from '../curriculum.js';
 import { modById } from '../../data/course.js';
 import { resourcesOf, resourceRow, nextCert } from '../guide.js';
+import { INVESTIGABLE } from '../cases.js';
+import { capstoneDone } from './capstone.js';
 
 const LV = ['', 'base', 'intermedio', 'avanzado'];
 
@@ -21,6 +23,6 @@ export function render(root) {
       const done = isDone(s.id), now = nxt && nxt.id === s.id;
       const meta = s.known ? 'Ya lo dominas según tu perfil · sáltalo o hazlo de repaso' : s.kind === 'paso' ? 'Paso guiado' : `Tema${LV[s.lv] || ''}${hasContent(s.id) ? ' · sesión lista' : ''}`;
       return `<a class="item" href="#/paso/${s.id}"><span class="dot ${done ? 'done' : now ? 'now' : ''}">${done ? icon('check', 12) : ''}</span><span class="t"><b>${esc(s.t)}</b><span>${meta} · ${s.min} min${isStarted(s.id) && !done ? ' · en curso' : ''}</span></span>${icon('arrow', 15)}</a>`;
-    }).join('')}</div>${resourcesOf(mid).length ? `<details class="more" style="margin-top:10px"><summary>Dónde aprenderlo a fondo (${resourcesOf(mid).length})</summary>${resourcesOf(mid).map(resourceRow).join('')}</details>` : ''}`;
+    }).join('')}${INVESTIGABLE.includes(mid) ? `<a class="item" href="#/investigacion/${mid}"><span class="dot ${capstoneDone(mid) ? 'done' : ''}">${capstoneDone(mid) ? icon('check', 12) : ''}</span><span class="t"><b>Investigación final</b><span>Un incidente completo con varios registros y un informe · unos 60 min</span></span>${icon('arrow', 15)}</a>` : ''}</div>${resourcesOf(mid).length ? `<details class="more" style="margin-top:10px"><summary>Dónde aprenderlo a fondo (${resourcesOf(mid).length})</summary>${resourcesOf(mid).map(resourceRow).join('')}</details>` : ''}`;
   }).join('')}`;
 }
