@@ -92,7 +92,41 @@ const PHASES = [
     ${st.res.map(resLinkSafe).join('')}
     <h3 style="margin:22px 0 4px">Compruébalo</h3>
     ${st.check.map((c, i) => `<label class="check"><input type="checkbox" data-i="${i}" ${p.checks[i] ? 'checked' : ''}><span>${esc(c)}</span></label>`).join('')}
-    <div style="margin-top:18px"><button class="btn" id="hint">${icon('spark', 16)} Pista</button> ${aiStatus()}</div><div id="hintOut" style="margin-top:12px"></div>`;
+    <div style="margin-top:18px"><button class="btn" id="hint">${icon('spark', 16)} Pista</button> ${aiStatus()}</div><div id="hintOut" style="margin-top:12px"></div>
+    <h3 style="margin:26px 0 4px">Entrega tu trabajo</h3>
+    <p class="muted sm" style="margin:0 0 8px">Pega lo que has hecho o sube archivos. Solo datos de laboratorio o inventados.</p>
+    <textarea id="wk" style="min-height:170px" placeholder="Tu ejemplo, tus comandos y su salida, tu tabla…">${esc(p.work || '')}</textarea>
+    <div class="row" style="margin-top:10px"><label class="btn" for="wkf">${icon('file', 16)} Subir archivos</label><input type="file" id="wkf" multiple accept=".txt,.md,.log,.csv,.json,.xml,.yml,.yaml,.sh,.ps1,.py,.spl,.conf,image/png,image/jpeg,image/webp" hidden>
+      <button class="btn primary" id="wkGo">${icon('spark', 16)} Evaluar</button>${!ai.hasAI() ? copyPromptBtn(() => workPrompt(st, store.get().progress[id])) : ''}</div>
+    <div id="wkFiles" class="chips" style="margin-top:10px"></div>
+    <div id="wkOut" style="margin-top:14px">${p.workFb ? md(p.workFb) : ''}</div>`;
+    /* Entrega: el texto se guarda en tu navegador; las imágenes solo viven mientras dura esta pantalla */
+    const imgs = [];
+    const drawFiles = () => { $('#wkFiles', box).innerHTML = imgs.map((f, i) => `<span class="pill">${esc(f.name)} <a data-x="${i}" style="cursor:pointer;margin-left:6px">×</a></span>`).join(''); $$('#wkFiles [data-x]', box).forEach(a => a.addEventListener('click', () => { imgs.splice(+a.dataset.x, 1); drawFiles(); })); };
+    $('#wk', box).addEventListener('input', e => save(id, { work: e.target.value }));
+    $('#wkf', box).addEventListener('change', async e => {
+      for (const file of [...e.target.files]) {
+        if (file.type.startsWith('image/')) {
+          if (imgs.length >= 3) { toast('Máximo 3 imágenes'); continue; }
+          if (file.size > 4e6) { toast(`${file.name} pesa más de 4 MB`); continue; }
+          const data = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(',')[1]); fr.readAsDataURL(file); });
+          imgs.push({ name: file.name, type: file.type, data });
+        } else {
+          if (file.size > 2e5) { toast(`${file.name} es demasiado grande (máx. 200 KB de texto)`); continue; }
+          const ta = $('#wk', box); ta.value = (ta.value ? ta.value.trimEnd() + '\n\n' : '') + `--- ${file.name} ---\n` + (await file.text()).slice(0, 20000); save(id, { work: ta.value });
+        }
+      }
+      e.target.value = ''; drawFiles();
+    });
+    $('#wkGo', box).addEventListener('click', async () => {
+      const pp = store.get().progress[id]; if (!(pp.work || '').trim() && !imgs.length) return toast('Pega tu trabajo o sube un archivo primero');
+      const canSee = ai.provider() === 'anthropic' && !!store.getKeys().anthropic;
+      if (imgs.length && !canSee && !store.isDemo()) toast('Las imágenes solo se evalúan con Claude; se enviará solo el texto');
+      const text = workPrompt(st, pp);
+      const content = imgs.length && canSee ? [...imgs.map(f => ({ type: 'image', source: { type: 'base64', media_type: f.type, data: f.data } })), { type: 'text', text }] : text;
+      const r = await runAI($('#wkOut', box), { system: ai.mentorSystem('Evalúas el trabajo práctico de un alumno con rigor y sin adular. Formato: una línea por tarea con ✅ hecha, ⚠️ a medias o ❌ falta, y el motivo en pocas palabras; después los errores concretos con su corrección; una sola cosa que mejorar primero; y una nota de 0 a 10. No rehagas tú el ejercicio. Si faltan datos para juzgar algo, dilo.'), messages: [{ role: 'user', content }], tier: 'fast', maxTokens: 900, demo: 'Evaluación de ejemplo (demo): ✅ tarea 1 · ⚠️ tarea 2, falta justificar una fase · ❌ tarea 3. Mejora primero: completa el ejemplo de ransomware. Nota: 6/10.' }, { fallbackText: text });
+      if (r) save(id, { workFb: r.text });
+    });
     $$('input[type=checkbox]', box).forEach(c => c.addEventListener('change', () => { const a = [...store.get().progress[id].checks]; a[+c.dataset.i] = c.checked; save(id, { checks: a }); }));
     $('#hint', box).addEventListener('click', () => {
       const n = (store.get().progress[id].hints || 0) + 1; save(id, { hints: n });
@@ -149,6 +183,9 @@ const PHASES = [
 ];
 
 function resLinkSafe(id) { return resLink(id); }
+function workPrompt(st, p) {
+  return `Paso: "${st.t}". Objetivo: ${st.why}\nTareas que debía hacer:\n${st.do.map((d, i) => `${i + 1}. ${d}`).join('\n')}\nCriterios de éxito: ${st.check.join(' | ')}\nMi predicción previa: ${p.predict || '(vacía)'}\n\nMI TRABAJO:\n${(p.work || '(solo imágenes adjuntas)').slice(0, 24000)}\n\nEvalúalo tarea por tarea.`;
+}
 function reviewPrompt(st, p) {
   return `Paso: "${st.t}".\nCriterios de éxito: ${st.check.join(' | ')}\nPregunta que debía explicar: ${st.explain}\n\nMi predicción previa: ${p.predict || '(vacía)'}\n\nMi explicación:\n${p.explain}\n\nRevísala con rigor y sin adularme.`;
 }
