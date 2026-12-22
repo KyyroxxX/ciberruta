@@ -1,70 +1,70 @@
 {
     "t":  "Movimiento lateral: SMB, WinRM, RDP y WMI",
-    "why":  "Tras conseguir unas credenciales, moverte a otros equipos es el corazÃ³n del pentest interno. Cada vÃ­a deja un rastro distinto, y elegir bien es lo que diferencia a un profesional.",
+    "why":  "Tras conseguir unas credenciales, moverte a otros equipos es el corazón del pentest interno. Cada vía deja un rastro distinto, y elegir bien es lo que diferencia a un profesional.",
     "min":  60,
     "kind":  "practicar",
-    "lesson":  "```flow\nCredencial vÃ¡lida -\u003e SMB(445) / WinRM(5985) / RDP(3389) / WMI(135+) -\u003e Ejecutar en remoto -\u003e Rastro distinto\n```\n\n| VÃ­a | Puerto | Rastro tÃ­pico |\n|---|---|---|\n| SMB (PsExec) | 445 | Servicio nuevo: 7045 / 4697 |\n| WinRM | 5985/5986 | Logon 4624 + registro WinRM |\n| RDP | 3389 | Logon tipo 10, 4778/4779 |\n| WMI | 135 + dinÃ¡mico | Procesos hijos de WmiPrvSE, registro WMI-Activity |\n\n```\n# En tu laboratorio, con credenciales vÃ¡lidas (NetExec)\nnxc smb 10.10.0.0/24 -u admin -p \u0027Clave\u0027 --exec-method wmiexec -x \"whoami\"\n# WinRM\nevil-winrm -i 10.10.0.5 -u admin -p \u0027Clave\u0027\n```\n\n\u003e [!warning] Error tÃ­pico: usar siempre PsExec por costumbre; crea un servicio y es muy ruidoso. WMI o WinRM suelen dejar menos rastro, pero debes saber cuÃ¡l vigila el defensor.",
+    "lesson":  "```flow\nCredencial válida -\u003e SMB(445) / WinRM(5985) / RDP(3389) / WMI(135+) -\u003e Ejecutar en remoto -\u003e Rastro distinto\n```\n\n| Vía | Puerto | Rastro típico |\n|---|---|---|\n| SMB (PsExec) | 445 | Servicio nuevo: 7045 / 4697 |\n| WinRM | 5985/5986 | Logon 4624 + registro WinRM |\n| RDP | 3389 | Logon tipo 10, 4778/4779 |\n| WMI | 135 + dinámico | Procesos hijos de WmiPrvSE, registro WMI-Activity |\n\n```\n# En tu laboratorio, con credenciales válidas (NetExec)\nnxc smb 10.10.0.0/24 -u admin -p \u0027Clave\u0027 --exec-method wmiexec -x \"whoami\"\n# WinRM\nevil-winrm -i 10.10.0.5 -u admin -p \u0027Clave\u0027\n```\n\n\u003e [!warning] Error típico: usar siempre PsExec por costumbre; crea un servicio y es muy ruidoso. WMI o WinRM suelen dejar menos rastro, pero debes saber cuál vigila el defensor.",
     "deep":  [
                  "Cada canal deja artefactos distintos: PsExec crea un servicio (7045/4697), WMI genera procesos hijos de WmiPrvSE.exe, WinRM deja su propio registro operativo.",
-                 "RDP es ruidoso y deja sesiÃ³n interactiva (tipo 10), pero a veces es lo que menos sospecha en un entorno donde los admins usan RDP a diario.",
-                 "Los binarios legÃ­timos (LOLBAS) permiten moverse sin herramientas externas; por eso la detecciÃ³n mira comportamiento, no solo nombres de ficheros.",
-                 "SMB signing y la restricciÃ³n de cuentas locales (LAPS) limitan el abuso de SMB; deshabilitar WinRM donde no se usa reduce superficie.",
-                 "La elecciÃ³n de mÃ©todo suele depender de los puertos abiertos y de quÃ© credenciales tienes (hash, contraseÃ±a o ticket).",
-                 "DetecciÃ³n: 4624 tipo 3 (red) para SMB/WMI/WinRM y tipo 10 (interactivo remoto) para RDP; correlacionar origen inusual mÃ¡s servicio nuevo es mÃ¡s fiable que un solo evento.",
-                 "MITRE: T1021 Remote Services (con subtÃ©cnicas RDP, SMB/Admin Shares y WinRM) y T1047 WMI."
+                 "RDP es ruidoso y deja sesión interactiva (tipo 10), pero a veces es lo que menos sospecha en un entorno donde los admins usan RDP a diario.",
+                 "Los binarios legítimos (LOLBAS) permiten moverse sin herramientas externas; por eso la detección mira comportamiento, no solo nombres de ficheros.",
+                 "SMB signing y la restricción de cuentas locales (LAPS) limitan el abuso de SMB; deshabilitar WinRM donde no se usa reduce superficie.",
+                 "La elección de método suele depender de los puertos abiertos y de qué credenciales tienes (hash, contraseña o ticket).",
+                 "Detección: 4624 tipo 3 (red) para SMB/WMI/WinRM y tipo 10 (interactivo remoto) para RDP; correlacionar origen inusual más servicio nuevo es más fiable que un solo evento.",
+                 "MITRE: T1021 Remote Services (con subtécnicas RDP, SMB/Admin Shares y WinRM) y T1047 WMI."
              ],
     "res":  [
                 "lolbas",
                 "mitre"
             ],
-    "predict":  "De las cuatro vÃ­as (SMB/PsExec, WinRM, RDP, WMI), Â¿cuÃ¡l crees que deja el rastro mÃ¡s evidente y por quÃ©?",
+    "predict":  "De las cuatro vías (SMB/PsExec, WinRM, RDP, WMI), ¿cuál crees que deja el rastro más evidente y por qué?",
     "do":  [
-               "En tu laboratorio, con credenciales vÃ¡lidas, muÃ©vete a otro equipo por SMB (estilo PsExec) y ejecuta un comando; localiza el servicio creado (7045/4697).",
+               "En tu laboratorio, con credenciales válidas, muévete a otro equipo por SMB (estilo PsExec) y ejecuta un comando; localiza el servicio creado (7045/4697).",
                "Repite el movimiento por WMI y comprueba los procesos hijos de WmiPrvSE.exe en el destino.",
-               "ConÃ©ctate por WinRM a un tercer equipo y revisa el registro operativo de WinRM.",
-               "Haz una sesiÃ³n RDP y localiza el logon tipo 10 y los eventos 4778/4779.",
-               "Monta una tabla comparando las cuatro vÃ­as: puerto, tipo de logon y artefacto que deja cada una.",
-               "Prueba al menos una vÃ­a usando un hash en lugar de contraseÃ±a (enlaza con pass-the-hash) y anota si cambia el rastro.",
-               "Escribe una ficha recomendando quÃ© vÃ­a elegirÃ­as para pasar desapercibido y cÃ³mo la detectarÃ­as tÃº como defensor."
+               "Conéctate por WinRM a un tercer equipo y revisa el registro operativo de WinRM.",
+               "Haz una sesión RDP y localiza el logon tipo 10 y los eventos 4778/4779.",
+               "Monta una tabla comparando las cuatro vías: puerto, tipo de logon y artefacto que deja cada una.",
+               "Prueba al menos una vía usando un hash en lugar de contraseña (enlaza con pass-the-hash) y anota si cambia el rastro.",
+               "Escribe una ficha recomendando qué vía elegirías para pasar desapercibido y cómo la detectarías tú como defensor."
            ],
     "check":  [
-                  "Me movÃ­ a otros equipos por al menos tres de las cuatro vÃ­as.",
-                  "Tengo una tabla con puerto, tipo de logon y artefacto de cada vÃ­a.",
-                  "Mi ficha razona la vÃ­a mÃ¡s sigilosa y su detecciÃ³n."
+                  "Me moví a otros equipos por al menos tres de las cuatro vías.",
+                  "Tengo una tabla con puerto, tipo de logon y artefacto de cada vía.",
+                  "Mi ficha razona la vía más sigilosa y su detección."
               ],
-    "explain":  "Explica por quÃ© un defensor no puede fiarse de buscar psexec.exe y debe mirar comportamiento (servicios nuevos, procesos hijos, logons remotos).",
+    "explain":  "Explica por qué un defensor no puede fiarse de buscar psexec.exe y debe mirar comportamiento (servicios nuevos, procesos hijos, logons remotos).",
     "cards":  [
                   [
-                      "Â¿QuÃ© rastro tÃ­pico deja el movimiento lateral por SMB estilo PsExec?",
-                      "La creaciÃ³n de un servicio en el equipo destino, visible en los eventos 7045 (System) o 4697 (Security)."
+                      "¿Qué rastro típico deja el movimiento lateral por SMB estilo PsExec?",
+                      "La creación de un servicio en el equipo destino, visible en los eventos 7045 (System) o 4697 (Security)."
                   ],
                   [
-                      "Â¿QuÃ© puerto y tipo de logon caracterizan a RDP?",
-                      "El puerto 3389 y un logon interactivo remoto de tipo 10, acompaÃ±ado de eventos 4778 y 4779."
+                      "¿Qué puerto y tipo de logon caracterizan a RDP?",
+                      "El puerto 3389 y un logon interactivo remoto de tipo 10, acompañado de eventos 4778 y 4779."
                   ],
                   [
-                      "Â¿QuÃ© artefacto delata el movimiento lateral por WMI?",
+                      "¿Qué artefacto delata el movimiento lateral por WMI?",
                       "Procesos hijos de WmiPrvSE.exe en el destino y entradas en el registro operativo WMI-Activity."
                   ],
                   [
-                      "Â¿QuÃ© tipo de logon registran SMB, WMI y WinRM?",
+                      "¿Qué tipo de logon registran SMB, WMI y WinRM?",
                       "Un logon de red de tipo 3 en el equipo destino, frente al tipo 10 interactivo de RDP."
                   ],
                   [
-                      "Â¿Por quÃ© no basta buscar psexec.exe para detectar movimiento lateral?",
-                      "Porque hay binarios legÃ­timos (LOLBAS) y otras vÃ­as; hay que vigilar comportamiento, no solo nombres de ficheros."
+                      "¿Por qué no basta buscar psexec.exe para detectar movimiento lateral?",
+                      "Porque hay binarios legítimos (LOLBAS) y otras vías; hay que vigilar comportamiento, no solo nombres de ficheros."
                   ],
                   [
-                      "Â¿QuÃ© medidas limitan el abuso de SMB para moverse?",
+                      "¿Qué medidas limitan el abuso de SMB para moverse?",
                       "Exigir SMB signing y evitar cuentas de administrador local reutilizadas mediante LAPS, reduciendo credenciales comunes."
                   ],
                   [
-                      "Â¿De quÃ© suele depender la elecciÃ³n del mÃ©todo de movimiento lateral?",
-                      "De los puertos abiertos en el destino y del tipo de credencial que tienes: contraseÃ±a, hash o ticket."
+                      "¿De qué suele depender la elección del método de movimiento lateral?",
+                      "De los puertos abiertos en el destino y del tipo de credencial que tienes: contraseña, hash o ticket."
                   ],
                   [
-                      "Â¿CÃ³mo cataloga MITRE el movimiento lateral por estos servicios?",
-                      "Como T1021 (Remote Services), con subtÃ©cnicas RDP, SMB y WinRM, y T1047 para WMI."
+                      "¿Cómo cataloga MITRE el movimiento lateral por estos servicios?",
+                      "Como T1021 (Remote Services), con subtécnicas RDP, SMB y WinRM, y T1047 para WMI."
                   ]
               ],
     "tpl":  "13-laboratorio-write-up"

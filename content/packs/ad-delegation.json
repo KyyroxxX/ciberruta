@@ -1,70 +1,70 @@
 {
-    "t":  "DelegaciÃ³n Kerberos: la idea y sus abusos",
-    "why":  "La delegaciÃ³n permite que un servicio actÃºe en nombre del usuario; mal configurada, es una de las vÃ­as mÃ¡s potentes (y menos entendidas) para llegar a administrador de dominio.",
+    "t":  "Delegación Kerberos: la idea y sus abusos",
+    "why":  "La delegación permite que un servicio actúe en nombre del usuario; mal configurada, es una de las vías más potentes (y menos entendidas) para llegar a administrador de dominio.",
     "min":  75,
     "kind":  "aprender",
-    "lesson":  "```flow\nUsuario -\u003e Servicio web (delegaciÃ³n) -\u003e accede a la BBDD \"en nombre del usuario\"\n```\n\n| Tipo | Clave | Riesgo |\n|---|---|---|\n| Sin restricciones | TrustedForDelegation | Guarda el TGT del usuario: si cae, robas el TGT de quien lo use |\n| Restringida | msDS-AllowedToDelegateTo | Limitada a servicios concretos; usa S4U2Proxy |\n| Basada en recursos (RBCD) | msDS-AllowedToActOnBehalfOfOtherIdentity | La configura el recurso destino; abusable con GenericWrite |\n\n```powershell\n# En tu laboratorio: equipos con delegaciÃ³n sin restricciones\nGet-DomainComputer -Unconstrained | Select name\n# Cuentas con delegaciÃ³n restringida\nGet-DomainUser -TrustedToAuth | Select samaccountname,msds-allowedtodelegateto\n```\n\n\u003e [!warning] Error tÃ­pico: dejar un DC o servidor con delegaciÃ³n sin restricciones; si un admin se autentica contra Ã©l, su TGT queda cacheado y es robable.",
+    "lesson":  "```flow\nUsuario -\u003e Servicio web (delegación) -\u003e accede a la BBDD \"en nombre del usuario\"\n```\n\n| Tipo | Clave | Riesgo |\n|---|---|---|\n| Sin restricciones | TrustedForDelegation | Guarda el TGT del usuario: si cae, robas el TGT de quien lo use |\n| Restringida | msDS-AllowedToDelegateTo | Limitada a servicios concretos; usa S4U2Proxy |\n| Basada en recursos (RBCD) | msDS-AllowedToActOnBehalfOfOtherIdentity | La configura el recurso destino; abusable con GenericWrite |\n\n```powershell\n# En tu laboratorio: equipos con delegación sin restricciones\nGet-DomainComputer -Unconstrained | Select name\n# Cuentas con delegación restringida\nGet-DomainUser -TrustedToAuth | Select samaccountname,msds-allowedtodelegateto\n```\n\n\u003e [!warning] Error típico: dejar un DC o servidor con delegación sin restricciones; si un admin se autentica contra él, su TGT queda cacheado y es robable.",
     "deep":  [
-                 "DelegaciÃ³n sin restricciones: el servicio recibe y cachea el TGT del usuario que se autentica; combinada con coerciÃ³n (forzar que un DC se autentique) lleva a compromiso total.",
-                 "DelegaciÃ³n restringida usa S4U2Self mÃ¡s S4U2Proxy: un servicio puede pedir tickets a servicios concretos en nombre de cualquier usuario, incluso sin que este se conecte.",
-                 "RBCD se configura en el objeto destino; si tienes GenericWrite sobre un equipo, puedes aÃ±adirte como autorizado a actuar en su nombre y comprometerlo.",
-                 "El atributo que importa es distinto en cada caso (TrustedForDelegation, msDS-AllowedToDelegateTo, msDS-AllowedToActOnBehalfOfOtherIdentity): saber cuÃ¡l mirar es media batalla.",
+                 "Delegación sin restricciones: el servicio recibe y cachea el TGT del usuario que se autentica; combinada con coerción (forzar que un DC se autentique) lleva a compromiso total.",
+                 "Delegación restringida usa S4U2Self más S4U2Proxy: un servicio puede pedir tickets a servicios concretos en nombre de cualquier usuario, incluso sin que este se conecte.",
+                 "RBCD se configura en el objeto destino; si tienes GenericWrite sobre un equipo, puedes añadirte como autorizado a actuar en su nombre y comprometerlo.",
+                 "El atributo que importa es distinto en cada caso (TrustedForDelegation, msDS-AllowedToDelegateTo, msDS-AllowedToActOnBehalfOfOtherIdentity): saber cuál mirar es media batalla.",
                  "Las cuentas sensibles deben marcarse como \"la cuenta es sensible y no se puede delegar\" o meterse en Protected Users para que su TGT no sea delegable.",
-                 "DetecciÃ³n: 4769/4768 anÃ³malos, uso de S4U y revisiÃ³n periÃ³dica de quÃ© objetos tienen delegaciÃ³n; es mÃ¡s higiene que alerta en tiempo real.",
-                 "En entrevistas se pide explicar la diferencia entre los tres tipos y por quÃ© la sin restricciones es la peor."
+                 "Detección: 4769/4768 anómalos, uso de S4U y revisión periódica de qué objetos tienen delegación; es más higiene que alerta en tiempo real.",
+                 "En entrevistas se pide explicar la diferencia entre los tres tipos y por qué la sin restricciones es la peor."
              ],
     "res":  [
                 "mitre",
                 "hacktricks"
             ],
-    "predict":  "Si un servidor web tiene delegaciÃ³n sin restricciones y un administrador de dominio se conecta a Ã©l, Â¿quÃ© crees que podrÃ­a robar quien controle ese servidor?",
+    "predict":  "Si un servidor web tiene delegación sin restricciones y un administrador de dominio se conecta a él, ¿qué crees que podría robar quien controle ese servidor?",
     "do":  [
-               "Dibuja a mano el flujo de la delegaciÃ³n sin restricciones: usuario, servicio, servicio destino, marcando dÃ³nde queda el TGT.",
-               "En tu laboratorio, enumera equipos y cuentas con cada tipo de delegaciÃ³n (sin restricciones, restringida, RBCD).",
-               "Configura en un equipo de prueba delegaciÃ³n sin restricciones y comprueba, tras una autenticaciÃ³n, que su TGT queda disponible.",
-               "Explica por escrito, con tus palabras, la secuencia S4U2Self mÃ¡s S4U2Proxy de la delegaciÃ³n restringida.",
-               "Simula RBCD: con GenericWrite sobre un equipo, aÃ±Ã¡dete como identidad autorizada a actuar en su nombre (solo en lab).",
-               "Marca una cuenta como \"sensible y no delegable\" y razona quÃ© abuso deja de ser posible.",
-               "Escribe una nota comparando los tres tipos: atributo clave, cÃ³mo se abusa y cÃ³mo se endurece."
+               "Dibuja a mano el flujo de la delegación sin restricciones: usuario, servicio, servicio destino, marcando dónde queda el TGT.",
+               "En tu laboratorio, enumera equipos y cuentas con cada tipo de delegación (sin restricciones, restringida, RBCD).",
+               "Configura en un equipo de prueba delegación sin restricciones y comprueba, tras una autenticación, que su TGT queda disponible.",
+               "Explica por escrito, con tus palabras, la secuencia S4U2Self más S4U2Proxy de la delegación restringida.",
+               "Simula RBCD: con GenericWrite sobre un equipo, añádete como identidad autorizada a actuar en su nombre (solo en lab).",
+               "Marca una cuenta como \"sensible y no delegable\" y razona qué abuso deja de ser posible.",
+               "Escribe una nota comparando los tres tipos: atributo clave, cómo se abusa y cómo se endurece."
            ],
     "check":  [
-                  "Tengo un dibujo que explica la delegaciÃ³n sin restricciones y dÃ³nde queda el TGT.",
-                  "EnumerÃ© en mi laboratorio objetos con cada tipo de delegaciÃ³n.",
-                  "Mi nota relaciona cada tipo con su atributo clave y su mitigaciÃ³n."
+                  "Tengo un dibujo que explica la delegación sin restricciones y dónde queda el TGT.",
+                  "Enumeré en mi laboratorio objetos con cada tipo de delegación.",
+                  "Mi nota relaciona cada tipo con su atributo clave y su mitigación."
               ],
-    "explain":  "Explica, como a un compaÃ±ero sin experiencia, por quÃ© la delegaciÃ³n sin restricciones es la mÃ¡s peligrosa de las tres y cÃ³mo se protege a las cuentas privilegiadas.",
+    "explain":  "Explica, como a un compañero sin experiencia, por qué la delegación sin restricciones es la más peligrosa de las tres y cómo se protege a las cuentas privilegiadas.",
     "cards":  [
                   [
-                      "Â¿QuÃ© hace un servicio con delegaciÃ³n sin restricciones cuando un usuario se autentica?",
+                      "¿Qué hace un servicio con delegación sin restricciones cuando un usuario se autentica?",
                       "Recibe y cachea el TGT del usuario, de modo que quien controle el servicio puede reutilizarlo."
                   ],
                   [
-                      "Â¿QuÃ© atributo marca la delegaciÃ³n sin restricciones?",
+                      "¿Qué atributo marca la delegación sin restricciones?",
                       "El indicador TrustedForDelegation en la cuenta del equipo o servicio, que la hace especialmente peligrosa."
                   ],
                   [
-                      "Â¿En quÃ© se basa la delegaciÃ³n restringida?",
+                      "¿En qué se basa la delegación restringida?",
                       "En S4U2Self y S4U2Proxy, que permiten pedir tickets a servicios concretos en nombre de cualquier usuario."
                   ],
                   [
-                      "Â¿QuÃ© atributo define la delegaciÃ³n restringida clÃ¡sica?",
+                      "¿Qué atributo define la delegación restringida clásica?",
                       "El atributo msDS-AllowedToDelegateTo, que lista los servicios a los que esa cuenta puede delegar."
                   ],
                   [
-                      "Â¿CÃ³mo se abusa de la delegaciÃ³n basada en recursos (RBCD)?",
-                      "Con GenericWrite sobre el equipo destino, aÃ±adiÃ©ndote como identidad autorizada a actuar en su nombre."
+                      "¿Cómo se abusa de la delegación basada en recursos (RBCD)?",
+                      "Con GenericWrite sobre el equipo destino, añadiéndote como identidad autorizada a actuar en su nombre."
                   ],
                   [
-                      "Â¿QuÃ© atributo controla la delegaciÃ³n basada en recursos?",
-                      "El atributo msDS-AllowedToActOnBehalfOfOtherIdentity, configurado en el propio objeto destino de la delegaciÃ³n."
+                      "¿Qué atributo controla la delegación basada en recursos?",
+                      "El atributo msDS-AllowedToActOnBehalfOfOtherIdentity, configurado en el propio objeto destino de la delegación."
                   ],
                   [
-                      "Â¿CÃ³mo se protege a una cuenta privilegiada frente a la delegaciÃ³n?",
-                      "MarcÃ¡ndola como sensible y no delegable o metiÃ©ndola en Protected Users para que su TGT no sea delegable."
+                      "¿Cómo se protege a una cuenta privilegiada frente a la delegación?",
+                      "Marcándola como sensible y no delegable o metiéndola en Protected Users para que su TGT no sea delegable."
                   ],
                   [
-                      "Â¿Por quÃ© la delegaciÃ³n sin restricciones es la peor de las tres?",
-                      "Porque cachea el TGT completo del usuario y, combinada con coerciÃ³n, puede llevar al compromiso total del dominio."
+                      "¿Por qué la delegación sin restricciones es la peor de las tres?",
+                      "Porque cachea el TGT completo del usuario y, combinada con coerción, puede llevar al compromiso total del dominio."
                   ]
               ],
     "tpl":  "12-nota-de-estudio"

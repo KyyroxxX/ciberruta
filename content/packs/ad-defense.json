@@ -1,70 +1,70 @@
 {
     "t":  "Endurecer un dominio: tiering, LAPS y cuentas protegidas",
-    "why":  "Saber atacar solo vale si sabes defender. Tiering, LAPS y Protected Users son las medidas que de verdad cortan los ataques que has practicado en este mÃ³dulo.",
+    "why":  "Saber atacar solo vale si sabes defender. Tiering, LAPS y Protected Users son las medidas que de verdad cortan los ataques que has practicado en este módulo.",
     "min":  60,
     "kind":  "practicar",
-    "lesson":  "```flow\nTiering (separar niveles) -\u003e LAPS (pwd local Ãºnica) -\u003e Protected Users -\u003e endurecer protocolos -\u003e volver a atacar\n```\n\n| Medida | QuÃ© ataque corta |\n|---|---|\n| Tiering (Tier 0/1/2) | Robo de credenciales de admin en equipos de usuario |\n| LAPS | ReutilizaciÃ³n del admin local (pass-the-hash) |\n| Protected Users | Credenciales delegables / RC4 / cacheo |\n| SMB signing + sin LLMNR/NBT-NS | Relay y envenenamiento |\n| AES + gMSA | Kerberoasting de contraseÃ±as dÃ©biles |\n\n```powershell\n# Comprobar la directiva resultante (LLMNR desactivado, LAPS aplicado...)\nGet-GPResultantSetOfPolicy -ReportType Html -Path rsop.html\n# krbtgt rotado, cuentas sensibles en Protected Users\n```\n\n\u003e [!warning] Error tÃ­pico: meter cuentas de servicio en Protected Users sin probar; ese grupo rompe NTLM, RC4 y delegaciÃ³n, y puede tirar aplicaciones que dependen de ellos.",
+    "lesson":  "```flow\nTiering (separar niveles) -\u003e LAPS (pwd local única) -\u003e Protected Users -\u003e endurecer protocolos -\u003e volver a atacar\n```\n\n| Medida | Qué ataque corta |\n|---|---|\n| Tiering (Tier 0/1/2) | Robo de credenciales de admin en equipos de usuario |\n| LAPS | Reutilización del admin local (pass-the-hash) |\n| Protected Users | Credenciales delegables / RC4 / cacheo |\n| SMB signing + sin LLMNR/NBT-NS | Relay y envenenamiento |\n| AES + gMSA | Kerberoasting de contraseñas débiles |\n\n```powershell\n# Comprobar la directiva resultante (LLMNR desactivado, LAPS aplicado...)\nGet-GPResultantSetOfPolicy -ReportType Html -Path rsop.html\n# krbtgt rotado, cuentas sensibles en Protected Users\n```\n\n\u003e [!warning] Error típico: meter cuentas de servicio en Protected Users sin probar; ese grupo rompe NTLM, RC4 y delegación, y puede tirar aplicaciones que dependen de ellos.",
     "deep":  [
-                 "El tiering nace de LSASS: separar las cuentas de administraciÃ³n por niveles evita que un admin de dominio deje credenciales en el portÃ¡til de un usuario.",
-                 "LAPS pone una contraseÃ±a de administrador local Ãºnica y rotada por equipo, eliminando el \"un hash abre todos\" del pass-the-hash.",
-                 "Protected Users endurece de golpe (sin NTLM, sin RC4, sin delegaciÃ³n, sin cacheo), pero por eso puede romper cuentas de servicio o apps antiguas: se prueba antes.",
-                 "Muchas mitigaciones son de configuraciÃ³n o GPO, no de producto: desactivar LLMNR/NBT-NS, forzar firmado SMB/LDAP, AES y deshabilitar servicios innecesarios.",
+                 "El tiering nace de LSASS: separar las cuentas de administración por niveles evita que un admin de dominio deje credenciales en el portátil de un usuario.",
+                 "LAPS pone una contraseña de administrador local única y rotada por equipo, eliminando el \"un hash abre todos\" del pass-the-hash.",
+                 "Protected Users endurece de golpe (sin NTLM, sin RC4, sin delegación, sin cacheo), pero por eso puede romper cuentas de servicio o apps antiguas: se prueba antes.",
+                 "Muchas mitigaciones son de configuración o GPO, no de producto: desactivar LLMNR/NBT-NS, forzar firmado SMB/LDAP, AES y deshabilitar servicios innecesarios.",
                  "Endurecer no es todo o nada: se prioriza por impacto (Tier 0 primero: DC, cuentas de dominio, PKI) y se mide repitiendo el ataque.",
-                 "La validaciÃ³n atacar-corregir-volver a atacar es la prueba real de que una mitigaciÃ³n funciona, y es justo lo que da valor en un informe.",
-                 "Marcos como el modelo de niveles de Microsoft (hoy enterprise access model) y los CIS Controls guÃ­an el orden; en entrevistas se valora que priorices en vez de listar todo."
+                 "La validación atacar-corregir-volver a atacar es la prueba real de que una mitigación funciona, y es justo lo que da valor en un informe.",
+                 "Marcos como el modelo de niveles de Microsoft (hoy enterprise access model) y los CIS Controls guían el orden; en entrevistas se valora que priorices en vez de listar todo."
              ],
     "res":  [
                 "cis-controls",
                 "mitre"
             ],
-    "predict":  "De todos los ataques que has practicado en el mÃ³dulo, Â¿cuÃ¡l crees que corta de raÃ­z activar LAPS, y por quÃ©?",
+    "predict":  "De todos los ataques que has practicado en el módulo, ¿cuál crees que corta de raíz activar LAPS, y por qué?",
     "do":  [
                "Haz una lista de los 5 ataques que lograste antes (Kerberoasting, LLMNR/relay, pass-the-hash, abuso de ACL, DCSync) en tu laboratorio.",
-               "Aplica LAPS o su equivalente para que cada equipo tenga un administrador local con contraseÃ±a Ãºnica, y verifÃ­calo.",
+               "Aplica LAPS o su equivalente para que cada equipo tenga un administrador local con contraseña única, y verifícalo.",
                "Desactiva LLMNR y NBT-NS por GPO y fuerza SMB signing; repite el ataque de relay y confirma que falla.",
                "Mete una cuenta privilegiada en Protected Users (probando que no rompe nada) y repite un pass-the-hash contra ella.",
-               "Fuerza AES y usa contraseÃ±as largas o gMSA en las cuentas de servicio; repite Kerberoasting y comprueba que no se crackea.",
-               "Separa al menos una cuenta de administraciÃ³n por niveles (no logarla en equipos de usuario) y razona quÃ© robo evitas.",
-               "Escribe un informe antes/despuÃ©s: quÃ© ataque funcionaba, quÃ© medida aplicaste y quÃ© resultado dio al repetirlo."
+               "Fuerza AES y usa contraseñas largas o gMSA en las cuentas de servicio; repite Kerberoasting y comprueba que no se crackea.",
+               "Separa al menos una cuenta de administración por niveles (no logarla en equipos de usuario) y razona qué robo evitas.",
+               "Escribe un informe antes/después: qué ataque funcionaba, qué medida aplicaste y qué resultado dio al repetirlo."
            ],
     "check":  [
-                  "CorregÃ­ al menos 5 fallos y repetÃ­ los ataques correspondientes.",
+                  "Corregí al menos 5 fallos y repetí los ataques correspondientes.",
                   "Al menos tres ataques que antes funcionaban ahora fallan.",
                   "Mi informe muestra, por cada fallo, la medida aplicada y el resultado al repetir el ataque."
               ],
-    "explain":  "Explica por quÃ© atacar, corregir y volver a atacar demuestra una mitigaciÃ³n mejor que simplemente listar buenas prÃ¡cticas en un documento.",
+    "explain":  "Explica por qué atacar, corregir y volver a atacar demuestra una mitigación mejor que simplemente listar buenas prácticas en un documento.",
     "cards":  [
                   [
-                      "Â¿QuÃ© problema corta LAPS?",
-                      "La reutilizaciÃ³n del administrador local: pone una contraseÃ±a Ãºnica y rotada por equipo, anulando el \"un hash abre todos\"."
+                      "¿Qué problema corta LAPS?",
+                      "La reutilización del administrador local: pone una contraseña única y rotada por equipo, anulando el \"un hash abre todos\"."
                   ],
                   [
-                      "Â¿De quÃ© nace el modelo de tiering?",
-                      "De cÃ³mo funciona LSASS: separar niveles evita que un admin de dominio deje credenciales reutilizables en equipos de usuario."
+                      "¿De qué nace el modelo de tiering?",
+                      "De cómo funciona LSASS: separar niveles evita que un admin de dominio deje credenciales reutilizables en equipos de usuario."
                   ],
                   [
-                      "Â¿QuÃ© endurece el grupo Protected Users?",
-                      "Impide NTLM, RC4, delegaciÃ³n y cacheo para sus miembros, pero puede romper cuentas de servicio o aplicaciones antiguas."
+                      "¿Qué endurece el grupo Protected Users?",
+                      "Impide NTLM, RC4, delegación y cacheo para sus miembros, pero puede romper cuentas de servicio o aplicaciones antiguas."
                   ],
                   [
-                      "Â¿QuÃ© medidas de configuraciÃ³n frenan el relay y el envenenamiento?",
+                      "¿Qué medidas de configuración frenan el relay y el envenenamiento?",
                       "Desactivar LLMNR y NBT-NS por GPO y forzar el firmado SMB (y LDAP), eliminando la captura y el relay."
                   ],
                   [
-                      "Â¿CÃ³mo se reduce el riesgo de Kerberoasting a nivel de dominio?",
-                      "Forzando cifrado AES y usando contraseÃ±as largas o cuentas gMSA, para que los tickets no se crackeen."
+                      "¿Cómo se reduce el riesgo de Kerberoasting a nivel de dominio?",
+                      "Forzando cifrado AES y usando contraseñas largas o cuentas gMSA, para que los tickets no se crackeen."
                   ],
                   [
-                      "Â¿Por quÃ© hay que probar Protected Users antes de meter cuentas?",
-                      "Porque rompe NTLM, RC4 y delegaciÃ³n, y puede tumbar aplicaciones o servicios que dependan de esos mecanismos."
+                      "¿Por qué hay que probar Protected Users antes de meter cuentas?",
+                      "Porque rompe NTLM, RC4 y delegación, y puede tumbar aplicaciones o servicios que dependan de esos mecanismos."
                   ],
                   [
-                      "Â¿Por dÃ³nde se prioriza el endurecimiento de un dominio?",
+                      "¿Por dónde se prioriza el endurecimiento de un dominio?",
                       "Por impacto, empezando por el Tier 0 (controladores de dominio, cuentas de dominio y PKI) antes que el resto."
                   ],
                   [
-                      "Â¿Por quÃ© atacar-corregir-volver a atacar valida una mitigaciÃ³n?",
-                      "Porque demuestra con hechos que el ataque ya no funciona, en vez de solo listar buenas prÃ¡cticas sobre el papel."
+                      "¿Por qué atacar-corregir-volver a atacar valida una mitigación?",
+                      "Porque demuestra con hechos que el ataque ya no funciona, en vez de solo listar buenas prácticas sobre el papel."
                   ]
               ],
     "tpl":  "13-laboratorio-write-up"

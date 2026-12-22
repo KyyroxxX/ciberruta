@@ -1,71 +1,71 @@
 {
     "t":  "Montar un Active Directory vulnerable de laboratorio",
-    "why":  "Sin un dominio propio donde romper cosas no puedes practicar AD de forma legal; montarlo te enseÃ±a ademÃ¡s cÃ³mo se configura (y desconfigura) un dominio real.",
+    "why":  "Sin un dominio propio donde romper cosas no puedes practicar AD de forma legal; montarlo te enseña además cómo se configura (y desconfigura) un dominio real.",
     "min":  60,
     "kind":  "practicar",
-    "lesson":  "```flow\nVM aislada -\u003e Promover DC -\u003e Crear OU/usuarios -\u003e Unir clientes -\u003e Sembrar fallos -\u003e Snapshot\n```\n\n| Pieza | Para quÃ© |\n|---|---|\n| 1 DC (Windows Server) | Controlador de dominio: AD DS + DNS |\n| 2 clientes (Win 10/11) | Equipos unidos al dominio |\n| Red \"solo anfitriÃ³n\" | Aislar el laboratorio de tu red real |\n| Host atacante (Kali) | Desde donde enumeras y atacas |\n\n- Dominio de ejemplo: `lab.ejemplo.test`, NetBIOS `LAB`.\n- Fallos a sembrar: SPN en cuenta de servicio, usuario sin preautenticaciÃ³n, ACL mal puesta, contraseÃ±a en el campo descripciÃ³n.\n\n```powershell\n# En el futuro DC, como admin local\nInstall-WindowsFeature AD-Domain-Services -IncludeManagementTools\nInstall-ADDSForest -DomainName \"lab.ejemplo.test\" -DomainNetbiosName \"LAB\" -InstallDns\n# Tras reiniciar, crea cuentas de prueba\nNew-ADUser -Name \"svc_sql\" -ServicePrincipalNames \"MSSQLSvc/sql.lab.ejemplo.test:1433\" -Enabled $true\n```\n\n\u003e [!warning] Error tÃ­pico: dejar la VM en red NAT o puente; un AD vulnerable NUNCA debe tocar tu red domÃ©stica ni Internet.",
+    "lesson":  "```flow\nVM aislada -\u003e Promover DC -\u003e Crear OU/usuarios -\u003e Unir clientes -\u003e Sembrar fallos -\u003e Snapshot\n```\n\n| Pieza | Para qué |\n|---|---|\n| 1 DC (Windows Server) | Controlador de dominio: AD DS + DNS |\n| 2 clientes (Win 10/11) | Equipos unidos al dominio |\n| Red \"solo anfitrión\" | Aislar el laboratorio de tu red real |\n| Host atacante (Kali) | Desde donde enumeras y atacas |\n\n- Dominio de ejemplo: `lab.ejemplo.test`, NetBIOS `LAB`.\n- Fallos a sembrar: SPN en cuenta de servicio, usuario sin preautenticación, ACL mal puesta, contraseña en el campo descripción.\n\n```powershell\n# En el futuro DC, como admin local\nInstall-WindowsFeature AD-Domain-Services -IncludeManagementTools\nInstall-ADDSForest -DomainName \"lab.ejemplo.test\" -DomainNetbiosName \"LAB\" -InstallDns\n# Tras reiniciar, crea cuentas de prueba\nNew-ADUser -Name \"svc_sql\" -ServicePrincipalNames \"MSSQLSvc/sql.lab.ejemplo.test:1433\" -Enabled $true\n```\n\n\u003e [!warning] Error típico: dejar la VM en red NAT o puente; un AD vulnerable NUNCA debe tocar tu red doméstica ni Internet.",
     "deep":  [
-                 "Usa snapshots antes de cada ataque: tÃ©cnicas como DCSync o golden ticket dejan el dominio en un estado difÃ­cil de revertir a mano.",
-                 "Un bosque de un solo dominio basta para casi toda la prÃ¡ctica; aÃ±ade un segundo dominio solo cuando estudies trusts y SID history.",
-                 "Las versiones de evaluaciÃ³n de Windows Server caducan (en torno a 180 dÃ­as); anota la fecha y planifica rehacer o rearmar el laboratorio.",
-                 "Proyectos tipo GOAD automatizan un bosque vulnerable, pero entiende quÃ© configura cada script antes de confiar en Ã©l.",
-                 "El nivel funcional del dominio condiciona quÃ© defensas existen (gMSA y Protected Users exigen versiones modernas); monta algo reciente para que las mitigaciones sean realistas.",
-                 "Sembrar fallos a propÃ³sito (SPN, AS-REP, ACL) es lo que convierte un lab limpio en uno Ãºtil: sin objetivos no hay camino de ataque que encontrar.",
-                 "Instala Sysmon y activa la auditorÃ­a avanzada desde el principio, asÃ­ cada ataque deja rastro que luego analizas."
+                 "Usa snapshots antes de cada ataque: técnicas como DCSync o golden ticket dejan el dominio en un estado difícil de revertir a mano.",
+                 "Un bosque de un solo dominio basta para casi toda la práctica; añade un segundo dominio solo cuando estudies trusts y SID history.",
+                 "Las versiones de evaluación de Windows Server caducan (en torno a 180 días); anota la fecha y planifica rehacer o rearmar el laboratorio.",
+                 "Proyectos tipo GOAD automatizan un bosque vulnerable, pero entiende qué configura cada script antes de confiar en él.",
+                 "El nivel funcional del dominio condiciona qué defensas existen (gMSA y Protected Users exigen versiones modernas); monta algo reciente para que las mitigaciones sean realistas.",
+                 "Sembrar fallos a propósito (SPN, AS-REP, ACL) es lo que convierte un lab limpio en uno útil: sin objetivos no hay camino de ataque que encontrar.",
+                 "Instala Sysmon y activa la auditoría avanzada desde el principio, así cada ataque deja rastro que luego analizas."
              ],
     "res":  [
                 "virtualbox",
                 "win-eval",
                 "sysmon"
             ],
-    "predict":  "Antes de montarlo: Â¿quÃ© dos roles mÃ­nimos necesita el controlador de dominio para que los clientes puedan unirse y resolver nombres?",
+    "predict":  "Antes de montarlo: ¿qué dos roles mínimos necesita el controlador de dominio para que los clientes puedan unirse y resolver nombres?",
     "do":  [
-               "Crea una red solo anfitriÃ³n o interna en tu hipervisor y comprueba que las VM no llegan a Internet (haz ping a 8.8.8.8 y confirma que falla).",
+               "Crea una red solo anfitrión o interna en tu hipervisor y comprueba que las VM no llegan a Internet (haz ping a 8.8.8.8 y confirma que falla).",
                "Promueve un Windows Server a controlador del dominio lab.ejemplo.test con AD DS y DNS, hasta que Get-ADDomain responda.",
-               "Crea al menos 5 usuarios y 2 grupos, y une 2 clientes Windows al dominio hasta que inicien sesiÃ³n con una cuenta del dominio.",
-               "Siembra 3 fallos: una cuenta de servicio con SPN, un usuario con \"no requiere preautenticaciÃ³n\" y una contraseÃ±a escrita en el campo descripciÃ³n.",
-               "Instala Sysmon con una configuraciÃ³n conocida y activa la auditorÃ­a avanzada de Kerberos y de inicio de sesiÃ³n en el DC.",
-               "Haz un snapshot lab-limpio de todas las VM para poder volver atrÃ¡s tras cada ataque.",
+               "Crea al menos 5 usuarios y 2 grupos, y une 2 clientes Windows al dominio hasta que inicien sesión con una cuenta del dominio.",
+               "Siembra 3 fallos: una cuenta de servicio con SPN, un usuario con \"no requiere preautenticación\" y una contraseña escrita en el campo descripción.",
+               "Instala Sysmon con una configuración conocida y activa la auditoría avanzada de Kerberos y de inicio de sesión en el DC.",
+               "Haz un snapshot lab-limpio de todas las VM para poder volver atrás tras cada ataque.",
                "Escribe una nota con el diagrama del dominio, las credenciales de prueba y la lista de fallos sembrados."
            ],
     "check":  [
-                  "Mis VM no tienen salida a Internet ni a mi red domÃ©stica.",
+                  "Mis VM no tienen salida a Internet ni a mi red doméstica.",
                   "Get-ADUser -Filter * lista mis usuarios de prueba desde un cliente.",
                   "Tengo snapshots de todas las VM y una nota con el diagrama y los fallos sembrados."
               ],
-    "explain":  "Explica a alguien por quÃ© un laboratorio de AD debe estar aislado y quÃ© podrÃ­a pasar si sembraras estos fallos en una red con salida a Internet.",
+    "explain":  "Explica a alguien por qué un laboratorio de AD debe estar aislado y qué podría pasar si sembraras estos fallos en una red con salida a Internet.",
     "cards":  [
                   [
-                      "Â¿QuÃ© dos roles instala el primer controlador de un dominio nuevo?",
+                      "¿Qué dos roles instala el primer controlador de un dominio nuevo?",
                       "Active Directory Domain Services (AD DS) y, normalmente, el servidor DNS que resuelve los nombres del dominio."
                   ],
                   [
-                      "Â¿Por quÃ© se usa una red solo anfitriÃ³n o interna en el laboratorio?",
+                      "¿Por qué se usa una red solo anfitrión o interna en el laboratorio?",
                       "Para aislar el dominio vulnerable y que ni los ataques ni los fallos lleguen a tu red real o a Internet."
                   ],
                   [
-                      "Â¿Para quÃ© sirve un snapshot antes de cada ataque?",
-                      "Para revertir el dominio a un estado limpio, porque tÃ©cnicas como DCSync o golden ticket son difÃ­ciles de deshacer."
+                      "¿Para qué sirve un snapshot antes de cada ataque?",
+                      "Para revertir el dominio a un estado limpio, porque técnicas como DCSync o golden ticket son difíciles de deshacer."
                   ],
                   [
-                      "Â¿QuÃ© es un SPN y por quÃ© lo siembras en el lab?",
+                      "¿Qué es un SPN y por qué lo siembras en el lab?",
                       "Un Service Principal Name que liga un servicio a una cuenta; una cuenta con SPN es el objetivo de Kerberoasting."
                   ],
                   [
-                      "Â¿QuÃ© limita el tiempo de vida de un lab con Windows Server de evaluaciÃ³n?",
-                      "La licencia de evaluaciÃ³n caduca en torno a 180 dÃ­as, asÃ­ que conviene anotar la fecha y rearmarlo."
+                      "¿Qué limita el tiempo de vida de un lab con Windows Server de evaluación?",
+                      "La licencia de evaluación caduca en torno a 180 días, así que conviene anotar la fecha y rearmarlo."
                   ],
                   [
-                      "Â¿QuÃ© nivel funcional del dominio interesa para practicar defensas modernas?",
+                      "¿Qué nivel funcional del dominio interesa para practicar defensas modernas?",
                       "Uno reciente (2016 o superior), porque gMSA, Protected Users y otras protecciones exigen versiones nuevas."
                   ],
                   [
-                      "Â¿Por quÃ© instalas Sysmon y auditorÃ­a desde el principio del laboratorio?",
-                      "Para que cada ataque deje rastro y puedas estudiar despuÃ©s cÃ³mo se detecta, no solo cÃ³mo se ejecuta."
+                      "¿Por qué instalas Sysmon y auditoría desde el principio del laboratorio?",
+                      "Para que cada ataque deje rastro y puedas estudiar después cómo se detecta, no solo cómo se ejecuta."
                   ],
                   [
-                      "Â¿QuÃ© aporta sembrar fallos a propÃ³sito frente a un dominio por defecto?",
-                      "Crea caminos de ataque reales que enumerar y explotar; un dominio limpio no enseÃ±a a encontrar rutas."
+                      "¿Qué aporta sembrar fallos a propósito frente a un dominio por defecto?",
+                      "Crea caminos de ataque reales que enumerar y explotar; un dominio limpio no enseña a encontrar rutas."
                   ]
               ],
     "tpl":  "13-laboratorio-write-up"

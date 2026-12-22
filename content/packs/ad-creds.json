@@ -1,70 +1,70 @@
 {
-    "t":  "DÃ³nde viven las credenciales: LSASS, SAM y DPAPI",
-    "why":  "Para robar o proteger credenciales hay que saber dÃ³nde se guardan. Esto explica de dÃ³nde salen los hashes y secretos que luego usas en pass-the-hash o movimiento lateral.",
+    "t":  "Dónde viven las credenciales: LSASS, SAM y DPAPI",
+    "why":  "Para robar o proteger credenciales hay que saber dónde se guardan. Esto explica de dónde salen los hashes y secretos que luego usas en pass-the-hash o movimiento lateral.",
     "min":  75,
     "kind":  "practicar",
-    "lesson":  "```flow\nLogin -\u003e LSASS (memoria: hashes/tickets) Â· SAM (disco: cuentas locales) Â· DPAPI (cifra secretos de usuario)\n```\n\n| Fuente | QuÃ© guarda | Acceso |\n|---|---|---|\n| LSASS | Hashes NTLM y tickets de sesiones activas | Memoria, requiere privilegio |\n| SAM | Hashes de cuentas locales | Registro/disco, SYSTEM |\n| LSA Secrets | ContraseÃ±as de servicios, cuenta de equipo | Registro, SYSTEM |\n| DPAPI | Claves que cifran credenciales guardadas, cookies | Ligado al usuario |\n\n```\n# En tu laboratorio, como administrador local\nreg save HKLM\\SAM sam.save\nreg save HKLM\\SYSTEM system.save\n# Volcado de LSASS (conceptual): hashes y tickets de sesiones activas\n```\n\n\u003e [!warning] Error tÃ­pico: pensar que solo el DC tiene credenciales; cualquier portÃ¡til con un admin logado guarda en LSASS hashes y tickets reutilizables.",
+    "lesson":  "```flow\nLogin -\u003e LSASS (memoria: hashes/tickets) · SAM (disco: cuentas locales) · DPAPI (cifra secretos de usuario)\n```\n\n| Fuente | Qué guarda | Acceso |\n|---|---|---|\n| LSASS | Hashes NTLM y tickets de sesiones activas | Memoria, requiere privilegio |\n| SAM | Hashes de cuentas locales | Registro/disco, SYSTEM |\n| LSA Secrets | Contraseñas de servicios, cuenta de equipo | Registro, SYSTEM |\n| DPAPI | Claves que cifran credenciales guardadas, cookies | Ligado al usuario |\n\n```\n# En tu laboratorio, como administrador local\nreg save HKLM\\SAM sam.save\nreg save HKLM\\SYSTEM system.save\n# Volcado de LSASS (conceptual): hashes y tickets de sesiones activas\n```\n\n\u003e [!warning] Error típico: pensar que solo el DC tiene credenciales; cualquier portátil con un admin logado guarda en LSASS hashes y tickets reutilizables.",
     "deep":  [
-                 "LSASS guarda credenciales de las sesiones activas; por eso un admin que se loga en un equipo comprometido deja ahÃ­ material reutilizable (de ahÃ­ el tiering).",
+                 "LSASS guarda credenciales de las sesiones activas; por eso un admin que se loga en un equipo comprometido deja ahí material reutilizable (de ahí el tiering).",
                  "La SAM solo tiene cuentas locales; el hash del administrador local es oro si se repite en todos los equipos, lo que LAPS evita.",
-                 "DPAPI protege secretos por usuario (contraseÃ±as del navegador, credenciales); con la clave maestra del usuario o del dominio se descifran.",
-                 "LSA Secrets guarda la contraseÃ±a de la cuenta de equipo y de servicios configurados, Ãºtil para persistencia y escalado.",
-                 "Credential Guard aÃ­sla los secretos de LSASS en un entorno virtualizado (VBS), dificultando mucho el volcado clÃ¡sico.",
-                 "DetecciÃ³n estrella: Sysmon Event 10 (ProcessAccess) contra lsass.exe con mÃ¡scaras de lectura de memoria (por ejemplo 0x1010 o 0x1410).",
-                 "MITRE: T1003 OS Credential Dumping, con subtÃ©cnicas LSASS Memory (.001), SAM (.002), LSA Secrets (.004) y DCSync (.006)."
+                 "DPAPI protege secretos por usuario (contraseñas del navegador, credenciales); con la clave maestra del usuario o del dominio se descifran.",
+                 "LSA Secrets guarda la contraseña de la cuenta de equipo y de servicios configurados, útil para persistencia y escalado.",
+                 "Credential Guard aísla los secretos de LSASS en un entorno virtualizado (VBS), dificultando mucho el volcado clásico.",
+                 "Detección estrella: Sysmon Event 10 (ProcessAccess) contra lsass.exe con máscaras de lectura de memoria (por ejemplo 0x1010 o 0x1410).",
+                 "MITRE: T1003 OS Credential Dumping, con subtécnicas LSASS Memory (.001), SAM (.002), LSA Secrets (.004) y DCSync (.006)."
              ],
     "res":  [
                 "sysmon",
                 "mitre"
             ],
-    "predict":  "Si comprometes el portÃ¡til de un empleado donde se acaba de conectar un administrador de dominio, Â¿quÃ© credenciales suyas crees que podrÃ­as encontrar y dÃ³nde?",
+    "predict":  "Si comprometes el portátil de un empleado donde se acaba de conectar un administrador de dominio, ¿qué credenciales suyas crees que podrías encontrar y dónde?",
     "do":  [
-               "En tu laboratorio, inicia sesiÃ³n con una cuenta privilegiada en un cliente y luego, como admin local, identifica el proceso lsass.exe.",
+               "En tu laboratorio, inicia sesión con una cuenta privilegiada en un cliente y luego, como admin local, identifica el proceso lsass.exe.",
                "Exporta las ramas SAM y SYSTEM del registro y extrae offline los hashes de cuentas locales con una herramienta que controles.",
-               "Comprueba si el hash del administrador local es el mismo en los dos clientes (fallo clÃ¡sico que LAPS corrige).",
-               "Enumera quÃ© secretos guarda DPAPI para el usuario (credenciales almacenadas) sin exfiltrar nada fuera del lab.",
-               "Instala Sysmon si no lo tienes y provoca un acceso a LSASS; localiza el evento 10 con la mÃ¡scara de acceso sospechosa.",
-               "Activa o simula Protected Users / Credential Guard y razona quÃ© volcados dejarÃ­an de funcionar.",
-               "Escribe una tabla fuente de credencial -\u003e quÃ© contiene -\u003e defensa que la protege."
+               "Comprueba si el hash del administrador local es el mismo en los dos clientes (fallo clásico que LAPS corrige).",
+               "Enumera qué secretos guarda DPAPI para el usuario (credenciales almacenadas) sin exfiltrar nada fuera del lab.",
+               "Instala Sysmon si no lo tienes y provoca un acceso a LSASS; localiza el evento 10 con la máscara de acceso sospechosa.",
+               "Activa o simula Protected Users / Credential Guard y razona qué volcados dejarían de funcionar.",
+               "Escribe una tabla fuente de credencial -\u003e qué contiene -\u003e defensa que la protege."
            ],
     "check":  [
                   "Extraje hashes locales de la SAM de mi laboratorio.",
-                  "LocalicÃ© el evento Sysmon 10 de acceso a LSASS que provoquÃ©.",
+                  "Localicé el evento Sysmon 10 de acceso a LSASS que provoqué.",
                   "Mi tabla relaciona cada fuente (LSASS, SAM, LSA Secrets, DPAPI) con su defensa."
               ],
-    "explain":  "Explica por quÃ© el modelo de tiering (no logar cuentas privilegiadas en equipos de usuario) nace directamente de cÃ³mo funciona LSASS.",
+    "explain":  "Explica por qué el modelo de tiering (no logar cuentas privilegiadas en equipos de usuario) nace directamente de cómo funciona LSASS.",
     "cards":  [
                   [
-                      "Â¿QuÃ© credenciales guarda LSASS y de quiÃ©n?",
+                      "¿Qué credenciales guarda LSASS y de quién?",
                       "Hashes y tickets de las sesiones activas en el equipo, incluidas las de cualquier administrador que se haya conectado."
                   ],
                   [
-                      "Â¿QuÃ© contiene la base de datos SAM?",
+                      "¿Qué contiene la base de datos SAM?",
                       "Los hashes de las cuentas locales del equipo; si el admin local se repite, su hash abre muchos equipos."
                   ],
                   [
-                      "Â¿Para quÃ© sirve DPAPI en Windows?",
-                      "Para cifrar secretos por usuario, como contraseÃ±as guardadas del navegador o credenciales, ligados a su clave maestra."
+                      "¿Para qué sirve DPAPI en Windows?",
+                      "Para cifrar secretos por usuario, como contraseñas guardadas del navegador o credenciales, ligados a su clave maestra."
                   ],
                   [
-                      "Â¿QuÃ© guardan los LSA Secrets?",
-                      "ContraseÃ±as de servicios configurados y de la cuenta de equipo, Ãºtiles para persistencia y escalado de privilegios."
+                      "¿Qué guardan los LSA Secrets?",
+                      "Contraseñas de servicios configurados y de la cuenta de equipo, útiles para persistencia y escalado de privilegios."
                   ],
                   [
-                      "Â¿QuÃ© evento de Sysmon delata el volcado de LSASS?",
-                      "El evento 10 (ProcessAccess) contra lsass.exe con mÃ¡scaras de lectura de memoria, como 0x1010 o 0x1410."
+                      "¿Qué evento de Sysmon delata el volcado de LSASS?",
+                      "El evento 10 (ProcessAccess) contra lsass.exe con máscaras de lectura de memoria, como 0x1010 o 0x1410."
                   ],
                   [
-                      "Â¿QuÃ© protege Credential Guard?",
-                      "AÃ­sla los secretos de LSASS en un entorno virtualizado, dificultando mucho el volcado clÃ¡sico de credenciales."
+                      "¿Qué protege Credential Guard?",
+                      "Aísla los secretos de LSASS en un entorno virtualizado, dificultando mucho el volcado clásico de credenciales."
                   ],
                   [
-                      "Â¿Por quÃ© nace el modelo de tiering de cÃ³mo funciona LSASS?",
+                      "¿Por qué nace el modelo de tiering de cómo funciona LSASS?",
                       "Porque un admin logado deja credenciales reutilizables en memoria; separar niveles evita exponerlas en equipos poco fiables."
                   ],
                   [
-                      "Â¿CÃ³mo cataloga MITRE el robo de credenciales del sistema?",
-                      "Como T1003 (OS Credential Dumping), con subtÃ©cnicas para LSASS, SAM, LSA Secrets y DCSync."
+                      "¿Cómo cataloga MITRE el robo de credenciales del sistema?",
+                      "Como T1003 (OS Credential Dumping), con subtécnicas para LSASS, SAM, LSA Secrets y DCSync."
                   ]
               ],
     "tpl":  "13-laboratorio-write-up"

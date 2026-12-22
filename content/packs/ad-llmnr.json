@@ -1,69 +1,69 @@
 {
     "t":  "Envenenamiento LLMNR/NBT-NS y relay",
-    "why":  "Es una de las vÃ­as mÃ¡s fiables para conseguir el primer hash o acceso en una red interna sin credenciales, y entender cÃ³mo se evita es de los arreglos que mÃ¡s suben la seguridad de golpe.",
+    "why":  "Es una de las vías más fiables para conseguir el primer hash o acceso en una red interna sin credenciales, y entender cómo se evita es de los arreglos que más suben la seguridad de golpe.",
     "min":  60,
     "kind":  "practicar",
-    "lesson":  "```flow\nDNS falla -\u003e Cliente pregunta por LLMNR/NBT-NS -\u003e Atacante responde \"soy yo\" -\u003e VÃ­ctima manda NTLM -\u003e Captura o relay\n```\n\n| Protocolo | Puerto | Nota |\n|---|---|---|\n| LLMNR | UDP 5355 | ResoluciÃ³n local cuando DNS falla |\n| NBT-NS | UDP 137 | Legado NetBIOS |\n| mDNS | UDP 5353 | Similar, menos habitual |\n\n- Captura: el atacante responde y la vÃ­ctima envÃ­a un NetNTLMv2 que se crackea offline.\n- Relay: si SMB signing no es obligatorio, ese NTLM se reenvÃ­a a otro equipo y autentica sin crackear nada.\n\n```\n# En tu laboratorio: responder a nombres no resueltos (host atacante)\nresponder -I eth0 -wv\n# [SMB] NTLMv2-SSP Hash : usuario::LAB:1122...:A1B2...\n# ReenvÃ­o NTLM si SMB signing no es obligatorio\nntlmrelayx.py -tf objetivos.txt -smb2support\n```\n\n\u003e [!warning] Error tÃ­pico: pensar que capturar el hash es el final; si SMB signing no estÃ¡ forzado, el relay da acceso directo sin crackear nada, que es mucho peor.",
+    "lesson":  "```flow\nDNS falla -\u003e Cliente pregunta por LLMNR/NBT-NS -\u003e Atacante responde \"soy yo\" -\u003e Víctima manda NTLM -\u003e Captura o relay\n```\n\n| Protocolo | Puerto | Nota |\n|---|---|---|\n| LLMNR | UDP 5355 | Resolución local cuando DNS falla |\n| NBT-NS | UDP 137 | Legado NetBIOS |\n| mDNS | UDP 5353 | Similar, menos habitual |\n\n- Captura: el atacante responde y la víctima envía un NetNTLMv2 que se crackea offline.\n- Relay: si SMB signing no es obligatorio, ese NTLM se reenvía a otro equipo y autentica sin crackear nada.\n\n```\n# En tu laboratorio: responder a nombres no resueltos (host atacante)\nresponder -I eth0 -wv\n# [SMB] NTLMv2-SSP Hash : usuario::LAB:1122...:A1B2...\n# Reenvío NTLM si SMB signing no es obligatorio\nntlmrelayx.py -tf objetivos.txt -smb2support\n```\n\n\u003e [!warning] Error típico: pensar que capturar el hash es el final; si SMB signing no está forzado, el relay da acceso directo sin crackear nada, que es mucho peor.",
     "deep":  [
-                 "NetNTLMv2 capturado no es reutilizable como un hash NTLM: hay que crackearlo o hacer relay; esa distinciÃ³n se pregunta mucho.",
-                 "El relay NTLM es mÃ¡s peligroso que la captura: no necesita crackear, pero exige que SMB signing no sea obligatorio en el destino.",
-                 "No puedes hacer relay del hash al mismo equipo que lo originÃ³ (reflexiÃ³n), mitigado desde hace aÃ±os; se reenvÃ­a a un tercer equipo.",
-                 "Forzar autenticaciones (coerciÃ³n) con tÃ©cnicas tipo PetitPotam o PrinterBug multiplica el impacto del relay, incluso contra controladores de dominio.",
-                 "MitigaciÃ³n real: desactivar LLMNR y NBT-NS por GPO, exigir SMB signing y, para proteger relays a LDAP, exigir firmado o channel binding (EPA).",
-                 "DetecciÃ³n: no hay un Event ID de LLMNR; se detecta con nombres trampa, monitorizaciÃ³n de UDP 5355/137 o un equipo que nadie deberÃ­a resolver.",
+                 "NetNTLMv2 capturado no es reutilizable como un hash NTLM: hay que crackearlo o hacer relay; esa distinción se pregunta mucho.",
+                 "El relay NTLM es más peligroso que la captura: no necesita crackear, pero exige que SMB signing no sea obligatorio en el destino.",
+                 "No puedes hacer relay del hash al mismo equipo que lo originó (reflexión), mitigado desde hace años; se reenvía a un tercer equipo.",
+                 "Forzar autenticaciones (coerción) con técnicas tipo PetitPotam o PrinterBug multiplica el impacto del relay, incluso contra controladores de dominio.",
+                 "Mitigación real: desactivar LLMNR y NBT-NS por GPO, exigir SMB signing y, para proteger relays a LDAP, exigir firmado o channel binding (EPA).",
+                 "Detección: no hay un Event ID de LLMNR; se detecta con nombres trampa, monitorización de UDP 5355/137 o un equipo que nadie debería resolver.",
                  "MITRE lo cataloga como T1557.001 (Adversary-in-the-Middle: LLMNR/NBT-NS Poisoning and SMB Relay)."
              ],
     "res":  [
                 "mitre",
                 "wireshark"
             ],
-    "predict":  "Si capturas un NetNTLMv2 de un usuario, Â¿crees que puedes usarlo directamente para iniciar sesiÃ³n como Ã©l, o hace falta algo mÃ¡s? Â¿QuÃ©?",
+    "predict":  "Si capturas un NetNTLMv2 de un usuario, ¿crees que puedes usarlo directamente para iniciar sesión como él, o hace falta algo más? ¿Qué?",
     "do":  [
-               "En tu laboratorio aislado, lanza una herramienta de respuesta (por ejemplo Responder) en modo escucha y observa quÃ© consultas LLMNR/NBT-NS emiten los clientes.",
+               "En tu laboratorio aislado, lanza una herramienta de respuesta (por ejemplo Responder) en modo escucha y observa qué consultas LLMNR/NBT-NS emiten los clientes.",
                "Provoca en un cliente una ruta de red que no exista (acceder a una carpeta compartida inexistente) y captura el NetNTLMv2 resultante.",
-               "Intenta crackear ese hash offline con un diccionario pequeÃ±o que tÃº controlas (la contraseÃ±a la pusiste tÃº).",
-               "Comprueba en un equipo destino si SMB signing es obligatorio y razona si el relay serÃ­a posible.",
+               "Intenta crackear ese hash offline con un diccionario pequeño que tú controlas (la contraseña la pusiste tú).",
+               "Comprueba en un equipo destino si SMB signing es obligatorio y razona si el relay sería posible.",
                "En el DC o por GPO, desactiva LLMNR y NBT-NS y repite la captura: confirma que ya no obtienes nada.",
-               "Captura trÃ¡fico con Wireshark filtrando UDP 5355 y 137 para ver la diferencia antes y despuÃ©s de la mitigaciÃ³n.",
-               "Escribe una ficha de detecciÃ³n y mitigaciÃ³n: quÃ© observar en la red y quÃ© tres cambios eliminan el ataque."
+               "Captura tráfico con Wireshark filtrando UDP 5355 y 137 para ver la diferencia antes y después de la mitigación.",
+               "Escribe una ficha de detección y mitigación: qué observar en la red y qué tres cambios eliminan el ataque."
            ],
     "check":  [
-                  "CapturÃ© un NetNTLMv2 en mi laboratorio antes de mitigar.",
-                  "Tras desactivar LLMNR/NBT-NS ya no aparece trÃ¡fico en UDP 5355/137 ni capturo hashes.",
+                  "Capturé un NetNTLMv2 en mi laboratorio antes de mitigar.",
+                  "Tras desactivar LLMNR/NBT-NS ya no aparece tráfico en UDP 5355/137 ni capturo hashes.",
                   "Mi ficha explica la diferencia entre crackear y hacer relay y lista las mitigaciones."
               ],
-    "explain":  "Explica por quÃ© el relay NTLM es mÃ¡s peligroso que capturar el hash, y quÃ© condiciÃ³n del equipo destino lo hace posible.",
+    "explain":  "Explica por qué el relay NTLM es más peligroso que capturar el hash, y qué condición del equipo destino lo hace posible.",
     "cards":  [
                   [
-                      "Â¿CuÃ¡ndo recurre un cliente Windows a LLMNR o NBT-NS?",
-                      "Cuando la resoluciÃ³n por DNS falla; entonces pregunta el nombre por difusiÃ³n en la red local, y ahÃ­ responde el atacante."
+                      "¿Cuándo recurre un cliente Windows a LLMNR o NBT-NS?",
+                      "Cuando la resolución por DNS falla; entonces pregunta el nombre por difusión en la red local, y ahí responde el atacante."
                   ],
                   [
-                      "Â¿QuÃ© puertos usan LLMNR y NBT-NS?",
+                      "¿Qué puertos usan LLMNR y NBT-NS?",
                       "LLMNR usa UDP 5355 y NBT-NS usa UDP 137; vigilarlos ayuda a detectar el envenenamiento de nombres."
                   ],
                   [
-                      "Â¿Se puede usar un NetNTLMv2 capturado como si fuera un hash NTLM?",
+                      "¿Se puede usar un NetNTLMv2 capturado como si fuera un hash NTLM?",
                       "No; hay que crackearlo offline o reenviarlo mediante relay, no vale para pass-the-hash directo."
                   ],
                   [
-                      "Â¿QuÃ© condiciÃ³n hace posible el relay NTLM por SMB?",
+                      "¿Qué condición hace posible el relay NTLM por SMB?",
                       "Que el equipo destino no exija SMB signing; si el firmado es obligatorio, el relay falla."
                   ],
                   [
-                      "Â¿Por quÃ© el relay es mÃ¡s peligroso que capturar el hash?",
-                      "Porque no necesita crackear la contraseÃ±a: reenvÃ­a la autenticaciÃ³n y accede directamente al equipo destino."
+                      "¿Por qué el relay es más peligroso que capturar el hash?",
+                      "Porque no necesita crackear la contraseña: reenvía la autenticación y accede directamente al equipo destino."
                   ],
                   [
-                      "Â¿CuÃ¡les son las mitigaciones principales de este ataque?",
+                      "¿Cuáles son las mitigaciones principales de este ataque?",
                       "Desactivar LLMNR y NBT-NS por GPO y exigir SMB signing (y firmado o EPA en LDAP) en toda la red."
                   ],
                   [
-                      "Â¿CÃ³mo se detecta el envenenamiento LLMNR/NBT-NS?",
-                      "Con nombres trampa que nadie deberÃ­a resolver y monitorizando el trÃ¡fico UDP 5355 y 137 inesperado."
+                      "¿Cómo se detecta el envenenamiento LLMNR/NBT-NS?",
+                      "Con nombres trampa que nadie debería resolver y monitorizando el tráfico UDP 5355 y 137 inesperado."
                   ],
                   [
-                      "Â¿CÃ³mo cataloga MITRE ATT\u0026CK esta tÃ©cnica?",
+                      "¿Cómo cataloga MITRE ATT\u0026CK esta técnica?",
                       "Como T1557.001, Adversary-in-the-Middle mediante envenenamiento LLMNR/NBT-NS y relay SMB."
                   ]
               ],

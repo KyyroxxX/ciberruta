@@ -1,70 +1,70 @@
 {
     "t":  "Enumerar un dominio: usuarios, grupos y relaciones",
-    "why":  "La enumeraciÃ³n es el grueso de un pentest interno: casi todo lo que explotas lo descubres aquÃ­. Saber leer el directorio con y sin credenciales marca la diferencia.",
+    "why":  "La enumeración es el grueso de un pentest interno: casi todo lo que explotas lo descubres aquí. Saber leer el directorio con y sin credenciales marca la diferencia.",
     "min":  60,
     "kind":  "practicar",
-    "lesson":  "```flow\nAcceso a red -\u003e Â¿Credenciales? -\u003e Usuarios/grupos -\u003e SPN/delegaciÃ³n/ACL -\u003e Mapa de ataque\n```\n\n| Dato | Comando tÃ­pico | Por quÃ© importa |\n|---|---|---|\n| Usuarios | `Get-DomainUser` / `net user /domain` | Objetivos y cuentas de servicio |\n| Grupos | `Get-DomainGroup` | QuiÃ©n es admin de quÃ© |\n| SPN | `Get-DomainUser -SPN` | Candidatos a Kerberoasting |\n| Sesiones | `Get-NetSession` | DÃ³nde estÃ¡ logado un admin |\n\n- Sin credenciales: RID cycling, acceso anÃ³nimo, `enum4linux-ng`.\n- Con credenciales (aunque de bajo privilegio): se abre casi todo el LDAP.\n\n```powershell\n# Con PowerView, ya autenticado en un cliente del dominio\nGet-DomainUser -Properties samaccountname,description,serviceprincipalname |\n  Where-Object { $_.serviceprincipalname } | Select samaccountname,description\n# Salida: svc_sql  \"cuenta de servicio SQL\"\n```\n\n\u003e [!warning] Error tÃ­pico: lanzar herramientas ruidosas antes de entender el entorno; en un cliente real eso dispara alertas y te quema el acceso.",
+    "lesson":  "```flow\nAcceso a red -\u003e ¿Credenciales? -\u003e Usuarios/grupos -\u003e SPN/delegación/ACL -\u003e Mapa de ataque\n```\n\n| Dato | Comando típico | Por qué importa |\n|---|---|---|\n| Usuarios | `Get-DomainUser` / `net user /domain` | Objetivos y cuentas de servicio |\n| Grupos | `Get-DomainGroup` | Quién es admin de qué |\n| SPN | `Get-DomainUser -SPN` | Candidatos a Kerberoasting |\n| Sesiones | `Get-NetSession` | Dónde está logado un admin |\n\n- Sin credenciales: RID cycling, acceso anónimo, `enum4linux-ng`.\n- Con credenciales (aunque de bajo privilegio): se abre casi todo el LDAP.\n\n```powershell\n# Con PowerView, ya autenticado en un cliente del dominio\nGet-DomainUser -Properties samaccountname,description,serviceprincipalname |\n  Where-Object { $_.serviceprincipalname } | Select samaccountname,description\n# Salida: svc_sql  \"cuenta de servicio SQL\"\n```\n\n\u003e [!warning] Error típico: lanzar herramientas ruidosas antes de entender el entorno; en un cliente real eso dispara alertas y te quema el acceso.",
     "deep":  [
                  "Una cuenta de dominio de bajo privilegio ya ve casi todo el LDAP: usuarios, grupos, SPN, descripciones y ACL; por eso \"usuario normal\" no significa \"inofensivo\".",
-                 "El campo description y otros atributos libres guardan contraseÃ±as con frecuencia alarmante; enumÃ©ralos siempre.",
-                 "La enumeraciÃ³n autenticada vÃ­a LDAP es ruido legÃ­timo de administraciÃ³n: distinguir a un pentester de un admin exige mirar volumen, origen y horario, no el acto en sÃ­.",
-                 "RID cycling (SID + RID) permite sacar nombres de usuario sin credenciales si el acceso anÃ³nimo estÃ¡ mal restringido.",
+                 "El campo description y otros atributos libres guardan contraseñas con frecuencia alarmante; enuméralos siempre.",
+                 "La enumeración autenticada vía LDAP es ruido legítimo de administración: distinguir a un pentester de un admin exige mirar volumen, origen y horario, no el acto en sí.",
+                 "RID cycling (SID + RID) permite sacar nombres de usuario sin credenciales si el acceso anónimo está mal restringido.",
                  "MITRE ATT\u0026CK lo agrupa en Discovery (T1087 Account Discovery, T1069 Permission Groups Discovery, T1482 Domain Trust Discovery).",
-                 "En entrevistas preguntan la diferencia entre enumerar con y sin credenciales y quÃ© puertos usa LDAP (389/636) y el catÃ¡logo global (3268/3269).",
-                 "Herramientas modernas como NetExec hacen spraying y enumeraciÃ³n a la vez; controla el bloqueo de cuentas para no tumbar usuarios reales."
+                 "En entrevistas preguntan la diferencia entre enumerar con y sin credenciales y qué puertos usa LDAP (389/636) y el catálogo global (3268/3269).",
+                 "Herramientas modernas como NetExec hacen spraying y enumeración a la vez; controla el bloqueo de cuentas para no tumbar usuarios reales."
              ],
     "res":  [
                 "hacktricks",
                 "mitre"
             ],
-    "predict":  "Si solo tienes una cuenta de usuario normal del dominio (sin permisos de admin), Â¿quÃ© crees que podrÃ¡s enumerar del directorio y quÃ© no?",
+    "predict":  "Si solo tienes una cuenta de usuario normal del dominio (sin permisos de admin), ¿qué crees que podrás enumerar del directorio y qué no?",
     "do":  [
-               "Desde tu host atacante, intenta enumeraciÃ³n no autenticada de tu DC (acceso anÃ³nimo, RID cycling) y anota quÃ© obtienes sin credenciales.",
-               "Con una cuenta de bajo privilegio, lista todos los usuarios y sus atributos description y serviceprincipalname hasta encontrar la contraseÃ±a que sembraste.",
-               "Lista los miembros de Domain Admins y Enterprise Admins y apunta cuÃ¡ntos son.",
-               "Identifica todas las cuentas con SPN (candidatas a Kerberoasting) y todas sin preautenticaciÃ³n (candidatas a AS-REP).",
+               "Desde tu host atacante, intenta enumeración no autenticada de tu DC (acceso anónimo, RID cycling) y anota qué obtienes sin credenciales.",
+               "Con una cuenta de bajo privilegio, lista todos los usuarios y sus atributos description y serviceprincipalname hasta encontrar la contraseña que sembraste.",
+               "Lista los miembros de Domain Admins y Enterprise Admins y apunta cuántos son.",
+               "Identifica todas las cuentas con SPN (candidatas a Kerberoasting) y todas sin preautenticación (candidatas a AS-REP).",
                "Enumera las relaciones de confianza (trusts) del dominio con Get-DomainTrust o equivalente.",
-               "Repite una enumeraciÃ³n mientras miras el registro del DC y anota quÃ© evento (si alguno) la refleja.",
+               "Repite una enumeración mientras miras el registro del DC y anota qué evento (si alguno) la refleja.",
                "Escribe una nota con tu mapa inicial: cuentas interesantes, grupos privilegiados y el primer camino que sospechas."
            ],
     "check":  [
-                  "EncontrÃ© la contraseÃ±a escondida en un atributo del directorio.",
-                  "Tengo una lista de cuentas con SPN y sin preautenticaciÃ³n.",
+                  "Encontré la contraseña escondida en un atributo del directorio.",
+                  "Tengo una lista de cuentas con SPN y sin preautenticación.",
                   "Mi nota incluye los miembros de los grupos privilegiados y al menos un camino de ataque sospechado."
               ],
-    "explain":  "Explica por quÃ© una cuenta de usuario sin privilegios es suficiente para enumerar casi todo un dominio, y quÃ© dato de los que encontraste te resultÃ³ mÃ¡s peligroso.",
+    "explain":  "Explica por qué una cuenta de usuario sin privilegios es suficiente para enumerar casi todo un dominio, y qué dato de los que encontraste te resultó más peligroso.",
     "cards":  [
                   [
-                      "Â¿QuÃ© puede enumerar del directorio una cuenta de dominio sin privilegios?",
+                      "¿Qué puede enumerar del directorio una cuenta de dominio sin privilegios?",
                       "Casi todo el LDAP: usuarios, grupos, SPN, descripciones y permisos; por eso una cuenta normal ya es un riesgo."
                   ],
                   [
-                      "Â¿QuÃ© es el RID cycling y para quÃ© sirve?",
-                      "Recorrer SID+RID conocidos para obtener nombres de usuario sin credenciales cuando el acceso anÃ³nimo estÃ¡ mal restringido."
+                      "¿Qué es el RID cycling y para qué sirve?",
+                      "Recorrer SID+RID conocidos para obtener nombres de usuario sin credenciales cuando el acceso anónimo está mal restringido."
                   ],
                   [
-                      "Â¿Por quÃ© se revisa siempre el campo description de los usuarios?",
-                      "Porque los administradores guardan ahÃ­ contraseÃ±as y notas con frecuencia, y es una vÃ­a rÃ¡pida a credenciales vÃ¡lidas."
+                      "¿Por qué se revisa siempre el campo description de los usuarios?",
+                      "Porque los administradores guardan ahí contraseñas y notas con frecuencia, y es una vía rápida a credenciales válidas."
                   ],
                   [
-                      "Â¿QuÃ© puertos usan LDAP y el catÃ¡logo global en un dominio?",
-                      "LDAP 389 (636 con TLS) y el catÃ¡logo global 3268 (3269 con TLS); claves para enumerar el directorio."
+                      "¿Qué puertos usan LDAP y el catálogo global en un dominio?",
+                      "LDAP 389 (636 con TLS) y el catálogo global 3268 (3269 con TLS); claves para enumerar el directorio."
                   ],
                   [
-                      "Â¿QuÃ© cuentas buscas marcar como candidatas a Kerberoasting?",
+                      "¿Qué cuentas buscas marcar como candidatas a Kerberoasting?",
                       "Las que tienen un servicePrincipalName (SPN), porque permiten pedir un ticket de servicio y crackearlo offline."
                   ],
                   [
-                      "Â¿Por quÃ© es peligroso lanzar herramientas ruidosas al empezar?",
+                      "¿Por qué es peligroso lanzar herramientas ruidosas al empezar?",
                       "Disparan alertas en clientes reales y queman tu acceso; conviene ir despacio y entender el entorno primero."
                   ],
                   [
-                      "Â¿A quÃ© tÃ¡ctica de MITRE ATT\u0026CK pertenece la enumeraciÃ³n del dominio?",
-                      "A Discovery, con tÃ©cnicas como T1087 (Account Discovery) y T1069 (Permission Groups Discovery)."
+                      "¿A qué táctica de MITRE ATT\u0026CK pertenece la enumeración del dominio?",
+                      "A Discovery, con técnicas como T1087 (Account Discovery) y T1069 (Permission Groups Discovery)."
                   ],
                   [
-                      "Â¿Por quÃ© cuesta distinguir a un pentester de un admin por la enumeraciÃ³n LDAP?",
-                      "Porque consultar el directorio es actividad normal de administraciÃ³n; hay que mirar volumen, origen y horario."
+                      "¿Por qué cuesta distinguir a un pentester de un admin por la enumeración LDAP?",
+                      "Porque consultar el directorio es actividad normal de administración; hay que mirar volumen, origen y horario."
                   ]
               ],
     "tpl":  "13-laboratorio-write-up"

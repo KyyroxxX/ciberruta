@@ -1,69 +1,69 @@
 {
     "t":  "Kerberoasting y AS-REP roasting",
-    "why":  "Dos ataques baratos y muy comunes para sacar contraseÃ±as de cuentas de servicio y de usuarios mal configurados, sin ser administrador. Saber detectarlos es pan de cada dÃ­a en un SOC.",
+    "why":  "Dos ataques baratos y muy comunes para sacar contraseñas de cuentas de servicio y de usuarios mal configurados, sin ser administrador. Saber detectarlos es pan de cada día en un SOC.",
     "min":  60,
     "kind":  "practicar",
-    "lesson":  "```flow\nKerberoast: usuario -\u003e pide TGS de un SPN -\u003e ticket (cifrado con pwd de la cuenta) -\u003e crackear offline\nAS-REP: cuenta sin preauth -\u003e pide AS-REP -\u003e parte cifrada con pwd -\u003e crackear offline\n```\n\n| Ataque | Requisito | Evento que lo delata |\n|---|---|---|\n| Kerberoasting | Cualquier cuenta de dominio + SPN objetivo | 4769 con cifrado RC4 (0x17) |\n| AS-REP roasting | Cuenta con \"no requiere preautenticaciÃ³n\" | 4768 para esa cuenta |\n\n```\n# En tu laboratorio, ya autenticado\nRubeus.exe kerberoast /outfile:hashes.txt\nRubeus.exe asreproast\n# Crackeo offline con diccionario propio\nhashcat -m 13100 hashes.txt diccionario.txt   # TGS-REP (Kerberoast)\nhashcat -m 18200 asrep.txt diccionario.txt     # AS-REP\n```\n\n\u003e [!warning] Error tÃ­pico: creer que hace falta ser admin; Kerberoasting lo lanza cualquier usuario del dominio, y por eso una contraseÃ±a de servicio dÃ©bil es tan peligrosa.",
+    "lesson":  "```flow\nKerberoast: usuario -\u003e pide TGS de un SPN -\u003e ticket (cifrado con pwd de la cuenta) -\u003e crackear offline\nAS-REP: cuenta sin preauth -\u003e pide AS-REP -\u003e parte cifrada con pwd -\u003e crackear offline\n```\n\n| Ataque | Requisito | Evento que lo delata |\n|---|---|---|\n| Kerberoasting | Cualquier cuenta de dominio + SPN objetivo | 4769 con cifrado RC4 (0x17) |\n| AS-REP roasting | Cuenta con \"no requiere preautenticación\" | 4768 para esa cuenta |\n\n```\n# En tu laboratorio, ya autenticado\nRubeus.exe kerberoast /outfile:hashes.txt\nRubeus.exe asreproast\n# Crackeo offline con diccionario propio\nhashcat -m 13100 hashes.txt diccionario.txt   # TGS-REP (Kerberoast)\nhashcat -m 18200 asrep.txt diccionario.txt     # AS-REP\n```\n\n\u003e [!warning] Error típico: creer que hace falta ser admin; Kerberoasting lo lanza cualquier usuario del dominio, y por eso una contraseña de servicio débil es tan peligrosa.",
     "deep":  [
-                 "Ambos ataques son offline: una vez tienes el ticket, el crackeo no genera trÃ¡fico ni bloquea cuentas, asÃ­ que la defensa es la fortaleza de la contraseÃ±a.",
-                 "Kerberoasting apunta a cuentas con SPN (de servicio); las gMSA con contraseÃ±as largas y rotadas lo neutralizan.",
-                 "El indicador clÃ¡sico de Kerberoasting es un 4769 pidiendo RC4 (tipo 0x17) cuando el dominio ya soporta AES; forzar AES reduce el ataque y mejora la detecciÃ³n.",
-                 "AS-REP roasting solo funciona contra cuentas con \"no requiere preautenticaciÃ³n de Kerberos\"; quitar esa opciÃ³n es la mitigaciÃ³n directa.",
-                 "Un atacante paciente pide pocos tickets y espaciados para no destacar entre los miles de 4769 legÃ­timos del dÃ­a a dÃ­a.",
+                 "Ambos ataques son offline: una vez tienes el ticket, el crackeo no genera tráfico ni bloquea cuentas, así que la defensa es la fortaleza de la contraseña.",
+                 "Kerberoasting apunta a cuentas con SPN (de servicio); las gMSA con contraseñas largas y rotadas lo neutralizan.",
+                 "El indicador clásico de Kerberoasting es un 4769 pidiendo RC4 (tipo 0x17) cuando el dominio ya soporta AES; forzar AES reduce el ataque y mejora la detección.",
+                 "AS-REP roasting solo funciona contra cuentas con \"no requiere preautenticación de Kerberos\"; quitar esa opción es la mitigación directa.",
+                 "Un atacante paciente pide pocos tickets y espaciados para no destacar entre los miles de 4769 legítimos del día a día.",
                  "MITRE: T1558.003 (Kerberoasting) y T1558.004 (AS-REP Roasting), dentro de Steal or Forge Kerberos Tickets.",
-                 "En entrevistas preguntan por quÃ© Kerberoasting no requiere privilegios y por quÃ© el crackeo es offline: ambas cosas lo hacen sigiloso."
+                 "En entrevistas preguntan por qué Kerberoasting no requiere privilegios y por qué el crackeo es offline: ambas cosas lo hacen sigiloso."
              ],
     "res":  [
                 "mitre",
                 "hacktricks"
             ],
-    "predict":  "Â¿QuÃ© nivel de privilegio crees que hace falta para lanzar Kerberoasting contra una cuenta de servicio: administrador del dominio, o cualquier usuario autenticado?",
+    "predict":  "¿Qué nivel de privilegio crees que hace falta para lanzar Kerberoasting contra una cuenta de servicio: administrador del dominio, o cualquier usuario autenticado?",
     "do":  [
-               "Enumera en tu laboratorio las cuentas con SPN y las que no requieren preautenticaciÃ³n (reutiliza lo del tema de enumeraciÃ³n).",
-               "Lanza Kerberoasting contra tu cuenta de servicio svc_sql y obtÃ©n el ticket cifrado.",
-               "Lanza AS-REP roasting contra el usuario sin preautenticaciÃ³n que sembraste.",
-               "Crackea ambos offline con un diccionario que tÃº controlas (las contraseÃ±as las pusiste dÃ©biles a propÃ³sito).",
+               "Enumera en tu laboratorio las cuentas con SPN y las que no requieren preautenticación (reutiliza lo del tema de enumeración).",
+               "Lanza Kerberoasting contra tu cuenta de servicio svc_sql y obtén el ticket cifrado.",
+               "Lanza AS-REP roasting contra el usuario sin preautenticación que sembraste.",
+               "Crackea ambos offline con un diccionario que tú controlas (las contraseñas las pusiste débiles a propósito).",
                "Mientras pides los tickets, revisa en el DC el evento 4769 y localiza el que usa cifrado RC4 (0x17).",
-               "Cambia la contraseÃ±a del servicio por una larga y aleatoria y comprueba que ya no se crackea en un tiempo razonable.",
-               "Escribe una ficha de detecciÃ³n: quÃ© condiciÃ³n del 4769 vigilarÃ­as y por quÃ© el volumen importa."
+               "Cambia la contraseña del servicio por una larga y aleatoria y comprueba que ya no se crackea en un tiempo razonable.",
+               "Escribe una ficha de detección: qué condición del 4769 vigilarías y por qué el volumen importa."
            ],
     "check":  [
-                  "CrackeÃ© el ticket de Kerberoasting y el de AS-REP de mi laboratorio.",
-                  "LocalicÃ© el 4769 con cifrado RC4 provocado por mi ataque.",
-                  "Mi ficha explica por quÃ© la defensa es la contraseÃ±a fuerte y el cifrado AES."
+                  "Crackeé el ticket de Kerberoasting y el de AS-REP de mi laboratorio.",
+                  "Localicé el 4769 con cifrado RC4 provocado por mi ataque.",
+                  "Mi ficha explica por qué la defensa es la contraseña fuerte y el cifrado AES."
               ],
-    "explain":  "Explica por quÃ© Kerberoasting es tan sigiloso (sin privilegios, crackeo offline) y quÃ© dos cambios lo dejan casi inÃºtil.",
+    "explain":  "Explica por qué Kerberoasting es tan sigiloso (sin privilegios, crackeo offline) y qué dos cambios lo dejan casi inútil.",
     "cards":  [
                   [
-                      "Â¿QuÃ© privilegio hace falta para lanzar Kerberoasting?",
+                      "¿Qué privilegio hace falta para lanzar Kerberoasting?",
                       "Ninguno especial: cualquier cuenta de dominio autenticada puede pedir el ticket de servicio y crackearlo offline."
                   ],
                   [
-                      "Â¿Por quÃ© el crackeo de Kerberoasting es sigiloso?",
-                      "Se hace offline tras obtener el ticket, sin generar trÃ¡fico contra el dominio ni bloquear la cuenta objetivo."
+                      "¿Por qué el crackeo de Kerberoasting es sigiloso?",
+                      "Se hace offline tras obtener el ticket, sin generar tráfico contra el dominio ni bloquear la cuenta objetivo."
                   ],
                   [
-                      "Â¿QuÃ© condiciÃ³n hace vulnerable a una cuenta a AS-REP roasting?",
-                      "Tener activada la opciÃ³n \"no requiere preautenticaciÃ³n\", que expone una parte cifrada con su contraseÃ±a."
+                      "¿Qué condición hace vulnerable a una cuenta a AS-REP roasting?",
+                      "Tener activada la opción \"no requiere preautenticación\", que expone una parte cifrada con su contraseña."
                   ],
                   [
-                      "Â¿QuÃ© evento y cifrado delatan Kerberoasting?",
+                      "¿Qué evento y cifrado delatan Kerberoasting?",
                       "Un evento 4769 (ticket de servicio) solicitando cifrado RC4 (tipo 0x17) cuando el dominio ya admite AES."
                   ],
                   [
-                      "Â¿CuÃ¡l es la mejor defensa contra Kerberoasting?",
-                      "ContraseÃ±as largas y aleatorias en cuentas de servicio (idealmente gMSA) y forzar cifrado AES en vez de RC4."
+                      "¿Cuál es la mejor defensa contra Kerberoasting?",
+                      "Contraseñas largas y aleatorias en cuentas de servicio (idealmente gMSA) y forzar cifrado AES en vez de RC4."
                   ],
                   [
-                      "Â¿QuÃ© cuentas suelen ser objetivo de Kerberoasting?",
-                      "Las que tienen un SPN, normalmente de servicio, porque permiten pedir un ticket cifrado con su contraseÃ±a."
+                      "¿Qué cuentas suelen ser objetivo de Kerberoasting?",
+                      "Las que tienen un SPN, normalmente de servicio, porque permiten pedir un ticket cifrado con su contraseña."
                   ],
                   [
-                      "Â¿CÃ³mo se mitiga AS-REP roasting?",
-                      "Revisando y quitando la opciÃ³n \"no requiere preautenticaciÃ³n\" y usando contraseÃ±as fuertes en esas cuentas."
+                      "¿Cómo se mitiga AS-REP roasting?",
+                      "Revisando y quitando la opción \"no requiere preautenticación\" y usando contraseñas fuertes en esas cuentas."
                   ],
                   [
-                      "Â¿CÃ³mo cataloga MITRE estos dos ataques?",
+                      "¿Cómo cataloga MITRE estos dos ataques?",
                       "Como T1558.003 (Kerberoasting) y T1558.004 (AS-REP Roasting), dentro del robo de tickets Kerberos."
                   ]
               ],
