@@ -117,7 +117,7 @@ const SECPLUS = C('CompTIA Security+', 'CompTIA', 'https://www.comptia.org/', ['
   ['Mira los vídeos gratuitos de Professor Messer siguiendo los objetivos oficiales.', 'Apunta cada dominio con tus palabras y pásalo a tarjetas de repaso.', METHOD], 'comptia-security-plus');
 const BTL1 = C('Blue Team Level 1', 'Security Blue Team', 'https://www.securityblue.team/certifications/blue-team-level-1', ['m2', 'm4', 'm5'], .6,
   'Examen práctico de investigación: lo más parecido al trabajo real de un N1. Muy valorada para tu primer puesto.',
-  ['Completa los bloques de logs, SIEM y phishing de tu ruta.', 'Resuelve investigaciones en Blue Team Labs Online y CyberDefenders hasta hacerlas sin ayuda.', 'Practica escribir el informe de cada caso: el examen también lo pide.']);
+  ['Completa los bloques de logs, SIEM y phishing de tu ruta.', 'Resuelve investigaciones en Blue Team Labs Online y CyberDefenders hasta hacerlas sin ayuda.', 'Practica escribir el informe de cada caso: el examen también lo pide.'], 'blue-team-level-1');
 const SPLUNK = C('Splunk Core Certified Power User', 'Splunk', 'https://www.splunk.com/en_us/training/free-courses/overview.html', ['m4'], .7,
   'Acredita que sabes buscar y construir en el SIEM más extendido.',
   ['Haz los cursos gratuitos oficiales de Splunk.', 'Resuelve Boss of the SOC en tu propio Splunk.', METHOD], 'splunk-core-power-user');
@@ -129,7 +129,7 @@ const CYSA = C('CompTIA CySA+', 'CompTIA', 'https://www.comptia.org/', ['m5', 'm
   ['Prepárala cuando lleves unos meses trabajando o practicando casos.', 'Refuerza gestión de vulnerabilidades e informes, que pesan mucho.', METHOD], 'comptia-cysa-plus');
 const GCIH = C('GIAC GCIH', 'GIAC / SANS', 'https://www.giac.org/certifications/certified-incident-handler-gcih/', ['m8'], .7,
   'Referencia en respuesta a incidentes. Es cara: lo habitual es que la pague la empresa.',
-  ['Pídela como formación en tu empresa cuando ya seas N2.', 'Va ligada a un curso de SANS; prepárala con sus libros y un índice propio.']);
+  ['Pídela como formación en tu empresa cuando ya seas N2.', 'Va ligada a un curso de SANS; prepárala con sus libros y un índice propio.'], 'giac-gcih');
 const CCP = C('AWS Cloud Practitioner', 'AWS', 'https://aws.amazon.com/certification/', ['m9'], .3,
   'Visión general de AWS. Útil si empiezas de cero en cloud; si ya lo manejas, puedes saltar a la siguiente.',
   ['Haz el curso base gratuito de AWS Skill Builder.', METHOD], 'aws-cloud-practitioner');
@@ -141,25 +141,25 @@ const SCS = C('AWS Security Specialty', 'AWS', 'https://aws.amazon.com/certifica
   ['Prepárala con experiencia real o de laboratorio en IAM, registros y respuesta.', 'Resuelve flaws.cloud y CloudGoat antes del examen.', METHOD], 'aws-security-specialty');
 const EJPT = C('eJPT', 'INE Security', 'https://ine.com/security/certifications/ejpt-certification', ['m10'], .5,
   'Primera certificación práctica de pentesting: valida que sabes enumerar y explotar con método.',
-  ['Completa el bloque de base ofensiva y resuelve máquinas fáciles sin mirar soluciones.', 'Practica pivoting y enumeración web, que son lo que más aparece.']);
+  ['Completa el bloque de base ofensiva y resuelve máquinas fáciles sin mirar soluciones.', 'Practica pivoting y enumeración web, que son lo que más aparece.'], 'ine-ejpt');
 const PNPT = C('PNPT', 'TCM Security', 'https://certifications.tcm-sec.com/pnpt/', ['m10', 'm12'], .6,
   'Examen práctico que simula un encargo real, con Active Directory e informe. Buen paso previo a OSCP.',
-  ['Haz los cursos prácticos de TCM Security Academy.', 'Monta GOAD y compromete el dominio de principio a fin varias veces.', 'Escribe el informe de cada práctica: es parte del examen.']);
+  ['Haz los cursos prácticos de TCM Security Academy.', 'Monta GOAD y compromete el dominio de principio a fin varias veces.', 'Escribe el informe de cada práctica: es parte del examen.'], 'tcm-pnpt');
 const BSCP = C('Burp Suite Certified Practitioner', 'PortSwigger', 'https://portswigger.net/web-security/certification', ['m11'], .8,
   'Acredita nivel real en pentesting web. Encaja si te inclinas por auditoría web o bug bounty.',
-  ['Completa los laboratorios de PortSwigger Academy hasta el nivel Practitioner.', 'Haz sus exámenes de práctica con tiempo.']);
+  ['Completa los laboratorios de PortSwigger Academy hasta el nivel Practitioner.', 'Haz sus exámenes de práctica con tiempo.'], 'portswigger-bscp');
 const OSCP = C('OSCP', 'OffSec', 'https://www.offsec.com/courses/pen-200/', ['m10', 'm11', 'm12'], .8,
   'La certificación que más filtran las ofertas de pentester. Exigente y práctica.',
-  ['Prepárala cuando resuelvas máquinas de dificultad media sin ayuda.', 'Trabaja el laboratorio del curso oficial y lleva notas propias de cada técnica.', 'Ensaya el examen completo con tiempo, incluido el informe.']);
-const ISO = C('ISO 27001 Lead Implementer / Lead Auditor', 'PECB y otras entidades', 'https://pecb.com/en/education-and-certification-for-individuals/iso-iec-27001', ['m13', 'm14'], .6,
+  ['Prepárala cuando resuelvas máquinas de dificultad media sin ayuda.', 'Trabaja el laboratorio del curso oficial y lleva notas propias de cada técnica.', 'Ensaya el examen completo con tiempo, incluido el informe.'], 'offsec-oscp');
+const ISO = C('ISO 27001 Lead Implementer / Lead Auditor', 'PECB y otras entidades', 'https://pecb.com/en/education-and-certification-for-individuals/iso-iec-27001/iso-iec-27001-lead-implementer', ['m13', 'm14'], .6,
   'La acreditación más pedida en consultoría y auditoría en España.',
-  ['Estudia la norma con el bloque de normativa y con 27001Academy.', 'Haz un SGSI de ejemplo completo: alcance, riesgos y declaración de aplicabilidad.', 'Elige entidad certificadora y compara temario y condiciones en su web.']);
-const CISA = C('CISA', 'ISACA', 'https://www.isaca.org/credentials', ['m14'], .8,
+  ['Estudia la norma con el bloque de normativa y con 27001Academy.', 'Haz un SGSI de ejemplo completo: alcance, riesgos y declaración de aplicabilidad.', 'Elige entidad certificadora y compara temario y condiciones en su web.'], 'pecb-iso-27001-li');
+const CISA = C('CISA', 'ISACA', 'https://www.isaca.org/credentialing/cisa', ['m14'], .8,
   'Referencia mundial en auditoría de sistemas. Exige experiencia laboral: compruébalo en ISACA.',
-  ['Plantéala cuando lleves tiempo trabajando en auditoría o cumplimiento.', 'Usa el manual y el banco de preguntas oficiales de ISACA.']);
-const CISM = C('CISM', 'ISACA', 'https://www.isaca.org/credentials', ['m13', 'm14'], .8,
+  ['Plantéala cuando lleves tiempo trabajando en auditoría o cumplimiento.', 'Usa el manual y el banco de preguntas oficiales de ISACA.'], 'isaca-cisa');
+const CISM = C('CISM', 'ISACA', 'https://www.isaca.org/credentialing/cism', ['m13', 'm14'], .8,
   'Orientada a gestionar la seguridad. Es el paso hacia puestos de responsable. También exige experiencia.',
-  ['Prepárala cuando ya gestiones riesgos o un programa de seguridad.', 'Usa el material oficial de ISACA.']);
+  ['Prepárala cuando ya gestiones riesgos o un programa de seguridad.', 'Usa el material oficial de ISACA.'], 'isaca-cism');
 
 export const CERT_PATH = {
   soc: [SECPLUS, BTL1, SPLUNK, SC200, CYSA, GCIH],

@@ -44,6 +44,7 @@ async function detail(root, cert) {
   const v = VERD[r.key];
   root.innerHTML = `<a class="btn ghost sm" href="#/certs" style="margin:-8px 0 14px -10px">${icon('back', 15)} Certificaciones</a>
   ${pageH(esc(cert.name), esc(cert.vendor + ' · ' + cert.code + ' · ' + cert.level))}
+  ${cert.note ? `<div class="callout warn sm" style="margin-bottom:14px">${esc(cert.note)}</div>` : ''}
   <div class="card ready ${r.key}"><div class="ready-g"><div class="ring" style="--p:${pc(r.pass)}"><b>${r.conf === 'baja' ? '—' : pc(r.pass) + '%'}</b><span>prob. de superar tu objetivo</span></div>
     <div class="ready-t"><span class="pill ${v[1]}">${v[0]}</span><h2 style="margin:8px 0 6px">${r.conf === 'baja' ? 'Empieza por el diagnóstico' : `Dominio estimado: ${pc(r.mean)} % (entre ${pc(r.lo)} y ${pc(r.hi)} %)`}</h2>
       <p class="muted" style="margin:0 0 8px">${esc(r.msg)}</p>
