@@ -29,6 +29,7 @@ export function load() {
 export const get = () => state;
 export function save() {
   if (demo) return;
+  state._t = Date.now(); /* marca de último cambio: la usa la sincronización con la cuenta */
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { console.warn('No se pudo guardar', e); }
 }
 export function update(fn) { fn(state); save(); listeners.forEach(f => f(state)); }
@@ -58,6 +59,12 @@ export function importAll(text) {
   const d = JSON.parse(text);
   if (!d || typeof d !== 'object' || !d.profile) throw new Error('Archivo no válido');
   state = { ...blank(), ...d }; save(); location.reload();
+}
+/* Sustituye los datos por los de la cuenta, sin tocar su marca de tiempo */
+export function adopt(d) {
+  if (demo || !d || typeof d !== 'object' || !d.profile) return;
+  try { localStorage.setItem(KEY, JSON.stringify({ ...blank(), ...d })); } catch (e) { console.warn('No se pudo guardar', e); }
+  location.reload();
 }
 export function resetAll() {
   if (demo) return;

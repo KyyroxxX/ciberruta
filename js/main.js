@@ -21,6 +21,7 @@ import { maybeTour } from './tour.js';
 import * as chatdock from './chatdock.js';
 import * as publish from './publish.js';
 import * as capstone from './views/capstone.js';
+import * as cloud from './cloud.js';
 
 /* Datos de ejemplo para quien solo quiere mirar (no toca tus datos reales) */
 store.registerDemo(() => {
@@ -54,7 +55,7 @@ function shell() {
       ${NAV.map(([h, t, ic]) => `<a class="nav-item" data-h="${h}" href="#/${h}">${icon(ic, 17)} ${t}${h === 'repaso' && due ? `<span class="badge">${due}</span>` : ''}</a>`).join('')}
       <div class="nav-label">Cuenta</div>
       <a class="nav-item" data-h="ajustes" href="#/ajustes">${icon('gear', 17)} Ajustes</a>
-      <div class="side-foot">${store.isDemo() ? 'Modo demo' : `Ruta al ${percent()}% · Nivel ${levelOf(store.get().xp)}`}<br>Tus datos están solo en tu navegador.</div>
+      <div class="side-foot">${store.isDemo() ? 'Modo demo' : `Ruta al ${percent()}% · Nivel ${levelOf(store.get().xp)}`}<br><span id="where">${cloud.session() ? 'Guardado en tu cuenta (' + esc(cloud.session().username) + ')' : 'Tus datos están solo en tu navegador.'}</span></div>
     </aside>
     <main class="content" id="view"></main>
   </div>`;
@@ -95,7 +96,7 @@ async function boot() {
   applyTheme(effective(store.get()));
   try { window.__feed = await fetch('data/feed.json?v=' + today()).then(r => r.json()); } catch { window.__feed = { items: [], updated: '' }; }
   addEventListener('hashchange', router);
-  publish.init(); notes.repairNotes().catch(() => {});
+  publish.init(); notes.repairNotes().catch(() => {}); cloud.init();
   store.onChange(() => { const due = dueCards().length; const b = $('.nav-item[data-h=repaso] .badge'); if (b) b.textContent = due; const f = $('.side-foot'); if (f && !store.isDemo()) f.firstChild.textContent = `Ruta al ${percent()}% · Nivel ${levelOf(store.get().xp)}`; });
   router();
 }

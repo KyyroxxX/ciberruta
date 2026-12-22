@@ -9,9 +9,11 @@ import { SPECIALTIES } from '../../data/specialties.js';
 import { THEMES, applyTheme, effective } from '../themes.js';
 import * as pub from '../publish.js';
 import { play } from '../sound.js';
+import * as cloud from '../cloud.js';
 export function render(root) {
   const s = store.get(), c = s.settings.ai, k = store.getKeys(), u = ai.usageSummary(), pf = pub.cfg();
-  root.innerHTML = pageH('Ajustes', 'Tu perfil, la IA y tus datos. Todo vive en este navegador.') + `
+  root.innerHTML = pageH('Ajustes', 'Tu cuenta, tu perfil, la IA y tus datos.') + `
+  <div class="card" style="margin-bottom:18px" id="acct"></div>
   <div class="card" style="margin-bottom:18px"><div class="row"><div style="flex:1"><h2>Sonidos</h2><p class="muted sm" style="margin:4px 0 0">Al acertar, fallar, completar un paso y subir de nivel.</p></div><label class="row sm" style="gap:8px"><input type="checkbox" id="snd" ${s.settings.sound !== false ? 'checked' : ''}> Activados</label><button class="btn sm" id="sndT">Probar</button></div></div>
   <div class="card"><h2 style="margin-bottom:6px">Apariencia</h2><p class="muted sm">Elige el aspecto de la app. Se guarda en este navegador.</p>
     <div class="themes">${THEMES.map(([id, n, d, bg, ac, mode]) => `<button class="theme ${effective(s) === id ? 'on' : ''}" data-t="${id}"><i style="background:linear-gradient(135deg,${bg} 52%,${ac})"><em style="background:${ac}"></em></i><b>${n}</b><span>${d}</span><small>${mode}</small></button>`).join('')}</div></div>
@@ -54,7 +56,7 @@ export function render(root) {
     <label class="row sm" style="margin-top:12px;gap:8px"><input type="checkbox" id="pfa" ${pf.auto ? 'checked' : ''}> Publicar automáticamente cuando avance (como mucho cada 10 minutos)</label>
     <div class="row" style="margin-top:12px"><button class="btn primary" id="pfs">Guardar y publicar ahora</button><button class="btn ghost" id="pfv">Ver qué se publica</button><span id="pfm" class="sm">${pf.err ? `<b style="color:var(--bad)">${esc(pf.err)}</b>` : pf.last ? `Última publicación: ${esc(pf.last)}` : ''}</span></div>
   </div>
-  <div class="card"><h2 style="margin-bottom:6px">Tus datos</h2><p class="muted sm">No hay cuenta ni servidor: todo está en este navegador. Haz copias de seguridad de vez en cuando.</p>
+  <div class="card"><h2 style="margin-bottom:6px">Tus datos</h2><p class="muted sm">Sin cuenta, todo está en este navegador. Haz copias de seguridad de vez en cuando.</p>
     <div class="row" style="margin-top:12px"><button class="btn" id="ex">${icon('download', 16)} Exportar copia</button><button class="btn" id="im">Importar copia</button><input type="file" id="fi" accept=".json" hidden><span class="sp"></span><button class="btn ghost" id="demo">Ver con datos de ejemplo</button><button class="btn ghost" id="rs" style="color:var(--bad)">Borrar todo</button></div></div>`;
   const cfg = () => {
     const p = store.get().settings.ai.provider, kk = store.getKeys(); const box = $('#cfg', root);
@@ -67,6 +69,7 @@ export function render(root) {
       <label class="row sm" style="margin-top:12px;gap:8px"><input type="checkbox" id="rm" ${c.remember ? 'checked' : ''}> Recordar la clave en este equipo</label><div class="row" style="margin-top:12px"><button class="btn primary" id="sv">Guardar y probar</button><span id="tr" class="sm"></span></div>`;
     else if (p === 'webllm') box.innerHTML = `<div class="sm muted" style="margin-top:10px">${ai.webgpuOk() ? 'Tu navegador es compatible (WebGPU). El modelo se descarga al usar la IA por primera vez.' : '<b style="color:var(--bad)">Tu navegador no tiene WebGPU.</b> Usa Chrome o Edge actualizados, u otra opción.'}</div><div class="row" style="margin-top:12px"><button class="btn primary" id="wl" ${ai.webgpuOk() ? '' : 'disabled'}>Descargar y probar el modelo</button><span id="tr" class="sm"></span></div>`;
     else box.innerHTML = '';
+    drawAccount($('#acct', root));
     $('#snd', root)?.addEventListener('change', e => { store.update(st => { st.settings.sound = e.target.checked; }); play('ok'); });
     $('#sndT', root)?.addEventListener('click', () => play('done'));
     $('#sv', root)?.addEventListener('click', async () => {
@@ -107,3 +110,25 @@ export function render(root) {
   $('#rs', root).addEventListener('click', () => { if (confirm('Se borrará todo lo guardado en este navegador (progreso, notas, claves). ¿Seguro?')) store.resetAll(); });
 }
 function opt(v, t, d, cur) { return `<label class="choice ${cur === v ? 'on' : ''}"><input type="radio" name="prov" value="${v}" ${cur === v ? 'checked' : ''} style="margin-top:4px"><span><b>${t}</b><span>${d}</span></span></label>`; }
+
+/* Cuenta compartida con Breaker x Fixer */
+function drawAccount(el) {
+  if (!el) return;
+  const s = cloud.session(), st = cloud.getStatus();
+  if (store.isDemo()) { el.innerHTML = '<h2>Tu cuenta</h2><p class="muted sm" style="margin:4px 0 0">En modo demo no se guarda nada. Sal del modo demo para entrar con tu cuenta.</p>'; return; }
+  if (!s) {
+    el.innerHTML = `<h2>Tu cuenta</h2><p class="muted sm" style="margin:4px 0 12px">Entra con tu usuario de Breaker x Fixer y tu progreso se guardará en tu cuenta, no solo en este navegador. Es opcional.</p>
+      <div class="row" style="align-items:flex-end;gap:10px;flex-wrap:wrap"><div style="flex:1;min-width:160px"><label class="f" for="cu">Usuario</label><input type="text" id="cu" autocomplete="username"></div>
+      <div style="flex:1;min-width:160px"><label class="f" for="cp">Contraseña</label><input type="password" id="cp" autocomplete="current-password"></div><button class="btn primary" id="cin">Entrar</button></div>
+      <div class="xs faint" style="margin-top:10px">¿No tienes cuenta? <a href="${cloud.SITE}" target="_blank" rel="noopener">Créala en Breaker x Fixer</a> y vuelve. Las claves de IA nunca se suben.</div><div class="sm" id="cm" style="margin-top:8px;color:var(--bad)">${esc(st.msg || '')}</div>`;
+    const go = async () => { const b = $('#cin', el); b.disabled = true; b.textContent = 'Entrando…'; try { const r = await cloud.signIn($('#cu', el).value, $('#cp', el).value); if (r !== 'descargado') { toast(r === 'error' ? cloud.getStatus().msg : 'Sesión iniciada: tu progreso ya se guarda en tu cuenta'); location.reload(); } } catch (e) { $('#cm', el).textContent = e.message; b.disabled = false; b.textContent = 'Entrar'; } };
+    $('#cin', el).addEventListener('click', go); $('#cp', el).addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+    return;
+  }
+  const line = () => { const x = cloud.getStatus(); return x.state === 'error' ? `<span style="color:var(--bad)">${esc(x.msg)}</span>` : x.state === 'saving' ? 'Guardando…' : x.at ? `Guardado a las ${new Date(x.at).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}` : 'Conectado'; };
+  el.innerHTML = `<div class="row"><div style="flex:1"><h2>Tu cuenta</h2><div class="sm" style="margin-top:4px">Conectado como <b>${esc(s.username)}</b> · <span id="cs" class="muted">${line()}</span></div></div><button class="btn" id="cnow">Guardar ahora</button><button class="btn ghost" id="cout">Cerrar sesión</button></div>
+    <div class="xs faint" style="margin-top:10px">Es la misma cuenta de <a href="${cloud.SITE}" target="_blank" rel="noopener">Breaker x Fixer</a>. Se guarda tu progreso, notas y ajustes; las claves de IA se quedan en este navegador.</div>`;
+  const off = cloud.onStatus(() => { const c = $('#cs', el); if (c) c.innerHTML = line(); else off(); });
+  $('#cnow', el).addEventListener('click', async () => toast((await cloud.push()) ? 'Guardado en tu cuenta' : cloud.getStatus().msg));
+  $('#cout', el).addEventListener('click', async () => { await cloud.signOut(); toast('Sesión cerrada. Tus datos siguen en este navegador'); location.reload(); });
+}
