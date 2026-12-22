@@ -5,6 +5,8 @@ import { icon } from './icons.js';
 import { MODULE_GUIDE, CERT_PATH } from '../data/guide.js';
 import { modById } from '../data/course.js';
 import { queue } from './curriculum.js';
+import { CERTS } from '../data/certs.js';
+import { st as certState, readiness } from './certs.js';
 
 const COST = { gratis: ['Gratis', 'ok'], parcial: ['Parte gratis', 'warn'], pago: ['De pago', ''] };
 export const resourcesOf = mod => MODULE_GUIDE[mod] || [];
@@ -24,15 +26,35 @@ export function certPlan() {
     const items = q.filter(x => c.after.includes(x.mod)), done = items.filter(x => s.progress[x.id]?.done).length;
     const ratio = items.length ? done / items.length : 0, have = !!mine && mine.includes(key(c));
     const ready = !have && ratio >= c.pct;
-    const state = have ? 'tienes' : ready ? 'prepara' : open ? 'siguiente' : 'luego';
+    /* Si ya has hecho el diagnóstico, manda tu resultado: con «Listo» toca reservar el examen */
+    const cd = c.cert && CERTS.find(x => x.id === c.cert), log = cd ? certState(cd.id) : null, rd = cd && log.log.length ? readiness(cd, log) : null;
+    const exam = !have && rd && rd.key === 'listo';
+    const state = have ? 'tienes' : exam ? 'examen' : ready ? 'prepara' : open ? 'siguiente' : 'luego';
     if (!have) open = false;
-    return { ...c, ratio, need: c.pct, have, ready, state, mods: c.after.map(m => modById[m]?.t).filter(Boolean) };
+    return { ...c, ratio, need: c.pct, have, ready: ready || exam, exam, rd, state, mods: c.after.map(m => modById[m]?.t).filter(Boolean) };
   });
 }
 /* La certificación en la que deberías estar pensando ahora */
 export const nextCert = () => certPlan().find(c => !c.have) || null;
+/* Qué hacer con ella hoy, en una frase */
+export function certAdvice(c = nextCert()) {
+  if (!c) return '';
+  if (c.exam) return `Tu diagnóstico de ${c.name} da «Listo»: es el momento de reservar el examen.`;
+  if (c.ready) return `Ya puedes preparar ${c.name}: has avanzado lo suficiente en ${c.mods.join(' y ')}.` + (c.cert ? ' Haz el diagnóstico para ver cuánto te falta.' : '');
+  return `Siguiente certificación: ${c.name}. Aún no toca: llevas el ${Math.round(Math.min(1, c.ratio / c.need) * 100)} % de lo que conviene tener antes (${c.mods.join(', ')}).`;
+}
+/* Resumen de la hoja de ruta para el mentor */
+export const certContext = () => certPlan().map(c => `${c.name}: ${{ tienes: 'ya la tiene', examen: 'lista para examen', prepara: 'puede prepararla ya', siguiente: 'siguiente objetivo, aún no toca', luego: 'más adelante' }[c.state]}`).join('; ');
+/* Avisa una sola vez cuando una certificación pasa a estar a tu alcance */
+export function certNotice() {
+  const c = nextCert(); if (!c || !c.ready || store.isDemo()) return null;
+  const key = c.name + (c.exam ? ':examen' : ':prepara'), seen = store.get().certSeen || [];
+  if (seen.includes(key)) return null;
+  store.update(s => { s.certSeen = [...(s.certSeen || []), key]; });
+  return certAdvice(c);
+}
 
-const LABEL = { tienes: ['La tienes', 'ok'], prepara: ['Ya puedes prepararla', 'acc'], siguiente: ['Tu siguiente objetivo', 'warn'], luego: ['Más adelante', ''] };
+const LABEL = { tienes: ['La tienes', 'ok'], examen: ['Reserva el examen', 'ok'], prepara: ['Ya puedes prepararla', 'acc'], siguiente: ['Tu siguiente objetivo', 'warn'], luego: ['Más adelante', ''] };
 export function certCard(c, { open = false } = {}) {
   const l = LABEL[c.state], pct = Math.round(Math.min(1, c.ratio / c.need) * 100);
   return `<details class="card certstep" ${open ? 'open' : ''}><summary><span class="t"><b>${esc(c.name)}</b><span>${esc(c.vendor)}</span></span><span class="pill ${l[1]}">${l[0]}</span></summary>

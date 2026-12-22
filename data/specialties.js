@@ -11,6 +11,15 @@ export const SPECIALTIES = {
       { id: 'n3', t: 'Especialización', months: '36+', skills: ['Detection engineering', 'IR', 'Cloud'], steps: ['m9'], certs: ['AWS Security Specialty'] }
     ]
   },
+  kyrox: {
+    t: 'Plan Kyrox: de SOC N1 a AWS Security', icon: '🚀', blurb: 'Entras por un SOC, subes a N2 con criterio y saltas a seguridad cloud, donde hay más sueldo y más remoto.',
+    pay: 'N1 24–30k · N2 38–55k · cloud security 55–75k en España (estimación)',
+    stages: [
+      { id: 'k1', t: 'Rendir desde el primer día en el SOC', months: '0–6', skills: ['Triage', 'Logs de Windows', 'SIEM', 'Informes y escalado'], steps: ['m1', 'm5', 'm2', 'm4', 'm6'], certs: ['Security+', 'Blue Team Level 1'] },
+      { id: 'k2', t: 'Camino a N2', months: '6–18', skills: ['Redes a fondo', 'Detección', 'Hunting', 'Python', 'Proyecto propio'], steps: ['m3', 'm7', 'm8'], certs: ['Splunk Power User o SC-200, según el SIEM de tu empresa'] },
+      { id: 'k3', t: 'Salto a AWS Security', months: '18–36', skills: ['IAM', 'VPC', 'CloudTrail y GuardDuty', 'Respuesta en cloud', 'Seguridad como código'], steps: ['m9'], certs: ['AWS Solutions Architect Associate', 'AWS Security Specialty'] }
+    ]
+  },
   detection: {
     t: 'Detection / SIEM Engineer', icon: '🎯', blurb: 'Diseñar y mantener las detecciones y la plataforma SIEM. Muy valorado.',
     pay: '50–70k (estimación); más en producto o remoto',

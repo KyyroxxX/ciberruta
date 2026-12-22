@@ -162,6 +162,7 @@ const CISM = C('CISM', 'ISACA', 'https://www.isaca.org/credentialing/cism', ['m1
   ['Prepárala cuando ya gestiones riesgos o un programa de seguridad.', 'Usa el material oficial de ISACA.'], 'isaca-cism');
 
 export const CERT_PATH = {
+  kyrox: [SECPLUS, BTL1, SPLUNK, SC200, SAA, SCS],
   soc: [SECPLUS, BTL1, SPLUNK, SC200, CYSA, GCIH],
   detection: [SECPLUS, SPLUNK, SC200, CYSA, SCS],
   cloud: [CCP, SAA, SECPLUS, SCS],

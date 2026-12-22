@@ -24,14 +24,15 @@ export async function render(root, [id, mode, dom]) {
 function list(root) {
   const plan = certPlan(), focus = plan.find(c => !c.have);
   const goal = store.get().profile.goal, mine = (store.get().profile.q?.certs || []);
-  const rows = [...CERTS].sort((a, b) => (b.route?.includes(goal) ? 1 : 0) - (a.route?.includes(goal) ? 1 : 0));
+  const inPath = new Set(plan.map(c => c.cert).filter(Boolean)), fits = c => inPath.has(c.id) || c.route?.includes(goal);
+  const rows = [...CERTS].sort((a, b) => (fits(b) ? 1 : 0) - (fits(a) ? 1 : 0));
   root.innerHTML = pageH('Certificaciones', 'Para cada una: qué te piden, cuánto dominas ahora, si estás listo y por dónde estudiar. Todo con tus propias respuestas.') + `
   <div class="callout sm" style="margin-bottom:18px">${icon('spark', 15)} <b>Cómo se calcula «estar listo».</b> Respondes preguntas tipo examen por dominio; la app estima tu acierto en cada uno (los aciertos antiguos pesan menos) y lo combina con el peso oficial de cada dominio. Te da una probabilidad y un margen, nunca una garantía: la prueba definitiva son los simulacros oficiales.</div>
   <div class="mod-h" style="margin-top:0"><h2>Tu hoja de ruta</h2><span class="sp"></span><span class="xs faint">En este orden, y solo cuando toque</span></div>
   <div class="certpath">${plan.map(c => certCard(c, { open: c === focus })).join('')}</div>
   <div class="mod-h"><h2>Comprueba si estás listo</h2></div>
   <div class="grid g2">${rows.map(c => {
-    const state = st(c.id), r = state.log.length ? readiness(c, state) : null, rec = c.route?.includes(goal), have = mine.some(m => m.toLowerCase().includes(c.short.toLowerCase()));
+    const state = st(c.id), r = state.log.length ? readiness(c, state) : null, rec = fits(c), have = mine.some(m => m.toLowerCase().includes(c.short.toLowerCase()));
     return `<a class="card cert" href="#/certs/${c.id}"><div class="row"><span class="pill">${esc(c.vendor)}</span>${rec ? '<span class="pill ok">Encaja con tu ruta</span>' : ''}${have ? '<span class="pill ok">La tienes</span>' : ''}<span class="sp"></span><span class="xs faint">${esc(c.level)}</span></div>
       <h3 style="margin:10px 0 2px;font-size:17px">${esc(c.name)}</h3><div class="xs faint">${esc(c.code)} · ${c.nq ? c.nq + ' preguntas · ' : ''}${c.mins ? c.mins + ' min' : ''}${c.price ? ' · ' + esc(c.price) : ''}</div>
       <div style="margin-top:14px">${r ? `<div class="row xs"><b>${pc(r.mean)}%</b> estimado<span class="sp"></span><span class="pill ${VERD[r.key][1]}">${VERD[r.key][0]}</span></div><div class="bar" style="margin-top:6px"><i style="width:${pc(r.mean)}%"></i></div>` : '<div class="xs faint">Sin diagnóstico todavía</div>'}</div></a>`;

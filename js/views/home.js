@@ -4,14 +4,15 @@ import { $, esc, today, fmtDate, daysBetween } from '../util.js';
 import { icon } from '../icons.js';
 import { md } from '../md.js';
 import { pageH, runAI, copyPromptBtn, aiStatus } from '../ui.js';
-import { nextCert } from '../guide.js';
+import { nextCert, certAdvice, certContext, certNotice } from '../guide.js';
+import { toast } from '../util.js';
 import { todayPlan, percent, nextStep, currentStage, spec, dueCards, weekStats, routeSteps, isDone, progressSummary, marketContext } from '../core.js';
 
 function greeting() { const h = new Date().getHours(); return h < 6 ? 'Buenas noches' : h < 13 ? 'Buenos días' : h < 21 ? 'Buenas tardes' : 'Buenas noches'; }
 
 export function mentorPrompt(web) {
   const s = store.get();
-  return `${ai.mentorSystem()}\n\nDATOS DEL USUARIO\n${progressSummary()}\nObjetivo: ${spec().t}. Rumbo a ${spec().pay} (estimación orientativa, no verificada).\n\nNOVEDADES GUARDADAS EN LA APP (con fuente)\n${marketContext()}\n\nPIDE:\n1) Valoración honesta de mi avance en 2 frases.\n2) Mis 3 prioridades de las próximas 2 semanas, concretas y con tiempo estimado.\n3) Qué de las novedades cambiaría de mi plan (solo si procede; si no, di que nada).\n4) Una advertencia o riesgo que no esté viendo.\n${web ? 'Puedes usar la búsqueda web para comprobar novedades del sector y cita las fuentes con fecha.' : 'No tienes acceso a internet: no afirmes datos de mercado que no estén arriba.'}`;
+  return `${ai.mentorSystem()}\n\nDATOS DEL USUARIO\n${progressSummary()}\nObjetivo: ${spec().t}. Rumbo a ${spec().pay} (estimación orientativa, no verificada).\n\nNOVEDADES GUARDADAS EN LA APP (con fuente)\n${marketContext()}\n\nCERTIFICACIONES DE SU RUTA (estado según su avance)\n${certContext()}\n\nPIDE:\n1) Valoración honesta de mi avance en 2 frases.\n2) Mis 3 prioridades de las próximas 2 semanas, concretas y con tiempo estimado.\n3) Qué de las novedades cambiaría de mi plan (solo si procede; si no, di que nada).\n4) Una advertencia o riesgo que no esté viendo.\n5) Certificaciones: di si ya es el momento de preparar o presentarse a alguna y por qué; si no toca, di qué falta. No recomiendes una antes de tiempo.\n${web ? 'Puedes usar la búsqueda web para comprobar novedades del sector y cita las fuentes con fecha.' : 'No tienes acceso a internet: no afirmes datos de mercado que no estén arriba.'}`;
 }
 
 let EXTRA = 0;
@@ -23,7 +24,8 @@ export function render(root) {
   root.innerHTML = `
   ${pageH(`${greeting()}${s.profile.name ? ', ' + esc(s.profile.name) : ''}`, `Tu ruta: <b>${esc(spec().t)}</b> · etapa <b>${esc(stage.t)}</b>`, fmtToday())}
   ${s.profile.q?.completado ? '' : `<div class="card flat row" style="margin-bottom:18px"><div style="flex:1"><b>Personaliza tu ruta</b><div class="muted sm">2 minutos de preguntas.</div></div><a class="btn primary" href="#/perfil">Personalizar ${icon('arrow', 16)}</a></div>`}
-  ${(() => { const c = nextCert(); return c && c.ready ? `<a class="card flat row" href="#/certs" style="margin-bottom:18px;color:inherit;text-decoration:none"><div style="flex:1"><b>Ya puedes preparar ${esc(c.name)}</b><div class="muted sm">Has avanzado lo suficiente en tu ruta. Mira cómo estudiarla.</div></div><span class="btn primary">Ver plan ${icon('arrow', 16)}</span></a>` : ''; })()}
+  ${(() => { const d = s.profile.q?.inicio ? daysBetween(today(), s.profile.q.inicio) : null; return d > 0 ? `<div class="card flat row" style="margin-bottom:18px"><span class="big" style="font-size:26px">${d}</span><div style="flex:1"><b>días para empezar${s.profile.q.destino ? ' en ' + esc(s.profile.q.destino) : ''}</b><div class="muted sm">Prioriza lo que usarás la primera semana: triage, logs y SIEM.</div></div></div>` : ''; })()}
+  ${(() => { const c = nextCert(); return c ? `<a class="card flat row" href="#/certs" style="margin-bottom:18px;color:inherit;text-decoration:none"><div style="flex:1"><span class="xs faint">Certificación</span><div><b>${esc(c.exam ? 'Reserva el examen de ' + c.name : c.ready ? 'Ya puedes preparar ' + c.name : c.name)}</b></div><div class="muted sm">${esc(certAdvice(c))}</div>${c.ready ? '' : `<div class="bar" style="margin-top:8px"><i style="width:${Math.round(Math.min(1, c.ratio / c.need) * 100)}%"></i></div>`}</div><span class="btn ${c.ready ? 'primary' : ''}">${c.ready ? 'Ver plan' : 'Hoja de ruta'} ${icon('arrow', 16)}</span></a>` : ''; })()}
   <div class="home-grid"><div class="main-col">
   <section class="today">
     <div class="row"><div class="eyebrow" style="margin:0">Tu plan de hoy</div><span class="sp"></span><span class="pill">${icon('clock', 13)} ~${total} min</span></div>
@@ -70,6 +72,7 @@ export function render(root) {
   </div>`;
   if (s.mentor) $('#mentorOut', root).innerHTML += md(s.mentor.text);
   $('#more', root).addEventListener('click', () => { EXTRA++; render(root); });
+  const notice = certNotice(); if (notice) setTimeout(() => toast(notice, 6000), 600);
   $('#mentorGo', root).addEventListener('click', async () => {
     const web = !!$('#mentorWeb', root)?.checked;
     const out = $('#mentorOut', root);

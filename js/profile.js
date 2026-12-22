@@ -46,7 +46,7 @@ export function recommend() {
   const q = getQ() || {}, l = levels(), pr = (q.prioridades || []).join('|');
   let id = 'soc', why = 'Es la puerta de entrada más común y la que mejor te prepara para el resto.';
   if (/remoto|máximo/.test(pr) && (+l.cloud >= 1 || /AWS/.test((q.certs || []).join()))) { id = 'cloud'; why = 'Cloud security combina sueldo alto con más ofertas remotas, y ya tienes una base.'; }
-  else if (/remoto|máximo/.test(pr)) { id = 'soc'; why = 'Empieza en SOC para tener experiencia comprobable y pivota a cloud o detección: es el camino habitual hacia sueldos altos y remoto.'; }
+  else if (/remoto|máximo/.test(pr)) { id = 'kyrox'; why = 'Empieza en SOC para tener experiencia comprobable y pivota a seguridad cloud: es el camino habitual hacia sueldos altos y remoto.'; }
   if (+l.ofensivo >= 2 && /Aprender|producto/.test(pr) && q.experiencia !== 'ninguna') { id = 'detection'; why = 'Tu base ofensiva es una ventaja para escribir buenas detecciones (purple team).'; }
   return { id, why, name: SPECIALTIES[id].t };
 }
