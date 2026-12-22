@@ -1,0 +1,45 @@
+{
+ "t": "RGPD para seguridad: bases, derechos y medidas",
+ "why": "Casi todo sistema que vas a proteger contiene datos personales. Un profesional de seguridad no necesita ser jurista, pero sí saber qué exige el RGPD, qué le pedirá el delegado de protección de datos y qué papel tiene la seguridad.",
+ "min": 45,
+ "kind": "aprender",
+ "lesson": "```flow\nDato personal -> Tratamiento con finalidad -> Base jurídica -> Principios -> Medidas según riesgo -> Poder demostrarlo\n```\n\n| Concepto | Lo esencial |\n|---|---|\n| Dato personal | Cualquier información sobre una persona identificada o identificable (también IP, matrícula, ID de cliente) |\n| Responsable | Decide fines y medios del tratamiento |\n| Encargado | Trata datos por cuenta del responsable, con contrato |\n| Bases jurídicas (art. 6) | Consentimiento, contrato, obligación legal, interés vital, interés público, interés legítimo |\n| Categorías especiales (art. 9) | Salud, biométricos, ideología, origen étnico… |\n| Seguridad (art. 32) | Medidas técnicas y organizativas adecuadas al riesgo |\n\n- Derechos: acceso, rectificación, supresión, limitación, portabilidad, oposición y no ser objeto de decisiones automatizadas.\n- En España lo completa la LOPDGDD (Ley Orgánica 3/2018) y supervisa la AEPD.\n\n```text\nFICHA DE TRATAMIENTO - Gimnasio Atalaya (ficticio)\nTratamiento:   Control de acceso de socios\nFinalidad:     Gestionar la entrada y la relación contractual\nBase jurídica: Ejecución del contrato (art. 6.1.b)\nDatos:         Nombre, DNI, nº de socio, registros de entrada (hora)\nNo se recoge:  Huella dactilar (se descartó: dato biométrico)\nEncargado:     Proveedor del software de tornos (contrato art. 28)\nConservación:  Registros de entrada 12 meses; ficha, mientras sea socio\nMedidas:       Acceso por rol, MFA para administradores, cifrado en\n               reposo, copias cifradas, registro de consultas\n```\n\n> [!warning] Error típico: creer que cumplir el RGPD es pedir consentimiento para todo. El consentimiento es solo una de seis bases y suele ser la peor elección cuando existe un contrato o una obligación legal.",
+ "deep": [
+  "El artículo 32 no da una lista cerrada de medidas: cita la seudonimización y el cifrado, la capacidad de garantizar confidencialidad, integridad, disponibilidad y resiliencia, la capacidad de restaurar tras un incidente y la verificación periódica de la eficacia. Lo adecuado depende del riesgo para las personas.",
+  "El riesgo en el RGPD se mide para los derechos y libertades de las personas afectadas, no para la empresa. Un análisis de riesgos de seguridad clásico no basta: una fuga pequeña para el negocio puede ser grave para quien ve expuesto su historial médico.",
+  "Seudonimizar no es anonimizar. Un dato seudonimizado sigue siendo dato personal porque se puede reidentificar con información adicional; solo el dato realmente anonimizado queda fuera del reglamento, y conseguirlo es más difícil de lo que parece.",
+  "La responsabilidad proactiva obliga a poder demostrar el cumplimiento: políticas, registros, contratos con encargados, evidencias de medidas. Ante una inspección, lo que no está documentado se trata como no hecho.",
+  "El régimen sancionador del artículo 83 tiene dos tramos de multas administrativas: hasta 10 millones de euros o el 2 % del volumen de negocio anual global, y hasta 20 millones o el 4 %, aplicándose la cuantía mayor. El incumplimiento de las obligaciones de seguridad cae en el primer tramo.",
+  "Los derechos tienen plazo: el responsable debe responder en un mes, prorrogable en casos complejos. Desde seguridad importa porque atenderlos exige saber dónde están los datos, incluidas copias de seguridad, registros y sistemas de terceros.",
+  "Protección de datos desde el diseño y por defecto (art. 25): la minimización se decide al diseñar el sistema. Registrar menos datos y conservarlos menos tiempo es también una medida de seguridad, porque reduce lo que puede filtrarse."
+ ],
+ "res": ["aepd", "incibe"],
+ "predict": "Una tienda en línea guarda nombre, dirección y pedidos de sus clientes para enviarles la compra. ¿Necesita pedirles consentimiento para ese tratamiento? ¿Y para enviarles publicidad de terceros? Responde antes de leer.",
+ "do": [
+  "Elige un proceso de una empresa ficticia (por ejemplo la selección de personal de una gestoría) y lista todos los datos personales que maneja, hasta tener al menos 10 campos e identificar si alguno es de categoría especial.",
+  "Dibuja el flujo del dato: dónde entra, dónde se guarda, quién lo consulta, a quién se envía y cuándo se borra, hasta que aparezcan al menos un encargado y una copia de seguridad.",
+  "Decide quién es responsable y quién encargado en cada paso y qué base jurídica justifica el tratamiento, hasta poder explicar por qué no usarías el consentimiento donde no hace falta.",
+  "Para cada punto del flujo propone una medida de seguridad y relaciónala con el riesgo para la persona afectada, hasta tener al menos 8 medidas entre técnicas y organizativas.",
+  "Aplica minimización: tacha los campos que no son necesarios para la finalidad y fija un plazo de conservación para los que quedan, hasta eliminar al menos 2 campos.",
+  "Simula una solicitud de acceso de un candidato: escribe en qué sistemas tendrías que buscar sus datos y qué le entregarías, hasta cubrir también copias y correos.",
+  "Redacta una ficha de tratamiento como la del ejemplo y una nota de 10 líneas con lo que más te ha sorprendido."
+ ],
+ "check": [
+  "Has identificado al menos 10 campos de datos personales y sabes cuáles son de categoría especial.",
+  "Tu flujo indica responsable, encargado, base jurídica y plazo de conservación.",
+  "Tienes al menos 8 medidas, cada una ligada a un riesgo para la persona y no para la empresa.",
+  "Puedes nombrar las seis bases jurídicas y los derechos sin mirar."
+ ],
+ "explain": "Explica la diferencia entre el riesgo para la organización y el riesgo para los derechos y libertades de las personas, y por qué esa diferencia cambia las medidas de seguridad que eliges.",
+ "cards": [
+  ["¿Qué es un dato personal según el RGPD?", "Toda información sobre una persona física identificada o identificable, incluidos identificadores en línea como una dirección IP."],
+  ["¿Cuáles son las seis bases jurídicas del tratamiento?", "Consentimiento, contrato, obligación legal, interés vital, interés público o poder público, e interés legítimo del responsable."],
+  ["¿Qué diferencia al responsable del encargado del tratamiento?", "El responsable decide fines y medios; el encargado trata los datos por cuenta de aquel, sujeto a un contrato."],
+  ["¿Qué exige el artículo 32 del RGPD?", "Aplicar medidas técnicas y organizativas apropiadas para garantizar un nivel de seguridad adecuado al riesgo del tratamiento."],
+  ["¿Por qué un dato seudonimizado sigue siendo dato personal?", "Porque puede volver a atribuirse a una persona usando información adicional, a diferencia del dato realmente anonimizado."],
+  ["¿Respecto a quién se mide el riesgo en el RGPD?", "Respecto a los derechos y libertades de las personas afectadas, no respecto al impacto económico para la organización."],
+  ["¿Qué significa responsabilidad proactiva?", "Que el responsable debe cumplir los principios y además ser capaz de demostrarlo con documentación y evidencias."],
+  ["¿Qué norma española complementa al RGPD y quién supervisa?", "La Ley Orgánica 3/2018 (LOPDGDD), y la autoridad de control estatal es la Agencia Española de Protección de Datos."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

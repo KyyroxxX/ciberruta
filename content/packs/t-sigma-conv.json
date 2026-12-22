@@ -1,0 +1,45 @@
+{
+ "t": "Convertir reglas Sigma a tu SIEM",
+ "why": "Sigma es el formato en que la comunidad publica detecciones, pero tu SIEM solo entiende su propio lenguaje. Saber traducir una regla, adaptarla a tus campos y comprobar que salta es trabajo diario de un ingeniero de detección.",
+ "min": 75,
+ "kind": "practicar",
+ "lesson": "```flow\nRegla Sigma -> logsource a índice -> Campos a tu esquema -> Modificadores a comodines -> condition a AND/OR/NOT -> Probar con evento real\n```\n\n| En Sigma | En SPL |\n|---|---|\n| Lista de valores | `OR` entre ellos |\n| Varios campos en una selección | `AND` |\n| `campo\\|contains: 'x'` | `campo=\"*x*\"` |\n| `campo\\|endswith: 'x'` | `campo=\"*x\"` |\n| `campo\\|contains\\|all` | Todos los valores con `AND` |\n| `condition: sel and not filtro` | `(sel) NOT (filtro)` |\n\n```yaml\ntitle: PowerShell con comando codificado\nstatus: experimental\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection_img:\n    Image|endswith: '\\powershell.exe'\n  selection_cli:\n    CommandLine|contains:\n      - ' -enc '\n      - ' -EncodedCommand '\n  condition: selection_img and selection_cli\nfalsepositives:\n  - Herramientas de administración\nlevel: medium\ntags:\n  - attack.execution\n  - attack.t1059.001\n```\n\nTraducción a mano, con Sysmon como fuente:\n\n```spl\nindex=sysmon EventCode=1 Image=\"*\\\\powershell.exe\"\n  (CommandLine=\"* -enc *\" OR CommandLine=\"* -EncodedCommand *\")\n```\n\nY con la herramienta, para comparar:\n\n```bash\npip install sigma-cli\nsigma plugin install splunk\nsigma convert -t splunk -p splunk_windows regla.yml\n```\n\n- `logsource` no es una consulta: tú decides qué índice y qué evento lo cumplen.\n- `process_creation` puede ser Sysmon 1 o Security 4688, con nombres de campo distintos.\n- Una regla convertida no está probada hasta que la ves saltar.\n\n> [!warning] Error típico: pegar la salida del conversor sin mirar los campos. Si en tu índice el campo se llama `NewProcessName` y no `Image`, la regla nunca falla ni acierta: no devuelve nada, para siempre.",
+ "deep": [
+  "Una regla que no devuelve resultados no distingue \"no hay ataque\" de \"el campo no existe\". Tras convertir, lanza la técnica en tu laboratorio (o reinyecta un evento) y confirma un positivo; sin eso solo tienes texto.",
+  "Sigma compara sin distinguir mayúsculas por defecto. En Splunk el comando `search` tampoco las distingue en los valores, pero `where`, `eval` y `like()` sí. Si reescribes la regla con `where`, puedes perder coincidencias sin darte cuenta.",
+  "Esta regla se evade con abreviaturas válidas del parámetro (`-e`, `-ec`, `-en`) o cambiando el nombre del ejecutable. Mira cómo lo resuelven las reglas del repositorio oficial: listas más amplias, expresiones regulares o el campo OriginalFileName.",
+  "El comodín inicial (`*\\powershell.exe`) obliga a Splunk a recorrer todos los eventos del periodo. En volumen real se acota por índice, sourcetype y EventCode, o se reescribe sobre modelos de datos acelerados con `tstats`.",
+  "Los pipelines del conversor hacen el mapeo de campos e índices de un entorno genérico. El tuyo casi nunca coincide: lo profesional es mantener tu propio pipeline con tus nombres de campo, en vez de corregir cada consulta a mano.",
+  "Los filtros de falsos positivos de una regla pública describen el entorno de su autor. Los tuyos (tu herramienta de despliegue, tu antivirus) hay que añadirlos tú, documentados y lo más estrechos posible.",
+  "El nivel (`level`) indica gravedad si es cierto, y el estado (`status`: experimental, test, stable) indica madurez. Una regla experimental de nivel alto no debería despertar a nadie de guardia hasta que la hayas medido en tu entorno."
+ ],
+ "res": ["sigma", "atomic", "splunk-dl"],
+ "predict": "Antes de convertir: la regla de la lección busca ` -enc ` con espacios a ambos lados. ¿Saltará con `powershell.exe -EncodedCommand SQBFAFgA`, con `powershell -ec SQBFAFgA` y con `pwsh.exe -enc SQBFAFgA`? Responde sí o no para cada una y por qué.",
+  "do": [
+  "Elige tres reglas del repositorio de SigmaHQ de la categoría process_creation para Windows que puedas reproducir en tu lab. Para cada una apunta logsource, campos usados, modificadores y condition, hasta poder explicar en una frase qué busca cada una.",
+  "Averigua cómo se llaman en tu Splunk el índice, el sourcetype y los campos equivalentes (busca un evento de creación de procesos y mira sus campos). Escribe la tabla de correspondencia Sigma a tu entorno antes de traducir nada.",
+  "Traduce las tres reglas a SPL a mano, aplicando la tabla de la lección. Después instala sigma-cli, conviértelas y compara línea a línea, hasta poder explicar cada diferencia entre tu versión y la de la herramienta.",
+  "Genera el positivo en tu laboratorio: ejecuta la acción que describe cada regla (a mano o con la prueba atómica correspondiente) y lanza tu consulta, hasta que las tres devuelvan el evento que tú provocaste.",
+  "Comprueba la pregunta de predicción ejecutando las tres variantes en tu lab con un comando inofensivo codificado. Amplía la regla hasta que detecte las tres y anota qué falso positivo nuevo podría introducir.",
+  "Pasa cada consulta sobre varias horas de actividad normal de tu lab y cuenta los resultados. Si hay ruido, añade un filtro estrecho en la regla Sigma (no solo en la SPL) y reconvierte, hasta que el YAML sea la fuente de verdad.",
+  "Documenta una de las tres como detección completa: regla Sigma final, SPL resultante, mapeo de campos, prueba positiva con fecha, falsos positivos vistos, evasiones conocidas y nivel que le asignas."
+ ],
+ "check": [
+  "Tus tres traducciones manuales devuelven el evento provocado por ti en el laboratorio.",
+  "Explicas cada diferencia entre tu SPL y la generada por sigma-cli.",
+  "Tu regla ampliada detecta las tres variantes de la pregunta de predicción.",
+  "Los cambios de ajuste están en el YAML de Sigma y la SPL se regenera desde él."
+ ],
+ "explain": "Explica por qué convertir una regla Sigma no es lo mismo que tener una detección, qué tres cosas pueden hacer que una regla correctamente convertida no salte nunca en tu SIEM y cómo lo comprobarías.",
+ "cards": [
+  ["¿Cómo se interpreta una lista de valores bajo un campo en Sigma?", "Como alternativas unidas por OR: basta con que el campo coincida con uno de los valores."],
+  ["¿Cómo se combinan varios campos dentro de una misma selección?", "Con AND: todos los campos de esa selección deben cumplirse a la vez en el mismo evento."],
+  ["¿Qué indica el bloque logsource de una regla Sigma?", "El tipo de evento y producto esperado; tú debes traducirlo al índice y sourcetype de tu entorno."],
+  ["¿Por qué una regla convertida puede no devolver nada nunca?", "Porque los nombres de campo o el índice no coinciden con los de tus datos reales."],
+  ["¿Qué hace el modificador contains con la opción all?", "Exige que el campo contenga todos los valores de la lista, en lugar de cualquiera de ellos."],
+  ["¿Qué diferencia hay entre level y status en una regla?", "Level expresa la gravedad si la alerta es cierta y status la madurez y fiabilidad de la regla."],
+  ["¿Por qué probar la regla con una ejecución real en laboratorio?", "Porque solo un positivo confirmado demuestra que fuente, campos y lógica funcionan de extremo a extremo."],
+  ["¿Dónde se deben hacer los ajustes de falsos positivos?", "En el YAML de Sigma, para regenerar la consulta y mantener una única fuente de verdad versionada."]
+ ],
+ "tpl": "09-documentar-deteccion"
+}

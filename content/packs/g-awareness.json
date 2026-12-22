@@ -1,0 +1,45 @@
+{
+ "t": "Concienciación y cultura de seguridad",
+ "why": "Gran parte de los incidentes empieza con una persona que hace clic, reutiliza una contraseña o no se atreve a avisar. Un programa bien medido cambia conductas; uno malo solo genera diplomas.",
+ "min": 45,
+ "kind": "practicar",
+ "lesson": "```flow\nMedir punto de partida -> Elegir conductas -> Formar por rol -> Simular -> Medir -> Ajustar\nVer algo raro -> Reportar fácil -> Respuesta rápida -> Agradecer\n```\n\n| Elemento | Decisión concreta |\n|---|---|\n| Conductas objetivo | 3-5 como máximo: reportar correos, usar gestor de contraseñas, verificar cambios de cuenta bancaria |\n| Público | Por rol: finanzas, RR.HH., dirección, administradores, almacén |\n| Formato | Píldoras de 5-10 minutos, no un curso anual de dos horas |\n| Canal de reporte | Botón en el correo o buzón único, con respuesta en menos de un día |\n| Métrica principal | Tasa de reporte, no solo tasa de clic |\n\nEjemplo: plan trimestral de Norvia Logística (ficticia).\n\n```text\nPLAN DE CONCIENCIACIÓN · T2 · 200 personas\nMes    Acción                                   Público       Métrica               Base   Objetivo\nAbril  Simulación 1 (factura falsa)             Todos         % clic / % reporte    24/6   medir\nAbril  Píldora «Cómo reportar en 2 clics»       Todos         % completado          -      90\nMayo   Taller fraude del CEO y cambio de IBAN   Finanzas (9)  Verificaciones hechas 0      100 %\nMayo   Simulación 2 (aviso de paquetería)       Todos         % clic / % reporte    -      15/20\nJunio  Sesión para dirección: riesgos y rol     Comité (7)    Asistencia            -      7/7\nJunio  Simulación 3 (inicio de sesión falso)    Todos         % credenciales        -      < 5\n\nRegla: nadie es sancionado por caer en una simulación ni por reportar tarde.\n```\n\n> [!warning] Error típico: medir el éxito por el porcentaje de gente que completó el curso. Completar un vídeo no demuestra ningún cambio de conducta.",
+ "deep": [
+  "La tasa de clic depende sobre todo de la dificultad del señuelo, así que comparar campañas distintas no dice nada si no se controla la dificultad. La tasa de reporte y el tiempo hasta el primer reporte son más estables y además son lo que ayuda al SOC en un ataque real.",
+  "Una cultura de culpa hace que la gente oculte errores, y un clic ocultado es mucho peor que uno reportado a los cinco minutos. El principio de cultura justa distingue el error honesto, que se trata con aprendizaje, de la negligencia reiterada o la mala fe.",
+  "Las simulaciones tienen límites éticos y laborales: señuelos sobre despidos, primas o salud dañan la confianza y pueden generar conflicto con la representación de los trabajadores. Conviene acordar las reglas del programa antes de lanzarlo y comunicar que existirá.",
+  "La formación no compensa un proceso mal diseñado. Contra el fraude por cambio de cuenta bancaria funciona la verificación obligatoria por un segundo canal y la doble aprobación de pagos, no pedir a contabilidad que esté más atenta.",
+  "Los perfiles de mayor riesgo son quienes tienen acceso privilegiado o manejan dinero: administradores, finanzas, asistentes de dirección y soporte técnico, que es objetivo de ingeniería social para restablecer credenciales. MITRE ATT&CK recoge el phishing como técnica de acceso inicial.",
+  "ISO 27001 y el ENS exigen concienciación y formación, y un auditor pedirá el plan, los registros de asistencia y cómo se evalúa la eficacia. NIS2 añade formación específica para los órganos de dirección.",
+  "El momento que más enseña es el inmediato: una página de aprendizaje breve justo después de caer en la simulación y un agradecimiento visible a quien reporta un correo real pesan más que el curso anual."
+ ],
+ "res": ["incibe", "enisa"],
+ "predict": "En una simulación de phishing, el 20 % hace clic y el 5 % reporta el correo. Tras tres meses de programa, ¿qué número te importa más que cambie y por qué? Anótalo antes de diseñar tu plan.",
+ "do": [
+  "Elige entre tres y cinco conductas que quieres cambiar en tu empresa ficticia y escribe cada una como acción observable, hasta que ninguna sea «ser más consciente» o «tener cuidado».",
+  "Segmenta la plantilla en cuatro o cinco grupos por rol y riesgo y asigna a cada uno la conducta y el contenido que más le afecta, hasta que finanzas, dirección y administradores tengan algo específico.",
+  "Diseña el canal de reporte: cómo se avisa, quién responde, en cuánto tiempo y qué se contesta, hasta que reportar cueste menos de diez segundos y siempre tenga respuesta.",
+  "Escribe tres señuelos de simulación de dificultad creciente usando solo dominios `ejemplo.test` y marca las señales que debería detectar el destinatario, hasta que cada señuelo tenga al menos cuatro señales identificadas.",
+  "Monta el plan de tres meses en una tabla con acción, público, métrica, valor de partida y objetivo, hasta que cada acción tenga una métrica de conducta y no solo de asistencia.",
+  "Escribe las reglas del programa en diez líneas (qué temas no se usarán, que no hay sanción por caer, cómo se comunican los resultados), hasta que pudieras enseñárselas a un comité de empresa.",
+  "Redacta una nota de una página para dirección con el plan, las tres métricas que verán cada mes y qué decisión tomarías si no mejoran."
+ ],
+ "check": [
+  "Las conductas objetivo son observables y no pasan de cinco.",
+  "El plan cubre tres meses con métrica, base y objetivo en cada fila.",
+  "Al menos dos métricas miden conducta (reporte, verificación) y no asistencia.",
+  "Las reglas del programa excluyen la sanción por caer en simulaciones."
+ ],
+ "explain": "Explica por qué la tasa de reporte es mejor indicador que la tasa de clic y qué efecto tiene sancionar a quien cae en una simulación.",
+ "cards": [
+  ["¿Qué métrica refleja mejor la madurez del programa?", "La tasa de reporte y el tiempo hasta el primer aviso, más que la tasa de clic."],
+  ["¿Por qué la tasa de clic es poco comparable entre campañas?", "Porque depende sobre todo de la dificultad del señuelo utilizado en cada simulación concreta."],
+  ["¿Qué efecto tiene sancionar por caer en simulaciones?", "La gente oculta sus errores y deja de reportar, justo lo contrario de lo buscado."],
+  ["¿Qué protege mejor contra el fraude de cambio de IBAN?", "Un proceso de verificación por segundo canal y doble aprobación, no solo formación al personal."],
+  ["¿Por qué se forma por rol y no igual a todos?", "Porque finanzas, dirección y administradores afrontan ataques distintos y de mayor impacto."],
+  ["¿Qué señuelos conviene evitar en simulaciones?", "Los que usan despidos, primas o salud, porque dañan la confianza y generan conflicto laboral."],
+  ["¿Qué pide un auditor sobre concienciación?", "El plan, los registros de participación y cómo se evalúa que la formación ha sido eficaz."],
+  ["¿Cuándo es más eficaz el mensaje formativo?", "Justo después del error o del reporte, con una explicación breve y sin tono de reproche."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

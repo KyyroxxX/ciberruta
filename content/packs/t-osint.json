@@ -1,0 +1,45 @@
+{
+ "t": "OSINT de IPs y dominios: whois, DNS pasivo y reputación",
+ "why": "Cada alerta trae una IP o un dominio desconocido. En cinco minutos tienes que saber de quién es, desde cuándo existe y si otros lo han visto atacar, sin tocarlo.",
+ "min": 45,
+ "kind": "practicar",
+ "lesson": "```flow\nIndicador -> ¿IP o dominio? -> Propietario (whois, ASN) -> Historia (DNS pasivo) -> Reputación -> Contexto interno -> Conclusión con confianza\n```\n\n| Fuente | Qué te da | Cuidado con |\n|---|---|---|\n| whois de dominio | Fecha de creación, registrador, servidores de nombres | Datos del titular ocultos por privacidad |\n| whois de IP | Rango, organización, ASN, contacto de abuso | El dueño del rango no es quien usa la IP |\n| DNS (`dig`) | A, AAAA, MX, NS, TXT, PTR actuales | Es una consulta activa al DNS |\n| DNS pasivo | Resoluciones históricas observadas | Cobertura parcial |\n| Reputación (AbuseIPDB, VirusTotal) | Reportes, detecciones, relaciones | Caduca y tiene falsos positivos |\n| Certificate Transparency | Certificados y subdominios emitidos | Solo certificados públicos |\n\n- Pasivo: consultas a terceros que el objetivo no ve. Activo: escanear o visitar; no se hace sin autorización.\n\n```text\n$ whois soporte-actualiza.example | grep -Ei 'creation|registrar:|name server'\nCreation Date: 2026-12-19T08:41:07Z\nRegistrar: Registrador Ejemplo S.L.\nName Server: ns1.dns-gratuito.example\n\n$ dig +short A soporte-actualiza.example\n203.0.113.45\n$ dig +short -x 203.0.113.45\nvps-4471.hosting-barato.example.\n\nResumen: dominio de 3 días, IP de un proveedor de VPS, 14 dominios más en la misma IP\ncon nombres de soporte y facturas, 0 reportes de abuso todavía.\n```\n\nNuevo, en hosting barato, vecinos con patrón de phishing: sospechoso aunque la reputación esté 'limpia'.\n\n> [!warning] Error típico: decidir solo con la puntuación de reputación. Cero reportes en un dominio de 3 días no significa benigno, y una IP de CDN con mil reportes puede ser de un servicio que usas a diario.",
+ "deep": [
+  "Una IP no equivale a un actor. En hosting compartido, CDN y NAT de operadores, la misma IP sirve a miles de sitios o usuarios sin relación. Bloquear o atribuir por IP sin mirar cuántos dominios aloja y a quién pertenece el rango provoca falsos positivos y cortes de servicio.",
+  "La reputación tiene fecha: las IP de nube y de conexiones domésticas se reasignan y los dominios caducan y se vuelven a registrar. Mira siempre cuándo fue el último reporte y si coincide con la fecha de tu evento. Un reporte de hace dos años no dice nada del inquilino actual.",
+  "El DNS pasivo permite pivotar en las dos direcciones: qué dominios han apuntado a una IP y a qué IP ha apuntado un dominio a lo largo del tiempo. Junto con registrador, servidores de nombres y patrón de nombres, sirve para descubrir el resto de la infraestructura de una campaña.",
+  "El atacante puede ver tus consultas activas. Resolver su dominio contra su servidor autoritativo, visitarlo o escanearlo desde la IP de tu empresa le indica que ha sido detectado. Trabaja con fuentes pasivas y, si hace falta algo activo, hazlo desde infraestructura de análisis separada.",
+  "Los dominios envejecidos existen: se registran, se dejan meses sin uso para ganar antigüedad y categoría, y se activan después. La fecha de creación antigua no exculpa; fíjate en cambios recientes de servidores de nombres, de IP o de contenido.",
+  "En ATT&CK, la preparación de infraestructura está en T1583 (Acquire Infrastructure: dominios, servidores, VPS) y T1584 (Compromise Infrastructure), cuando se usan sitios legítimos comprometidos. En ese segundo caso la reputación y la antigüedad son impecables.",
+  "Expresa siempre la conclusión con nivel de confianza y evidencias: 'probablemente malicioso (confianza media): dominio de 3 días, VPS, vecinos con patrón de phishing'. En un informe, una afirmación sin evidencia ni grado de certeza no es análisis, es opinión."
+ ],
+ "res": ["abuseipdb", "vt", "urlscan"],
+ "predict": "Una IP tiene 0 reportes en AbuseIPDB y pertenece a un gran proveedor cloud. ¿Puedes descartarla como benigna? Decide y escribe qué 2 datos más buscarías.",
+ "do": [
+  "Practica la sintaxis con objetivos inocuos: ejecuta `whois example.com`, `dig +short A example.com`, `dig +short NS example.com`, `dig +short MX example.com` y `dig +short TXT example.com`, hasta poder explicar cada línea de la salida.",
+  "Elige 3 IP públicas de servicios conocidos (por ejemplo, las de resolvers DNS públicos) y busca de cada una organización, ASN, país y registro PTR con `whois` y `dig -x`, hasta completar una ficha de 5 campos por IP.",
+  "Consulta esas 3 IP en AbuseIPDB y en VirusTotal y anota número de reportes, fecha del último y categorías. Explica por qué una IP legítima y muy usada puede tener reportes.",
+  "En AbuseIPDB, abre 3 IP del listado de reportadas recientemente y haz la misma ficha. Compara con las anteriores hasta señalar 3 diferencias (tipo de red, antigüedad de reportes, dominios asociados).",
+  "Para un dominio que aparezca en un análisis público de urlscan marcado como phishing, reconstruye solo con fuentes pasivas: fecha de creación, registrador, IP, otros dominios en la misma IP y certificados emitidos. No lo visites ni lo escanees.",
+  "Clasifica cada acción que has hecho como pasiva o activa respecto al objetivo, y escribe 3 acciones que no harías desde la red de una empresa y por qué.",
+  "Escribe una nota con tu plantilla de enriquecimiento de un indicador: campos a rellenar, fuentes en orden, tiempo máximo (5 minutos) y cómo redactar la conclusión con nivel de confianza. Aplícala a una de las IP y adjunta el resultado."
+ ],
+ "check": [
+  "Rellenas la ficha de una IP (organización, ASN, país, PTR, reputación) en menos de 5 minutos.",
+  "Distingues acciones pasivas de activas en tu propio procedimiento.",
+  "Tus conclusiones incluyen nivel de confianza y al menos 2 evidencias cada una.",
+  "Explicas dos casos en que la reputación engaña, uno por exceso y otro por defecto."
+ ],
+ "explain": "Explica por qué una IP no identifica a un atacante y por qué la reputación 'limpia' no descarta nada, y cómo combinas antigüedad, propietario, vecinos e historia para llegar a una conclusión defendible.",
+ "cards": [
+  ["¿Qué dato del whois de un dominio es más útil en triage?", "La fecha de creación: un dominio de pocos días es mucho más sospechoso que uno antiguo."],
+  ["¿Por qué una IP no identifica a un atacante concreto?", "Porque hosting compartido, CDN y NAT hacen que miles de sitios o usuarios compartan dirección."],
+  ["¿Qué aporta el DNS pasivo frente a una consulta con dig?", "El historial de resoluciones observadas, sin enviar ninguna consulta que el objetivo pueda registrar."],
+  ["¿Por qué cero reportes de reputación no significa benigno?", "Porque la infraestructura nueva aún no ha sido reportada; la ausencia de datos no es evidencia."],
+  ["¿Qué diferencia hay entre reconocimiento pasivo y activo?", "El pasivo consulta fuentes de terceros; el activo toca el objetivo, que puede detectarlo."],
+  ["¿Por qué importa la fecha del último reporte de una IP?", "Porque las direcciones se reasignan y un reporte antiguo puede referirse a otro usuario anterior."],
+  ["¿Qué indica el dueño del rango en el whois de una IP?", "El proveedor que la gestiona, no necesariamente el cliente que la está usando en ese momento."],
+  ["¿Cómo se redacta la conclusión de un análisis de indicador?", "Con un veredicto, su nivel de confianza y las evidencias concretas que lo sostienen."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

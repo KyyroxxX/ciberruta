@@ -1,0 +1,45 @@
+{
+ "t": "Métricas e indicadores para dirección",
+ "why": "Dirección dedica pocos minutos al mes a seguridad. Un cuadro de una página con indicadores bien elegidos decide si entiende el riesgo y aprueba lo que pides.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nObjetivo de negocio -> Pregunta de dirección -> Indicador -> Umbral -> Decisión\nDato en bruto -> Métrica -> Indicador con contexto -> Tendencia\n```\n\n| Tipo | Mide | Ejemplo |\n|---|---|---|\n| KPI | Rendimiento de un proceso | % de críticas corregidas en plazo |\n| KRI | Exposición al riesgo, anticipa | % de cuentas privilegiadas sin MFA |\n| KCI | Eficacia de un control | % de restauraciones de prueba correctas |\n| Operativa | Actividad, sin decisión | Número de correos bloqueados |\n\nFicha mínima de un indicador: definición, fórmula, fuente, frecuencia, responsable, umbral y acción si se supera.\n\nEjemplo: cuadro mensual de Norvia Logística (ficticia).\n\n```text\nSEGURIDAD · CUADRO DE DIRECCIÓN · Mayo                     Objetivo  Mar   Abr   May   Estado\n1 Equipos con EDR activo / inventario                        >= 98 %   91    94    96    ÁMBAR ↑\n2 Vulnerabilidades críticas corregidas en plazo (7 días)     >= 95 %   70    82    78    ROJO  ↓\n3 Cuentas privilegiadas con MFA                              100 %     85    100   100   VERDE =\n4 Tiempo medio de detección a contención (incidentes P1-P2)  <= 8 h    19    11    9     ÁMBAR ↑\n5 Tasa de reporte en simulación de phishing                  >= 20 %   6     -     17    ÁMBAR ↑\n6 Restauraciones de prueba correctas (trimestre)             100 %     -     -     3/4   ROJO\n\nDecisión que se pide: aprobar ventana de parcheo semanal en el SGA (indicador 2).\nRiesgos fuera de apetito: 2 (R-012, R-031) · Aceptaciones caducadas: 1\n```\n\n> [!warning] Error típico: llevar a dirección cifras de actividad («bloqueamos 1,2 millones de ataques»). No indican si el riesgo sube o baja ni piden ninguna decisión.",
+ "deep": [
+  "Todo porcentaje esconde un denominador: «96 % de equipos con EDR» depende de si el inventario está completo. La pregunta que hace un buen director o un auditor es de dónde sale el total, y la respuesta honesta suele mejorar el inventario.",
+  "Cuando una métrica se convierte en objetivo, la gente la optimiza: si se premia cerrar tickets rápido, se cerrarán sin resolver; si se mide solo la tasa de clic, se enviarán simulaciones fáciles. Cada indicador necesita un contrapeso que mida la calidad.",
+  "Las medias engañan en distribuciones con cola: un tiempo medio de corrección de 12 días puede esconder vulnerabilidades abiertas desde hace un año. Acompaña la media con la mediana, un percentil alto y la antigüedad del caso más viejo.",
+  "MTTD y MTTR tienen definiciones distintas según la organización (desde cuándo se cuenta y hasta qué estado). Antes de comparar con cifras ajenas hay que fijar por escrito los puntos de inicio y fin; las comparaciones entre empresas rara vez son válidas.",
+  "Un indicador adelantado avisa antes del daño (cuentas sin MFA, sistemas sin soporte); uno retrasado mide lo ocurrido (incidentes, pérdidas). Un cuadro solo con retrasados llega tarde; solo con adelantados no demuestra resultados.",
+  "ISO 27001 exige determinar qué se mide, cómo, cuándo y quién analiza los resultados, y llevarlos a la revisión por la dirección. El auditor no valora que los indicadores estén en verde, sino que los rojos hayan generado acciones.",
+  "El nivel del mensaje cambia con la audiencia: el consejo quiere exposición al riesgo, tendencia y decisiones; el comité, estado de controles y proyectos; el equipo técnico, detalle operativo. Reutilizar el mismo cuadro para los tres falla con los tres."
+ ],
+ "res": ["cis-controls"],
+ "predict": "¿Cuál de estos dos indicadores llevarías a dirección: «parches instalados este mes: 3 412» o «críticas corregidas en plazo: 78 % (objetivo 95 %)»? Anota por qué y qué decisión permite tomar cada uno.",
+ "do": [
+  "Escribe cinco preguntas que haría la dirección de tu empresa ficticia sobre seguridad (¿estamos mejor que hace un año?, ¿qué pasa si nos cifran?), hasta que cada una esté ligada a un objetivo de negocio.",
+  "Define seis indicadores que respondan a esas preguntas, con al menos dos KRI y un indicador de eficacia de control, hasta que ninguno sea un simple recuento de actividad.",
+  "Rellena la ficha completa de cada indicador (definición, fórmula con numerador y denominador, fuente, frecuencia, responsable, umbral, acción), hasta que otra persona pudiera calcularlo sin preguntarte.",
+  "Genera datos sintéticos de tres meses en una hoja de cálculo y calcula los seis indicadores con fórmulas, incluyendo media, mediana y caso más antiguo en el de tiempos, hasta ver al menos un caso donde la media engañe.",
+  "Para cada indicador, escribe cómo podría manipularse sin mejorar la seguridad y qué contrapeso añadirías, hasta tener un contrapeso por indicador.",
+  "Monta el cuadro de una página con objetivo, tres valores, tendencia y estado, y una línea final con la decisión que pides, hasta que se lea en menos de dos minutos.",
+  "Escribe el guion de tres minutos con el que lo presentarías: qué va bien, qué va mal y qué necesitas."
+ ],
+ "check": [
+  "Los seis indicadores tienen ficha completa con numerador, denominador y fuente.",
+  "El cuadro cabe en una página y termina con una decisión concreta.",
+  "Cada indicador tiene un umbral y una acción asociada si se incumple.",
+  "Has documentado un caso en que media y mediana cuentan historias distintas."
+ ],
+ "explain": "Explica la diferencia entre una métrica de actividad y un indicador de riesgo, y por qué un porcentaje sin denominador fiable puede dar una falsa sensación de control.",
+ "cards": [
+  ["¿Qué diferencia un KPI de un KRI?", "El KPI mide el rendimiento de un proceso; el KRI anticipa cambios en la exposición al riesgo."],
+  ["¿Qué debe acompañar siempre a un indicador para dirección?", "Un objetivo o umbral, la tendencia respecto a meses anteriores y la acción que se propone."],
+  ["¿Por qué importa el denominador de un porcentaje?", "Porque si el total de referencia está incompleto, el porcentaje aparenta una cobertura que no existe."],
+  ["¿Qué problema tiene usar solo la media en tiempos de corrección?", "Oculta los casos extremos; hacen falta mediana, percentil alto y antigüedad del más viejo."],
+  ["¿Qué es un indicador adelantado?", "El que avisa antes del daño, como cuentas sin MFA o sistemas sin soporte del fabricante."],
+  ["¿Qué ocurre cuando una métrica se convierte en objetivo?", "La gente la optimiza aunque no mejore la seguridad, por lo que necesita un contrapeso."],
+  ["¿Qué valora un auditor en los indicadores?", "Que estén definidos, se analicen y los valores fuera de umbral hayan generado acciones registradas."],
+  ["¿Por qué no llevar cifras de ataques bloqueados a dirección?", "Porque miden actividad, no riesgo, y no permiten tomar ninguna decisión concreta."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

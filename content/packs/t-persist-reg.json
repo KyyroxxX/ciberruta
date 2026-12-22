@@ -1,0 +1,45 @@
+{
+ "t": "Persistencia por claves Run y carpeta de inicio (T1547.001)",
+ "why": "Es la forma más usada de sobrevivir a un reinicio. Saber dónde están estas claves y cómo las ve Sysmon te permite encontrar el malware y demostrar cuándo se instaló.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nMalware se ejecuta -> Escribe valor en clave Run -> Usuario inicia sesión -> Windows lanza el valor\n```\n\n| Ubicación | Afecta a | Permisos necesarios |\n|---|---|---|\n| `HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run` | Ese usuario | Usuario normal |\n| `HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Run` | Todos los usuarios | Administrador |\n| `...\\CurrentVersion\\RunOnce` | Una sola ejecución | Según HKCU o HKLM |\n| `%APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\Startup` | Ese usuario | Usuario normal |\n| `C:\\ProgramData\\Microsoft\\Windows\\Start Menu\\Programs\\StartUp` | Todos | Administrador |\n\n- Sysmon **13** (valor de registro establecido): `TargetObject`, `Details`, `Image`.\n- Sysmon **12** (clave o valor creado o borrado), **11** (fichero creado, para la carpeta de inicio).\n- Consulta rápida: `reg query HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run`.\n\n```text\nEventID: 13 (Sysmon · RegistryEvent Value Set)\nUtcTime: 2025-02-18 10:41:55.902\nEventType: SetValue\nImage: C:\\Windows\\System32\\reg.exe\nTargetObject: HKU\\S-1-5-21-1111111111-2222222222-3333333333-1104\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\OneDriveUpdate\nDetails: powershell.exe -w hidden -ep bypass -f C:\\Users\\Public\\upd.ps1\nUser: EJEMPLO\\l.ortega\n```\n\nNombre de valor que imita a un programa conocido, pero `Details` apunta a un script en una carpeta pública con PowerShell oculto.\n\n> [!warning] Error típico: buscar `HKCU` en los logs. Sysmon escribe la ruta real, `HKU\\<SID>\\...`, así que un filtro por «HKCU» no encuentra nada. Filtra por `\\CurrentVersion\\Run`.",
+ "deep": [
+  "Sysmon 13 solo registra lo que su configuración incluye: sin una regla RegistryEvent que cubra las claves Run no verás nada. Las configuraciones públicas conocidas las incluyen; compruébalo antes de dar por limpio un equipo.",
+  "El dato valioso es `Image`: qué proceso escribió la clave. Un instalador firmado escribiendo en Run es normal; reg.exe, powershell.exe o un binario en Temp haciéndolo justo después de abrir un adjunto, no.",
+  "Hay muchas más ubicaciones de autoarranque que Run: Winlogon `Userinit` y `Shell` (T1547.004), `Image File Execution Options`, `AppInit_DLLs`, servicios y tareas. Autoruns de Sysinternals las enumera todas y marca las no firmadas.",
+  "En sistemas de 64 bits los programas de 32 bits escriben en `HKLM\\Software\\Wow6432Node\\Microsoft\\Windows\\CurrentVersion\\Run`. Una búsqueda que solo mire la ruta de 64 bits se deja la mitad.",
+  "Los valores de RunOnce se borran al ejecutarse, así que al investigar puede no quedar nada en el registro: la prueba es el evento histórico de Sysmon o los artefactos forenses, no el estado actual de la clave.",
+  "Las claves Run no se ejecutan en modo seguro, salvo los valores de RunOnce cuyo nombre empieza por asterisco. Arrancar en modo seguro es por eso una forma clásica de limpiar persistencias simples.",
+  "Alternativa nativa sin Sysmon: el evento 4657 de Security, que exige activar la auditoría del registro y poner una SACL en cada clave que quieras vigilar; por eso en la práctica casi todo el mundo usa Sysmon o EDR."
+ ],
+ "res": ["sysmon", "sysmon-cfg", "mitre"],
+ "predict": "Si un malware se instala en la clave Run de HKCU de un usuario, ¿se ejecutará cuando inicie sesión otro usuario en ese equipo? ¿Y si arrancas en modo seguro?",
+ "do": [
+  "En tu VM Windows, lista el contenido de las 4 claves Run y RunOnce (HKCU y HKLM) con `reg query` y el de las 2 carpetas de inicio, y apunta qué programa legítimo ha puesto cada entrada.",
+  "Instala Sysmon con una configuración que incluya RegistryEvent para las claves Run y comprueba con `Sysmon64.exe -c` que la regla está cargada.",
+  "Añade un valor de prueba inofensivo: `reg add HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run /v PruebaLab /t REG_SZ /d C:\\Windows\\System32\\notepad.exe /f` y cierra y abre sesión, hasta ver que el Bloc de notas se abre solo.",
+  "Encuentra el evento con `Get-WinEvent -FilterHashtable @{LogName='Microsoft-Windows-Sysmon/Operational'; Id=13} -MaxEvents 20 | Format-List TimeCreated, Message` y anota Image, TargetObject y Details.",
+  "Repite creando un acceso directo en la carpeta de inicio del usuario y localiza el evento 11 correspondiente; compara qué campos tienes en cada caso.",
+  "Ejecuta Autoruns en la VM, localiza tus dos persistencias de prueba y elimínalas; verifica con `reg query` que la clave ha quedado limpia y busca el evento de borrado.",
+  "Escribe una regla de detección (Sigma o lenguaje natural preciso) para «valor nuevo en claves Run cuyo contenido apunta a carpetas escribibles por el usuario o a un intérprete de scripts», con 3 falsos positivos y cómo excluirlos."
+ ],
+ "check": [
+  "El Bloc de notas se abre al iniciar sesión y dejas la VM limpia al terminar.",
+  "Localizas tu evento 13 y sabes decir qué proceso escribió la clave.",
+  "Tu filtro encuentra el evento buscando por la ruta real (HKU y SID), no por HKCU.",
+  "Tu regla cubre también Wow6432Node y RunOnce."
+ ],
+ "explain": "Explica por qué el campo Image del evento 13 suele ser más útil que el propio valor escrito, y por qué revisar el registro actual no basta para descartar esta persistencia.",
+ "cards": [
+  ["¿Qué evento de Sysmon registra un valor escrito en el registro?", "El evento 13, con la ruta en TargetObject, el contenido en Details y el autor en Image."],
+  ["¿Cómo escribe Sysmon una ruta de HKCU?", "Como HKU seguido del SID del usuario, por lo que filtrar por HKCU no devuelve resultados."],
+  ["¿Qué diferencia hay entre Run de HKCU y de HKLM?", "HKCU afecta solo a ese usuario sin privilegios; HKLM afecta a todos y requiere administrador."],
+  ["¿Qué ocurre con un valor de RunOnce tras ejecutarse?", "Windows lo elimina, así que después solo quedan los eventos históricos como prueba de su existencia."],
+  ["¿Dónde escriben su autoarranque los programas de 32 bits?", "En la rama Wow6432Node de HKLM, que hay que incluir en cualquier búsqueda o regla."],
+  ["¿Qué herramienta enumera todas las ubicaciones de autoarranque?", "Autoruns de Sysinternals, que además marca las entradas sin firma digital verificada del fabricante."],
+  ["¿Qué técnica ATT&CK cubre las claves Run y la carpeta de inicio?", "T1547.001, Registry Run Keys / Startup Folder, dentro de las tácticas de persistencia y escalada."],
+  ["¿Qué evento de Sysmon ve un fichero nuevo en la carpeta de inicio?", "El evento 11, creación de fichero, con la ruta en TargetFilename y el proceso en Image."]
+ ],
+ "tpl": "09-documentar-deteccion"
+}

@@ -1,0 +1,45 @@
+{
+ "t": "OWASP Top 10: el mapa de riesgos web",
+ "why": "Es el vocabulario común entre pentesters, desarrolladores y auditores: los informes, los pliegos y las entrevistas lo dan por sabido. Te sirve para no dejarte ninguna familia de fallos sin probar.",
+ "min": 45,
+ "kind": "aprender",
+ "lesson": "```flow\nCategoría de riesgo -> Debilidades CWE -> Prueba concreta -> Hallazgo\nHallazgo -> Corrección -> Detección\n```\n\nEdición 2021 (la más citada; consulta siempre la vigente):\n\n| Código | Categoría | Ejemplo típico |\n|---|---|---|\n| A01 | Broken Access Control | Ver el pedido de otro cambiando un id |\n| A02 | Cryptographic Failures | Contraseñas en MD5 sin sal, datos sin TLS |\n| A03 | Injection | SQL, comandos, XSS |\n| A04 | Insecure Design | Recuperación de cuenta por pregunta secreta |\n| A05 | Security Misconfiguration | Panel con credenciales por defecto |\n| A06 | Vulnerable and Outdated Components | Librería con CVE conocido |\n| A07 | Identification and Authentication Failures | Login sin límite de intentos |\n| A08 | Software and Data Integrity Failures | Deserializar datos del cliente |\n| A09 | Security Logging and Monitoring Failures | Nadie ve 5000 logins fallidos |\n| A10 | Server-Side Request Forgery | El servidor pide una URL interna |\n\nCómo se usa al clasificar un hallazgo:\n\n```text\nHallazgo:   GET /api/facturas/1043 devuelve la factura de otro cliente\nCategoría:  A01:2021 Broken Access Control\nCWE:        CWE-639 (Authorization Bypass Through User-Controlled Key)\nCorrección: comprobar en servidor que la factura pertenece al usuario de la sesión\nDetección:  un mismo usuario recorriendo ids consecutivos de facturas\n```\n\n- El Top 10 es un documento de concienciación, no una lista de comprobación completa.\n- Cada categoría agrupa muchas CWE; el hallazgo se documenta con la CWE concreta.\n\n> [!warning] Error típico: tratar el Top 10 como metodología de pruebas y dar una aplicación por segura porque «pasa el Top 10»; para probar se usa la WSTG y para verificar requisitos, el ASVS.",
+ "deep": [
+  "Los tres documentos de OWASP no son intercambiables: el Top 10 conciencia sobre riesgos, la WSTG dice cómo probar cada caso y el ASVS define requisitos verificables por niveles. En un informe serio se cita el que corresponde.",
+  "El Top 10 se revisa cada pocos años con datos de pruebas reales y una encuesta al sector. Las ediciones posteriores a 2021 reordenan categorías y dan más peso a la cadena de suministro de software; cita siempre el año junto al código (A01:2021).",
+  "Insecure Design (A04) no se arregla con un parche: es un fallo de diseño, y por eso se combate con modelado de amenazas antes de programar. Distinguir fallo de diseño de fallo de implementación es pregunta frecuente de entrevista.",
+  "A09 es la única categoría que casi nunca se encuentra con un escáner: se demuestra comprobando que tus pruebas no generaron ninguna alerta ni registro útil. Es el punto de contacto directo entre el pentester y el SOC.",
+  "XSS dejó de ser categoría propia en 2021 y pasó a formar parte de Injection; XXE se integró en Security Misconfiguration. Conocer estos movimientos evita confusiones al leer informes antiguos basados en la edición de 2017.",
+  "Existen listas hermanas con el mismo formato para otros ámbitos, como el OWASP API Security Top 10 y el Top 10 para aplicaciones con modelos de lenguaje. Una API no se audita solo con el Top 10 web.",
+  "El orden refleja frecuencia e impacto agregados del sector, no la prioridad de tu aplicación. La prioridad real de cada hallazgo la da su puntuación (CVSS) y el contexto del negocio, no el número de la categoría."
+ ],
+ "res": ["owasp-top10", "owasp-wstg"],
+ "predict": "Sin mirar la tabla: ¿qué categoría crees que ocupa el primer puesto en la edición de 2021 y por qué piensas que es más frecuente que la inyección? Escríbelo antes de seguir.",
+ "do": [
+  "Lee la página de cada categoría en el documento oficial y resume cada una en una frase tuya, hasta tener las diez sin copiar el texto original.",
+  "Inventa para cada categoría un ejemplo propio en una tienda online ficticia (`tienda.ejemplo.test`), distinto de los de la tabla, hasta tener diez ejemplos con la petición o la situación que lo demuestra.",
+  "Asigna a cada ejemplo una CWE concreta consultando las CWE mapeadas en la página de la categoría, hasta que ninguna fila quede con una CWE genérica.",
+  "Añade a cada fila cómo se corrige y qué registro o alerta lo detectaría (qué campo de qué log), hasta completar las diez.",
+  "Abre una aplicación vulnerable en tu laboratorio (Juice Shop o DVWA) y localiza una función real que encaje en al menos cinco categorías, hasta poder enseñar la pantalla o la petición de cada una.",
+  "Compara la edición de 2021 con la vigente y anota qué categorías han cambiado de nombre, se han fusionado o son nuevas, hasta poder explicar los cambios en un minuto.",
+  "Deja escrita una nota de estudio con tu tabla de diez filas (categoría, ejemplo, CWE, corrección, detección) y un párrafo sobre la diferencia entre Top 10, WSTG y ASVS."
+ ],
+ "check": [
+  "Puedes recitar las diez categorías de la edición que has estudiado sin mirar, con un ejemplo de cada una.",
+  "Tu tabla tiene diez filas completas con CWE, corrección y fuente de detección.",
+  "Has localizado al menos cinco categorías en una aplicación de laboratorio real.",
+  "Sabes decir para qué sirve cada uno de los tres documentos: Top 10, WSTG y ASVS."
+ ],
+ "explain": "Explica a un jefe de desarrollo por qué «cumplir el OWASP Top 10» no equivale a que su aplicación sea segura, y qué le propondrías usar en su lugar para probar y para definir requisitos.",
+ "cards": [
+  ["¿Qué categoría encabeza el Top 10 de 2021?", "A01 Broken Access Control: usuarios que acceden a datos o funciones para los que no tienen permiso."],
+  ["¿En qué categoría de 2021 se clasifica un XSS?", "En A03 Injection, porque XSS dejó de tener categoría propia en esa edición y se integró ahí."],
+  ["¿Qué diferencia hay entre el Top 10 y la WSTG?", "El Top 10 conciencia sobre riesgos frecuentes; la WSTG describe cómo probar cada caso paso a paso."],
+  ["¿Para qué sirve el ASVS?", "Para definir y verificar requisitos de seguridad de una aplicación, organizados por niveles de exigencia."],
+  ["¿Por qué A04 Insecure Design no se arregla con un parche?", "Porque el fallo está en cómo se pensó la función, y exige rediseñarla con modelado de amenazas."],
+  ["¿Cómo se demuestra un fallo de A09 en una auditoría?", "Comprobando que los ataques realizados no dejaron registros útiles ni dispararon ninguna alerta en el cliente."],
+  ["¿Qué relación hay entre una categoría del Top 10 y las CWE?", "Cada categoría agrupa muchas CWE; el hallazgo concreto se documenta con la CWE específica que le corresponde."],
+  ["¿Qué determina la prioridad real de un hallazgo?", "Su puntuación de gravedad y el contexto del negocio, no el puesto que ocupe su categoría en la lista."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

@@ -1,0 +1,45 @@
+{
+ "t": "Análisis de vulnerabilidades y cómo priorizar con CVSS",
+ "why": "Un escáner escupe cientos de 'hallazgos'. Saber cuáles son reales y por cuál empezar según el riesgo del negocio es lo que hace útil tu informe.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nEscaneo -> Verificación manual -> Puntuar (CVSS) -> Ajustar al contexto -> Priorizar\n```\n\nEl análisis de vulnerabilidades no es 'pasar un escáner': es confirmar que el fallo existe y colocarlo según el riesgo real. CVSS da una nota de **gravedad** (0-10), no de riesgo completo.\n\n| Métrica base CVSS | Pregunta |\n|---|---|\n| Attack Vector (AV) | ¿Red, adyacente, local o físico? |\n| Attack Complexity (AC) | ¿Fácil o requiere condiciones? |\n| Privileges Required (PR) | ¿Hace falta estar autenticado? |\n| User Interaction (UI) | ¿Necesita que la víctima haga algo? |\n| Impacto (C/I/A) | ¿Confidencialidad, integridad, disponibilidad? |\n\n- CVSS Base es fija; Temporal y Environmental la ajustan a tu caso.\n- Un 9.8 en un sistema sin datos y aislado puede ser menos urgente que un 6.5 en el servidor de facturación.\n- Siempre verifica a mano: los escáneres dan falsos positivos.\n\n```text\nCVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H  => 9.8 (Crítico)\nLectura: explotable por red, sin privilegios ni interacción,\n         con impacto total en C, I y A.\n```\n\n> [!warning] Error típico: ordenar los hallazgos solo por la nota CVSS sin mirar el contexto. Un crítico en un entorno de pruebas aislado no va antes que un alto en el sistema que paga nóminas.",
+ "deep": [
+  "CVSS mide gravedad técnica, no riesgo: el riesgo = gravedad x exposición x valor del activo; por eso un mismo CVE se prioriza distinto en dos empresas.",
+  "Las métricas Temporal (existe exploit público, hay parche) y Environmental (importancia del activo) son las que casi nadie rellena y las que de verdad afinan la prioridad.",
+  "'Scope changed' (S:C) dispara la nota: significa que el fallo en un componente afecta a otros fuera de su ámbito, como escapar de un contenedor al host.",
+  "Los escáneres se basan en versiones (banner): generan falsos positivos cuando hay backports (RHEL parchea sin subir el número de versión) y falsos negativos si el banner miente.",
+  "KEV (catálogo de vulnerabilidades explotadas conocidas de CISA) y EPSS (probabilidad de explotación) complementan CVSS con datos de explotación real, muy pedidos en entrevistas.",
+  "Priorizar es también comunicar: el cliente quiere 'arregla estos 5 esta semana', no 300 líneas; agrupa por activo y por esfuerzo de corrección.",
+  "Un hallazgo sin verificación manual erosiona tu credibilidad: si reportas un falso positivo como crítico, el cliente desconfía del resto del informe."
+ ],
+ "res": ["cvss"],
+ "predict": "Tienes un CVSS 9.8 en un servidor de pruebas aislado y un 6.5 en el servidor de facturación. ¿Cuál reportarías como prioridad 1 y por qué?",
+ "do": [
+  "Toma 5 vulnerabilidades de ejemplo (de tu VM o inventadas con datos sintéticos) y escribe el vector CVSS 3.1 de cada una, hasta tener los 5 vectores.",
+  "Calcula la nota base de cada una con la calculadora oficial de FIRST y anótala con su categoría (bajo/medio/alto/crítico).",
+  "Para cada hallazgo, define el contexto: en qué activo está y qué valor tiene para el negocio ficticio.",
+  "Reordena los 5 hallazgos por riesgo real (no solo por nota) y justifica cada cambio respecto al orden por CVSS.",
+  "Verifica manualmente al menos uno en tu laboratorio y marca si era real o falso positivo, hasta confirmarlo.",
+  "Investiga para uno de ellos si existe en el catálogo KEV o qué indica EPSS, y cómo cambiaría tu prioridad.",
+  "Escribe una tabla final: hallazgo, CVSS, activo, riesgo real y orden de corrección recomendado."
+ ],
+ "check": [
+  "Tengo los 5 vectores CVSS 3.1 bien formados y sus notas",
+  "Mi orden por riesgo real difiere del orden por nota y lo justifico",
+  "Verifiqué manualmente al menos un hallazgo y marqué si era real",
+  "Mi tabla final relaciona cada hallazgo con su activo y prioridad"
+ ],
+ "explain": "Explica por qué la nota CVSS no es lo mismo que el riesgo y qué datos hay que añadir para priorizar de verdad.",
+ "cards": [
+  ["¿Qué mide la puntuación base de CVSS?", "La gravedad técnica intrínseca de la vulnerabilidad en una escala de 0 a 10."],
+  ["¿Por qué CVSS no equivale al riesgo?", "El riesgo combina gravedad con la exposición y el valor del activo afectado, que CVSS base ignora."],
+  ["¿Qué indica 'AV:N' en un vector CVSS?", "Que la vulnerabilidad es explotable a través de la red, sin necesidad de acceso local."],
+  ["¿Qué significa 'Scope changed' (S:C)?", "Que el fallo afecta a componentes fuera de su ámbito, como escapar de un contenedor al host."],
+  ["¿Para qué sirven las métricas Environmental?", "Para ajustar la nota al valor real del activo en tu entorno concreto."],
+  ["¿Qué es el catálogo KEV de CISA?", "Una lista de vulnerabilidades que se sabe que están siendo explotadas activamente."],
+  ["¿Por qué verificar los hallazgos a mano?", "Porque los escáneres dan falsos positivos y reportar uno como crítico resta credibilidad al informe."],
+  ["¿Por qué un escáner da falsos positivos por versión?", "Se fía del banner, y los backports parchean sin cambiar el número de versión visible."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

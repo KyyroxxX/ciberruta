@@ -1,0 +1,45 @@
+{
+ "t": "Splunk Enterprise Security: notables y riesgo",
+ "why": "En un SOC con Splunk, tu cola de trabajo no son búsquedas: son notables y objetos de riesgo en Enterprise Security. Entender cómo se generan, puntúan y priorizan es entender por qué te llega lo que te llega.",
+ "min": 75,
+ "kind": "aprender",
+ "lesson": "```flow\nBúsqueda de correlación -> Acción de respuesta -> Notable o riesgo -> Cola de revisión -> Analista\nSeñales débiles -> index=risk -> Suma por entidad -> Supera umbral -> Un notable con contexto\n```\n\n| Concepto | Qué es |\n|---|---|\n| Búsqueda de correlación | Detección programada que genera notables o riesgo |\n| Notable | Alerta que requiere revisión; se guarda en `index=notable` |\n| Evento de riesgo | Señal con puntos sobre una entidad; se guarda en `index=risk` |\n| `risk_object` / `risk_object_type` | La entidad (usuario o sistema) y su tipo |\n| Urgencia | Combina la severidad de la regla con la prioridad del activo o identidad |\n| Activos e identidades | Inventario que da contexto: dueño, criticidad, categoría |\n\n```spl\nindex=risk earliest=-24h\n| stats sum(risk_score) AS riesgo dc(source) AS detecciones values(source) AS reglas BY risk_object risk_object_type\n| where riesgo>=100 AND detecciones>=3\n| sort - riesgo\n```\n\n```\nrisk_object  risk_object_type  riesgo  detecciones  reglas\nj.mora       user              140     4            Spraying, VPN país nuevo, PowerShell codificado, Regla de reenvío\nWS-0114      system            60      1            Escaneo interno (no supera el umbral)\n```\n\nCuatro señales que por separado nadie miraría forman un único caso prioritario.\n\n> [!warning] Error típico: creer que el riesgo es la suma de puntos sin más. Una sola regla ruidosa que dispara 50 veces infla el total; por eso se exige también número de detecciones distintas.",
+ "deep": [
+  "El enfoque basado en riesgo (RBA) existe por la fatiga de alertas: en lugar de un notable por cada señal débil, se acumulan señales por entidad y se avisa solo cuando la combinación es significativa. Menos avisos y con la historia ya montada.",
+  "La urgencia de un notable sale de una tabla que cruza la severidad de la detección con la prioridad del activo o de la identidad. Si el inventario está vacío o desfasado, todo tiene la misma prioridad y la cola pierde su orden.",
+  "La normalización de entidades es crítica: si el mismo usuario figura como `j.mora`, `EJEMPLO\\j.mora` y `j.mora@ejemplo.test`, su riesgo se reparte en tres objetos y ninguno supera el umbral. Un atacante se beneficia de eso sin proponérselo.",
+  "Las reglas de riesgo suelen tener dos condiciones típicas: puntuación acumulada en 24 horas y número de tácticas de ATT&CK distintas en varios días. La segunda detecta intrusiones lentas que nunca concentran muchos puntos en un día.",
+  "Los puntos se ajustan con modificadores: la misma señal vale más sobre un administrador de dominio o un servidor crítico que sobre un puesto de pruebas. Calibrar esos pesos es trabajo continuo del equipo de detección.",
+  "Las versiones recientes de Enterprise Security han renombrado conceptos (los notables pasan a llamarse findings y las búsquedas de correlación, detections). El modelo es el mismo; comprueba la terminología de la versión que te toque.",
+  "La idea no es exclusiva de Splunk: Sentinel agrupa alertas en incidentes por entidades y otros SIEM tienen puntuación de riesgo por entidad. En entrevista, explica el concepto y sus trampas, no los menús de un producto."
+ ],
+ "res": ["splunk-dl", "mitre"],
+ "predict": "Un usuario acumula 4 señales de 30 puntos de 4 reglas distintas; un servidor acumula 50 señales de 5 puntos de la misma regla. ¿Cuál tiene más puntuación? ¿Cuál investigarías primero y por qué?",
+ "do": [
+  "Enterprise Security es de pago, así que simula su modelo en tu Splunk gratuito: crea un índice `riesgo_lab` y define en una nota el esquema que usarás (`risk_object`, `risk_object_type`, `risk_score`, `source`, `tactica`).",
+  "Convierte tres detecciones tuyas de sesiones anteriores en generadoras de riesgo: añade al final `| eval risk_object=user, risk_object_type=\"user\", risk_score=30, tactica=\"credential-access\" | collect index=riesgo_lab`, hasta ver los eventos en el índice.",
+  "Genera actividad sintética para que un usuario dispare las tres reglas y un equipo dispare 40 veces una sola regla de 5 puntos.",
+  "Escribe la regla de umbral: suma de riesgo por objeto en 24 horas con mínimo de detecciones distintas, hasta que señale al usuario y no al equipo ruidoso.",
+  "Escribe la regla por tácticas: objetos con 3 o más valores distintos de `tactica` en 7 días, y comprueba qué casos ve que la anterior no ve.",
+  "Añade prioridad de activo: crea un lookup `identidades.csv` (usuario, prioridad) y multiplica la puntuación por 2 para las identidades críticas; observa cómo cambia el orden de la cola.",
+  "Escribe una explicación de una página, pensada para una entrevista: cómo puntúa un SIEM el riesgo de un activo, qué problema resuelve y tres formas en que el modelo falla."
+ ],
+ "check": [
+  "Tu índice de laboratorio recibe eventos de riesgo de tres reglas distintas.",
+  "La regla de umbral prioriza al usuario con señales variadas frente al equipo ruidoso.",
+  "Sabes explicar de qué dos factores depende la urgencia de un notable.",
+  "Tu explicación incluye tres fallos del modelo y cómo mitigarlos."
+ ],
+ "explain": "Explica con un ejemplo cómo el enfoque basado en riesgo reduce el número de alertas sin perder detección, y qué pasa con el modelo si el inventario de activos e identidades está mal.",
+ "cards": [
+  ["¿Qué es un notable en Enterprise Security?", "Una alerta generada por una búsqueda de correlación que requiere revisión por un analista."],
+  ["¿En qué índice se guardan los eventos de riesgo?", "En `index=risk`, con la entidad afectada, su tipo y los puntos que suma cada señal."],
+  ["¿De qué depende la urgencia de un notable?", "De la severidad asignada a la detección combinada con la prioridad del activo o identidad."],
+  ["¿Qué problema resuelve el enfoque basado en riesgo?", "La fatiga de alertas: agrupa señales débiles por entidad y avisa solo de combinaciones significativas."],
+  ["¿Por qué exigir varias detecciones distintas además de la puntuación?", "Para que una sola regla ruidosa no infle el riesgo de una entidad por repetición."],
+  ["¿Qué ocurre si una identidad aparece con tres nombres distintos?", "Su riesgo se reparte en tres objetos y ninguno alcanza el umbral que dispararía el aviso."],
+  ["¿Qué detecta una regla por número de tácticas ATT&CK?", "Intrusiones lentas que progresan por varias fases sin concentrar muchos puntos en un solo día."],
+  ["¿Para qué sirve el inventario de activos e identidades?", "Aporta dueño, criticidad y categoría, con los que se calcula la prioridad de cada alerta."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

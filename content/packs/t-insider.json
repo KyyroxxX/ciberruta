@@ -1,0 +1,45 @@
+{
+ "t": "Amenaza interna: señales y cómo detectarla",
+ "why": "El usuario interno ya tiene credenciales y permisos legítimos, así que ninguna regla de «acceso no autorizado» salta. Solo se detecta comparando su comportamiento con lo normal.",
+ "min": 60,
+ "kind": "aprender",
+ "lesson": "```flow\nAcceso legítimo -> Recolección masiva -> Preparación (zip, renombrado) -> Salida de datos -> Borrado de huellas\n```\n\n| Tipo de interno | Motivo | Señal típica |\n|---|---|---|\n| Malicioso | Dinero, venganza, nuevo empleo | Descargas masivas antes de irse |\n| Negligente | Comodidad, desconocimiento | Reenvío a correo personal, nube personal |\n| Comprometido | Sus credenciales las usa otro | Horario, origen o equipo inusual |\n\n- Fuentes clave: auditoría de ficheros (4663), proxy/CASB, DLP, correo saliente, eventos USB, logs de impresión, repositorios de código.\n- Contexto de RR. HH. que cambia la prioridad: preaviso de baja, expediente, cambio de puesto.\n- ATT&CK: T1074 (preparar datos), T1567 (exfiltración a servicio web), T1052 (medio físico), T1048 (protocolo alternativo).\n\n```spl\nindex=fileaudit EventCode=4663 Accesses=\"ReadData*\"\n| bin _time span=1h\n| stats dc(ObjectName) AS ficheros BY user, _time\n| eventstats avg(ficheros) AS media, stdev(ficheros) AS desv BY user\n| where ficheros > media + 3*desv AND ficheros > 200\n```\n\n```text\nuser=c.vidal  _time=2025-05-08 22:00  ficheros=4312  media=38  desv=21\n```\n\nc.vidal suele abrir unos 38 ficheros por hora; a las 22:00 abre 4312. El permiso lo tenía: lo anómalo es el volumen y la hora.\n\n> [!warning] Error típico: usar un umbral fijo para todos («más de 500 ficheros»). Un técnico de backup lo supera cada noche y un comercial que se lleva 150 contratos no llega. La línea base debe ser por usuario o por grupo de puesto.",
+ "deep": [
+  "La detección de amenaza interna es detección por anomalía (UEBA): línea base por usuario y por grupo de iguales. Compararte con tu propio histórico falla si llevas meses robando poco a poco; compararte con tu departamento lo destapa.",
+  "El evento 4663 solo existe si la carpeta tiene SACL de auditoría y está activa la auditoría de acceso a objetos; activarla en todo el servidor genera un volumen inmanejable. Se audita lo sensible, no todo.",
+  "La ventana crítica es la de las semanas previas a una baja voluntaria. Muchos programas de riesgo interno se basan en una lista de vigilancia temporal que RR. HH. comunica al SOC por un canal formal.",
+  "La exfiltración «baja y lenta» (un poco cada día, dentro del horario) evita umbrales horarios: hay que agregar por semana o mes y mirar el acumulado y el destino, no solo los picos.",
+  "Canales que suelen quedar sin vigilar: impresión, fotos de pantalla con el móvil, sincronización con la nube personal desde el navegador, reglas de reenvío automático del correo y repositorios git personales.",
+  "Monitorizar a empleados tiene límites legales: debe ser proporcional, estar informada en la política de uso y, normalmente, pasar por Legal y RR. HH. El analista no investiga a un compañero por iniciativa propia ni comenta el caso.",
+  "Los administradores son el caso más delicado: pueden desactivar la auditoría y borrar logs (T1070). Control clásico: enviar los logs a un sistema que ellos no administren y alertar sobre el propio borrado (evento 1102)."
+ ],
+ "res": ["mitre"],
+ "predict": "Un empleado con permiso de lectura sobre una carpeta copia 3000 ficheros a un USB un viernes a las 19:00. ¿Qué regla clásica de seguridad habría saltado? Responde antes de diseñar nada.",
+ "do": [
+  "Describe el escenario: empleado, puesto, datos a los que accede y 3 canales de salida posibles (USB, nube personal, correo), y lista para cada canal qué log lo vería y si en tu laboratorio lo tienes.",
+  "En tu VM Windows, activa la auditoría de acceso a objetos sobre una carpeta de prueba (directiva de auditoría más SACL en la carpeta) y abre varios ficheros, hasta ver eventos 4663 con tu usuario y el nombre del fichero.",
+  "Genera con un script un CSV sintético de 2 semanas de accesos a ficheros para 5 usuarios, con un usuario que el último día multiplica su actividad por 50 fuera de horario.",
+  "Calcula la línea base por usuario (media y desviación por hora) en una hoja de cálculo, en PowerShell o en Splunk, hasta que tu criterio señale solo al usuario anómalo.",
+  "Diseña 3 detecciones distintas: volumen anómalo de lectura, compresión de muchos ficheros seguida de subida web, y uso de USB fuera de horario. Para cada una escribe lógica, fuente, umbral y falsos positivos.",
+  "Añade un caso «bajo y lento» a tus datos (un 20 % más cada día durante 10 días) y comprueba cuál de tus 3 detecciones lo ve; ajusta una para que lo detecte.",
+  "Documenta la mejor de las tres con la plantilla de detección: objetivo, lógica, técnica ATT&CK, falsos positivos, y qué pasos de triage y a quién se escala (incluye RR. HH. y Legal)."
+ ],
+ "check": [
+  "Ves eventos 4663 en tu VM con el usuario, el fichero y el tipo de acceso correctos.",
+  "Tu detección de volumen señala al usuario anómalo y a ningún otro en los datos sintéticos.",
+  "Cada una de las 3 detecciones nombra su fuente de log y al menos un falso positivo real.",
+  "Tu procedimiento de escalado no incluye hablar directamente con el empleado investigado."
+ ],
+ "explain": "Explica por qué un umbral fijo no sirve para detectar amenaza interna y qué diferencia hay entre compararse con uno mismo y con el grupo de iguales.",
+ "cards": [
+  ["¿Por qué no saltan las reglas de acceso no autorizado con un interno?", "Porque usa credenciales y permisos legítimos; solo su comportamiento es anómalo, no su acceso."],
+  ["¿Qué requisitos tiene el evento 4663 para generarse?", "Auditoría de acceso a objetos activada y una SACL de auditoría configurada en la carpeta."],
+  ["¿Qué es una línea base por grupo de iguales?", "Comparar a un usuario con compañeros de su mismo puesto, no solo con su propio histórico."],
+  ["¿Qué periodo es el de mayor riesgo de fuga de datos?", "Las semanas anteriores a una baja voluntaria, cuando el empleado ya sabe que se marcha."],
+  ["¿Cómo se detecta una exfiltración baja y lenta?", "Agregando por semanas o meses y mirando el acumulado y el destino, no los picos horarios."],
+  ["¿En qué se distingue un interno comprometido de uno malicioso?", "En el origen de la actividad: equipo, dirección IP, hora y agente de usuario inusuales."],
+  ["¿Qué tres tipos de amenaza interna hay?", "Malicioso, negligente y comprometido, según exista intención, descuido o robo de sus credenciales por terceros."],
+  ["¿A quién se escala una sospecha sobre un empleado?", "Al responsable del SOC, que implica a Recursos Humanos y Legal; nunca al propio empleado."]
+ ],
+ "tpl": "09-documentar-deteccion"
+}

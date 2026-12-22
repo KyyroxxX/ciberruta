@@ -1,0 +1,45 @@
+{
+ "t": "La declaración de aplicabilidad (SoA)",
+ "why": "La SoA es el documento que más se consulta en una auditoría ISO 27001: el auditor la usa como índice para decidir qué controles muestrea. Saber rellenarla bien es una tarea habitual de un perfil junior de GRC.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nAnálisis de riesgos -> Plan de tratamiento -> Controles necesarios -> Comparación con Anexo A -> SoA aprobada\n```\n\nLa cláusula 6.1.3 exige que la SoA contenga, para los controles del Anexo A:\n\n- los **controles necesarios** y la **justificación de su inclusión**;\n- si están **implantados o no**;\n- la **justificación de la exclusión** de los que no aplican.\n\nColumnas que funcionan en la práctica:\n\n| Columna | Contenido |\n|---|---|\n| Control | Identificador y título |\n| Aplica | Sí / No |\n| Justificación | Riesgo, requisito legal, contrato o buena práctica |\n| Estado | Implantado / Parcial / Planificado |\n| Referencia | Política, procedimiento o evidencia |\n| Responsable | Cargo |\n\n```text\nSoA v1.3 - Clínica Dental Arlanza (ficticia) - aprobada 2026-01-20\nCtrl   | Aplica | Justificación                         | Estado     | Referencia\nA.5.23 | Sí     | Riesgo R-12: historia clínica en SaaS | Implantado | PR-07, contrato C-031\nA.6.7  | Sí     | Riesgo R-05: recepción en teletrabajo | Parcial    | NOR-04 (falta VPN 2 puestos)\nA.8.13 | Sí     | RGPD art. 32; riesgo R-02 ransomware  | Implantado | PR-11, pruebas restauración\nA.8.28 | No     | No se desarrolla software; se compra  | -          | Riesgo R-19 aceptado; A.5.19-5.22\nA.7.4  | Sí     | Riesgo R-08: acceso a sala de rack    | Planificado| Plan PT-2026 acción 6\n```\n\n> [!warning] Error típico: justificar con 'no aplica' a secas, o marcar 'implantado' lo que solo está escrito en un procedimiento. Las dos cosas las detecta el auditor en la primera muestra.",
+ "deep": [
+  "La SoA se deriva del tratamiento de riesgos, no al revés: cada control incluido debería trazarse a un riesgo, una obligación legal o un contrato. Un auditor elige tres controles y pide ver el riesgo que los justifica.",
+  "Una exclusión es válida si no existe el riesgo o la actividad (no desarrollas software, no tienes instalaciones propias). 'Es caro' o 'no tenemos personal' no es una justificación: eso es un riesgo aceptado y debe constar como tal con su aprobación.",
+  "Excluir un control porque la actividad está externalizada suele ser un error: si un proveedor desarrolla o aloja por ti, aplica el control y lo cumples mediante requisitos al proveedor y su supervisión.",
+  "La versión de la SoA figura en el certificado. Cambiarla (añadir o excluir controles) obliga a controlar la versión, aprobarla de nuevo e informar a la entidad de certificación en la siguiente auditoría.",
+  "Marcar 'parcial' o 'planificado' no es una no conformidad si hay un plan de tratamiento con fecha y responsable y el riesgo residual está aceptado por su propietario. Mentir en el estado sí lo es.",
+  "La SoA puede contener información sensible sobre debilidades. Es habitual compartir con clientes solo el certificado y, bajo acuerdo de confidencialidad, una versión resumida sin estados ni referencias internas.",
+  "En organizaciones con ENS y 27001 conviene una sola matriz con columnas para ambos marcos: el ENS también exige su propia declaración de aplicabilidad firmada por el responsable de seguridad."
+ ],
+ "res": [],
+ "predict": "Una empresa subcontrata todo su desarrollo de software a un proveedor. ¿Puede excluir en su SoA los controles de desarrollo seguro con la justificación 'no desarrollamos'? Decide sí o no y qué escribirías tú.",
+ "do": [
+  "Define una empresa ficticia con 6 riesgos numerados (R-01 a R-06) con activo, amenaza y consecuencia, hasta que cada riesgo se pueda leer sin contexto adicional.",
+  "Crea una hoja de cálculo con las columnas de la lección y elige 15 controles del Anexo A repartidos entre los cuatro temas, hasta tener al menos 2 por tema.",
+  "Rellena 'Aplica' y 'Justificación' para los 15, enlazando cada control incluido con un riesgo, una ley o un contrato, hasta que ninguna justificación sea 'buena práctica' sin más.",
+  "Excluye al menos 2 controles con una justificación que resista la pregunta '¿y si lo hace un proveedor?', hasta que la exclusión explique por qué el riesgo no existe.",
+  "Asigna un estado realista (no todo 'implantado') y una referencia documental inventada pero coherente a cada control, y añade fecha y responsable a los que estén en 'parcial' o 'planificado'.",
+  "Haz de auditor: elige 3 filas al azar y escribe qué evidencia pedirías para comprobar que el estado es cierto, hasta que cada evidencia sea un registro concreto con fecha.",
+  "Redacta una nota breve con las 3 decisiones más discutibles de tu SoA y cómo las defenderías ante el auditor."
+ ],
+ "check": [
+  "Tu SoA tiene 15 filas, controles de los cuatro temas y ninguna celda de justificación vacía.",
+  "Cada control incluido cita un riesgo numerado, una norma legal o un contrato.",
+  "Hay al menos 2 exclusiones justificadas y al menos 3 controles en estado parcial o planificado con fecha y responsable.",
+  "Para 3 filas has escrito la evidencia exacta que pediría un auditor."
+ ],
+ "explain": "Explica la diferencia entre excluir un control y aceptar el riesgo de no implantarlo, y por qué confundir ambas cosas en la SoA puede acabar en una no conformidad.",
+ "cards": [
+  ["¿Qué cuatro elementos exige la cláusula 6.1.3 que contenga la SoA?", "Controles necesarios, justificación de su inclusión, si están implantados y justificación de las exclusiones del Anexo A."],
+  ["¿De qué proceso se deriva la declaración de aplicabilidad?", "Del tratamiento de riesgos: los controles salen del plan de tratamiento y luego se comparan con el Anexo A."],
+  ["¿Es válido excluir un control porque implantarlo es caro?", "No: eso es un riesgo aceptado, que debe aprobar su propietario; la exclusión requiere que el riesgo o la actividad no existan."],
+  ["¿Qué pasa con los controles de una actividad externalizada?", "Siguen aplicando: se cumplen exigiendo requisitos de seguridad al proveedor y supervisando que los cumple."],
+  ["¿Por qué importa la versión de la SoA?", "Porque figura en el certificado; cualquier cambio exige nueva aprobación y comunicarlo a la entidad de certificación."],
+  ["¿Es una no conformidad tener controles en estado 'planificado'?", "No, si existe un plan de tratamiento con fecha y responsable y el riesgo residual está aceptado formalmente."],
+  ["¿Qué hace el auditor con la SoA durante la auditoría?", "La usa como índice para elegir una muestra de controles y pedir el riesgo que los justifica y su evidencia."],
+  ["¿Por qué no se entrega la SoA completa a cualquier cliente?", "Porque revela debilidades y controles pendientes; se comparte el certificado o un resumen bajo acuerdo de confidencialidad."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

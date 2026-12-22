@@ -1,0 +1,45 @@
+{
+ "t": "Negociar sueldo y condiciones",
+ "why": "El primer sueldo marca la base de las subidas siguientes, y en un SOC las condiciones (turnos, guardias, formación) pesan tanto como la cifra. Negociar con datos es una conversación profesional, no un conflicto.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nInvestigar el rango -> Calcular tu mínimo -> Fijar objetivo y apertura -> Preparar argumentos -> Preguntar condiciones -> Comparar el paquete -> Oferta por escrito\n```\n\n| Concepto | Qué preguntar |\n|---|---|\n| Salario fijo | Bruto anual y número de pagas |\n| Turnos | Rotación, noches, fines de semana y festivos; plus por cada uno |\n| Guardias | Disponibilidad pagada aparte y compensación si te activan |\n| Variable | De qué depende y qué porcentaje se cobró el año pasado |\n| Formación | Presupuesto, horas en jornada, certificaciones y si hay pacto de permanencia |\n| Modalidad | Días de teletrabajo, sede y quién pone el equipo |\n| Contrato | Tipo, periodo de prueba, convenio y categoría profesional |\n\nHoja de preparación:\n\n```text\nPUESTO: Analista SOC N1, turnos 24x7\nRango investigado : fuentes = 6 ofertas con cifra, tabla del convenio, 2 personas del sector\nMi mínimo         : gastos fijos + margen -> pasado a bruto anual con una calculadora de nómina\nMi objetivo       : parte alta del rango investigado\nArgumentos        : 1) laboratorio con 6 detecciones documentadas\n                    2) disponibilidad real para rotación de noches\nFrase de apertura : \"Por lo que he visto para este puesto y por lo que aporto,\n                     me muevo entre X e Y. ¿Cómo encaja con vuestra banda?\"\nSi la cifra no sube: revisión a los 6 meses por escrito, certificación pagada, un día más de teletrabajo\n```\n\n- Compara siempre en bruto anual: el neto depende de tu situación personal.\n- Pide un día para pensarlo; es lo normal.\n\n> [!warning] Error típico: aceptar de palabra y dejar el trabajo actual. Hasta que no tienes la oferta por escrito con salario, turnos y fecha de incorporación, no hay oferta.",
+ "deep": [
+  "Argumenta con lo que aportas y con el rango del puesto, nunca con tus necesidades. \"Tengo un alquiler caro\" no es un argumento; \"puedo cubrir noches desde el primer mes y traigo detecciones ya escritas\" sí.",
+  "El convenio colectivo aplicable y tu categoría fijan el salario mínimo y las tablas de pluses. Pregunta cuáles son: dos ofertas con la misma cifra pueden esconder categorías muy distintas, con efecto en subidas futuras.",
+  "En un 24x7, pregunta por el cuadrante real: cuánto dura cada rotación, con cuánta antelación se publica y cómo se cubren las bajas. Un turno mal diseñado se paga en salud, y el plus de nocturnidad rara vez lo compensa.",
+  "La formación pagada puede ir ligada a un pacto de permanencia: si te vas antes de un plazo, devuelves parte del coste. Es legítimo, pero debe constar por escrito, con importe y duración, antes de aceptar el curso.",
+  "Si te preguntan tu sueldo actual, puedes reconducir a tus expectativas para este puesto. Lo que no debes hacer es mentir sobre él: en un sector que vive de la confianza, una falsedad descubierta cierra la puerta.",
+  "Tu poder de negociación depende de tus alternativas. Mantener otros procesos abiertos no es deslealtad; decir con naturalidad que estás en más procesos, sin farolear, es información útil para las dos partes.",
+  "Como júnior, la cifra tiene menos recorrido que lo que aprenderás: a quién tendrás de referencia, qué casos verás y si podrás pasar a N2. Un puesto que te forma un año suele valer más que una pequeña diferencia de sueldo."
+ ],
+ "res": [],
+ "predict": "Antes de prepararte: te ofrecen una cifra algo por debajo de tu objetivo y te piden respuesta en la misma llamada. ¿Qué dices, palabra por palabra? Escríbelo ahora y compáralo con tu respuesta al terminar la sesión.",
+ "do": [
+  "Investiga el rango para tu puesto y zona con al menos tres tipos de fuente: ofertas que publiquen cifra, las tablas del convenio que suele aplicarse y la sección Mercado de la app o personas del sector. Termina cuando tengas un mínimo, una mediana aproximada y un máximo, con la fuente de cada dato.",
+  "Calcula tu mínimo: suma tus gastos fijos mensuales más un margen, conviértelo a bruto anual con una calculadora de nómina y anota por debajo de qué cifra dirías que no.",
+  "Fija objetivo y cifra de apertura dentro del rango investigado y escribe tres argumentos basados en evidencias tuyas (proyecto, disponibilidad, idiomas, experiencia transferible), cada uno con su prueba.",
+  "Redacta tus tres preguntas sobre condiciones y, hasta completar la tabla de la lección, una pregunta por cada fila que te importe. Ordénalas por prioridad.",
+  "Ensaya en voz alta y grábate en tres situaciones: te preguntan tus expectativas, te ofrecen menos de tu objetivo y te piden respuesta inmediata. Repite hasta que las tres respuestas duren menos de 30 segundos y no contengan disculpas.",
+  "Compara dos ofertas ficticias que tú inventes (una con más fijo y turnos de noche, otra con menos fijo, formación y teletrabajo) en una tabla con todas las filas de la lección, hasta poder justificar cuál elegirías y por qué.",
+  "Escribe tu hoja de negociación de una página: rango con fuentes, mínimo, objetivo, argumentos, preguntas, alternativas que pedirías si la cifra no sube y la lista de lo que debe figurar en la oferta escrita."
+ ],
+ "check": [
+  "Tu rango se apoya en al menos tres fuentes anotadas, no en una impresión.",
+  "Tienes escritos un mínimo, un objetivo y una cifra de apertura, los tres en bruto anual.",
+  "Cada uno de tus tres argumentos remite a una evidencia que puedes enseñar.",
+  "Tu respuesta grabada a \"necesitamos que nos contestes hoy\" pide tiempo sin rechazar la oferta."
+ ],
+ "explain": "Explica por qué dos ofertas con el mismo salario bruto pueden ser muy distintas para un analista SOC, qué elementos hay que desglosar para compararlas y por qué conviene negociar con argumentos sobre lo que aportas y no sobre lo que necesitas.",
+ "cards": [
+  ["¿En qué unidad se comparan siempre dos ofertas de trabajo?", "En salario bruto anual, desglosando aparte pluses de turno, guardias y variable para poder compararlas bien."],
+  ["¿Qué tres cifras llevas preparadas a una negociación?", "Tu mínimo aceptable, tu objetivo realista y la cifra con la que abres la conversación."],
+  ["¿En qué se basan los buenos argumentos para pedir más?", "En lo que aportas y en el rango del puesto, con evidencias, nunca en tus necesidades personales."],
+  ["¿Qué debes preguntar sobre los turnos de un SOC 24x7?", "Cómo rota el cuadrante, con qué antelación se publica y cuánto se paga por noches y festivos."],
+  ["¿Qué es un pacto de permanencia ligado a la formación?", "Un acuerdo escrito por el que devuelves parte del coste si dejas la empresa antes del plazo."],
+  ["¿Qué pides si la empresa no puede subir la cifra?", "Una revisión salarial con fecha por escrito, formación o certificación pagada o más días de teletrabajo."],
+  ["¿Cuándo se considera que tienes realmente una oferta?", "Cuando está por escrito con salario, condiciones de turnos, tipo de contrato y fecha de incorporación."],
+  ["¿Por qué importa conocer el convenio y la categoría profesional?", "Porque determinan el salario mínimo, las tablas de pluses y la base de tus futuras subidas."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

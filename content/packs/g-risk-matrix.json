@@ -1,0 +1,45 @@
+{
+ "t": "Matrices de riesgo y sus trampas",
+ "why": "La matriz de colores es lo que verá dirección y con lo que se reparte el presupuesto. Si no conoces sus trampas, priorizarás mal con total apariencia de rigor.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nDefinir escalas -> Puntuar -> Situar en matriz -> Aplicar umbrales -> Decidir\nEscala ambigua -> Puntuación subjetiva -> Prioridad errónea\n```\n\n| Trampa | Qué ocurre |\n|---|---|\n| Escala sin criterio | «Probable» significa algo distinto para cada persona |\n| Multiplicar ordinales | 2×5 y 5×2 dan 10 aunque los riesgos no se parezcan |\n| Compresión de rango | Pérdidas de 100 000 € y de 5 M€ caen en la misma celda |\n| Empates | Veinte riesgos «altos» sin orden entre ellos |\n| Umbrales arbitrarios | Mover una frontera cambia el color sin cambiar el riesgo |\n| Tendencia al centro | Ante la duda, todo acaba en 3×3 |\n\nEjemplo: matriz 5×5 de Norvia Logística (ficticia) con sus escalas.\n\n```text\nImpacto ->        1 Menor   2 Moderado  3 Serio   4 Grave   5 Crítico\nProb. 5 Frecuente    M         A          A         MA        MA\n      4 Probable     B         M          A         A         MA\n      3 Posible      B         M          M         A         A\n      2 Rara         B         B          M         M         A\n      1 Remota       B         B          B         M         M\n\nProbabilidad  1: menos de 1 vez en 10 años · 3: 1 vez cada 2-5 años · 5: varias al año\nImpacto       1: < 5 000 € o < 4 h parada   · 3: 50-250 k€ o 1-2 días · 5: > 1 M€ o > 1 semana\n\nR-012 Ransomware en SGA        P3 × I5 = 15  A\nR-027 Malware en portátiles    P5 × I3 = 15  A   <- mismo número, decisión distinta\n```\n\n> [!warning] Error típico: ordenar por el producto P×I como si fuera una medida. Son etiquetas ordinales: el 15 de un riesgo catastrófico y raro no equivale al 15 de uno frecuente y asumible.",
+ "deep": [
+  "La crítica académica de referencia es la de Tony Cox, que mostró que una matriz puede asignar la misma categoría a riesgos cuantitativamente muy distintos e incluso ordenar al revés dos riesgos cuando frecuencia e impacto están correlacionados negativamente. Douglas Hubbard populariza esa crítica en el ámbito de la ciberseguridad.",
+  "Las escalas logarítmicas reducen la compresión de rango: si cada nivel de impacto multiplica por diez el anterior (5 k€, 50 k€, 500 k€, 5 M€), la matriz se parece más a una estimación cuantitativa y los niveles son comparables.",
+  "Muchas matrices son asimétricas a propósito: los riesgos de impacto máximo se tratan como altos aunque sean remotos, porque la organización no sobreviviría. Esa regla debe estar escrita en el criterio de evaluación, no aplicarse caso por caso.",
+  "El sesgo de anclaje y el interés propio mueven puntuaciones: el dueño de un riesgo tiende a puntuarlo por debajo del umbral que le obliga a gastar. Contramedida: puntuaciones independientes de dos personas y discusión solo de las discrepancias.",
+  "La matriz no suma: diez riesgos medios pueden representar más pérdida esperada que uno alto, y la matriz no lo muestra. Es la razón principal para complementar con una estimación cuantitativa de los riesgos principales.",
+  "Un mapa de calor con el antes y el después del tratamiento es útil para comunicar, siempre que el movimiento esté justificado por un control con evidencia. Los riesgos que bajan de color sin ningún cambio real son un hallazgo clásico de auditoría.",
+  "En entrevista se pregunta cómo desempatar. Respuestas válidas: ordenar primero por impacto, usar la velocidad con la que se materializa el daño, o estimar en euros solo los riesgos empatados en la parte alta."
+ ],
+ "res": [],
+ "predict": "Dos riesgos puntúan 15 en una matriz 5×5: uno es P3×I5 y otro P5×I3. Si solo puedes tratar uno este año, ¿cuál eliges y por qué? Anótalo antes de construir tu matriz.",
+ "do": [
+  "Construye en una hoja de cálculo una matriz 5×5 con formato condicional y define los umbrales de color, hasta que cambiar un umbral recoloree la matriz automáticamente.",
+  "Escribe las definiciones de los cinco niveles de probabilidad (frecuencia en años) y de impacto (euros, horas de parada y efecto legal), hasta que ningún nivel dependa de adjetivos como «alto» o «probable».",
+  "Sitúa en la matriz tus diez riesgos y cuenta cuántos empatan en la misma puntuación, hasta tener anotado el número de empates y en qué celdas se concentran.",
+  "Da tus diez riesgos sin puntuar a otra persona, o repuntúalos tú mismo una semana después sin mirar, y compara, hasta haber listado cada discrepancia de dos niveles o más y su causa.",
+  "Encuentra en tu matriz un par de riesgos con el mismo producto y pérdida esperada muy distinta, y otro par donde mover un umbral cambie el color, hasta tener los dos ejemplos documentados con cifras.",
+  "Rediseña la escala de impacto como logarítmica (cada nivel ×10) y recoloca los riesgos, hasta poder decir qué riesgos han cambiado de prioridad y por qué.",
+  "Escribe una crítica de una página titulada «Dónde engaña mi matriz» con los ejemplos anteriores y las tres reglas que añadirías a tu criterio de evaluación."
+ ],
+ "check": [
+  "Los diez niveles de escala están definidos con criterios numéricos o verificables.",
+  "Has documentado al menos un par de riesgos con igual puntuación y prioridad real distinta.",
+  "Tienes una comparación de dos puntuaciones independientes con las discrepancias explicadas.",
+  "La crítica propone tres reglas concretas de desempate o de umbral."
+ ],
+ "explain": "Explica por qué multiplicar probabilidad por impacto en una escala del 1 al 5 no produce una medida real del riesgo, y cuándo aun así la matriz sigue siendo útil.",
+ "cards": [
+  ["¿Por qué no es válido multiplicar niveles de una escala 1-5?", "Porque son etiquetas ordinales: indican orden, no distancia ni proporción entre un nivel y otro."],
+  ["¿Qué es la compresión de rango en una matriz?", "Que pérdidas de magnitud muy distinta caen en la misma celda y reciben idéntico tratamiento."],
+  ["¿Cómo se evita que «probable» signifique cosas distintas?", "Definiendo cada nivel con una frecuencia verificable, por ejemplo una vez cada dos a cinco años."],
+  ["¿Qué ventaja tiene una escala de impacto logarítmica?", "Cada nivel multiplica el anterior, lo que reduce la compresión y hace comparables las categorías."],
+  ["¿Por qué algunas matrices son asimétricas?", "Porque tratan como alto todo riesgo de impacto crítico aunque sea remoto, al amenazar la supervivencia."],
+  ["¿Qué limitación tiene la matriz al sumar riesgos?", "No agrega: muchos riesgos medios pueden superar en pérdida esperada a uno alto sin mostrarlo."],
+  ["¿Cómo se reduce el sesgo al puntuar?", "Con dos puntuaciones independientes y discusión posterior solo de aquellas que discrepan de forma notable."],
+  ["¿Qué hallazgo de auditoría es típico en mapas de calor?", "Riesgos que bajan de color entre revisiones sin ningún control nuevo ni evidencia que lo explique."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

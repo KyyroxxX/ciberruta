@@ -1,0 +1,45 @@
+{
+ "t": "Deserialización insegura: la idea y un caso",
+ "why": "Deserializar datos que controla el usuario puede acabar en ejecución de código con solo enviar un objeto manipulado. Es un fallo sutil, muy grave y que impresiona entender bien en una entrevista.",
+ "min": 75,
+ "kind": "practicar",
+ "lesson": "```flow\nObjeto serializado del usuario -> App lo deserializa -> Reconstruye objeto\nGadget chain -> Codigo se ejecuta al reconstruir\n```\n\n| Concepto | Qué es |\n|---|---|\n| Serializar | Convertir un objeto en bytes para guardar o enviar |\n| Deserializar | Reconstruir el objeto a partir de esos bytes |\n| Fallo | Confiar en datos serializados que vienen del cliente |\n| Gadget chain | Cadena de clases que, al reconstruirse, ejecutan algo |\n| Señal | Cookies o campos con objetos serializados (base64) |\n\nDato serializado en una cookie (PHP, laboratorio):\n\n```text\nCookie: user=Tzo0OiJVc2VyIjoyOntzOjQ6Im5hbWUiO3M6MzoiYW5hIjtzOjU6ImFkbWluIjtiOjA7fQ==\n# base64 de: O:4:\"User\":2:{s:4:\"name\";s:3:\"ana\";s:5:\"admin\";b:0;}\n```\n\n- Decodificas, ves un objeto `User` con `admin=0` y pruebas a cambiarlo.\n- Si la app reconstruye el objeto sin validar, controlas sus atributos y, con una gadget chain, su comportamiento.\n\n> [!warning] Error típico: pensar que basta con firmar o cifrar el dato serializado. Ayuda contra la manipulación, pero la solución de fondo es no deserializar datos del usuario con formatos que reconstruyen objetos arbitrarios; usa formatos de datos simples como JSON con validación.",
+ "deep": [
+  "La corrección de fondo es no deserializar datos no confiables en formatos que reconstruyen objetos del lenguaje (el serializado nativo de PHP, Java, Python pickle o .NET). Para intercambiar datos se usan formatos puros como JSON y se validan contra un esquema; el dato no debe poder convertirse en código.",
+  "Si por diseño hay que recibir objetos, se aplica integridad (firma HMAC) para detectar manipulación y se restringe qué clases pueden deserializarse (allow-list de tipos). La firma por sí sola no evita el riesgo si la clave se filtra o el formato permite gadgets.",
+  "Una gadget chain es una secuencia de clases ya presentes en la aplicación o sus dependencias cuyos métodos mágicos (por ejemplo `__wakeup` o `__destruct` en PHP, o `readObject` en Java) se encadenan al reconstruir el objeto hasta lograr un efecto. El atacante no inyecta código nuevo: reutiliza el existente.",
+  "Herramientas de laboratorio como ysoserial (Java) y phpggc (PHP) generan estas cadenas para entornos de práctica; conocerlas sirve para entender y detectar el ataque, no para lanzarlo contra terceros.",
+  "En ATT&CK el resultado habitual es ejecución de código (T1059) o deserialización como vector de Exploit Public-Facing Application (T1190). Fue el origen de brechas muy conocidas en frameworks Java empresariales.",
+  "Es un fallo difícil de encontrar a ciegas: la pista está en campos opacos (cookies, tokens, parámetros) que al decodificar muestran estructuras serializadas. Reconocer el prefijo del formato (por ejemplo `O:` en PHP o la cabecera de objeto Java) es media batalla.",
+  "Detección: deserialización de datos de origen externo en el código (revisión estática), errores de deserialización en los logs, y en ejecución la aparición de procesos o conexiones tras procesar un objeto. Vigilar las dependencias con gadgets conocidos y mantenerlas al día reduce la superficie."
+ ],
+ "res": ["portswigger"],
+ "predict": "Si una cookie contiene, en base64, un objeto serializado con un atributo `admin=0`, ¿qué es lo primero que probarías y por qué firmar la cookie no elimina del todo el riesgo de deserialización?",
+ "do": [
+  "Usa un laboratorio de insecure deserialization de Web Security Academy, hasta tener un dato serializado del lado cliente (una cookie, por ejemplo).",
+  "Decodifica el dato (base64 y el formato del lenguaje) y entiende su estructura, hasta poder nombrar la clase y sus atributos.",
+  "Modifica un atributo simple (como un flag de rol) y reenvía, hasta comprobar si la aplicación respeta tu cambio al reconstruir el objeto.",
+  "Resuelve el laboratorio más sencillo de la serie siguiendo su guía, hasta entender el salto de modificar un atributo a aprovechar una gadget chain (solo en el laboratorio).",
+  "Reproduce en tu equipo la diferencia entre recibir JSON validado y deserializar un objeto nativo, hasta ver por qué el primero no puede reconstruir clases arbitrarias.",
+  "Añade una firma HMAC al dato en tu reproducción y comprueba qué ataque frena y cuál no, hasta poder explicar los límites de la firma.",
+  "Entrega un hallazgo con la prueba, el impacto, la corrección de fondo (no deserializar datos del usuario; usar JSON validado) y qué señalaría el ataque en el código y en los logs."
+ ],
+ "check": [
+  "Has decodificado un objeto serializado y modificado un atributo con efecto en laboratorio.",
+  "Puedes explicar qué es una gadget chain sin recitar una definición de memoria.",
+  "Sabes por qué JSON validado es más seguro que deserializar objetos nativos.",
+  "Tu hallazgo distingue la corrección de fondo de las mitigaciones parciales (firma, allow-list)."
+ ],
+ "explain": "Explica por qué la deserialización insegura puede llevar a ejecución de código sin que el atacante inyecte código nuevo, y por qué la corrección de fondo es no deserializar datos del usuario en formatos que reconstruyen objetos.",
+ "cards": [
+  ["¿Qué es la deserialización insegura?", "Reconstruir en objetos datos serializados que controla el usuario, confiando en ellos sin validarlos."],
+  ["¿Cuál es la corrección de fondo de este fallo?", "No deserializar datos del usuario en formatos que reconstruyen objetos; usar formatos puros como JSON con validación."],
+  ["¿Qué es una gadget chain?", "Una secuencia de clases existentes cuyos métodos se encadenan al reconstruir el objeto hasta producir un efecto."],
+  ["¿Por qué firmar el dato serializado no basta?", "Porque evita la manipulación pero no el riesgo si la clave se filtra o el formato sigue permitiendo gadgets."],
+  ["¿Cómo se reconoce un dato serializado en una petición?", "Por campos opacos que, al decodificar, muestran estructuras de objeto, como el prefijo O: en PHP o la cabecera de objeto Java."],
+  ["¿Por qué el atacante no necesita inyectar código nuevo?", "Porque reutiliza clases ya presentes en la aplicación o sus dependencias encadenando sus métodos al deserializar."],
+  ["¿Qué impacto típico tiene la deserialización insegura?", "Ejecución de código en el servidor, por lo que se considera un fallo crítico pese a parecer sutil."],
+  ["¿Cómo se detecta este fallo en revisión de código?", "Localizando puntos donde se deserializan datos de origen externo y comprobando si se restringen los tipos permitidos."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

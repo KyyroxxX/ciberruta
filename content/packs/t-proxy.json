@@ -1,0 +1,45 @@
+{
+ "t": "Logs de proxy y navegación web",
+ "why": "El proxy registra quién navegó a dónde, cuándo y cuánto descargó. Es la primera fuente que consultas para saber si alguien hizo clic en un enlace malicioso y qué se bajó.",
+ "min": 45,
+ "kind": "practicar",
+ "lesson": "```flow\nNavegador -> Proxy (filtra y registra) -> Internet\nAlerta -> Usuario y hora -> Línea de tiempo -> Descarga -> Alcance\n```\n\n| Campo | Ejemplo | Para qué sirve |\n|---|---|---|\n| Hora y duración | `1766400123.412` `812` | Ordenar y medir (epoch, ms) |\n| IP cliente y usuario | `10.1.4.23` `jgarcia` | Quién |\n| Acción y código | `TCP_MISS/200`, `TCP_DENIED/403` | Permitido o bloqueado |\n| Bytes | `48211` | Tamaño de la respuesta |\n| Método y URL | `GET http://...`, `CONNECT host:443` | Qué pidió |\n| Tipo de contenido | `application/octet-stream` | Qué recibió |\n\n```text\n1766400101.120    231 10.1.4.23 TCP_MISS/200   18230 GET http://correo.ejemplo.test/inbox jgarcia HIER_DIRECT/198.51.100.20 text/html\n1766400119.874    402 10.1.4.23 TCP_MISS/302     412 GET http://enlace-corto.example/a8Xq jgarcia HIER_DIRECT/203.0.113.12 text/html\n1766400120.310    655 10.1.4.23 TCP_MISS/200    9120 GET http://facturas-portal.example/ver?id=2291 jgarcia HIER_DIRECT/203.0.113.45 text/html\n1766400123.412    812 10.1.4.23 TCP_MISS/200 2148211 GET http://facturas-portal.example/factura_2291.iso jgarcia HIER_DIRECT/203.0.113.45 application/octet-stream\n1766400305.007 240112 10.1.4.23 TCP_TUNNEL/200  5310 CONNECT 203.0.113.77:443 jgarcia HIER_DIRECT/203.0.113.77 -\n```\n\n- Historia: webmail, acortador con redirección 302, portal falso, descarga de una ISO de 2 MB y, 3 minutos después, un túnel HTTPS directo a una IP.\n- Formato nativo de Squid. Sin inspección TLS, de HTTPS solo ves `CONNECT host:puerto`.\n\n> [!warning] Error típico: quedarte en la línea de la descarga. Lo que importa es lo de antes (de dónde vino el clic) y lo de después (si el fichero se ejecutó y a dónde llamó).",
+ "deep": [
+  "Sin inspección TLS, una visita HTTPS es una única línea `CONNECT dominio:443` con bytes y duración: no hay ruta, ni nombre de fichero, ni tipo de contenido. Saber si tu proxy descifra, y qué categorías excluye, define qué preguntas puedes responder.",
+  "El tipo de contenido lo declara el servidor y se puede mentir: un ejecutable servido como `image/png` o `text/plain`. Algunos proxies registran además el tipo detectado por contenido; si solo tienes el declarado, contrasta con la extensión, el tamaño y el EDR.",
+  "El proxy solo ve lo que pasa por él. Portátiles fuera de la oficina sin agente, aplicaciones que ignoran la configuración de proxy y tráfico directo permitido por el firewall son huecos. La ausencia de log no demuestra que no hubo conexión.",
+  "Una descarga bloqueada (`TCP_DENIED/403`) sigue siendo un hallazgo: el usuario hizo clic. Hay que buscar quién más recibió el mismo enlace y si alguien lo abrió desde una red sin proxy, como el móvil o la conexión de casa.",
+  "Los dominios recién registrados y los que la categorización marca como sin clasificar concentran mucho phishing y C2. Bloquear o alertar por navegación a dominios de pocos días es una de las detecciones con mejor relación entre esfuerzo y resultado.",
+  "Señales de C2 en un proxy: `CONNECT` a una IP sin nombre de dominio, conexiones periódicas con tamaños casi idénticos, User-Agent que no corresponde a ningún navegador instalado y actividad cuando el usuario no está. Encajan con ATT&CK T1071.001 (Web Protocols).",
+  "La descarga provocada por un clic en un enlace de correo se mapea como T1566.002 (Spearphishing Link) seguida de T1204 (User Execution). El proxy aporta la prueba de la primera; la segunda hay que confirmarla en el endpoint con Sysmon o el EDR."
+ ],
+ "res": ["letsdefend"],
+ "predict": "En el log de la lección, el usuario descarga una ISO y tres minutos después hay un CONNECT a una IP durante 240 segundos. ¿Se ejecutó el fichero? Di sí, no o 'no se puede saber con el proxy' y qué otra fuente consultarías.",
+ "do": [
+  "Copia las 5 líneas de la lección a un fichero y etiqueta cada campo de la primera línea, hasta poder leer cualquier línea de Squid de izquierda a derecha sin la tabla.",
+  "Convierte las marcas de tiempo epoch a hora legible con `date -d @1766400123` (o con Python) y escribe la línea de tiempo en 5 frases, hasta que cuente la historia completa con horas exactas.",
+  "Amplía el log: escribe un script que genere 500 líneas de navegación normal de 10 usuarios y mezcla dentro las 5 líneas sospechosas. Hecho cuando no las encuentres a simple vista.",
+  "Encuentra la descarga con comandos: filtra por tipo de contenido `application/octet-stream` y por extensiones de riesgo (`.iso`, `.exe`, `.zip`, `.js`, `.lnk`) con grep y awk, hasta que el resultado sea solo la línea sospechosa o muy pocas.",
+  "Pivota desde la descarga: lista todo lo que hizo ese usuario 5 minutos antes y 30 minutos después, y busca qué otros usuarios visitaron los mismos dominios, hasta poder decir el alcance (cuántos usuarios afectados).",
+  "Busca posibles señales de C2 en tu log: peticiones `CONNECT` a IP sin dominio y destinos con una sola IP cliente. Anota qué harías para confirmar si son maliciosas sin tocar el destino.",
+  "Redacta el triage de la alerta: qué pasó, evidencias (líneas exactas), alcance, veredicto, acciones recomendadas (bloquear dominios, aislar equipo, revisar endpoint) y qué te falta por saber. Terminado cuando quepa en una página y se entienda sin el log delante."
+ ],
+ "check": [
+  "Reconstruyes la línea de tiempo de la descarga con horas convertidas y el dominio de origen del clic.",
+  "Localizas la descarga sospechosa entre 500 líneas con un filtro, no leyendo a mano.",
+  "Indicas el alcance: qué usuarios tocaron los mismos dominios y cuáles descargaron.",
+  "Dices qué no puede responder el proxy y qué fuente lo completa."
+ ],
+ "explain": "Explica qué puedes afirmar y qué no solo con el log de proxy tras una descarga sospechosa, y por qué las líneas anteriores y posteriores a la descarga valen más que la propia descarga.",
+ "cards": [
+  ["¿Qué ves en el proxy de una visita HTTPS sin inspección TLS?", "Una línea CONNECT con dominio, puerto, bytes y duración, sin ruta ni nombre del fichero."],
+  ["¿Qué indica un TCP_DENIED/403 en una descarga maliciosa?", "Que el proxy la bloqueó, pero el usuario hizo clic y hay que buscar otros destinatarios."],
+  ["¿Por qué no puedes fiarte del tipo de contenido registrado?", "Porque lo declara el servidor, que puede servir un ejecutable anunciándolo como imagen o texto."],
+  ["¿Qué sugiere un CONNECT a una IP sin nombre de dominio?", "Una conexión que no pasa por DNS, poco habitual en navegación normal y típica de un C2."],
+  ["¿Demuestra el proxy que un fichero descargado se ejecutó?", "No: solo prueba la descarga; la ejecución se confirma en el endpoint con Sysmon o el EDR."],
+  ["¿Qué buscas antes de la línea de la descarga sospechosa?", "El origen del clic: webmail, acortador o redirecciones que llevaron al usuario hasta el fichero."],
+  ["¿Qué buscas después de la línea de la descarga sospechosa?", "Conexiones nuevas a destinos raros que indiquen que el fichero se ejecutó y llama a casa."],
+  ["¿Por qué la ausencia de log de proxy no prueba que no hubo conexión?", "Porque hay tráfico que no pasa por el proxy: equipos fuera de la red o aplicaciones directas."]
+ ],
+ "tpl": "01-triage-de-alerta"
+}

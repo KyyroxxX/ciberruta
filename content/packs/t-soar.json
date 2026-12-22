@@ -1,0 +1,45 @@
+{
+ "t": "SOAR y automatización de respuestas (Shuffle gratuito)",
+ "why": "Un SOC recibe más alertas de las que puede mirar a mano. Automatizar lo repetitivo (enriquecer, deduplicar, abrir el ticket) libera al analista para decidir, y saber diseñar un playbook es una de las competencias que piden para pasar a N2.",
+ "min": 75,
+ "kind": "practicar",
+ "lesson": "```flow\nAlerta del SIEM -> Webhook -> Extraer y validar IP -> Consultar reputación -> Condición por puntuación -> Abrir ticket priorizado\nCondición por puntuación -> Cerrar con nota\nAbrir ticket priorizado -> Aprobación humana -> Bloqueo en cortafuegos\n```\n\n| Pieza | En Shuffle | Ejemplo |\n|---|---|---|\n| Disparador | Trigger: webhook o programación | El SIEM envía un JSON por POST |\n| Acción | App con sus acciones | Petición HTTP a la API de reputación |\n| Decisión | Condición en la rama | `score >= 75` |\n| Pausa humana | Trigger de entrada de usuario | Aprobar antes de bloquear |\n| Estado | Variables y caché del flujo | IP ya vistas hoy |\n\nDiseño en papel antes de arrastrar un solo nodo:\n\n```text\nPLAYBOOK: enriquecer IP de alerta\nEntrada : {\"alert_id\":\"A-1042\",\"rule\":\"Fuerza bruta SSH\",\"src_ip\":\"203.0.113.50\",\"host\":\"srv01\"}\n1. Validar src_ip. Si es privada o inválida -> ticket P4 \"origen interno\", FIN.\n2. ¿Vista en las últimas 24 h? -> añadir comentario al ticket existente, FIN.\n3. Consultar reputación (timeout 10 s). Si falla -> seguir con score = desconocido.\n4. score >= 75 -> ticket P2 | 25-74 -> ticket P3 | < 25 -> ticket P4\n5. Ticket: alerta, evidencias, fuente y hora del enriquecimiento.\nNO automático: bloquear la IP. Requiere aprobación del analista.\nMétrica : minutos de alerta a ticket, antes y después.\n```\n\nPrueba del webhook desde la terminal:\n\n```bash\ncurl -X POST \"$WEBHOOK_URL\" -H \"Content-Type: application/json\" \\\n  -d '{\"alert_id\":\"A-1042\",\"src_ip\":\"203.0.113.50\",\"host\":\"srv01\"}'\n```\n\n> [!warning] Error típico: automatizar la contención el primer día. Un falso positivo que bloquea solo la IP de un proveedor o desactiva la cuenta de un directivo cuesta más que el incidente.",
+ "deep": [
+  "Los campos de la alerta los escribe en parte el atacante (asunto, nombre de archivo, agente de navegador). Si el playbook los concatena en un comando, una consulta o una plantilla, tienes una inyección dentro de la herramienta con más privilegios del SOC.",
+  "El SOAR guarda claves del cortafuegos, del EDR, del directorio y del correo. Comprometerlo equivale a comprometer todo lo que toca: mínimo privilegio por integración, cuentas dedicadas y registro de cada acción ejecutada.",
+  "Toda acción debe ser idempotente y reversible: ejecutar el playbook dos veces sobre la misma alerta no puede abrir dos tickets ni bloquear dos veces, y cada bloqueo necesita caducidad y un camino documentado para deshacerlo.",
+  "Diseña para el fallo: API caída, límite de cuota, campo vacío, respuesta con otro formato. La regla es que la alerta nunca se pierde; si algo falla, llega al analista sin enriquecer y marcada como tal.",
+  "Una tormenta de alertas multiplica las ejecuciones: mil alertas iguales son mil consultas a la API y mil tickets. Deduplicar y agrupar por entidad va antes que enriquecer.",
+  "Qué automatizar primero: lo frecuente, de bajo riesgo y con pasos fijos (enriquecimiento, recogida de contexto, notificación). La contención automática se reserva a casos de altísima confianza y activos de bajo impacto, con lista de exclusiones.",
+  "Un playbook es código: versiones, revisión por otra persona, datos de prueba y una ejecución periódica de comprobación. Los flujos que nadie revisa siguen llamando a API que ya cambiaron."
+ ],
+ "res": ["abuseipdb", "vt"],
+ "predict": "Antes de diseñar: de estos cuatro pasos, ¿cuáles automatizarías sin intervención humana y cuáles no? Enriquecer la IP, abrir el ticket, bloquear la IP en el cortafuegos, desactivar la cuenta del usuario. Justifica cada uno en una línea.",
+ "do": [
+  "Diseña en papel el playbook de enriquecimiento con el formato de la lección: entrada, pasos numerados, ramas, casos de fallo, lo que no se automatiza y la métrica. Termina cuando cada paso tenga definida su salida en caso de error.",
+  "Escribe cinco alertas de prueba en JSON que cubran las ramas: IP con mala reputación, IP limpia, IP privada, alerta repetida y alerta sin campo `src_ip`. Anota al lado el resultado esperado de cada una.",
+  "Despliega Shuffle en tu equipo con Docker siguiendo su documentación (es software libre y gratuito) y crea un flujo con un disparador webhook, hasta que el `curl` de la lección aparezca como ejecución con el JSON recibido. Si tu equipo no puede con él, implementa el mismo diseño en un script de Python.",
+  "Añade la consulta de reputación con tu clave guardada en la autenticación de la app o en una variable de entorno, y las condiciones por puntuación, hasta que las alertas 1 y 2 sigan ramas distintas.",
+  "Implementa el ticket como una petición a un gestor de tickets de prueba en tu lab o, más simple, como una línea añadida a un archivo JSON con prioridad, evidencias, fuente y hora. Ejecuta las cinco alertas hasta que el resultado coincida con lo esperado en las cinco.",
+  "Rompe tu flujo: usa una clave inválida y envía la misma alerta tres veces seguidas. Corrige hasta que la alerta salga \"sin enriquecer\" en vez de perderse y la repetida no genere tickets duplicados.",
+  "Documenta el playbook en una página: objetivo, diagrama, entradas y salidas, permisos que necesita cada integración, casos de fallo, qué queda en manos del analista y el tiempo ahorrado estimado por alerta."
+ ],
+ "check": [
+  "Las cinco alertas de prueba producen exactamente el resultado que anotaste antes de ejecutar.",
+  "Con la API de reputación caída, la alerta acaba en un ticket marcado como sin enriquecer.",
+  "Enviar tres veces la misma alerta genera un único ticket.",
+  "Tu documento indica qué acciones requieren aprobación humana y por qué."
+ ],
+ "explain": "Explica qué criterios usas para decidir si una acción de respuesta se puede ejecutar sin aprobación humana, y por qué un SOAR mal protegido es uno de los objetivos más valiosos para un atacante que ya está dentro.",
+ "cards": [
+  ["¿Qué tipo de tareas se automatizan primero en un SOAR?", "Las frecuentes, de bajo riesgo y con pasos fijos, como enriquecer indicadores y abrir tickets con contexto."],
+  ["¿Por qué la contención automática exige tanta cautela?", "Porque un falso positivo puede bloquear un servicio legítimo o a un usuario clave sin que nadie lo revise."],
+  ["¿Qué significa que una acción del playbook sea idempotente?", "Que ejecutarla varias veces sobre la misma alerta produce el mismo resultado, sin duplicar tickets ni bloqueos."],
+  ["¿Qué debe ocurrir si falla la API de enriquecimiento?", "La alerta continúa hasta el analista marcada como sin enriquecer; nunca se descarta ni queda bloqueada."],
+  ["¿Por qué los campos de una alerta son una entrada no fiable?", "Porque parte de su contenido lo controla el atacante y puede inyectar órdenes si se concatena."],
+  ["¿Por qué deduplicar antes de enriquecer?", "Para que una tormenta de alertas iguales no agote la cuota de la API ni genere cientos de tickets."],
+  ["¿Qué hace del SOAR un objetivo tan valioso para un atacante?", "Concentra credenciales con permisos sobre cortafuegos, EDR, directorio y correo en un único sistema."],
+  ["¿Con qué métrica demuestras que el playbook aporta valor?", "El tiempo desde la alerta hasta el ticket con contexto, comparado antes y después de automatizar."]
+ ],
+ "tpl": "09-documentar-deteccion"
+}

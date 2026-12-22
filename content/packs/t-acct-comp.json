@@ -1,0 +1,45 @@
+{
+ "t": "Cuenta comprometida: investigar y contener",
+ "why": "La mayoría de intrusiones actuales no explotan nada: inician sesión con credenciales robadas. Saber leer un inicio de sesión anómalo y cortar el acceso de verdad es trabajo diario.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nInicio de sesión anómalo -> 6 datos -> ¿Legítimo? -> Contener -> Qué hizo -> Erradicar accesos -> Vigilar\n```\n\n| Dato | Qué miras | Sospechoso si… |\n|---|---|---|\n| 1. Origen | IP, país, ASN | Hosting, VPN comercial, país nuevo |\n| 2. Dispositivo | Sistema, navegador, si está gestionado | Nunca visto para ese usuario |\n| 3. Hora | Frente a su horario habitual | Madrugada, vacaciones, simultáneo con otra sesión |\n| 4. Autenticación | Método, MFA, fallos previos | Muchos fallos y un éxito; MFA no exigido |\n| 5. Aplicación | A qué accedió | Correo, portal de administración, API poco habitual |\n| 6. Después | Acciones en la sesión | Regla de buzón, nuevo MFA, descargas masivas |\n\n- Windows: 4624 (inicio correcto; tipo 3 red, tipo 10 escritorio remoto), 4625 (fallo), 4740 (cuenta bloqueada).\n- Contener: restablecer contraseña, revocar sesiones y tokens, revisar métodos de MFA, reglas de buzón y aplicaciones autorizadas.\n\n```kql\nSigninLogs\n| where UserPrincipalName == \"ana.gomez@ejemplo.test\"\n| where TimeGenerated > ago(7d)\n| project TimeGenerated, IPAddress, Location, AppDisplayName, ClientAppUsed, ResultType, ConditionalAccessStatus\n| order by TimeGenerated asc\n```\n\n```text\n2026-12-21 09:02  198.51.100.34  ES  Office 365 Exchange Online  Browser  0      success\n2026-12-22 03:10  203.0.113.88   ??  Office 365 Exchange Online  Browser  50126  failure\n2026-12-22 03:11  203.0.113.88   ??  Office 365 Exchange Online  Browser  0      success\n2026-12-22 03:14  203.0.113.88   ??  Microsoft Graph             Browser  0      success\n```\n\n`ResultType` 0 es éxito; 50126 es usuario o contraseña incorrectos.\n\n> [!warning] Error típico: cambiar la contraseña y cerrar el caso. Las sesiones abiertas, los tokens y lo que el atacante dejó registrado (un segundo factor, una regla, una aplicación) siguen funcionando.",
+ "deep": [
+  "El robo de la cookie de sesión tras un phishing con proxy intermedio (adversary-in-the-middle, ATT&CK T1557 y T1539, Steal Web Session Cookie) salta el MFA: el atacante reutiliza una sesión ya autenticada. En los logs ves la misma sesión usada desde otra IP y otro dispositivo, sin un nuevo desafío de MFA.",
+  "Lo primero que hace un atacante con una cuenta cloud es asegurarse la permanencia: registrar su propio método de MFA o un dispositivo (T1098.005), crear reglas de buzón y dar consentimiento a una aplicación OAuth. Si no revisas eso, recupera el acceso tras tu restablecimiento de contraseña.",
+  "Los protocolos de autenticación heredados (IMAP, POP, SMTP con autenticación básica) no admiten MFA. Un inicio de sesión correcto por uno de ellos en una cuenta con MFA obligatorio indica un hueco en la política de acceso, y es justo lo que busca el password spraying.",
+  "En un dominio Windows, el tipo de inicio de sesión del evento 4624 cuenta la historia: tipo 3 desde un puesto de usuario hacia muchos servidores es movimiento lateral; tipo 10 es escritorio remoto; el evento 4648 indica uso de credenciales explícitas, típico de `runas` y de herramientas del atacante.",
+  "Si la cuenta comprometida es privilegiada o de servicio, el alcance cambia: hay que revisar qué secretos pudo leer, qué otras cuentas pudo crear o modificar (T1098, T1136) y rotar las credenciales a las que tuvo acceso. Restablecer solo esa cuenta deja puertas abiertas.",
+  "Contactar al usuario es parte de la investigación, pero por un canal que el atacante no controle: no por el correo de la cuenta afectada. Pregunta por hechos concretos (¿aprobaste un aviso de MFA a las 03:11?, ¿introdujiste tu contraseña en algún enlace ayer?).",
+  "Averiguar cómo se obtuvo la credencial evita la recaída: phishing, reutilización de una contraseña filtrada, infostealer en un equipo personal o spraying. Si fue un infostealer, cambiar la contraseña desde ese mismo equipo se la entrega de nuevo al atacante."
+ ],
+ "res": ["mitre", "win-events"],
+ "predict": "A una cuenta comprometida le restableces la contraseña a las 10:00. A las 10:30 el atacante sigue leyendo el correo. Escribe 3 formas en que eso es posible antes de seguir.",
+ "do": [
+  "Define con tus palabras los 6 datos que revisas en un inicio de sesión anómalo y, para cada uno, un ejemplo sospechoso y un falso positivo legítimo, hasta tener una tabla de 6 filas con 3 columnas.",
+  "En una máquina virtual Windows de tu laboratorio, genera a propósito 5 inicios de sesión fallidos y 1 correcto con un usuario de prueba, y localiza en el Visor de eventos los 4625 y el 4624 con su tipo de inicio de sesión, hasta leer usuario, origen y tipo de cada uno.",
+  "Extrae esos eventos con PowerShell: `Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4624,4625} -MaxEvents 50` y construye una línea de tiempo, hasta ver el patrón de fallos seguido de un éxito.",
+  "Escribe un log sintético de inicios de sesión cloud de 14 días para un usuario (formato de la lección) con su rutina normal y una intrusión: fallo, éxito desde IP nueva, acceso a otra aplicación y, después, un evento de 'método de MFA añadido' y 'regla de buzón creada'. Hecho cuando la intrusión no destaque a simple vista.",
+  "Aplica los 6 datos a tu log y marca el primer evento malicioso y todas las acciones posteriores del atacante, hasta tener una línea de tiempo con hora, acción y evidencia.",
+  "Escribe la lista de contención en orden con la razón de cada paso: restablecer contraseña, revocar sesiones, revisar y eliminar métodos de MFA ajenos, borrar reglas de buzón, retirar aplicaciones autorizadas, revisar actividad. Añade cómo comprobarías que cada paso funcionó.",
+  "Redacta el informe de incidente del caso: resumen, línea de tiempo, vector probable, qué accedió el atacante, contención aplicada, riesgo residual y recomendaciones. Terminado cuando responda a 'cómo entró, qué hizo y cómo sabemos que ya no está'."
+ ],
+ "check": [
+  "Enumeras los 6 datos de un inicio de sesión anómalo sin mirar la tabla.",
+  "Localizas eventos 4624 y 4625 propios y explicas el tipo de inicio de sesión de cada uno.",
+  "Tu lista de contención incluye al menos 5 acciones además del cambio de contraseña.",
+  "Tu informe responde a cómo entró, qué hizo y cómo se verifica que el acceso está cortado."
+ ],
+ "explain": "Explica por qué restablecer la contraseña no equivale a contener una cuenta comprometida en un entorno cloud, y qué comprobarías para afirmar que el atacante ya no tiene acceso.",
+ "cards": [
+  ["¿Qué 6 datos revisas en un inicio de sesión anómalo?", "Origen, dispositivo, hora, método de autenticación, aplicación accedida y acciones posteriores en la sesión."],
+  ["¿Por qué cambiar la contraseña no expulsa siempre al atacante?", "Porque las sesiones, los tokens, las reglas de buzón y las aplicaciones autorizadas siguen activos."],
+  ["¿Cómo salta el MFA un phishing con proxy intermedio?", "Roba la cookie de sesión ya autenticada y la reutiliza desde su propio navegador y dispositivo."],
+  ["¿Qué indica el evento 4624 con tipo de inicio de sesión 10?", "Un inicio de sesión interactivo remoto correcto, es decir, una sesión de escritorio remoto."],
+  ["¿Qué persistencia deja un atacante en una cuenta cloud?", "Un método de MFA propio, reglas de buzón y consentimiento a una aplicación OAuth maliciosa."],
+  ["¿Por qué son peligrosos los protocolos de autenticación heredados?", "Porque no admiten MFA y permiten entrar solo con usuario y contraseña, ideal para password spraying."],
+  ["¿Por qué no avisas al usuario por su correo corporativo?", "Porque el atacante puede estar leyendo ese buzón y sabría que ha sido descubierto."],
+  ["¿Qué riesgo hay si la credencial la robó un infostealer?", "Que la nueva contraseña, cambiada desde el equipo infectado, vuelva a ser robada de inmediato."]
+ ],
+ "tpl": "02-informe-de-incidente"
+}

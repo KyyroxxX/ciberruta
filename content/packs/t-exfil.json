@@ -1,0 +1,45 @@
+{
+ "t": "Exfiltración de datos: detectar volúmenes y destinos raros",
+ "why": "El robo de datos es lo que convierte una intrusión en una brecha con consecuencias legales. Detectarlo exige conocer qué es normal para cada equipo, no un umbral fijo.",
+ "min": 75,
+ "kind": "practicar",
+ "lesson": "```flow\nRecopilar -> Preparar en una carpeta -> Comprimir y cifrar -> Enviar fuera -> Borrar rastros\nDetección: Línea base -> Desviación -> Contexto (destino, hora, proceso) -> Prioridad\n```\n\n| Señal | Dato | Contexto que la refuerza |\n|---|---|---|\n| Volumen de subida anómalo | `bytes_out` por equipo y día frente a su historia | Equipo que nunca sube datos |\n| Proporción subida/bajada | `bytes_out / bytes_in` muy por encima de 1 | Navegar es descargar, no subir |\n| Destino nuevo o raro | Dominio, ASN, país | Almacenamiento cloud personal, dominio de días |\n| Hora | Fuera del horario del usuario | Madrugada, fin de semana |\n| Preparación previa | `7z`, `rar`, `tar` creando archivos grandes | Con contraseña, en carpetas temporales |\n| Herramienta | `rclone`, clientes de sincronización, `curl` | Proceso inusual en ese equipo |\n\n```spl\nindex=proxy earliest=-30d\n| bin _time span=1d\n| stats sum(bytes_out) as subida by src_ip _time\n| eventstats avg(subida) as media stdev(subida) as desv by src_ip\n| eval z=(subida-media)/desv\n| where z > 3 AND subida > 500000000\n```\n\n```text\nsrc_ip      día         subida       media_30d   z     destino principal\n10.1.4.23   2026-12-22  6.2 GB       41 MB       9.4   almacen-ficheros.example (1 equipo, dominio visto por primera vez)\n10.1.9.80   2026-12-22  18 GB        17 GB       0.3   backup-corporativo.ejemplo.test\n```\n\nEl segundo equipo sube más, pero es su comportamiento normal. El primero multiplica por 150 su media hacia un destino nuevo.\n\n> [!warning] Error típico: poner un umbral fijo, como 'más de 1 GB', para todos. Salta cada noche con los backups y no ve a quien saca 200 MB de la base de datos de clientes.",
+ "deep": [
+  "La exfiltración lenta reparte los datos en trozos pequeños durante días para quedar bajo cualquier umbral diario (ATT&CK T1030, Data Transfer Size Limits). Se detecta acumulando por semana o mes y por destino, no por día: un total de 20 GB hacia un dominio nuevo en un mes sigue siendo anómalo.",
+  "Los destinos preferidos son servicios legítimos de almacenamiento cloud (T1567.002), porque están permitidos y van cifrados. La reputación del dominio no ayuda; lo que distingue es la cuenta o el inquilino al que se sube, algo que solo ve un proxy con inspección TLS, un CASB o el EDR.",
+  "Antes de enviar hay preparación: recopilar en una carpeta (T1074, Data Staged) y comprimir, a menudo con contraseña (T1560, Archive Collected Data). Detectar un `7z` o `rar` con contraseña sobre rutas de un servidor de ficheros da aviso antes de que salga un solo byte.",
+  "Las líneas base se envenenan: si el atacante lleva semanas dentro, su actividad ya forma parte de la media. También fallan con equipos nuevos sin historia y con cambios legítimos de rol. Complementa la estadística con reglas simples: primer contacto con un destino, o herramienta nunca vista en el equipo.",
+  "El volumen no es el impacto. Un fichero de 5 MB con credenciales o con la base de clientes es peor que 50 GB de vídeos. Por eso la detección se combina con la clasificación de la información y con la vigilancia de accesos a los repositorios críticos, no solo de la red.",
+  "Hay más canales que el proxy: el propio C2 (T1041), DNS u otros protocolos (T1048), correo reenviado, dispositivos USB (T1052) y la sincronización de cuentas personales. Una detección basada solo en bytes de proxy cubre una parte: di siempre qué canales quedan sin vigilar.",
+  "Tras una exfiltración confirmada, la pregunta de negocio es qué datos exactos salieron y de quién son, porque de eso dependen las notificaciones legales. Con flujos solo demuestras volumen y destino; para saber el contenido necesitas logs de acceso a ficheros o al repositorio origen."
+ ],
+ "res": ["mitre", "botsv1"],
+ "predict": "Equipo A sube 18 GB esta noche; equipo B sube 600 MB. ¿Cuál investigas primero? Escribe qué 3 datos necesitas conocer de cada uno antes de poder contestar.",
+ "do": [
+  "Lee en MITRE ATT&CK la táctica Exfiltration (TA0010) y resume en una tabla 5 técnicas con su canal, una fuente de datos para detectarla y un ejemplo de falso positivo, hasta poder distinguir T1041, T1048 y T1567.",
+  "Genera con un script un log sintético de proxy de 30 días para 25 equipos: navegación normal, un servidor de backup que sube mucho cada noche y, en el día 28, un equipo que sube 6 GB a un dominio nuevo. Añade también una exfiltración lenta de 150 MB diarios durante 10 días desde otro equipo.",
+  "Calcula con Python (pandas) la subida diaria por equipo, su media, su desviación y el z-score, hasta que el equipo de los 6 GB sea el primero del ranking y el servidor de backup no aparezca.",
+  "Comprueba si tu detección ve la exfiltración lenta. Añade una segunda lógica (acumulado de 14 días por par equipo-destino más 'destino visto por primera vez') hasta detectarla sin que entre el backup.",
+  "Añade contexto a cada resultado: proporción subida/bajada, número de equipos que usan ese destino y hora. Define una puntuación sencilla que sume puntos por cada factor, hasta ordenar tus alertas por riesgo y no solo por bytes.",
+  "En tu laboratorio, prepara y envía datos falsos entre dos máquinas virtuales tuyas: crea 200 MB de ficheros de prueba, comprímelos con `7z a -p` y súbelos con `curl -T` a un servidor propio. Localiza con Sysmon la compresión (Event ID 1) y la conexión (Event ID 3).",
+  "Documenta la detección final: lógica, umbrales y cómo los elegiste, ventana, exclusiones, canales que no cubre, cómo la evade un atacante y pasos de investigación. Terminada cuando incluya los resultados de tus pruebas."
+ ],
+ "check": [
+  "Tu detección encuentra las dos exfiltraciones inyectadas y no alerta por el servidor de backup.",
+  "Justificas tus umbrales con datos de tu propio log, no con números redondos.",
+  "Enumeras 4 canales de exfiltración que tu detección no cubre.",
+  "Explicas por qué el volumen no mide el impacto con un ejemplo."
+ ],
+ "explain": "Explica por qué un umbral fijo de bytes falla en los dos sentidos (falsos positivos y falsos negativos) y cómo combinas línea base, destino y contexto para priorizar una posible exfiltración.",
+ "cards": [
+  ["¿Por qué falla un umbral fijo de bytes para detectar exfiltración?", "Salta con procesos legítimos como los backups y no ve robos pequeños de datos muy sensibles."],
+  ["¿Qué indica una proporción subida/bajada muy superior a 1 en un puesto?", "Que envía mucho más de lo que recibe, lo contrario de la navegación web normal."],
+  ["¿Cómo evade un atacante los umbrales diarios de volumen?", "Repartiendo los datos en trozos pequeños durante días o semanas para quedar bajo el límite."],
+  ["¿Qué señal aparece antes de que salga el primer byte?", "La preparación: datos reunidos en una carpeta y comprimidos, a menudo con contraseña."],
+  ["¿Por qué se exfiltra a servicios cloud legítimos?", "Porque están permitidos, van cifrados y su dominio tiene buena reputación y mucho tráfico normal."],
+  ["¿Qué limita a una línea base estadística?", "Puede incluir ya la actividad del atacante y no sirve para equipos nuevos sin historia."],
+  ["¿Qué no puedes demostrar solo con flujos tras una exfiltración?", "Qué datos concretos salieron; solo el volumen, el destino y el momento de la transferencia."],
+  ["¿Qué contexto convierte una subida grande en alerta prioritaria?", "Destino nuevo usado por un solo equipo, hora inusual y un proceso que nunca se había visto."]
+ ],
+ "tpl": "09-documentar-deteccion"
+}

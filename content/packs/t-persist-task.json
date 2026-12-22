@@ -1,0 +1,45 @@
+{
+ "t": "Tareas programadas y servicios como persistencia (T1053.005, T1543.003)",
+ "why": "Tareas y servicios dan al atacante ejecución automática, a menudo como SYSTEM, y también le sirven para moverse a otros equipos. Son de lo primero que se revisa en un equipo comprometido.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nAtacante con acceso -> Crea tarea o servicio -> Disparador (inicio, logon, hora) -> Ejecución como SYSTEM o usuario\n```\n\n| Qué | Evento | Log | Requisito |\n|---|---|---|---|\n| Tarea creada | 4698 | Security | Auditar «Otros eventos de acceso a objetos» |\n| Tarea borrada / actualizada | 4699 / 4702 | Security | Igual |\n| Tarea registrada / acción iniciada | 106 / 200 | TaskScheduler/Operational | Log habilitado |\n| Servicio instalado | 7045 | System | Ninguno |\n| Servicio instalado | 4697 | Security | Auditar «Extensión del sistema de seguridad» |\n\n- Tareas en disco: `C:\\Windows\\System32\\Tasks\\` (XML). Servicios: `HKLM\\SYSTEM\\CurrentControlSet\\Services\\<nombre>` (valor `ImagePath`).\n- Comandos: `schtasks /query /fo LIST /v`, `Get-ScheduledTask`, `sc.exe qc <servicio>`.\n\n```text\nEventID: 4698   Se creó una tarea programada      Equipo: PC-CONTA-03\nSubject: EJEMPLO\\l.ortega\nTask Name: \\Microsoft\\Windows\\Maintenance\\WinUpdateCheck\nTask Content (XML, resumido):\n  <Triggers><LogonTrigger><Enabled>true</Enabled></LogonTrigger></Triggers>\n  <Principal><UserId>S-1-5-18</UserId><RunLevel>HighestAvailable</RunLevel></Principal>\n  <Exec><Command>C:\\Users\\Public\\wuc.exe</Command></Exec>\n```\n\nNombre que imita una ruta de Microsoft, pero la acción es un .exe en `C:\\Users\\Public` y se ejecuta como SYSTEM (S-1-5-18) en cada inicio de sesión.\n\n> [!warning] Error típico: crear la tarea en el laboratorio, no encontrar el 4698 y concluir que «no se registra». Sin la subcategoría de auditoría activada ese evento no existe; compruébalo antes con `auditpol /get /category:*`.",
+ "deep": [
+  "El 4698 incluye el XML completo de la tarea: acción, disparador y cuenta. No necesitas ir al equipo para saber qué ejecuta; lee siempre `Command`, `Arguments` y `UserId` antes de decidir.",
+  "El 7045 es de las mejores señales de movimiento lateral: PsExec y herramientas similares instalan un servicio temporal en el destino. Un 7045 con nombre aleatorio y un `ImagePath` que apunta a ADMIN$ o lanza cmd o PowerShell merece prioridad alta.",
+  "Las tareas también viven en el registro (`HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\TaskCache`). Se ha documentado malware que borra el valor del descriptor de seguridad de la tarea para ocultarla de `schtasks` y del Programador: por eso se revisan también registro y disco.",
+  "Crear una tarea en remoto (`schtasks /create /s <equipo>`) es ejecución remota además de persistencia. En el destino verás el 4698 junto a un 4624 de tipo 3 desde el equipo origen segundos antes: correlaciónalos.",
+  "Una tarea que se crea, se ejecuta y se borra en un minuto (4698 seguido de 4699) es un patrón de ejecución puntual que intenta no dejar persistencia visible; alertar sobre pares 4698-4699 cercanos es una detección barata y eficaz.",
+  "Modificar un servicio existente pasa más desapercibido que crear uno: cambiar su `ImagePath` o su DLL (`ServiceDll`) no genera 7045. Se ve con Sysmon 13 sobre `CurrentControlSet\\Services`.",
+  "Para priorizar tareas y servicios sospechosos: binario en ruta escribible por usuarios, sin firma, nombre que imita a Microsoft, ejecución como SYSTEM, y creación reciente por una cuenta que no es de despliegue de software."
+ ],
+ "res": ["win-events", "mitre", "sysmon"],
+ "predict": "Creas una tarea programada en una VM recién instalada y buscas el evento 4698. ¿Lo vas a encontrar? Di sí o no y de qué depende.",
+ "do": [
+  "En tu VM Windows, revisa la auditoría con `auditpol /get /category:*` y activa la subcategoría «Otros eventos de acceso a objetos» (Other Object Access Events; el nombre va traducido según el idioma del sistema) para aciertos, hasta verla como habilitada.",
+  "Crea una tarea inofensiva desde un símbolo del sistema como administrador: `schtasks /create /tn \"PruebaLab\" /tr \"C:\\Windows\\System32\\notepad.exe\" /sc onlogon /f` y confirma que existe con `schtasks /query /tn \"PruebaLab\" /v /fo LIST`.",
+  "Localiza el 4698 con `Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4698} -MaxEvents 5 | Format-List TimeCreated, Message` y extrae del XML el comando, el disparador y la cuenta.",
+  "Abre el fichero de la tarea en `C:\\Windows\\System32\\Tasks\\` y compáralo con el XML del evento; después borra la tarea con `schtasks /delete /tn \"PruebaLab\" /f` y encuentra el 4699.",
+  "Crea un servicio de prueba con `sc.exe create ServicioLab binPath= \"C:\\Windows\\System32\\notepad.exe\" start= demand`, localiza el 7045 en el log System y su clave en el registro, y elimínalo con `sc.exe delete ServicioLab`.",
+  "Lista todas las tareas no deshabilitadas con `Get-ScheduledTask | Where-Object State -ne 'Disabled'` y los servicios con `Get-CimInstance Win32_Service | Select-Object Name, PathName, StartName`; marca las entradas cuyo binario no está en System32 ni en Program Files y justifica cada una.",
+  "Escribe dos detecciones documentadas: «tarea creada cuya acción apunta a carpetas de usuario o a un intérprete» (4698) y «servicio nuevo con ImagePath sospechoso» (7045), con campos, lógica, falsos positivos y pasos de triage."
+ ],
+ "check": [
+  "Encuentras el 4698 de tu tarea y sacas del XML el comando y el disparador.",
+  "Encuentras el 7045 de tu servicio y su clave en el registro, y lo dejas eliminado.",
+  "Sabes decir qué auditoría necesita el 4698 y por qué el 7045 no necesita ninguna.",
+  "Tus dos detecciones incluyen al menos 2 falsos positivos legítimos cada una."
+ ],
+ "explain": "Explica por qué un evento 7045 en un servidor puede indicar movimiento lateral además de persistencia, y qué otros eventos buscarías alrededor para confirmarlo.",
+ "cards": [
+  ["¿Qué evento registra la creación de una tarea programada?", "El 4698 de Security, que incluye el XML completo con acción, disparador y cuenta de ejecución."],
+  ["¿Qué necesita el 4698 para generarse?", "Tener activada la subcategoría de auditoría de otros eventos de acceso a objetos en el equipo."],
+  ["¿Qué evento registra la instalación de un servicio?", "El 7045 del log System, sin auditoría adicional; el 4697 de Security sí la requiere."],
+  ["¿Dónde se guardan las tareas programadas en disco?", "En C:\\Windows\\System32\\Tasks como ficheros XML, además de en la clave TaskCache del registro."],
+  ["¿Por qué un 7045 puede indicar movimiento lateral?", "Porque herramientas como PsExec instalan un servicio temporal en el equipo de destino para ejecutar."],
+  ["¿Qué sugiere un 4698 seguido de un 4699 en un minuto?", "Una ejecución puntual mediante tarea que se borra enseguida para no dejar persistencia visible."],
+  ["¿Por qué usar sc.exe y no sc en PowerShell?", "Porque en PowerShell sc es un alias de Set-Content y no llama al gestor de servicios."],
+  ["¿Qué cambio en un servicio no genera un 7045?", "Modificar el ImagePath o la DLL de un servicio existente; se ve con Sysmon 13."]
+ ],
+ "tpl": "09-documentar-deteccion"
+}

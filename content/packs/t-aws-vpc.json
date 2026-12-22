@@ -1,0 +1,45 @@
+{
+ "t": "VPC, security groups y NACL",
+ "why": "La red de AWS decide qué es alcanzable desde Internet y hasta dónde puede moverse un atacante que ya está dentro. Leer una VPC y sus reglas es imprescindible para auditar, contener y entender los flow logs.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nInternet -> Internet Gateway -> Tabla de rutas -> NACL de subred -> Security group -> Instancia\n```\n\n| | Security group | NACL |\n|---|---|---|\n| Se aplica a | Interfaz de red (ENI) | Subred entera |\n| Estado | Con estado: la respuesta pasa sola | Sin estado: hay que permitir ida y vuelta |\n| Reglas | Solo `allow`, se evalúan todas | `allow` y `deny`, por número de regla ascendente |\n| Por defecto | Niega la entrada, permite la salida | La NACL por defecto lo permite todo |\n\n- Una subred es pública solo si su tabla de rutas envía `0.0.0.0/0` a un Internet Gateway.\n- Una subred privada sale a Internet a través de un NAT gateway situado en una subred pública.\n- En un security group el origen puede ser otro security group en lugar de un CIDR.\n\nRegistro de VPC Flow Logs (formato por defecto) de un intento de SSH rechazado:\n\n```\nversion account-id   interface-id          srcaddr      dstaddr   srcport dstport protocol packets bytes start      end        action log-status\n2       111122223333 eni-0a1b2c3d4e5f67890 203.0.113.45 10.0.1.20 51544   22      6        3       180   1767261600 1767261660 REJECT OK\n```\n\nBuscar grupos abiertos a todo Internet:\n\n```\n$ aws ec2 describe-security-groups \\\n    --filters Name=ip-permission.cidr,Values=0.0.0.0/0 \\\n    --query 'SecurityGroups[].[GroupId,GroupName]' --output text\nsg-0123456789abcdef0    web-publico\nsg-0fedcba9876543210    pruebas-ssh\n```\n\n> [!warning] Error típico: olvidar en la NACL la regla de salida para los puertos efímeros (1024-65535); la petición entra pero la respuesta nunca vuelve.",
+ "deep": [
+  "Los flow logs registran metadatos, no contenido, y no lo capturan todo: quedan fuera, entre otros, las consultas al DNS de Amazon, el tráfico al servicio de metadatos de la instancia (169.254.169.254) y DHCP. Para ver DNS necesitas los registros de consultas de Route 53 Resolver.",
+  "Como la NACL no tiene estado, en los flow logs puedes ver un `ACCEPT` de entrada y un `REJECT` de la respuesta en la misma conversación. Si el que bloquea es el security group solo verás el `REJECT` de entrada: esa diferencia te dice qué control actuó.",
+  "Al cambiar las reglas de un security group, las conexiones ya establecidas y con seguimiento no se cortan de inmediato: siguen hasta que expiran. Para aislar de verdad una instancia comprometida hay que tenerlo en cuenta o apoyarse además en la NACL.",
+  "El security group `default` de cada VPC permite todo el tráfico entre sus propios miembros. Las instancias lanzadas sin especificar grupo acaban en él y pueden hablarse entre sí: las guías de buenas prácticas piden dejarlo sin reglas.",
+  "Referenciar un security group como origen en vez de un CIDR es la forma correcta de segmentar por capas (web, aplicación, datos): la regla sigue siendo válida aunque cambien las IP y no deja la base de datos abierta a toda la subred.",
+  "Movimiento lateral y salida de datos: una subred privada con NAT sigue teniendo salida completa a Internet. Los VPC endpoints permiten llegar a servicios como S3 sin salir, y su política puede restringir a qué buckets se accede.",
+  "En auditorías y entrevistas se pregunta por la exposición de administración: puertos 22 y 3389 abiertos a `0.0.0.0/0` son hallazgo directo. La alternativa habitual es Session Manager de Systems Manager, que no necesita puerto de entrada ni bastión."
+ ],
+ "res": ["aws-free"],
+ "predict": "Una instancia en una subred pública tiene un security group que permite el puerto 443 desde `0.0.0.0/0`. La NACL de la subred permite la entrada al 443 pero no tiene ninguna regla de salida aparte del `deny` final. ¿Carga la web desde Internet? Di qué verías en los flow logs.",
+ "do": [
+  "Dibuja en papel una VPC `10.0.0.0/16` con una subred pública `10.0.1.0/24` y una privada `10.0.2.0/24`, sus tablas de rutas y qué va en cada una, hasta poder justificar por qué la base de datos no debe estar en la pública.",
+  "Créala en tu cuenta de pruebas con `aws ec2 create-vpc`, `create-subnet`, `create-internet-gateway`, `attach-internet-gateway`, `create-route-table`, `create-route` y `associate-route-table`. La VPC, las subredes, las rutas, los security groups y las NACL no tienen coste. No crees un NAT gateway: se cobra por hora aunque no lo uses.",
+  "Crea dos security groups, `sg-web` y `sg-db`: el primero permite 443 desde `0.0.0.0/0`; el segundo permite 5432 solo con `--source-group` apuntando a `sg-web`. Verifica con `describe-security-groups` que `sg-db` no contiene ningún CIDR.",
+  "Crea una NACL para la subred pública con reglas numeradas: entrada 443, salida a puertos efímeros 1024-65535 y nada más. Escribe debajo de cada regla qué tráfico rompería si la quitaras.",
+  "Ejecuta la consulta de la lección para localizar grupos abiertos a `0.0.0.0/0` y añade una segunda consulta con `--filters Name=ip-permission.from-port,Values=22`, hasta tener un comando que encuentre SSH expuesto en toda la región.",
+  "Opcional, puede generar un pequeño coste: lanza una instancia elegible para la capa gratuita, activa flow logs hacia CloudWatch Logs, intenta conectar a un puerto cerrado desde tu IP y localiza el registro `REJECT`. Las direcciones IPv4 públicas y los registros se facturan fuera de la capa gratuita: termina la instancia en cuanto acabes.",
+  "Borra todos los recursos (la VPC al final) y escribe un write-up con el diagrama, las tablas de reglas de los dos security groups y de la NACL, y una frase por regla explicando por qué es la mínima necesaria."
+ ],
+ "check": [
+  "`sg-db` solo admite tráfico cuyo origen es `sg-web`; no hay ningún CIDR en sus reglas de entrada.",
+  "La tabla de rutas de la subred privada no tiene ninguna ruta hacia el Internet Gateway.",
+  "Sabes leer los 14 campos del registro de flow logs de la lección y decir quién inició la conexión.",
+  "Tras la limpieza, `aws ec2 describe-vpcs` solo muestra la VPC por defecto y no queda ningún recurso facturable."
+ ],
+ "explain": "Explica por qué un security group y una NACL no son redundantes, qué significa que uno tenga estado y la otra no, y cómo distinguirías en los flow logs cuál de los dos bloqueó una conexión.",
+ "cards": [
+  ["¿Qué convierte una subred en pública?", "Que su tabla de rutas tenga una ruta por defecto hacia un Internet Gateway asociado a la VPC."],
+  ["¿Qué significa que un security group tenga estado?", "Que la respuesta a una conexión permitida pasa automáticamente sin necesitar una regla en sentido contrario."],
+  ["¿En qué orden se evalúan las reglas de una NACL?", "Por número de regla ascendente, y se aplica la primera que coincide sin mirar las siguientes."],
+  ["¿Puede un security group denegar una IP concreta?", "No, solo admite reglas de permitir; para bloquear una IP concreta hay que usar la NACL de la subred."],
+  ["¿Qué permite el security group `default` de una VPC?", "Todo el tráfico de entrada entre los miembros del propio grupo y toda la salida hacia cualquier destino."],
+  ["¿Qué indica el campo `action` con valor `REJECT` en un flow log?", "Que un security group o una NACL bloqueó ese tráfico; no dice el contenido ni el motivo."],
+  ["¿Por qué hay que permitir puertos efímeros en una NACL?", "Porque no tiene estado y las respuestas vuelven a un puerto alto elegido por el cliente."],
+  ["¿Qué ventaja tiene usar otro security group como origen de una regla?", "La regla sigue a las instancias aunque cambien de IP y evita abrir el puerto a toda la subred."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

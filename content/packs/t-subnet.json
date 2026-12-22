@@ -1,0 +1,45 @@
+{
+ "t": "Direccionamiento IP y subredes (CIDR)",
+ "why": "Ante cualquier IP de una alerta tienes que saber en segundos si es interna o externa, a qué red pertenece y qué alcance tiene una regla o un bloqueo.",
+ "min": 45,
+ "kind": "practicar",
+ "lesson": "```flow\nIP y prefijo -> Tamaño de bloque -> Dirección de red -> Broadcast -> Rango de hosts\n```\n\n| Prefijo | Máscara | Direcciones | Hosts útiles |\n|---|---|---|---|\n| /8 | 255.0.0.0 | 16 777 216 | 16 777 214 |\n| /16 | 255.255.0.0 | 65 536 | 65 534 |\n| /22 | 255.255.252.0 | 1 024 | 1 022 |\n| /24 | 255.255.255.0 | 256 | 254 |\n| /26 | 255.255.255.192 | 64 | 62 |\n| /30 | 255.255.255.252 | 4 | 2 |\n\n- Direcciones = 2^(32 − prefijo). Hosts útiles = direcciones − 2 (red y broadcast).\n- Rangos privados (RFC 1918): `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`.\n- Especiales: `127.0.0.0/8` loopback, `169.254.0.0/16` link-local (APIPA), `100.64.0.0/10` CGNAT.\n- Truco: tamaño de bloque = 256 − valor del octeto de la máscara que no es 255 ni 0.\n\n```text\n¿A qué red pertenece 10.20.37.200/22?\nMáscara 255.255.252.0 -> bloque de 4 en el tercer octeto\nMúltiplos de 4: 32, 36, 40 -> 37 cae en el bloque 36\nRed:        10.20.36.0\nBroadcast:  10.20.39.255\nHosts:      10.20.36.1 - 10.20.39.254 (1022)\n\n$ python3 -c \"import ipaddress as i; n=i.ip_network('10.20.37.200/22', strict=False); print(n.network_address, n.broadcast_address, n.num_addresses-2)\"\n10.20.36.0 10.20.39.255 1022\n```\n\n> [!warning] Error típico: dar por hecho que todo es /24 y que la red acaba donde acaba el tercer octeto. `172.32.1.5` no es privada: el rango privado termina en `172.31.255.255`.",
+ "deep": [
+  "Una IP privada como origen de un evento no dice quién es: detrás de NAT cientos de equipos salen por la misma IP pública. Para atribuir una conexión necesitas el log de NAT o de DHCP con la hora exacta y, si hay CGNAT, también el puerto de origen.",
+  "Bloquear un /24 para parar una sola IP maliciosa puede dejar fuera a 255 vecinos legítimos, sobre todo en rangos de proveedores cloud o CDN. Antes de bloquear un rango, comprueba a quién pertenece y cuánto tráfico legítimo va ahí.",
+  "En DHCP la misma IP pertenece a equipos distintos según la hora. En una investigación, el identificador fiable es el nombre de host o la MAC correlacionados con la concesión DHCP vigente en ese instante, no la IP suelta.",
+  "Un /31 se usa en enlaces punto a punto sin dirección de red ni de broadcast (RFC 3021), y un /32 identifica un único host: es el formato habitual en reglas de firewall, grupos de seguridad cloud y listas de bloqueo.",
+  "Las listas de control de acceso y los grupos de seguridad mal calculados son hallazgo de auditoría frecuente: `0.0.0.0/0` significa todo Internet. Un error de un bit en el prefijo duplica o reduce a la mitad el alcance de la regla.",
+  "La segmentación en subredes y VLAN es un control contra el movimiento lateral (táctica TA0008 de ATT&CK): si usuarios, servidores y gestión comparten una red plana, un único equipo comprometido alcanza todo sin pasar por ningún firewall.",
+  "En IPv6 la subred estándar es /64 y no existe broadcast. Los rangos que debes reconocer son `fe80::/10` (link-local) y `fc00::/7` (direcciones locales únicas, el equivalente aproximado a las privadas)."
+ ],
+ "res": ["netacad"],
+ "predict": "Sin calcular nada todavía: ¿están 10.20.37.200 y 10.20.40.5 en la misma red si ambas usan /22? Apuesta sí o no y anota tu razonamiento.",
+ "do": [
+  "Escribe de memoria la tabla de potencias de 2 hasta 2^10 y la equivalencia prefijo-máscara de /24 a /30, hasta completarla sin errores en menos de 3 minutos.",
+  "Resuelve a mano (red, broadcast, primer y último host, número de hosts): 192.168.10.77/26, 10.5.200.14/20, 172.16.33.9/27, 10.0.0.130/25 y 192.168.1.250/30. Hecho cuando tengas los cinco completos.",
+  "Comprueba cada resultado con `python3 -c \"import ipaddress as i; n=i.ip_network('192.168.10.77/26', strict=False); print(n.network_address, n.broadcast_address, n.num_addresses-2)\"` cambiando la IP, hasta que los cinco coincidan. Si fallas alguno, repítelo a mano.",
+  "Clasifica como privada, pública o especial, sin herramientas: 172.15.4.1, 172.31.255.254, 192.169.0.1, 100.64.3.2, 169.254.10.10, 10.255.255.255, 127.0.0.53 y 203.0.113.9. Verifica después con `ipaddress.ip_address('...').is_private` e `.is_global` hasta acertar las 8 (ojo: Python también marca como privadas las especiales, y 203.0.113.0/24 es un rango reservado para documentación).",
+  "Divide 10.50.0.0/24 en 4 subredes iguales y escribe red, rango de hosts y broadcast de cada una. Después decide cuál asignarías a servidores, usuarios, invitados y gestión, y por qué deben estar separadas.",
+  "En tu máquina virtual ejecuta `ip addr` e `ip route` (o `ipconfig /all` en Windows) y deduce a mano tu red, tu broadcast y tu gateway, hasta que coincidan con lo que muestra el sistema.",
+  "Escribe una nota de estudio con tu método en 4 pasos para resolver cualquier subred y la lista de rangos que debes reconocer de un vistazo. Terminada cuando resuelvas con ella un ejercicio nuevo en menos de un minuto."
+ ],
+ "check": [
+  "Resuelves 10 ejercicios de subredes a mano con 9 aciertos o más y menos de un minuto por ejercicio.",
+  "Clasificas 8 direcciones como privadas, públicas o especiales sin ningún fallo.",
+  "Dices cuántos hosts caben en un /27, un /22 y un /30 sin calculadora.",
+  "Explicas por qué dos IP con los mismos dos primeros octetos pueden no estar en la misma red."
+ ],
+ "explain": "Una alerta muestra tráfico entre 10.20.37.200 y 10.20.40.5, ambas /22. Explica si ese tráfico ha tenido que pasar por un router o firewall, por qué, y qué implica para saber qué logs existen.",
+ "cards": [
+  ["¿Cuántos hosts útiles tiene una red /26 y por qué no son 64?", "Tiene 62, porque de las 64 direcciones se reservan la de red y la de broadcast."],
+  ["¿Cuáles son los tres rangos privados definidos en el RFC 1918?", "Son 10.0.0.0/8, 172.16.0.0/12 y 192.168.0.0/16; cualquier otra dirección no es privada."],
+  ["¿Es privada la dirección 172.32.1.5?", "No: el rango privado 172.16.0.0/12 termina en 172.31.255.255, así que esa dirección ya es pública."],
+  ["¿Qué indica que un equipo tenga una IP del rango 169.254.0.0/16?", "Que no obtuvo concesión de DHCP y se asignó sola una dirección link-local sin salida a otras redes."],
+  ["¿A qué red pertenece 10.20.37.200/22?", "A 10.20.36.0/22, cuyo rango llega hasta el broadcast 10.20.39.255 con 1022 hosts útiles."],
+  ["¿Por qué una IP interna no basta para identificar un equipo en una investigación?", "Porque DHCP la reasigna: hay que cruzarla con la concesión vigente en la hora exacta del evento."],
+  ["¿Qué significa 0.0.0.0/0 en una regla de firewall o grupo de seguridad?", "Cualquier dirección IPv4, es decir, todo Internet; abierto así en entrada suele ser un hallazgo grave."],
+  ["¿Qué riesgo tiene bloquear un /24 completo por una sola IP maliciosa?", "Cortas hasta 256 direcciones, y en rangos cloud o CDN muchas pertenecen a servicios legítimos."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

@@ -1,0 +1,45 @@
+{
+ "t": "Documentar un proyecto técnico para un reclutador",
+ "why": "Quien filtra candidatos dedica muy poco tiempo a cada repositorio: si en la primera pantalla no entiende qué hiciste y qué conseguiste, tu laboratorio no existe. Además, documentar bien es el trabajo diario de un analista.",
+ "min": 60,
+ "kind": "proyecto",
+ "lesson": "```flow\nQué es en una frase -> Diagrama -> Qué hice -> Resultados medibles -> Cómo reproducirlo -> Qué aprendí\n```\n\n| Sección | Contenido | Longitud |\n|---|---|---|\n| Titular | Qué construiste y para qué, sin adjetivos | 1-2 frases |\n| Diagrama | Máquinas, red, flujo de logs | 1 imagen |\n| Qué hice | Verbos de acción y herramientas | 4-6 viñetas |\n| Resultados | Números: técnicas probadas, reglas, falsos positivos | Tabla |\n| Reproducir | Requisitos y pasos | Lista corta |\n| Aprendizajes | Qué falló y qué cambiarías | 3-4 viñetas |\n\nArranque de un README que funciona:\n\n```markdown\n# Laboratorio de detección en Active Directory\n\nDominio Windows aislado con Sysmon y Splunk donde ejecuto 10 técnicas\nde ATT&CK y mido cuáles detecto. Resultado: 6 de 10 con alerta, 2 huecos cerrados.\n\n![Diagrama del laboratorio](docs/diagrama.png)\n\n## Resultados\n| Técnica   | Antes        | Después | Evidencia            |\n|-----------|--------------|---------|----------------------|\n| T1558.003 | Sin alerta   | Alerta  | docs/kerberoast.md   |\n| T1053.005 | Sin log      | Alerta  | docs/tareas.md       |\n\n## Qué aprendí\n- Mi primera regla de Kerberoasting daba 40 falsos positivos al día; la ajusté con una cuenta señuelo.\n```\n\n- Capturas con datos de tu lab, recortadas a lo que importa.\n- Cada afirmación enlaza a su prueba: consulta, regla o captura.\n- Escribe en pasado y en primera persona: \"configuré\", \"detecté\", \"corregí\".\n\n> [!warning] Error típico: empezar por la lista de herramientas instaladas. Al lector le interesa qué problema resolviste y qué resultado obtuviste; las herramientas van después.",
+ "deep": [
+  "Borrar una contraseña o una clave de API en un commit posterior no la elimina: sigue en el historial de git. Revisa el historial antes de publicar y, si se coló algo, revoca la credencial y reescribe el historial o crea el repositorio de nuevo.",
+  "Las capturas filtran más de lo que parece: nombre real del equipo, usuario del sistema, IP pública, pestañas del navegador. Recorta y usa en el lab nombres inventados desde el primer día.",
+  "Un fallo bien contado vale más que diez aciertos: \"mi regla no saltó porque el campo venía vacío, así lo encontré y así lo arreglé\" demuestra método de diagnóstico, que es lo que se evalúa en un N1.",
+  "El README se lee en dos pasadas: la persona de selección mira titular, diagrama y resultados; la persona técnica entra en la carpeta de detecciones y abre una regla. Las dos rutas tienen que funcionar por separado.",
+  "Documenta también los límites: qué no cubre tu lab, qué simplificaste y qué sería distinto en una empresa (volumen, varios DC, ruido real). Reconocerlo suena a profesional; ocultarlo, a principiante.",
+  "Incluir herramientas ofensivas o muestras de malware en el repositorio puede violar las condiciones de la plataforma y da mala imagen. Describe la técnica y enlaza a la fuente pública; no subas binarios.",
+  "Los diagramas como código (por ejemplo Mermaid, que algunas plataformas de repositorios renderizan) se mantienen mejor que una imagen: cambian con el proyecto y se revisan en el historial."
+ ],
+ "res": [],
+ "predict": "Antes de escribir: si alguien abre tu repositorio y solo lee durante 30 segundos, ¿qué tres cosas quieres que recuerde? Escríbelas ahora en una línea cada una; luego comprobarás si tu README las transmite.",
+ "do": [
+  "Escribe el titular de tu proyecto en dos frases: qué es y qué resultado medible obtuviste. Reescríbelo hasta que no contenga ningún adjetivo valorativo (\"completo\", \"avanzado\", \"potente\") y sí al menos un número.",
+  "Dibuja el diagrama del laboratorio: máquinas con nombre y rol, red, y flechas con el recorrido de los logs desde el origen hasta el SIEM. Termina cuando alguien pueda decir de dónde sale un evento y dónde se consulta mirando solo la imagen.",
+  "Construye la tabla de resultados con al menos cinco filas (técnica o caso, estado antes, estado después, evidencia), hasta que cada fila apunte a un archivo real de tu repositorio.",
+  "Redacta la sección de reproducción con requisitos (RAM, disco, sistemas) y pasos numerados. Sigue tus propios pasos en una máquina limpia, o repásalos uno a uno, hasta que no falte ninguno.",
+  "Escribe tres aprendizajes con formato problema, causa y solución, hasta que al menos uno describa algo que salió mal.",
+  "Limpieza antes de publicar: busca en el repositorio y en su historial contraseñas, claves, IP públicas tuyas y nombres reales, hasta que la búsqueda no devuelva nada.",
+  "Prueba de los 30 segundos: enseña el README a alguien ajeno al sector durante medio minuto y pídele que te diga qué hiciste. Corrige y escribe en tu nota qué cambiaste y por qué."
+ ],
+ "check": [
+  "La primera pantalla del README muestra titular, diagrama y al menos un resultado con número, sin hacer scroll.",
+  "Cada fila de la tabla de resultados enlaza a una evidencia que existe.",
+  "La búsqueda de secretos en archivos e historial no devuelve nada.",
+  "La persona de la prueba de 30 segundos repite al menos dos de tus tres ideas clave."
+ ],
+ "explain": "Explica por qué un README que empieza por los resultados convence más que uno que empieza por la instalación, y qué información necesita encontrar un responsable técnico que no encuentra una persona de selección.",
+ "cards": [
+  ["¿Qué debe decir la primera frase de un README de portfolio?", "Qué construiste y qué resultado medible obtuviste, sin adjetivos y de forma que lo entienda alguien no técnico."],
+  ["¿Por qué no basta con borrar una clave en un commit nuevo?", "Porque sigue visible en el historial de git; hay que revocarla y limpiar o recrear el repositorio."],
+  ["¿Qué hace creíble una afirmación como \"detecto Kerberoasting\"?", "Un enlace directo a la consulta, la regla o la captura que lo demuestra dentro del mismo repositorio."],
+  ["¿Por qué conviene contar un fallo en la sección de aprendizajes?", "Porque muestra tu método para diagnosticar y corregir, que es lo que se evalúa en un analista."],
+  ["¿Qué debe permitir entender el diagrama del laboratorio por sí solo?", "Qué máquinas hay, cómo se conectan y por dónde viajan los logs hasta llegar al SIEM."],
+  ["¿Qué datos se cuelan a menudo en las capturas de pantalla?", "Nombre real del equipo o del usuario, direcciones IP públicas y pestañas o rutas personales sin recortar."],
+  ["¿Por qué es bueno declarar los límites de tu laboratorio?", "Demuestra que entiendes la diferencia con un entorno real en volumen, ruido y número de sistemas."],
+  ["¿Por qué no subir binarios ofensivos ni muestras al repositorio?", "Pueden incumplir las condiciones de la plataforma y basta con describir la técnica y citar la fuente."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

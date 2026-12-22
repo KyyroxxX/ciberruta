@@ -1,0 +1,45 @@
+{
+ "t": "Procesos y servicios normales de Windows (svchost, lsass, explorer…)",
+ "why": "No puedes reconocer un proceso malicioso si no sabes cómo es uno normal. Padre, ruta y línea de comandos esperados son la base de casi todo el triage en endpoint.",
+ "min": 45,
+ "kind": "aprender",
+ "lesson": "```flow\nSystem -> smss.exe -> wininit.exe -> services.exe -> svchost.exe\nwininit.exe -> lsass.exe\nsmss.exe -> winlogon.exe -> userinit.exe -> explorer.exe\n```\n\n| Proceso | Padre esperado | Ruta | Detalle |\n|---|---|---|---|\n| services.exe | wininit.exe | System32 | Una sola instancia |\n| lsass.exe | wininit.exe | System32 | Una sola instancia, sin hijos |\n| svchost.exe | services.exe | System32 | Siempre con `-k <grupo>` |\n| explorer.exe | userinit.exe (ya cerrado) | C:\\Windows | Una por sesión de usuario |\n| csrss.exe / winlogon.exe | smss.exe (ya cerrado) | System32 | Una por sesión |\n| taskhostw.exe, RuntimeBroker.exe | svchost.exe | System32 | Sesión del usuario |\n\n- Comprueba cuatro cosas: **padre**, **ruta**, **línea de comandos** y **usuario**.\n- Sysmon 1 las trae todas: `Image`, `ParentImage`, `CommandLine`, `User`, `IntegrityLevel`, `Hashes`, `OriginalFileName`.\n\n```text\nEventID: 1 (Sysmon · Process Create)\nUtcTime: 2025-02-18 10:41:07.221\nImage: C:\\Users\\Public\\svchost.exe\nOriginalFileName: payload.exe\nCommandLine: svchost.exe\nUser: EJEMPLO\\l.ortega\nIntegrityLevel: Medium\nParentImage: C:\\Program Files\\Microsoft Office\\root\\Office16\\WINWORD.EXE\n```\n\nTres anomalías en un solo evento: ruta fuera de System32, sin `-k`, y padre Word en lugar de services.exe. Además, corre como un usuario normal.\n\n> [!warning] Error típico: fiarse del nombre. `svchost.exe`, `svch0st.exe` y `scvhost.exe` parecen iguales en una lista; lo que identifica a un proceso es su ruta completa, su padre y su firma, nunca el nombre.",
+ "deep": [
+  "Muchos padres legítimos ya no existen cuando miras: smss.exe lanza csrss y winlogon y termina; userinit.exe lanza explorer y termina. Un padre «inexistente» es normal en esos casos y sospechoso en casi todos los demás.",
+  "Renombrar o copiar un binario con nombre de sistema es Masquerading (T1036.005). El campo OriginalFileName de Sysmon sale de los metadatos del ejecutable y delata el nombre real aunque lo renombren.",
+  "El padre se puede falsificar (PPID spoofing, T1134.004): el proceso malicioso aparece como hijo de explorer.exe o svchost.exe. Por eso se cruzan más señales: ruta, firma, hora y conexiones de red.",
+  "La inyección y el process hollowing (T1055) ejecutan código malicioso dentro de un proceso legítimo con ruta y padre correctos. Ahí la lista de procesos no basta: delatan las conexiones de red raras de ese proceso o un svchost sin `-k`.",
+  "lsass.exe no debería tener procesos hijo ni recibir accesos de lectura de memoria desde herramientas de usuario; con Credential Guard verás además lsaiso.exe, también hijo de wininit.exe.",
+  "El evento 4688 de Security es la alternativa nativa a Sysmon 1, pero solo incluye la línea de comandos si se activa la directiva correspondiente, y no trae hash ni OriginalFileName.",
+  "Parejas padre-hijo que casi siempre merecen mirarse: aplicaciones de Office o lectores PDF lanzando cmd, powershell, wscript o mshta; servicios web lanzando intérpretes; y cualquier cosa lanzada desde carpetas escribibles por el usuario (Temp, Public, AppData)."
+ ],
+ "res": ["sysmon", "sysmon-cfg", "win-eval"],
+ "predict": "En tu Windows hay ahora mismo decenas de svchost.exe. ¿Es eso sospechoso? ¿Y si uno de ellos no tuviera el parámetro -k? Responde antes de mirar.",
+ "do": [
+  "En tu VM Windows, ejecuta `Get-CimInstance Win32_Process | Select-Object Name, ProcessId, ParentProcessId, ExecutablePath, CommandLine` y exporta el resultado a CSV, hasta tener la lista completa de procesos con su padre.",
+  "Construye una tabla de 12 procesos normales (System, smss, csrss, wininit, services, lsass, svchost, winlogon, explorer, taskhostw, RuntimeBroker, spoolsv) con padre esperado, ruta, usuario y número de instancias, resolviendo cada ParentProcessId a su nombre.",
+  "Anota qué procesos tienen un padre que ya no existe y explica por qué en cada caso, hasta poder justificar todos los huérfanos de tu lista.",
+  "Agrupa los svchost.exe por el valor de `-k` y cuenta cuántos hay de cada grupo; comprueba que todos cuelgan de services.exe y están en System32.",
+  "En tu laboratorio, copia notepad.exe a C:\\Users\\Public\\svchost.exe y ejecútalo; con Sysmon instalado, localiza el evento 1 y enumera todos los campos que lo delatan (ruta, padre, línea de comandos, OriginalFileName). Bórralo al terminar.",
+  "Escribe 5 reglas de anomalía en lenguaje natural del tipo «svchost.exe cuyo padre no es services.exe» y, para cada una, un caso legítimo que podría dispararla.",
+  "Guarda una nota de referencia de una página: tu tabla de 12 procesos y tus 5 reglas, lista para consultar durante un triage."
+ ],
+ "check": [
+  "Puedes decir de memoria el padre y la ruta de svchost, lsass, services y explorer.",
+  "Tu tabla tiene 12 procesos y cada dato sale de tu VM, no de una búsqueda.",
+  "Encuentras el evento Sysmon 1 de tu svchost falso y señalas al menos 3 campos anómalos.",
+  "Cada una de tus 5 reglas tiene un falso positivo razonable identificado."
+ ],
+ "explain": "Explica por qué el nombre de un proceso no sirve para decidir si es legítimo y qué cuatro datos mirarías en su lugar.",
+ "cards": [
+  ["¿Cuál es el padre legítimo de svchost.exe?", "services.exe, y debe ejecutarse desde System32 con el parámetro -k seguido del grupo de servicios."],
+  ["¿Cuál es el padre legítimo de lsass.exe?", "wininit.exe; solo hay una instancia, en System32, y normalmente no tiene ningún proceso hijo."],
+  ["¿Por qué explorer.exe aparece sin padre?", "Porque lo lanza userinit.exe, que termina justo después de arrancar el escritorio del usuario."],
+  ["¿Qué campo de Sysmon delata un binario renombrado?", "OriginalFileName, que procede de los metadatos internos del ejecutable y no cambia al renombrarlo."],
+  ["¿Qué es el PPID spoofing?", "Falsificar el proceso padre al crear un proceso para que parezca hijo de uno legítimo."],
+  ["¿Qué le falta al evento 4688 frente a Sysmon 1?", "El hash y el nombre original; la línea de comandos solo aparece si se activa por directiva."],
+  ["¿Por qué alarma que Word lance powershell.exe?", "Porque un documento no necesita un intérprete de comandos; suele indicar una macro maliciosa."],
+  ["¿Qué cuatro datos identifican si un proceso es normal?", "Su proceso padre, su ruta completa, su línea de comandos y el usuario que lo ejecuta."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

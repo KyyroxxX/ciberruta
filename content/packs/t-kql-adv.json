@@ -1,0 +1,45 @@
+{
+ "t": "KQL: join, summarize y series temporales",
+ "why": "Las detecciones que importan en Sentinel combinan tablas, agregan por entidad y comparan con el pasado. Con `summarize`, `join` y `make-series` escribes una detección de password spraying de nivel profesional.",
+ "min": 75,
+ "kind": "practicar",
+ "lesson": "```flow\nFallos por IP -> summarize dcount(usuarios) -> where umbral -> join éxitos -> Cuentas comprometidas\n```\n\n| Elemento | Para qué |\n|---|---|\n| `dcount(x)` | Valores distintos (aproximado en volúmenes grandes) |\n| `make_set(x, 10)` | Lista de hasta 10 valores distintos, como muestra |\n| `arg_max(TimeGenerated, *)` | La fila más reciente de cada grupo |\n| `join kind=leftouter` | Conserva todas las filas de la izquierda |\n| `join kind=leftanti` | Filas de la izquierda sin pareja (\"lo que falta\") |\n| `make-series ... default=0` | Serie temporal con los huecos rellenos a cero |\n\n```kql\nlet ventana = 30m;\nlet umbral = 15;\nSigninLogs\n| where TimeGenerated > ago(1d)\n| where ResultType in (\"50126\", \"50053\")\n| summarize Fallos = count(), Usuarios = dcount(UserPrincipalName),\n            Muestra = make_set(UserPrincipalName, 10)\n          by IPAddress, bin(TimeGenerated, ventana)\n| where Usuarios >= umbral\n| join kind=leftouter (\n    SigninLogs\n    | where TimeGenerated > ago(1d) and ResultType == \"0\"\n    | summarize CuentasOK = make_set(UserPrincipalName, 10) by IPAddress\n  ) on IPAddress\n| project TimeGenerated, IPAddress, Fallos, Usuarios, Muestra, CuentasOK\n```\n\n```\nTimeGenerated     IPAddress      Fallos  Usuarios  CuentasOK\n2025-03-11 02:30  203.0.113.45   61      58        [\"j.mora@ejemplo.test\"]\n```\n\nMuchos usuarios, un fallo cada uno y un éxito: esa cuenta es la prioridad.\n\n> [!warning] Error típico: escribir `join` sin `kind`. El tipo por defecto (`innerunique`) elimina duplicados del lado izquierdo y pierdes filas sin darte cuenta.",
+ "deep": [
+  "El spraying moderno reparte los intentos entre muchas IP, con pocos por cada una, y agrupar por IP deja de funcionar. Hay que agrupar también por otros ejes: agente de usuario, aplicación cliente, país o ASN, o medir fallos globales con muchos usuarios distintos por ventana.",
+  "`summarize ... by bin()` no devuelve filas para los intervalos vacíos. Para detectar anomalías necesitas la serie completa: `make-series Fallos = count() default = 0 on TimeGenerated from ago(7d) to now() step 1h by IPAddress`.",
+  "Sobre una serie de `make-series` se aplican funciones como `series_decompose_anomalies()`, que separa tendencia y estacionalidad y marca los puntos atípicos; es la forma nativa de construir líneas base en KQL.",
+  "En un `join`, filtra y reduce ambos lados antes de unir, y aplica el filtro de tiempo en los dos. La guía de rendimiento de KQL recomienda poner a la izquierda la tabla más pequeña.",
+  "`leftanti` es uno de los operadores más útiles en caza: \"equipos que iniciaron sesión hoy y no en los últimos 30 días\" o \"cuentas con actividad que no figuran en el inventario\".",
+  "Los inicios de sesión no interactivos (tokens renovados, clientes en segundo plano) van a una tabla distinta de la de inicios interactivos. Una detección que solo mira `SigninLogs` no ve ese tráfico.",
+  "En MITRE ATT&CK esto es T1110.003 (Password Spraying). El bloqueo inteligente del proveedor de identidad frena parte del ataque, pero un intento por cuenta y por hora queda por debajo de cualquier bloqueo: de ahí las ventanas largas."
+ ],
+ "res": ["mitre"],
+ "predict": "Un atacante prueba una sola contraseña contra 500 cuentas desde una IP, a razón de una cuenta por minuto. ¿Saltaría una regla de \"más de 10 fallos por usuario en 5 minutos\"? ¿Qué habría que contar en su lugar?",
+ "do": [
+  "En un entorno gratuito de KQL (el de demostración de Log Analytics o el clúster de ayuda de Azure Data Explorer) localiza una tabla de inicios de sesión; si no hay ninguna, crea datos sintéticos con `datatable(TimeGenerated:datetime, UserPrincipalName:string, IPAddress:string, ResultType:string)[...]` con al menos 40 filas.",
+  "Incluye en tus datos un spraying sintético (una IP 203.0.113.45 con 20 usuarios distintos y un fallo cada uno, más un éxito) y una fuerza bruta clásica (una IP con 30 fallos sobre un solo usuario), hasta que ambos patrones se vean con un `summarize` simple.",
+  "Escribe la detección de spraying con `summarize count(), dcount(), make_set() by IPAddress, bin(TimeGenerated, 30m)`, hasta que señale la IP del spraying y no la de la fuerza bruta.",
+  "Añade el `join kind=leftouter` con los inicios correctos, hasta que la salida muestre qué cuenta consiguió entrar desde la IP atacante.",
+  "Cambia el `kind` a `inner`, `leftanti` e `innerunique` y anota cuántas filas devuelve cada uno y por qué.",
+  "Construye la serie con `make-series ... default=0 ... step 1h` y compárala con `summarize by bin()`, hasta ver los intervalos a cero que antes faltaban; represéntala con `render timechart`.",
+  "Documenta la detección: lógica, umbral y por qué, falsos positivos esperados (proxy corporativo, NAT de una oficina), cómo la evadiría un ataque distribuido y qué segunda regla lo cubriría."
+ ],
+ "check": [
+  "Tu consulta distingue spraying de fuerza bruta clásica sobre tus datos.",
+  "La salida identifica la cuenta con éxito desde la IP atacante.",
+  "Puedes explicar la diferencia de filas entre los cuatro tipos de `join` que has probado.",
+  "La documentación incluye una forma de evasión y su contramedida."
+ ],
+ "explain": "Explica por qué el campo clave para detectar spraying es el número de usuarios distintos y no el número de fallos, y cómo cambia la detección cuando el atacante usa cientos de IP.",
+ "cards": [
+  ["¿Qué mide `dcount(UserPrincipalName)` en una detección de spraying?", "El número de cuentas distintas atacadas desde un origen, que es la señal clave del spraying."],
+  ["¿Cuál es el tipo de `join` por defecto en KQL?", "`innerunique`, que elimina duplicados del lado izquierdo antes de unir y puede perder filas."],
+  ["¿Qué devuelve un `join kind=leftanti`?", "Las filas de la tabla izquierda que no tienen ninguna coincidencia en la tabla derecha."],
+  ["¿Qué aporta `make-series` frente a `summarize by bin()`?", "Genera la serie completa rellenando los intervalos sin datos, necesaria para calcular anomalías correctamente."],
+  ["¿Para qué sirve `make_set(campo, 10)`?", "Devuelve una lista de hasta diez valores distintos, útil como muestra en la alerta."],
+  ["¿Qué hace `arg_max(TimeGenerated, *)` dentro de `summarize`?", "Devuelve la fila completa más reciente de cada grupo, en lugar de un simple agregado."],
+  ["¿Cómo evade un atacante la detección de spraying por IP?", "Repartiendo los intentos entre muchas direcciones, con muy pocos fallos desde cada una de ellas."],
+  ["¿Qué técnica de MITRE ATT&CK es el password spraying?", "T1110.003, una subtécnica de fuerza bruta que prueba pocas contraseñas contra muchas cuentas."]
+ ],
+ "tpl": "09-documentar-deteccion"
+}

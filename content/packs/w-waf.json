@@ -1,0 +1,45 @@
+{
+ "t": "Cabeceras de seguridad, CSP y qué hace un WAF",
+ "why": "Las defensas del lado servidor (cabeceras, CSP, WAF) son lo que recomiendas en cada informe y lo que configuras si acabas en un equipo defensivo. Saber qué protege cada una y qué no evita falsas sensaciones de seguridad.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nPeticion -> WAF filtra patrones -> App -> Respuesta con cabeceras\nNavegador aplica CSP, HSTS, flags de cookie\n```\n\n| Cabecera | Qué hace |\n|---|---|\n| `Content-Security-Policy` | Limita de dónde se cargan scripts y recursos |\n| `Strict-Transport-Security` | Fuerza HTTPS en el navegador (HSTS) |\n| `X-Content-Type-Options: nosniff` | Evita adivinar el tipo de contenido |\n| `X-Frame-Options` / `frame-ancestors` | Previene clickjacking |\n| `Set-Cookie` flags | `HttpOnly`, `Secure`, `SameSite` |\n\nRespuesta con cabeceras de seguridad:\n\n```http\nHTTP/1.1 200 OK\nContent-Security-Policy: default-src 'self'; script-src 'self'\nStrict-Transport-Security: max-age=31536000; includeSubDomains\nX-Content-Type-Options: nosniff\nX-Frame-Options: DENY\nSet-Cookie: session=...; HttpOnly; Secure; SameSite=Lax\n```\n\n- La CSP mitiga el impacto de un XSS, pero no corrige el fallo que lo causa.\n- Un WAF filtra patrones conocidos; es una capa, no la solución.\n\n> [!warning] Error típico: tratar el WAF o la CSP como arreglo del fallo. Son mitigaciones en capas: reducen el impacto o la facilidad de explotación, pero la vulnerabilidad sigue en el código hasta que se corrige allí.",
+ "deep": [
+  "La CSP es defensa en profundidad contra XSS e inyección de recursos: una política estricta (sin `unsafe-inline`, con nonces o hashes) impide que un script inyectado se ejecute aunque exista el fallo. Mal configurada (con `unsafe-inline` o comodines) no aporta casi nada.",
+  "HSTS obliga al navegador a usar HTTPS durante un tiempo tras la primera visita, lo que frena ataques de degradación a HTTP; su límite es esa primera visita, que se cubre con la lista de precarga (preload) del navegador. `max-age` debe ser alto para ser útil.",
+  "Las cabeceras son mitigaciones del lado cliente que el navegador aplica: no reemplazan la validación en el servidor. Un atacante que use un cliente propio (no un navegador) ignora muchas de ellas; por eso nunca sustituyen a corregir el fallo.",
+  "Un WAF inspecciona el tráfico y bloquea patrones conocidos de ataque; es útil como capa y para virtual patching temporal, pero se evade con codificaciones, fragmentación y variantes nuevas. Depender solo del WAF da falsa seguridad.",
+  "El bypass de WAF es un tema recurrente: ofuscar payloads, usar codificaciones alternativas o abusar de normalizaciones distintas entre el WAF y la aplicación. Que un WAF bloquee tu primer intento no significa que no haya vulnerabilidad detrás.",
+  "En marcos como el CIS o el ENS, estas cabeceras y el endurecimiento de la configuración son controles concretos y verificables; aparecen también en la fase de configuración segura de la WSTG. Recomendarlas con la directiva exacta es parte de un buen informe.",
+  "Detección y verificación: herramientas que analizan las cabeceras de una respuesta, y desde el lado defensivo, los logs del WAF como fuente de intentos de ataque (muy útiles para el SOC) siempre que no se confíe en ellos como única barrera."
+ ],
+ "res": [],
+ "predict": "Si una web añade un WAF que bloquea tus intentos de XSS, ¿significa eso que la vulnerabilidad de XSS ha desaparecido? Explica qué ha cambiado realmente y qué no.",
+ "do": [
+  "Elige una web propia o un laboratorio tuyo y examina sus cabeceras de respuesta con `curl -sI` o las herramientas de desarrollador del navegador, hasta tener la lista de cabeceras de seguridad presentes y ausentes.",
+  "Para cada cabecera ausente, anota qué ataque deja más expuesto (sin CSP, XSS más fácil; sin HSTS, degradación a HTTP; sin X-Frame-Options, clickjacking), hasta cubrir las cinco principales.",
+  "Diseña una CSP estricta para tu laboratorio (`default-src 'self'`, `script-src` con nonce) y aplícala, hasta que una prueba de XSS inline deje de ejecutarse aunque el fallo siga ahí.",
+  "Monta un WAF sencillo en tu laboratorio (por ejemplo ModSecurity con el conjunto de reglas base) delante de una app vulnerable, hasta verlo bloquear un payload conocido.",
+  "Prueba a evadir ese WAF con una codificación alternativa del mismo ataque, hasta comprender que bloquear un patrón no corrige el fallo.",
+  "Monta una demo inofensiva de clickjacking en tu equipo (un iframe de tu propia página) y comprueba cómo `X-Frame-Options: DENY` o `frame-ancestors` lo impide, hasta ver el antes y el después.",
+  "Entrega una nota de auditoría de cabeceras: estado actual, directiva recomendada para cada una, qué mitiga cada cambio y la advertencia de que son capas, no correcciones del código."
+ ],
+ "check": [
+  "Tienes la lista de cabeceras de seguridad presentes y ausentes de un objetivo propio.",
+  "Tu CSP estricta bloquea un XSS inline en el laboratorio sin tocar el código vulnerable.",
+  "Has visto un WAF bloquear un payload y lo has evadido con una variante.",
+  "Tu nota recomienda directivas concretas y aclara que son mitigaciones en capas."
+ ],
+ "explain": "Explica la diferencia entre mitigar y corregir una vulnerabilidad usando como ejemplo un XSS cubierto por una CSP y un WAF: qué sigue estando mal en el código y por qué conviene arreglarlo igualmente.",
+ "cards": [
+  ["¿Qué mitiga una Content-Security-Policy estricta?", "El impacto de un XSS: impide que un script inyectado se ejecute, aunque no corrige el fallo que lo permite."],
+  ["¿Para qué sirve la cabecera HSTS?", "Obliga al navegador a usar HTTPS durante un tiempo, frenando la degradación a HTTP tras la primera visita."],
+  ["¿Por qué un WAF no es la solución a una vulnerabilidad?", "Porque filtra patrones conocidos y se evade con codificaciones o variantes; la vulnerabilidad sigue en el código."],
+  ["¿Qué previene X-Frame-Options o frame-ancestors?", "El clickjacking, impidiendo que la página se cargue dentro de un iframe de otro sitio."],
+  ["¿Por qué las cabeceras no sustituyen a la validación del servidor?", "Porque las aplica el navegador; un cliente propio del atacante puede ignorarlas, así que no reemplazan corregir el fallo."],
+  ["¿Qué hace X-Content-Type-Options: nosniff?", "Impide que el navegador adivine el tipo de contenido, evitando que un recurso se interprete de forma insegura."],
+  ["¿Qué significa que un WAF bloquee tu primer intento de ataque?", "Solo que ese patrón concreto está filtrado; puede existir la vulnerabilidad y ser explotable con otra variante."],
+  ["¿Cuál es la diferencia entre mitigar y corregir?", "Mitigar reduce el impacto o la facilidad del ataque; corregir elimina el fallo del código que lo origina."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

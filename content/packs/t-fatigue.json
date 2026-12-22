@@ -1,0 +1,45 @@
+{
+ "t": "Fatiga de alertas y priorización por riesgo",
+ "why": "Ningún SOC puede investigar todo lo que salta. Quien prioriza bien encuentra el incidente real; quien va por orden de llegada lo cierra sin mirar a las seis de la mañana.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nAlerta -> Severidad de la regla -> Criticidad del activo y del usuario -> Fiabilidad de la regla -> Contexto y correlación -> Prioridad\nRuido -> Medir -> Ajustar regla -> Documentar -> Revisar\n```\n\n| Factor | Pregunta | Sube la prioridad si… |\n|---|---|---|\n| Severidad | ¿Qué técnica detecta? | Ejecución, robo de credenciales, impacto |\n| Activo | ¿Qué equipo es? | Controlador de dominio, servidor expuesto, backup |\n| Identidad | ¿Qué cuenta? | Administrador, directivo, cuenta de servicio |\n| Fiabilidad | ¿Cuánto acierta esta regla? | Histórico con pocos falsos positivos |\n| Correlación | ¿Hay más alertas relacionadas? | Varias técnicas distintas en el mismo equipo |\n| Fase del ataque | ¿En qué punto está? | Movimiento lateral o exfiltración frente a un escaneo |\n\n```text\nCola a las 08:00 (prioridad = severidad x activo x fiabilidad, cada factor de 1 a 3)\nid  alerta                                   equipo        sev act fia  total  otras 24 h\nA1  Escaneo de puertos desde Internet        fw-perimetro   1   2   1     2    0\nA2  Fuerza bruta SSH fallida                 srv-web-02     1   2   2     4    0\nA3  PowerShell codificado desde Office       PT-AGOMEZ      3   1   3     9    2 (macro, conexión externa)\nA4  Borrado de copias de sombra              SRV-FICHEROS   3   3   3    27    0\nA5  Inicio de sesión admin fuera de horario  DC-01          2   3   2    12    1\nA6  Antivirus: adware en cuarentena          PT-RDIAZ       1   1   3     3    0\n```\n\nOrden de trabajo: A4, A5, A3. A3 sube por tener 3 alertas distintas en el mismo equipo.\n\n> [!warning] Error típico: resolver la fatiga cerrando en bloque o silenciando la regla entera. Se ajusta la condición concreta que genera el ruido, se deja escrito por qué y se revisa con fecha.",
+ "deep": [
+  "La fatiga es un problema de ingeniería de detección, no de disciplina del analista. Si una regla produce cientos de alertas diarias y casi ninguna es real, el equipo aprende a cerrarla sin mirar y el día que acierta nadie la ve: es un fallo conocido como normalización del ruido.",
+  "El enfoque de alertas basadas en riesgo cambia la unidad de trabajo: las detecciones individuales no abren caso, solo suman puntos a una entidad (usuario o equipo). El caso se abre cuando la entidad supera un umbral o acumula varias tácticas distintas de ATT&CK en una ventana de tiempo.",
+  "Cada exclusión es una decisión de riesgo y un posible escondite. Excluir 'todo lo que ejecute la cuenta de administración de sistemas' deja ciego justo el objetivo más valioso. Las buenas exclusiones son estrechas (proceso, ruta, firma, equipo y cuenta a la vez), tienen dueño y fecha de revisión.",
+  "Las métricas que importan por regla son el volumen, la proporción de verdaderos positivos y el tiempo medio de triage. Con ellas decides qué ajustar primero: la regla que más horas consume con menor acierto. MTTD y MTTR miden el resultado global, no la calidad de cada detección.",
+  "La severidad que trae la regla la puso quien la escribió sin conocer tu entorno. La misma alerta de PowerShell codificado es rutinaria en un servidor de despliegue y crítica en el portátil de finanzas. Sin inventario de activos y de cuentas privilegiadas no hay priorización real.",
+  "Agrupar reduce más carga que suprimir: 400 alertas de la misma regla, mismo origen y misma hora son un único caso, no 400. La deduplicación y la agrupación por entidad son las primeras automatizaciones que se piden a un SOAR.",
+  "Un atacante puede generar ruido a propósito para tapar su actividad o agotar al turno: escaneos masivos mientras opera con sigilo en otro punto. Si de pronto sube el volumen de alertas de baja prioridad, pregúntate qué alerta poco ruidosa ha saltado en ese mismo intervalo."
+ ],
+ "res": ["letsdefend"],
+ "predict": "Tienes 10 alertas y tiempo para 3. Una de severidad 'baja' ocurre en un controlador de dominio; otra 'alta' en un portátil de pruebas aislado. ¿Cuál va antes y por qué? Decídelo antes de practicar.",
+ "do": [
+  "Escribe 10 alertas inventadas y variadas (perímetro, endpoint, identidad, correo, cloud) con equipo, usuario, hora y descripción, mezclando 2 incidentes reales, 5 falsos positivos y 3 ambiguas. Hecho cuando cada una tenga datos suficientes para decidir.",
+  "Define tu fórmula de prioridad con 3 o 4 factores puntuados de 1 a 3 y escribe qué significa cada valor (por ejemplo, activo 3 = controlador de dominio, backup o servidor expuesto), hasta que dos personas distintas puntúen igual la misma alerta.",
+  "Puntúa las 10 alertas, ordénalas y marca las 3 que investigarías primero. Compara con el orden de llegada y anota qué incidente real habrías tardado más en ver sin priorizar.",
+  "Añade correlación: agrupa las alertas por equipo y usuario en una ventana de 24 horas y recalcula. Comprueba si alguna entidad con varias alertas de baja severidad sube al grupo de cabeza.",
+  "Elige el falso positivo más repetido de tu lista y escribe una exclusión estrecha (proceso, ruta, cuenta y equipo concretos) y otra demasiado amplia. Explica qué actividad maliciosa quedaría oculta con cada una.",
+  "Simula métricas de un mes para 5 reglas (alertas totales, verdaderos positivos, minutos medios de triage) y calcula las horas consumidas y la proporción de acierto, hasta decidir con números qué regla ajustarías primero.",
+  "Escribe una nota con tu criterio de priorización: fórmula, definiciones de cada valor, reglas de desempate, cuándo se escala sin esperar y cómo se documenta una exclusión. Terminada cuando un compañero nuevo pueda aplicarla el primer día."
+ ],
+ "check": [
+  "Priorizas 10 alertas con una fórmula explícita y justificas las 3 primeras.",
+  "Tu criterio usa criticidad del activo y de la cuenta, no solo la severidad de la regla.",
+  "Diferencias una exclusión estrecha de una amplia y dices qué riesgo añade cada una.",
+  "Decides qué regla ajustar primero con datos de volumen, acierto y tiempo."
+ ],
+ "explain": "Explica por qué la fatiga de alertas es un riesgo de seguridad y no solo una incomodidad, y cómo decides entre ajustar una regla, agrupar sus alertas o eliminarla.",
+ "cards": [
+  ["¿Por qué la severidad de la regla no basta para priorizar?", "Porque no conoce tu entorno: falta la criticidad del equipo, de la cuenta y el contexto."],
+  ["¿Qué hace el enfoque de alertas basadas en riesgo?", "Suma puntos por detección a un usuario o equipo y abre caso al superar un umbral."],
+  ["¿Qué características tiene una buena exclusión?", "Es estrecha, combina varias condiciones, tiene responsable, justificación escrita y fecha de revisión."],
+  ["¿Por qué la fatiga de alertas es un riesgo de seguridad?", "El equipo se acostumbra a cerrar sin mirar y la alerta real pasa desapercibida entre el ruido."],
+  ["¿Qué métricas por regla ayudan a decidir qué ajustar?", "Volumen de alertas, proporción de verdaderos positivos y tiempo medio que consume su triage."],
+  ["¿Qué reduce más carga, suprimir o agrupar alertas iguales?", "Agrupar: convierte cientos de alertas del mismo origen en un solo caso sin perder información."],
+  ["¿Qué indica una subida repentina de alertas de baja prioridad?", "Puede ser ruido provocado para tapar otra actividad; revisa qué alerta discreta saltó a la vez."],
+  ["¿Qué sube la prioridad de un equipo con alertas de baja severidad?", "Acumular varias técnicas distintas en poco tiempo, lo que sugiere una cadena de ataque en curso."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

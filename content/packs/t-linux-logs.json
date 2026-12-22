@@ -1,0 +1,45 @@
+{
+ "t": "Logs de Linux: auth.log, syslog y journald",
+ "why": "La mayoría de servidores expuestos a Internet son Linux. Saber dónde queda cada inicio de sesión, cada sudo y cada fallo de SSH es lo mínimo para investigar uno.",
+ "min": 45,
+ "kind": "practicar",
+ "lesson": "```flow\nAplicación o kernel -> journald -> rsyslog -> Ficheros en /var/log -> Envío al SIEM\n```\n\n| Qué buscas | Debian / Ubuntu | RHEL / Rocky / Fedora |\n|---|---|---|\n| Autenticación, SSH, sudo | `/var/log/auth.log` | `/var/log/secure` |\n| Mensajes generales | `/var/log/syslog` | `/var/log/messages` |\n| Logins fallidos (binario) | `/var/log/btmp` → `lastb` | igual |\n| Logins correctos (binario) | `/var/log/wtmp` → `last` | igual |\n| Todo, estructurado | `journalctl` | `journalctl` |\n\n- `journalctl -u ssh --since \"1 hour ago\"` (la unidad se llama `sshd` en RHEL).\n- `journalctl -p err -b` errores desde el último arranque; `-f` sigue en directo; `-o json` salida estructurada.\n- `grep \"Failed password\" /var/log/auth.log | awk '{print $(NF-3)}' | sort | uniq -c | sort -nr` cuenta fallos por IP.\n\n```text\nMar 11 02:14:07 srv-web01 sshd[2211]: Failed password for invalid user admin from 203.0.113.45 port 51122 ssh2\nMar 11 02:14:09 srv-web01 sshd[2213]: Failed password for root from 203.0.113.45 port 51130 ssh2\nMar 11 02:15:31 srv-web01 sshd[2290]: Accepted password for deploy from 203.0.113.45 port 51544 ssh2\nMar 11 02:15:40 srv-web01 sudo:   deploy : TTY=pts/0 ; PWD=/home/deploy ; USER=root ; COMMAND=/usr/bin/cat /etc/shadow\n```\n\nFallos contra usuarios inexistentes, luego un `Accepted` desde la misma IP y, nueve segundos después, lectura de `/etc/shadow` con sudo: fuerza bruta con éxito.\n\n> [!warning] Error típico: buscar `/var/log/auth.log` en una distribución que no lo tiene y concluir que no hay logs. En la familia RHEL es `/var/log/secure`, y en sistemas sin rsyslog todo está solo en el journal.",
+ "deep": [
+  "`invalid user` significa que la cuenta no existe en el sistema; sin esa etiqueta, el usuario existe y solo falló la contraseña. Una fuerza bruta que solo ataca cuentas existentes sugiere que el atacante ya conoce los usuarios.",
+  "El formato syslog clásico no lleva año ni zona horaria: al correlacionar con otras fuentes hay que saber la zona del servidor. El journal guarda marcas de tiempo precisas; `journalctl -o short-iso` o `--utc` evita errores de horas.",
+  "El journal puede ser volátil: si no existe `/var/log/journal` y la configuración está en modo automático, se guarda en `/run/log/journal` y se pierde al reiniciar. Comprueba la persistencia antes de contar con él en una investigación.",
+  "Un atacante con root puede editar o vaciar los ficheros de texto (T1070.002) y borrar su entrada de wtmp. La única defensa fiable es reenviar los logs en tiempo real a un servidor central que él no controle.",
+  "`Accepted publickey` incluye la huella de la clave usada: permite saber qué clave de `authorized_keys` abrió la sesión. Una clave añadida por el atacante es persistencia (T1098.004) que sobrevive al cambio de contraseña.",
+  "sudo registra el comando lanzado, pero no lo que se hace dentro de una shell: tras `sudo su -` o `sudo bash` dejas de ver comandos. Para eso hace falta auditd o grabación de sesión.",
+  "logrotate comprime y borra los logs antiguos según su configuración; las semanas anteriores están en `auth.log.1` y en ficheros `.gz` (búscalos con `zgrep`). Si el incidente es más antiguo que la retención local, solo el SIEM lo tiene."
+ ],
+ "res": ["virtualbox", "sans-cheat"],
+ "predict": "Ves 500 líneas «Failed password» desde una IP y ninguna «Accepted» desde ella. ¿Cierras la alerta? ¿Qué comprobarías antes de hacerlo?",
+ "do": [
+  "En una VM Linux de tu laboratorio (Ubuntu o Debian), instala y arranca el servidor SSH e identifica dónde escribe: comprueba si existe `/var/log/auth.log` y qué devuelve `journalctl -u ssh -n 20`.",
+  "Desde otra VM o desde el propio equipo, provoca 10 fallos de SSH: 5 con un usuario que no existe y 5 con uno real y contraseña errónea; después entra correctamente una vez.",
+  "Encuentra los fallos con `grep \"Failed password\" /var/log/auth.log` y con `journalctl -u ssh --since \"15 min ago\" | grep Failed`, hasta ver los 10 y distinguir los de usuario inexistente.",
+  "Saca un resumen de fallos por IP y por usuario con grep, awk, sort y uniq, y compáralo con la salida de `sudo lastb | head`.",
+  "Ejecuta un comando con sudo y localiza su línea: anota usuario, terminal, directorio y comando; después ejecuta `sudo bash`, lanza un comando dentro y comprueba qué queda registrado y qué no.",
+  "Comprueba si tu journal es persistente (`ls /var/log/journal`, `journalctl --disk-usage`) y mira en `/etc/logrotate.d/` cuántas rotaciones conserva auth.log.",
+  "Escribe un mini informe de 10 líneas con la línea de tiempo de tu «ataque»: IP origen, usuarios probados, hora del primer fallo, hora del acceso y primer comando privilegiado, citando la línea de log de cada dato."
+ ],
+ "check": [
+  "Encuentras tus 10 fallos por los dos métodos y el recuento coincide.",
+  "Distingues en tus propias líneas un fallo de usuario inexistente de uno de contraseña errónea.",
+  "Sabes decir qué deja registrado sudo y qué no tras abrir una shell de root.",
+  "Tu línea de tiempo cita una línea de log concreta para cada afirmación."
+ ],
+ "explain": "Explica qué diferencia hay entre mirar /var/log/auth.log y usar journalctl, y por qué ninguno de los dos es fiable si el atacante ha conseguido root.",
+ "cards": [
+  ["¿Dónde se registran SSH y sudo en Debian y Ubuntu?", "En /var/log/auth.log; en la familia Red Hat el fichero equivalente es /var/log/secure."],
+  ["¿Qué indica «invalid user» en un fallo de SSH?", "Que la cuenta probada no existe en el sistema, a diferencia de un fallo de contraseña."],
+  ["¿Qué comando muestra los inicios de sesión fallidos?", "lastb, que lee el fichero binario /var/log/btmp y requiere privilegios de administrador para ejecutarse."],
+  ["¿Cómo ves los logs de SSH de la última hora con journalctl?", "Con journalctl -u ssh --since seguido de «1 hour ago», o -u sshd en Red Hat."],
+  ["¿Qué registra una línea de sudo?", "El usuario que lo invoca, el terminal, el directorio, el usuario destino y el comando ejecutado."],
+  ["¿Qué deja de verse tras ejecutar sudo bash?", "Los comandos lanzados dentro de esa shell, porque sudo solo registra el comando inicial."],
+  ["¿Cuándo se pierde el journal al reiniciar?", "Cuando no existe /var/log/journal y se almacena solo en /run, que es memoria volátil."],
+  ["¿Cuál es la defensa fiable contra el borrado de logs?", "Reenviarlos en tiempo real a un servidor central que el atacante no pueda modificar."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

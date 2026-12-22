@@ -1,0 +1,45 @@
+{
+ "t": "Active Directory: dominios, usuarios, grupos y GPO",
+ "why": "Casi todas las empresas gestionan identidades y equipos con Active Directory, y casi todos los ataques serios acaban apuntando a él. Necesitas su mapa mental para leer cualquier log de Windows.",
+ "min": 45,
+ "kind": "aprender",
+ "lesson": "```flow\nBosque -> Dominio -> Unidad organizativa (OU) -> Usuarios, equipos y grupos\nGPO -> se vincula a OU -> se aplica a usuarios y equipos\n```\n\n| Pieza | Qué es | Dato útil |\n|---|---|---|\n| Controlador de dominio (DC) | Servidor que autentica y guarda el directorio | Base de datos `NTDS.dit` |\n| OU | Contenedor para organizar y delegar | Aquí se vinculan las GPO |\n| Grupo de seguridad | Agrupa cuentas para dar permisos | Domain Admins, Enterprise Admins |\n| GPO | Configuración aplicada en bloque | Se guarda en `SYSVOL` |\n| Puertos | Kerberos 88, LDAP 389, LDAPS 636, SMB 445 | DNS 53 es imprescindible |\n\n- Crear y gestionar: `New-ADUser`, `Get-ADUser`, `Add-ADGroupMember`, `Get-ADGroupMember`.\n- GPO: `gpupdate /force` la aplica ya; `gpresult /r` dice cuáles te afectan.\n\n```text\n# En el DC, tras: New-ADUser -Name \"Prueba Lab\" -SamAccountName p.lab -Enabled $true ...\n4720  Se creó una cuenta de usuario       Target: p.lab        Subject: EJEMPLO\\adm_lab\n4722  Se habilitó una cuenta de usuario   Target: p.lab        Subject: EJEMPLO\\adm_lab\n4724  Intento de restablecer contraseña   Target: p.lab        Subject: EJEMPLO\\adm_lab\n4738  Se modificó una cuenta de usuario   Target: p.lab        Subject: EJEMPLO\\adm_lab\n# Después: Add-ADGroupMember \"Domain Admins\" p.lab\n4728  Miembro añadido a grupo global      Group: Domain Admins  Member: p.lab\n```\n\n`Subject` es quién lo hizo; `Target` es sobre quién. Un 4720 seguido de un 4728 a Domain Admins en minutos es una de las alertas más importantes de un dominio.\n\n> [!warning] Error típico: confundir OU con grupo. La OU organiza y recibe GPO; el grupo concede permisos. Mover a alguien de OU no le da acceso a nada; meterlo en un grupo, sí.",
+ "deep": [
+  "Los eventos de gestión de cuentas se registran en el DC donde se hizo el cambio, no en todos. Si solo recoges logs de un DC, pierdes lo que ocurrió en los demás: hay que recogerlos de todos.",
+  "El alta en grupos tiene un evento según el ámbito: 4728 (global), 4732 (local de dominio o local del equipo) y 4756 (universal). Una regla que solo vigile 4728 no ve un alta en Administrators (4732) ni en Enterprise Admins (4756).",
+  "Los permisos anidados engañan: un usuario puede ser administrador de dominio por pertenecer a un grupo que está dentro de otro. `Get-ADGroupMember -Recursive` muestra la pertenencia efectiva; los atacantes buscan justo estas rutas.",
+  "Quien controla una GPO vinculada a una OU controla todos los equipos de esa OU: puede desplegar una tarea programada o un script de inicio. Modificar GPO es T1484.001 y se ve con el evento 5136 si está activa la auditoría de cambios del directorio.",
+  "NTDS.dit contiene los hashes de todas las cuentas del dominio. Se obtiene copiando el fichero mediante copias sombra (T1003.003) o pidiendo los datos por replicación como si fueras otro DC (DCSync, T1003.006).",
+  "Crear cuentas (T1136.002) y manipularlas (T1098) son técnicas de persistencia: el atacante no necesita malware si tiene un usuario propio con privilegios. Vigila las altas fuera de horario y hechas por cuentas que no son de administración de identidades.",
+  "El modelo de niveles (tiering) separa las cuentas que administran DC, servidores y puestos de trabajo. Si un administrador de dominio inicia sesión en un PC de usuario, sus credenciales quedan expuestas en ese PC: es el hallazgo más repetido en auditorías."
+ ],
+ "res": ["win-eval", "virtualbox", "win-events"],
+ "predict": "Si mueves un usuario de la OU «Ventas» a la OU «Administradores», ¿gana algún permiso nuevo? Responde sí o no y qué cambia realmente.",
+ "do": [
+  "Dibuja un dominio ficticio `ejemplo.test` con 1 DC, 3 OU (Usuarios, Equipos, Servidores), 6 usuarios, 3 grupos y 2 GPO vinculadas, indicando a quién aplica cada GPO.",
+  "Monta el laboratorio con VirtualBox y Windows Server de evaluación: promociona un DC del dominio `ejemplo.test` y une una VM cliente, hasta poder iniciar sesión en el cliente con una cuenta de dominio. Si no puedes montarlo, haz las tareas siguientes sobre el papel con la enciclopedia de eventos.",
+  "Crea una OU, un usuario y un grupo con PowerShell (`New-ADOrganizationalUnit`, `New-ADUser`, `New-ADGroup`, `Add-ADGroupMember`) y verifica el resultado con `Get-ADUser -Filter * | Select-Object SamAccountName, Enabled`.",
+  "Localiza en el log Security del DC los eventos 4720, 4722, 4724, 4738 y el de alta en grupo, y anota para cada uno los campos Subject y Target, hasta reconstruir quién hizo qué y cuándo.",
+  "Crea una GPO sencilla (por ejemplo, un mensaje de inicio de sesión), vincúlala a tu OU, ejecuta `gpupdate /force` en el cliente y comprueba con `gpresult /r` que se aplica.",
+  "Añade tu usuario de prueba a Domain Admins, localiza el evento, y quítalo después; escribe la condición de una alerta para ese evento y a qué grupos más la extenderías.",
+  "Escribe una nota de una página con tu dibujo, la tabla de eventos que genera crear un usuario y las 3 acciones en AD que siempre deberían alertar."
+ ],
+ "check": [
+  "Tu dibujo distingue OU de grupos y muestra a qué OU se vincula cada GPO.",
+  "Has localizado (o sabes describir con sus campos) los eventos que genera crear un usuario.",
+  "Sabes qué evento corresponde a un alta en grupo global, local y universal.",
+  "Puedes explicar para qué sirven NTDS.dit y SYSVOL en una frase cada uno."
+ ],
+ "explain": "Explica la diferencia entre una OU, un grupo de seguridad y una GPO a alguien que nunca ha visto un dominio, y por qué Domain Admins es el grupo más vigilado.",
+ "cards": [
+  ["¿Qué evento registra la creación de un usuario?", "El 4720, en el controlador de dominio, con quién lo creó en Subject y la cuenta nueva en Target."],
+  ["¿Qué evento registra un alta en un grupo global?", "El 4728; para grupos locales es el 4732 y para grupos universales el 4756."],
+  ["¿Qué diferencia hay entre una OU y un grupo?", "La OU organiza objetos y recibe directivas; el grupo de seguridad concede permisos sobre recursos."],
+  ["¿Qué contiene el fichero NTDS.dit?", "La base de datos del directorio, incluidos los hashes de contraseña de todas las cuentas del dominio."],
+  ["¿Dónde se almacenan los ficheros de las GPO?", "En la carpeta compartida SYSVOL de los controladores de dominio, que se replica entre todos ellos."],
+  ["¿Qué comando muestra las GPO aplicadas a un equipo?", "gpresult /r, que lista las directivas aplicadas al equipo y al usuario de la sesión."],
+  ["¿Por qué recoger logs de todos los controladores de dominio?", "Porque cada cambio se registra solo en el controlador donde se realizó, no en los demás."],
+  ["¿Por qué es grave controlar una GPO vinculada a una OU?", "Porque permite ejecutar código o cambiar la configuración en todos los equipos de esa unidad."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

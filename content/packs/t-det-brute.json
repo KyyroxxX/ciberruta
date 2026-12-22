@@ -1,0 +1,45 @@
+{
+ "t": "Detectar fuerza bruta y password spraying",
+ "why": "Los ataques a contraseñas son la puerta de entrada más repetida y la alerta que más verás como N1. Saber distinguir fuerza bruta, spraying y un usuario torpe, y localizar el éxito tras los fallos, es trabajo de todos los días.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nMuchos fallos -> ¿Un usuario o muchos? -> ¿Un origen o muchos? -> ¿Hubo éxito después? -> Escalar o cerrar\n```\n\n| Técnica | Patrón | ATT&CK |\n|---|---|---|\n| Fuerza bruta | 1 cuenta, muchas contraseñas | T1110.001 |\n| Password spraying | Muchas cuentas, 1-2 contraseñas | T1110.003 |\n| Credential stuffing | Pares usuario-contraseña filtrados | T1110.004 |\n\n- 4625: inicio de sesión fallido (en el equipo donde se intenta).\n- 4771: fallo de preautenticación Kerberos (en el controlador de dominio).\n- 4776: validación NTLM de credenciales (en el controlador de dominio).\n- 4740: cuenta bloqueada. 4624: inicio correcto.\n- SubStatus `0xC000006A`: contraseña incorrecta; `0xC0000064`: el usuario no existe.\n\n```spl\nindex=wineventlog EventCode=4625\n| bin _time span=10m\n| stats count AS fallos dc(TargetUserName) AS usuarios BY _time IpAddress\n| eval tipo=case(usuarios>=10, \"spraying\", fallos>=20, \"fuerza bruta\")\n| where isnotnull(tipo)\n```\n\n```\n_time             IpAddress      fallos  usuarios  tipo\n2025-03-11 02:40  203.0.113.45   41      38        spraying\n2025-03-11 09:10  10.20.8.3      64      1         fuerza bruta\n```\n\nSegunda detección, la que más importa (éxito tras fallos):\n\n```spl\nindex=wineventlog (EventCode=4625 OR EventCode=4624)\n| stats count(eval(EventCode=4625)) AS fallos count(eval(EventCode=4624)) AS exitos BY IpAddress TargetUserName\n| where fallos>=10 AND exitos>=1\n```\n\n> [!warning] Error típico: contar solo fallos por usuario. El spraying produce un fallo por cuenta y nunca supera ese umbral.",
+ "deep": [
+  "El spraying se diseña para quedar bajo la política de bloqueo: uno o dos intentos por cuenta y espera hasta que se reinicia el contador. Una ventana de 10 minutos no lo ve; hace falta otra de horas contando usuarios distintos por origen.",
+  "Si el ataque va por Kerberos, en el controlador de dominio no hay 4625 sino 4771 (contraseña incorrecta) o 4768 fallidos cuando el usuario no existe. Una regla que solo mira 4625 es ciega a buena parte del spraying en Active Directory.",
+  "El 4625 se registra en el equipo donde se intenta el inicio de sesión, no siempre en el controlador de dominio. Si solo recoges logs de los DC, verás 4776 y 4771 pero no los 4625 de servidores y puestos.",
+  "Muchos `0xC0000064` (usuario inexistente) desde un mismo origen indican enumeración o un diccionario de nombres; muchos `0xC000006A` sobre cuentas reales, que el atacante ya conoce los usuarios. El subestado cambia la prioridad.",
+  "Falsos positivos clásicos: cuenta de servicio con la contraseña caducada, móvil o unidad de red con una contraseña antigua tras un cambio, y escáneres de vulnerabilidades autorizados. Todos repiten origen y cuenta con cadencia regular.",
+  "Los nombres de campo dependen de cómo se ingiere el log: en formato XML son `TargetUserName` e `IpAddress`; en el formato clásico, `Account_Name` y `Source_Network_Address`. Además, `IpAddress` puede venir vacío o como `-` en algunos tipos de inicio.",
+  "En triage la pregunta decisiva no es cuántos fallos hubo, sino si alguno acabó en éxito, desde dónde, y qué hizo esa cuenta después. Un spraying sin éxitos se documenta y se bloquea; con un éxito es un incidente."
+ ],
+ "res": ["mitre", "win-events", "atomic"],
+ "predict": "Una política bloquea la cuenta tras 5 fallos en 30 minutos. Un atacante prueba 1 contraseña contra 400 cuentas cada 31 minutos. ¿Cuántas cuentas se bloquean? ¿Qué evento o métrica lo delataría igualmente?",
+ "do": [
+  "En tu laboratorio (una VM Windows con auditoría de inicio de sesión activada y enviando a Splunk) genera fallos reales: 25 intentos con contraseña errónea sobre una cuenta de prueba, hasta ver los 4625 con su SubStatus en Splunk.",
+  "Crea 12 cuentas de prueba y simula un spraying en tu laboratorio (un intento fallido por cuenta desde otra máquina tuya, con un bucle de `net use` o con el test correspondiente de Atomic Red Team), terminando con un inicio correcto en una de ellas.",
+  "Escribe la detección A (fallos por usuario en 10 minutos, umbral 20) y la detección B (usuarios distintos por origen, umbral 10), y anota cuál de las dos ve cada ataque.",
+  "Añade ruido benigno: una cuenta de servicio sintética que falla cada 5 minutos desde 10.20.4.17 durante todo el día; cuenta cuántos falsos positivos genera cada detección.",
+  "Reduce los falsos positivos sin perder los ataques (exclusión por lookup con caducidad, subestado, o exigir más de un usuario), hasta que A y B solo marquen los dos ataques.",
+  "Escribe la detección C (éxito tras fallos desde el mismo origen) y comprueba que señala la cuenta comprometida en tu spraying.",
+  "Documenta las tres reglas en una tabla comparativa: qué detecta, qué no ve, falsos positivos medidos, subtécnica de ATT&CK y qué harías como primer paso de triage en cada una."
+ ],
+ "check": [
+  "La detección B señala el spraying y la A no; sabes explicar por qué.",
+  "Has medido los falsos positivos de cada regla antes y después de ajustarla.",
+  "La detección C identifica la cuenta con inicio correcto tras los fallos.",
+  "Tu tabla incluye la subtécnica de ATT&CK y el punto ciego de cada regla."
+ ],
+ "explain": "Explica por qué el spraying evita los bloqueos de cuenta y qué dos métricas, distintas del número de fallos por usuario, lo delatan.",
+ "cards": [
+  ["¿En qué se diferencia el spraying de la fuerza bruta clásica?", "El spraying prueba pocas contraseñas contra muchas cuentas; la fuerza bruta, muchas contra una sola."],
+  ["¿Qué métrica delata un password spraying?", "El número de cuentas distintas con fallos desde un mismo origen en una ventana de tiempo."],
+  ["¿Qué evento registra un fallo de preautenticación Kerberos?", "El 4771, que se genera en el controlador de dominio y no aparece como evento 4625."],
+  ["¿Qué indica el subestado `0xC0000064` en un 4625?", "Que el nombre de usuario no existe, señal de enumeración o de un diccionario de nombres."],
+  ["¿Qué indica el subestado `0xC000006A` en un 4625?", "Que el usuario existe pero la contraseña es incorrecta; el atacante conoce nombres válidos."],
+  ["¿Dónde se registra el evento 4625?", "En el equipo donde se intenta el inicio de sesión, no necesariamente en el controlador de dominio."],
+  ["¿Cuál es el falso positivo más típico de fuerza bruta?", "Una cuenta de servicio o un dispositivo con contraseña antigua que reintenta con cadencia regular."],
+  ["¿Qué pregunta decide si un spraying es un incidente?", "Si algún intento terminó en inicio correcto y qué hizo esa cuenta a partir de entonces."]
+ ],
+ "tpl": "09-documentar-deteccion"
+}

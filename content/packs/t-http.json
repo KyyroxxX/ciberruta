@@ -1,0 +1,45 @@
+{
+ "t": "HTTP a fondo: métodos, códigos y cabeceras",
+ "why": "La mayoría de logs que leerás (proxy, WAF, servidor web, API) son peticiones HTTP. Leerlas rápido es distinguir navegación normal de un ataque o de un C2.",
+ "min": 45,
+ "kind": "aprender",
+ "lesson": "```flow\nCliente -> Petición (método, ruta, cabeceras) -> Servidor -> Respuesta (código, cabeceras, cuerpo)\n```\n\n| Elemento | Valores clave | Qué te dice |\n|---|---|---|\n| Método | GET, POST, PUT, DELETE, HEAD, OPTIONS | Leer, enviar, modificar o borrar |\n| 2xx / 3xx | 200, 301, 302 | Éxito o redirección |\n| 4xx | 400, 401, 403, 404 | Error del cliente: sin autenticar, prohibido, no existe |\n| 5xx | 500, 502, 503 | Error del servidor |\n| Cabeceras de petición | Host, User-Agent, Referer, Cookie, Authorization | Destino, cliente, origen y sesión |\n| Cabeceras de respuesta | Set-Cookie, Location, Content-Type | Sesión nueva, redirección, tipo de contenido |\n\n```text\n10.1.4.23 - - [22/Dec/2026:09:14:02 +0100] \"GET /index.php?id=7 HTTP/1.1\" 200 5123 \"-\" \"Mozilla/5.0 (Windows NT 10.0; Win64; x64)\"\n203.0.113.60 - - [22/Dec/2026:09:14:05 +0100] \"GET /index.php?id=7%27%20OR%20%271%27=%271 HTTP/1.1\" 500 310 \"-\" \"sqlmap/1.7\"\n203.0.113.60 - - [22/Dec/2026:09:14:06 +0100] \"GET /.env HTTP/1.1\" 404 196 \"-\" \"sqlmap/1.7\"\n203.0.113.60 - - [22/Dec/2026:09:14:09 +0100] \"POST /login.php HTTP/1.1\" 401 88 \"-\" \"python-requests/2.31\"\n```\n\n- Línea 2: `%27` es una comilla simple codificada; parámetro manipulado más un 500 apunta a intento de inyección SQL.\n- Línea 3: búsqueda de un fichero sensible; el 404 dice que no existe.\n- Formato: IP, fecha, petición, código, bytes, Referer y User-Agent.\n\n> [!warning] Error típico: ver el ataque y no mirar el código de respuesta. Un 404 o un 403 es un intento fallido; un 200 con un tamaño distinto al habitual es lo que hay que escalar.",
+ "deep": [
+  "User-Agent, Referer y X-Forwarded-For los escribe el cliente: son pistas, no pruebas. Un atacante copia el User-Agent de Chrome en segundos; lo difícil de falsificar es el comportamiento (ritmo, orden de las peticiones, ausencia de recursos como imágenes y CSS).",
+  "El log de acceso estándar no guarda el cuerpo de los POST. Verás que hubo un `POST /login.php` pero no qué credenciales se probaron: para eso necesitas un WAF, un proxy con inspección o el log de la propia aplicación.",
+  "Un 200 no significa que todo vaya bien. Una webshell responde 200, y muchas aplicaciones devuelven 200 con un mensaje de error dentro. Compara el tamaño de la respuesta con el habitual de esa ruta: un cambio brusco suele delatar que la inyección devolvió datos.",
+  "Patrones de códigos que debes reconocer: ráfaga de 404 desde una IP es enumeración de rutas; ráfaga de 401 o 403 seguida de un 200 en el login es fuerza bruta con éxito; muchos 500 tras parámetros extraños es alguien probando inyecciones.",
+  "Tras un balanceador o una CDN, la IP del cliente del log es la del balanceador. La real viaja en X-Forwarded-For, que puede traer varias IP encadenadas y que el cliente puede rellenar a su gusto: solo es fiable el valor añadido por tu propio proxy.",
+  "En ATT&CK, explotar una web expuesta es T1190 (Exploit Public-Facing Application), dejar una webshell es T1505.003 y usar HTTP como canal de mando es T1071.001 (Web Protocols). Una misma línea de log puede apuntar a cualquiera de las tres.",
+  "Las cookies de sesión sin los atributos `HttpOnly`, `Secure` y `SameSite` son más fáciles de robar o de reutilizar. Con una cookie válida el atacante no necesita contraseña ni MFA, y en el log solo verás la misma sesión usada desde otra IP u otro User-Agent."
+ ],
+ "res": ["portswigger"],
+ "predict": "En un log web ves 300 peticiones con código 404 desde una IP y, al final, una sola con código 200 a /backup.zip. ¿Cuál de las 301 líneas te preocupa y por qué? Respóndelo antes de practicar.",
+ "do": [
+  "En tu máquina virtual ejecuta `curl -v http://example.com` y separa en la salida la línea de petición, las cabeceras de petición (marcadas con >), el código y las cabeceras de respuesta (marcadas con <), hasta nombrar cada parte sin dudar.",
+  "Levanta un servidor propio con `python3 -m http.server 8000` en una carpeta con 3 ficheros de prueba y genera a propósito un 200, un 404 y una petición HEAD con curl, hasta ver las tres líneas en la salida del servidor.",
+  "Abre las herramientas de desarrollo del navegador (pestaña Red) contra tu servidor local y localiza Host, User-Agent, Cookie y Content-Type en una petición, hasta poder decir cuáles pone el cliente y cuáles el servidor.",
+  "Escribe tú mismo un log sintético de 15 líneas en formato combinado con navegación normal y esconde 3 comportamientos sospechosos: enumeración de rutas, intento de inyección y fuerza bruta de login. Déjalo reposar y márcalos al día siguiente sin mirar la solución.",
+  "Con `grep`, `awk` y `sort | uniq -c` saca de tu log el número de peticiones por IP, por código de respuesta y por User-Agent, hasta obtener tres rankings que señalen a la IP sospechosa sin leer línea a línea.",
+  "Haz un laboratorio de la Web Security Academy de PortSwigger del tema de autenticación o de inyección SQL (nivel aprendiz) y anota qué habría quedado en el log del servidor en cada paso que diste.",
+  "Escribe una nota de estudio con tu chuleta de triage HTTP: 6 códigos, 6 cabeceras y 4 patrones de ataque con el aspecto que tienen en un log. Terminada cuando te quepa en una página."
+ ],
+ "check": [
+  "En un log de 15 líneas marcas las peticiones sospechosas y justificas cada una con método, ruta, código o cabecera.",
+  "Dices de memoria qué significan 200, 301, 302, 401, 403, 404, 500 y 503.",
+  "Explicas qué 3 cabeceras puede falsificar el cliente y por qué no sirven como prueba.",
+  "Obtienes un recuento de peticiones por IP y por código con una sola línea de comandos."
+ ],
+ "explain": "Explica por qué el código de respuesta y el tamaño de la respuesta importan más que la petición a la hora de decidir si un ataque web tuvo éxito, con un ejemplo de cada caso.",
+ "cards": [
+  ["¿Qué diferencia hay entre un 401 y un 403?", "El 401 pide autenticarse; el 403 indica que, aun identificado, no tienes permiso para ese recurso."],
+  ["¿Qué sugiere una ráfaga de 404 desde una sola IP en pocos segundos?", "Enumeración de rutas o ficheros con una herramienta automática buscando contenido oculto o sensible."],
+  ["¿Por qué el User-Agent no sirve como prueba de quién hizo una petición?", "Porque lo envía el cliente y puede poner cualquier valor, incluido el de un navegador legítimo."],
+  ["¿Qué no verás en un log de acceso estándar tras un POST al login?", "El cuerpo de la petición: sabes que se envió algo, pero no qué usuario ni qué contraseña."],
+  ["¿Qué indica una serie de 401 seguida de un 200 en la misma ruta de login?", "Una posible fuerza bruta que ha terminado con éxito; toca revisar esa cuenta y esa sesión."],
+  ["¿Qué cabecera lleva la IP real del cliente detrás de un balanceador?", "X-Forwarded-For, fiable solo en el valor que añade tu propio proxy y no el cliente."],
+  ["¿Qué significa %27 dentro de un parámetro de una URL?", "Es una comilla simple codificada; en un parámetro suele delatar una prueba de inyección SQL."],
+  ["¿Por qué una webshell puede pasar desapercibida mirando solo los códigos de respuesta?", "Porque responde 200 como cualquier página legítima; delata la ruta rara y los parámetros."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

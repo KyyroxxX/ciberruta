@@ -1,0 +1,45 @@
+{
+ "t": "NIS2: a quién afecta y qué obliga",
+ "why": "NIS2 extiende obligaciones de ciberseguridad a miles de empresas europeas que nunca habían estado reguladas, y a sus proveedores por la vía de la cadena de suministro. Saber si una organización está afectada es la primera pregunta de cualquier proyecto de cumplimiento.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\n¿Sector de los anexos? -> ¿Tamaño mediano o grande? -> ¿Esencial o importante? -> Medidas de gestión de riesgos -> Notificación de incidentes -> Supervisión\n```\n\nNIS2 es la **Directiva (UE) 2022/2555**. Al ser directiva, cada Estado la transpone a su derecho: comprueba siempre el estado y el detalle de la norma española.\n\n| Elemento | Lo esencial |\n|---|---|\n| Anexo I, alta criticidad | Energía, transporte, banca, sanidad, agua, infraestructura digital, gestión de servicios TIC, administración pública, espacio |\n| Anexo II, otros críticos | Postal, residuos, química, alimentación, fabricación, proveedores digitales, investigación |\n| Tamaño | Regla general: medianas y grandes empresas |\n| Tipos | Entidades esenciales e importantes |\n| Incidente significativo | Alerta temprana en 24 h, notificación en 72 h, informe final en un mes |\n\n```text\nANÁLISIS DE APLICABILIDAD NIS2 - Hidroservicios del Jalón (ficticia)\nActividad:      Suministro y distribución de agua potable\nSector:         Anexo I - Agua potable\nPlantilla:      310 personas    Volumen de negocio: 62 M EUR\nTamaño:         Gran empresa\nResultado:      Dentro del ámbito. Clasificación probable: ESENCIAL\nObligaciones:   Medidas del art. 21, notificación del art. 23,\n                responsabilidad y formación de la dirección (art. 20)\nPendiente:      Confirmar con la norma nacional de transposición\nRevisado por:   Asesoría jurídica y CISO, 2026-03-02\n```\n\n> [!warning] Error típico: pensar que una pyme proveedora queda al margen. Aunque no esté en el ámbito, sus clientes afectados le exigirán por contrato medidas de seguridad de la cadena de suministro.",
+ "deep": [
+  "Las medidas mínimas del artículo 21 incluyen, entre otras: análisis de riesgos y políticas de seguridad, gestión de incidentes, continuidad y gestión de crisis, seguridad de la cadena de suministro, seguridad en adquisición y desarrollo, evaluación de la eficacia, higiene y formación, criptografía, seguridad de recursos humanos y control de acceso, y autenticación multifactor.",
+  "La diferencia entre esencial e importante no está en las medidas, que son las mismas, sino en la supervisión y las sanciones: las esenciales tienen supervisión proactiva y las importantes sobre todo reactiva, a raíz de indicios o incidentes.",
+  "Los máximos de las multas que fija la directiva son de al menos 10 millones de euros o el 2 % del volumen de negocio anual mundial para entidades esenciales, y de al menos 7 millones o el 1,4 % para las importantes, aplicándose la cifra mayor. La ley nacional concreta el régimen.",
+  "Los órganos de dirección deben aprobar las medidas, supervisar su aplicación, formarse en ciberseguridad y pueden responder por los incumplimientos. Es un cambio cultural: la ciberseguridad deja de ser un asunto delegable por completo en TI.",
+  "Algunas entidades entran con independencia de su tamaño, por ejemplo determinados proveedores de servicios DNS, registros de nombres de dominio de primer nivel, prestadores de servicios de confianza o proveedores de redes públicas de comunicaciones electrónicas. La regla del tamaño tiene excepciones que hay que leer en el texto.",
+  "NIS2 convive con normas sectoriales: para las entidades financieras DORA actúa como norma especial y prevalece en lo que regula; el RGPD sigue aplicando si el incidente afecta a datos personales. Un mismo incidente puede exigir tres notificaciones distintas.",
+  "En España, quien ya cumple el ENS o ISO 27001 tiene buena parte del artículo 21 cubierto, pero la notificación por fases y la responsabilidad de la dirección suelen requerir procedimientos nuevos. ENISA publica guías técnicas para implantar las medidas."
+ ],
+ "res": ["enisa", "incibe"],
+ "predict": "Una empresa de 60 personas que fabrica componentes para automóviles y otra de 25 que desarrolla software de gestión para hospitales: ¿cuál crees que está dentro del ámbito de NIS2 y cuál notará sus efectos aunque no lo esté? Mójate antes de seguir.",
+ "do": [
+  "Define 5 empresas ficticias con actividad, plantilla y volumen de negocio (mezcla sectores de ambos anexos, uno no listado, y tamaños micro, mediano y grande), hasta que haya al menos un caso dudoso.",
+  "Consulta en la web de ENISA o en el texto de la directiva los anexos I y II y decide para cada empresa si su actividad encaja en un sector, anotando sector y subsector.",
+  "Aplica el criterio de tamaño a cada una y decide si está dentro del ámbito y si sería esencial o importante, con una justificación de 2 líneas, hasta que las 5 tengan resultado razonado.",
+  "Para la empresa que quede fuera, escribe 3 requisitos de seguridad que un cliente afectado le impondría por contrato, hasta que cada requisito sea verificable.",
+  "Para una de las afectadas, cruza las medidas del artículo 21 con lo que ya tendría si cumpliera ISO 27001, hasta localizar al menos 3 carencias.",
+  "Redacta un procedimiento de notificación de una página para esa empresa: quién decide si un incidente es significativo, quién envía cada comunicación y qué contiene cada una de las tres fases.",
+  "Escribe un informe breve para la dirección con el resultado de las 5 empresas y las 3 primeras acciones para la más expuesta."
+ ],
+ "check": [
+  "Las 5 empresas tienen sector (o 'no listado'), tamaño y conclusión justificada.",
+  "Has distinguido entidad esencial de importante usando sector y tamaño, y sabes qué cambia entre ambas.",
+  "Tu procedimiento de notificación nombra las tres fases con sus plazos y un responsable por fase.",
+  "Has indicado en el informe que la clasificación debe confirmarse con la norma nacional."
+ ],
+ "explain": "Explica por qué NIS2 afecta en la práctica a muchas más empresas de las que figuran en sus anexos y qué significa para un pequeño proveedor de software o de servicios gestionados.",
+ "cards": [
+  ["¿Qué criterios generales determinan si una entidad entra en NIS2?", "Pertenecer a un sector de los anexos I o II y ser mediana o gran empresa, con excepciones al tamaño."],
+  ["¿Cuáles son las tres fases de notificación de un incidente significativo?", "Alerta temprana en 24 horas, notificación del incidente en 72 horas e informe final en un mes."],
+  ["¿En qué se diferencian las entidades esenciales de las importantes?", "Aplican las mismas medidas, pero las esenciales tienen supervisión proactiva y un régimen de sanciones más elevado."],
+  ["¿Por qué hay que mirar la ley nacional además de la directiva?", "Porque una directiva se transpone en cada Estado, que concreta autoridades, procedimientos, registro de entidades y sanciones."],
+  ["¿Qué papel asigna NIS2 a los órganos de dirección?", "Aprobar y supervisar las medidas de ciberseguridad, recibir formación y poder responder por los incumplimientos de la entidad."],
+  ["¿Cómo afecta NIS2 a un proveedor pequeño fuera del ámbito?", "Sus clientes afectados deben gestionar la cadena de suministro y le exigirán medidas de seguridad por contrato."],
+  ["¿Qué relación hay entre NIS2 y DORA en el sector financiero?", "DORA es la norma especial para entidades financieras y prevalece sobre NIS2 en las materias que regula."],
+  ["¿Cita cuatro medidas mínimas de gestión de riesgos de NIS2?", "Gestión de incidentes, continuidad de las actividades, seguridad de la cadena de suministro y autenticación multifactor."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

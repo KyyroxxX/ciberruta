@@ -1,0 +1,45 @@
+{
+ "t": "Pruebas de API: REST, tokens y JWT",
+ "why": "Casi toda aplicación moderna se apoya en APIs, y tienen su propio Top 10 de riesgos. Saber probar endpoints REST y analizar un JWT es una habilidad muy demandada y con hallazgos frecuentes de alto impacto.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nEndpoint REST -> Metodo + token -> Objeto\nJWT: header.payload.firma -> Verificar algoritmo y firma\n```\n\n| Riesgo API | Ejemplo |\n|---|---|\n| BOLA (IDOR de API) | `GET /api/users/1044` ajeno |\n| Autenticación rota | Token que no caduca o débil |\n| Exceso de datos | La API devuelve campos de más |\n| Falta de rate limit | Sin límite de peticiones |\n| JWT mal validado | Acepta `alg:none` o firma no verificada |\n\nEstructura de un JWT y qué revisar:\n\n```text\neyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjoiYW5hIiwicm9sZSI6InVzZXIifQ.<firma>\n# header:  {\"alg\":\"HS256\"}\n# payload: {\"user\":\"ana\",\"role\":\"user\"}\n```\n\n- El payload va en base64, no cifrado: cualquiera lo lee. No metas secretos ahí.\n- Fallos típicos: aceptar `alg:none`, no verificar la firma, o confundir HS256 y RS256.\n\n> [!warning] Error típico: creer que un JWT es seguro por ir firmado. Si el servidor no verifica la firma, o acepta `alg:none`, o usa una clave débil, el token se falsifica. El payload además es legible; nunca pongas datos sensibles en él.",
+ "deep": [
+  "El riesgo número uno de las APIs es BOLA (Broken Object Level Authorization): el equivalente del IDOR, acceder a objetos de otros cambiando el identificador. La corrección es la misma: verificar en el servidor la propiedad del objeto en cada petición, nunca fiarse del id recibido.",
+  "El JWT es un formato con tres partes (header, payload, firma) codificadas en base64url; el payload no está cifrado, solo codificado, así que es legible por cualquiera. Firmar garantiza integridad, no confidencialidad.",
+  "El ataque `alg:none` explota implementaciones que aceptan un token sin firma si el header lo declara. La confusión de algoritmo (cambiar RS256 por HS256) engaña a servidores que usan la clave pública como secreto HMAC. Ambos son fallos de validación de la librería o su uso.",
+  "La corrección del JWT es fijar en el servidor los algoritmos aceptados (no leerlos del propio token), verificar siempre la firma con la clave correcta, y validar `exp` (caducidad), `iss` y `aud`. Un JWT sin caducidad o sin revocación es difícil de invalidar tras un robo.",
+  "El exceso de datos (excessive data exposure) ocurre cuando la API devuelve el objeto completo y es el cliente quien oculta campos; un atacante lee la respuesta cruda. La corrección es devolver solo los campos necesarios desde el servidor.",
+  "El OWASP API Security Top 10 es la referencia específica: incluye BOLA, autenticación rota, autorización a nivel de función y de propiedad, consumo sin límites y exposición de datos. Una API no se cubre solo con el Top 10 web clásico.",
+  "Detección: muchos accesos a ids de objeto distintos desde un mismo token (BOLA), tokens con firma inválida o `alg:none` rechazados y registrados, ausencia de rate limiting visible como ráfagas desde un cliente. Registrar el sujeto del token junto al objeto accedido permite cazar el abuso de autorización."
+ ],
+ "res": ["portswigger"],
+ "predict": "Si copias el payload de un JWT y lo decodificas de base64 sin ninguna clave, ¿qué vas a poder leer y qué no? ¿Qué implica eso sobre qué datos conviene o no incluir en el token?",
+ "do": [
+  "Usa un laboratorio de JWT o de API de Web Security Academy, o monta una API propia sencilla con autenticación por token, hasta tener endpoints que puedas llamar con el proxy.",
+  "Mapea la API: lista endpoints, métodos y qué objeto maneja cada uno leyendo el tráfico y la documentación si la hay, hasta tener un inventario con los parámetros de cada ruta.",
+  "Prueba BOLA cambiando el identificador de objeto con tu token, hasta comprobar si accedes a datos de otro usuario.",
+  "Decodifica un JWT de laboratorio con la utilidad que prefieras y analiza header y payload, hasta identificar el algoritmo, el rol y la caducidad.",
+  "Prueba fallos de validación del JWT en el laboratorio: `alg:none`, modificar el payload sin firma válida, y mira si el servidor los acepta, hasta encontrar al menos un fallo de validación.",
+  "Reproduce en tu entorno la corrección: fijar el algoritmo aceptado en el servidor y verificar la firma, hasta que tus tokens manipulados sean rechazados.",
+  "Entrega un hallazgo con la prueba (BOLA y el fallo de JWT), el impacto, la corrección (verificación de firma y de propiedad) y qué registraría el abuso en los logs."
+ ],
+ "check": [
+  "Tienes un inventario de endpoints con método, objeto y parámetros.",
+  "Has demostrado un BOLA o un fallo de validación de JWT en laboratorio.",
+  "Puedes leer un JWT y explicar header, payload y qué protege la firma.",
+  "Tu corrección hace que un token manipulado o sin firma válida sea rechazado."
+ ],
+ "explain": "Explica por qué un JWT firmado no es necesariamente seguro, nombrando al menos dos fallos de validación del lado servidor, y por qué el payload nunca debe contener datos sensibles.",
+ "cards": [
+  ["¿Qué es BOLA en seguridad de APIs?", "Acceder a objetos de otros usuarios cambiando su identificador porque el servidor no verifica la propiedad; el IDOR de las APIs."],
+  ["¿Está cifrado el payload de un JWT?", "No; va codificado en base64url y es legible por cualquiera, así que nunca debe contener datos sensibles."],
+  ["¿Qué protege la firma de un JWT?", "La integridad: detecta si el token se ha modificado, pero no oculta su contenido ni garantiza confidencialidad."],
+  ["¿En qué consiste el ataque alg:none?", "En enviar un token sin firma que el servidor acepta si confía en el algoritmo declarado en el propio token."],
+  ["¿Cómo se valida correctamente un JWT en el servidor?", "Fijando los algoritmos aceptados en el servidor, verificando la firma con la clave correcta y comprobando la caducidad."],
+  ["¿Qué es el exceso de exposición de datos en una API?", "Que la API devuelve el objeto completo y es el cliente quien oculta campos, de modo que el atacante los lee en la respuesta."],
+  ["¿Por qué un JWT sin caducidad es un problema?", "Porque es difícil de invalidar tras un robo; sin exp ni revocación, el token sigue siendo válido indefinidamente."],
+  ["¿Cómo se detecta un abuso de autorización en una API?", "Registrando el sujeto del token junto al objeto accedido y vigilando accesos a muchos ids distintos desde un mismo token."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

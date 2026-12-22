@@ -1,0 +1,45 @@
+{
+ "t": "RGPD y notificación de brechas (72 h): lo que debe saber un analista",
+ "why": "Cuando un incidente toca datos personales empieza a correr un plazo legal. Tú no decides si se notifica, pero de lo rápido y bien que aportes los hechos depende que la empresa pueda decidir a tiempo.",
+ "min": 60,
+ "kind": "aprender",
+ "lesson": "```flow\nIncidente -> ¿Afecta a datos personales? -> Avisar al DPD -> Evaluar el riesgo -> Notificar autoridad (72 h) -> ¿Alto riesgo? -> Comunicar a afectados\n```\n\n| Artículo del RGPD | Qué establece |\n|---|---|\n| Art. 4.12 | Brecha: destrucción, pérdida, alteración o acceso o comunicación no autorizados de datos personales |\n| Art. 33.1 | Notificar a la autoridad de control en 72 horas desde que se tiene constancia, salvo que sea improbable un riesgo para las personas |\n| Art. 33.5 | Documentar toda brecha, se notifique o no |\n| Art. 34 | Comunicar a los afectados, sin dilación indebida, si es probable un alto riesgo |\n\nEn España la autoridad de control es la AEPD. Lo que el analista debe entregar:\n\n```\nFICHA DE HECHOS PARA EL DPD · INC-0457 · 2025-03-11 12:40 CET\nConstancia del incidente:  11 mar 10:05 CET (alerta EDR confirmada por el SOC)\nSistemas afectados:        SRV-FS01 (carpeta de facturación de clientes)\nTipo de afectación:        acceso no autorizado (confidencialidad). Sin cifrado ni borrado.\nDatos personales:          nombre, NIF, dirección e IBAN de clientes particulares\nPersonas afectadas (est.): 2.300, pendiente de confirmar\nPeriodo de exposición:     09:47 - 10:12 CET\n¿Salida de datos?:         no observada en el proxy; sin registros del tráfico SMB interno\nMedidas tomadas:           equipos aislados 10:12; credenciales restablecidas 10:40\n```\n\n> [!warning] Error típico: pensar que solo hay brecha si se roban datos. Un ransomware que cifra una base de datos de clientes es una brecha de disponibilidad aunque no salga ni un byte.",
+ "deep": [
+  "El reloj empieza cuando la organización tiene constancia razonable de que hay una brecha, no cuando termina la investigación. Por eso la hora en que el SOC confirma la alerta debe quedar registrada con precisión: es un dato legal.",
+  "Las 72 horas son naturales: cuentan noches, fines de semana y festivos. Si no se llega, se notifica igualmente explicando el retraso; y si falta información, el RGPD permite facilitarla por fases.",
+  "Una brecha puede afectar a la confidencialidad, a la integridad o a la disponibilidad. Borrar por error, enviar un correo a destinatarios equivocados o perder un portátil sin cifrar también lo son; no hace falta un atacante.",
+  "Que los datos estuvieran cifrados de forma robusta y la clave no se haya visto comprometida puede eximir de comunicar a los afectados, porque resultan ininteligibles. Por eso \"¿estaba cifrado y dónde estaba la clave?\" es una pregunta inmediata.",
+  "Si tu empresa trata datos por cuenta de otra (es encargada del tratamiento, como un proveedor de servicios o un SOC gestionado), su obligación es avisar al cliente responsable sin dilación; es el cliente quien notifica a la autoridad.",
+  "El RGPD no es el único reloj. Según el sector pueden aplicar otras obligaciones de notificación con plazos distintos (por ejemplo, NIS2 prevé una alerta temprana en 24 horas) y otros destinatarios, como el CSIRT de referencia.",
+  "El analista no califica jurídicamente: aporta hechos verificables y marca lo que es estimación. Frases como \"no se han robado datos\" en un ticket pueden contradecir más tarde la notificación oficial; escribe qué has comprobado y con qué fuentes."
+ ],
+ "res": ["aepd", "incibe", "enisa"],
+ "predict": "Un viernes a las 18:00 confirmas que un atacante accedió a un servidor con datos de clientes. La investigación completa tardará una semana. ¿Cuándo vence el plazo de notificación y qué pasa si para entonces no lo sabes todo?",
+ "do": [
+  "Lee en una fuente oficial (la guía de brechas de la AEPD o el texto del RGPD) los artículos 33 y 34 y resume cada uno en dos líneas con tus palabras, sin copiar.",
+  "Clasifica 6 casos sintéticos indicando si son brecha de datos personales y de qué tipo (confidencialidad, integridad, disponibilidad): portátil perdido sin cifrar, portátil perdido cifrado, ransomware en un servidor de nóminas, correo con listado de clientes enviado a un tercero, caída de la web corporativa sin datos, acceso no autorizado a un servidor de pruebas con datos ficticios.",
+  "Para cada caso que sea brecha, razona por escrito si probablemente habría que notificar a la autoridad y si habría que comunicar a los afectados, indicando qué factor inclina la decisión (tipo de datos, volumen, cifrado, posibilidad de daño).",
+  "Dibuja tu propio árbol de decisión de una página, desde \"incidente detectado\" hasta \"notificar\", \"comunicar a afectados\" o \"solo documentar\", marcando en qué punto interviene el DPD.",
+  "Rellena la ficha de hechos de la lección para tu incidente simulado de sesiones anteriores, separando lo confirmado de lo estimado y con todas las horas.",
+  "Calcula en una línea de tiempo el vencimiento de las 72 horas para tres momentos de constancia distintos (un lunes a las 09:00, un viernes a las 18:00 y un 31 de diciembre a las 23:00).",
+  "Escribe una nota de una página: \"Qué hago como analista en la primera hora si un incidente toca datos personales\", con a quién avisas, qué registras y qué no debes afirmar."
+ ],
+ "check": [
+  "Has clasificado los 6 casos y puedes justificar cada decisión con un criterio.",
+  "Tu árbol de decisión distingue notificar a la autoridad de comunicar a los afectados.",
+  "Tu ficha de hechos separa lo confirmado de lo estimado y registra la hora de constancia.",
+  "Sabes calcular el vencimiento del plazo incluyendo fines de semana."
+ ],
+ "explain": "Explica cuándo una brecha obliga a notificar a la autoridad de control, cuándo además hay que comunicar a los afectados, y cuál es el papel del analista en todo ello.",
+ "cards": [
+  ["¿Qué plazo fija el RGPD para notificar una brecha a la autoridad?", "Setenta y dos horas desde que el responsable tiene constancia de ella, contando días no laborables."],
+  ["¿Cuándo no es obligatorio notificar a la autoridad de control?", "Cuando sea improbable que la brecha suponga un riesgo para los derechos de las personas."],
+  ["¿Cuándo hay que comunicar la brecha a los afectados?", "Cuando sea probable que suponga un alto riesgo para sus derechos y libertades."],
+  ["¿Qué tres dimensiones puede afectar una brecha de datos?", "Confidencialidad, integridad o disponibilidad de los datos personales, con o sin atacante de por medio."],
+  ["¿Qué debe hacer un encargado del tratamiento ante una brecha?", "Avisar sin dilación indebida al responsable, que es quien notifica a la autoridad de control."],
+  ["¿Qué brechas hay que documentar internamente?", "Todas, se notifiquen o no, con sus hechos, efectos y las medidas correctoras adoptadas."],
+  ["¿Qué papel tiene el analista en la notificación?", "Aportar rápido hechos verificables: datos afectados, personas, periodo, medidas y lo que falta."],
+  ["¿Por qué importa si los datos estaban cifrados?", "Si son ininteligibles y la clave está a salvo, puede no ser necesario comunicar a afectados."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

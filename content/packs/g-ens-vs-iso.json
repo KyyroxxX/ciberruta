@@ -1,0 +1,44 @@
+{
+ "t": "ENS frente a ISO 27001: qué se reutiliza",
+ "why": "Muchas empresas españolas necesitan las dos conformidades: ISO 27001 para clientes privados e internacionales y ENS para vender al sector público. Quien sabe mapear una sobre otra ahorra meses de trabajo duplicado.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nSGSI existente -> Categorizar sistema ENS -> Mapear controles a medidas -> Análisis de diferencias -> Cubrir lo que falta -> Auditoría ENS\n```\n\n| Aspecto | ISO 27001 | ENS |\n|---|---|---|\n| Naturaleza | Norma voluntaria internacional | Real decreto, obligatorio en su ámbito |\n| Selección de controles | Según riesgo | Según categoría, prescriptiva |\n| Dimensiones | C, I, D | C, I, T, A, D |\n| Objeto | Organización o alcance definido | Sistemas de información concretos |\n| Ciclo de auditoría | Trienal con seguimiento anual | Periódica, al menos bienal |\n\nSe reutiliza casi todo el sistema de gestión: política, roles, análisis de riesgos, gestión de incidentes, formación, auditoría y mejora.\n\n```text\nMATRIZ DE EQUIVALENCIAS (extracto) - Infotrámite S.L. (ficticia)\nMedida ENS                    | ISO 27001:2022      | Reutilizable | Hueco detectado\norg.1 Política de seguridad   | Cl. 5.2, A.5.1      | Sí           | Añadir roles ENS y su nombramiento\nop.pl.1 Análisis de riesgos   | Cl. 6.1.2, 8.2      | Sí           | Valorar T y A además de C, I, D\nop.exp.7 Gestión incidentes   | A.5.24 a A.5.28     | Sí           | Canal de notificación al CERT\nop.exp.8 Registro actividad   | A.8.15              | Parcial      | Retención exigida por categoría\nmp.per.3 Concienciación       | A.6.3               | Sí           | -\nop.nub Servicios en la nube   | A.5.23              | Parcial      | Requisitos sobre el proveedor\n```\n\n> [!warning] Error típico: dar por hecho que tener ISO 27001 equivale a cumplir el ENS. El ENS impone medidas concretas por categoría que tu análisis de riesgos puede no haber seleccionado.",
+ "deep": [
+  "El mayor hueco suele estar en la prescripción: ISO deja que decidas el nivel de un control según el riesgo; el ENS fija requisitos mínimos por categoría (por ejemplo en mecanismos de autenticación, registro de actividad o protección de la información) que hay que cumplir aunque tu riesgo calculado sea bajo.",
+  "Los alcances no coinciden por definición: ISO certifica un sistema de gestión con un alcance elegido; el ENS se aplica a sistemas de información que soportan servicios concretos. Lo razonable es que el alcance ISO contenga los sistemas sujetos al ENS para compartir evidencias.",
+  "El ENS exige roles diferenciados (responsable de la información, del servicio, de la seguridad y del sistema) con separación entre quien decide los requisitos y quien opera. Un SGSI con un único 'responsable de seguridad' que también administra los sistemas no lo cumple tal cual.",
+  "El CCN publica una guía CCN-STIC dedicada a la relación entre el ENS y la norma ISO 27001 que sirve de base oficial para la tabla de correspondencias. Úsala en lugar de inventar tu propio mapa y cita la versión consultada.",
+  "Varias entidades de certificación ofrecen auditorías integradas ISO 27001 y ENS: un solo equipo auditor y evidencias comunes. Aun así se emiten dos informes y dos certificados con ciclos distintos, y hay que planificar ambos calendarios.",
+  "El ENS da mucho peso a productos y servicios con garantías reconocidas: para categorías superiores se valora el uso de productos del catálogo del CCN o con certificación equivalente. ISO 27001 no entra en cómo eliges un producto.",
+  "En una entrevista de GRC en España es habitual que te pidan tres diferencias y tres puntos comunes. Respuesta sólida: obligatoriedad, prescripción por categoría y dimensiones T y A como diferencias; gestión de riesgos, mejora continua y auditoría como base común."
+ ],
+ "res": ["ens"],
+ "predict": "Una empresa certificada en ISO 27001 gana un contrato con un ministerio que exige ENS categoría MEDIA. Estima qué porcentaje de trabajo cree la dirección que ya está hecho y qué tres cosas crees tú que faltarán con seguridad.",
+ "do": [
+  "Elige 10 medidas del ENS del Anexo II consultando el portal oficial (recurso recomendado), repartidas entre org, op y mp, y copia código y título exactos en una tabla.",
+  "Busca para cada medida el control o cláusula de ISO 27001:2022 que cubre el mismo objetivo, hasta tener las 10 filas emparejadas; si no encuentras equivalente, escribe 'sin equivalente directo'.",
+  "Añade una columna 'Reutilizable' (sí, parcial, no) y otra 'Hueco' explicando qué exige el ENS que ISO no garantiza, hasta identificar al menos 4 huecos concretos.",
+  "Toma la SoA ficticia que hiciste en la sesión de la declaración de aplicabilidad y marca qué evidencias ya servirían para el ENS, hasta saber cuántas de 15 se reutilizan.",
+  "Dibuja el organigrama de roles ENS para una empresa ficticia de 30 personas y comprueba que quien opera el sistema no es quien fija los requisitos de seguridad.",
+  "Escribe un plan de adaptación de una página: 5 acciones ordenadas por prioridad para pasar de ISO 27001 a ENS categoría MEDIA, con responsable y esfuerzo estimado en semanas."
+ ],
+ "check": [
+  "Tu tabla tiene 10 medidas ENS con código oficial y su correspondencia ISO o la indicación de que no existe.",
+  "Has identificado al menos 4 huecos y cada uno describe un requisito concreto, no 'más exigente'.",
+  "Tu organigrama separa responsable de la seguridad y responsable del sistema en personas distintas.",
+  "El plan de adaptación tiene 5 acciones con responsable y estimación."
+ ],
+ "explain": "Explica por qué una organización con ISO 27001 parte con ventaja para el ENS pero no puede dar el trabajo por hecho, usando un ejemplo de medida que ISO deja a criterio del riesgo y el ENS impone.",
+ "cards": [
+  ["¿Cuál es la diferencia de naturaleza entre ENS e ISO 27001?", "El ENS es un real decreto obligatorio en su ámbito; ISO 27001 es una norma internacional de adopción voluntaria."],
+  ["¿Cómo selecciona los controles cada marco?", "ISO 27001 los deriva del análisis de riesgos; el ENS los prescribe según la categoría del sistema, con justificación de excepciones."],
+  ["¿Qué dimensiones añade el ENS a la tríada clásica?", "Trazabilidad y autenticidad, que hay que valorar junto a confidencialidad, integridad y disponibilidad en cada sistema."],
+  ["¿Qué parte de un SGSI ISO se reutiliza casi íntegra en el ENS?", "El sistema de gestión: política, análisis de riesgos, incidentes, formación, auditoría interna y ciclo de mejora continua."],
+  ["¿Por qué tener ISO 27001 no garantiza cumplir el ENS?", "Porque el ENS exige medidas mínimas por categoría que el análisis de riesgos de ISO pudo no seleccionar."],
+  ["¿Qué exige el ENS sobre roles que ISO no detalla?", "Figuras diferenciadas de responsable de la información, del servicio, de la seguridad y del sistema, con separación de funciones."],
+  ["¿Qué diferencia hay en el objeto que se certifica?", "ISO certifica un sistema de gestión con alcance elegido; el ENS se aplica a sistemas de información concretos."],
+  ["¿Qué fuente oficial usar para mapear ENS e ISO 27001?", "La guía CCN-STIC que el Centro Criptológico Nacional dedica a la correspondencia entre ambos marcos, en su versión vigente."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

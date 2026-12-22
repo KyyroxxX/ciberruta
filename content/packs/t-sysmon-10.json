@@ -1,0 +1,45 @@
+{
+ "t": "Sysmon 10 y volcado de credenciales de LSASS (T1003.001)",
+ "why": "Volcar la memoria de lsass.exe es el paso que convierte un equipo comprometido en un dominio comprometido. Sysmon 10 es la forma más directa de verlo, y afinarlo es un clásico de N2.",
+ "min": 75,
+ "kind": "practicar",
+ "lesson": "```flow\nAtacante con admin local -> Abre handle a lsass.exe -> Lee su memoria -> Extrae hashes y tickets -> Movimiento lateral\n```\n\n| Campo de Sysmon 10 | Qué mirar |\n|---|---|\n| `SourceImage` | Quién abre el proceso: ruta, firma, si es habitual |\n| `TargetImage` | `C:\\Windows\\system32\\lsass.exe` |\n| `GrantedAccess` | Máscara de permisos pedidos |\n| `CallTrace` | DLL implicadas: `dbghelp.dll`, `dbgcore.dll`, `UNKNOWN` |\n| `SourceUser` | Con qué cuenta se hizo |\n\n- Máscaras: `0x0010` leer memoria (PROCESS_VM_READ), `0x1000` consulta limitada, `0x1010` la suma de ambas, `0x1FFFFF` acceso total.\n- lsass guarda en memoria credenciales de las sesiones activas: hashes NT y tickets Kerberos.\n\n```xml\n<RuleGroup name=\"\" groupRelation=\"or\">\n  <ProcessAccess onmatch=\"include\">\n    <TargetImage condition=\"is\">C:\\Windows\\system32\\lsass.exe</TargetImage>\n  </ProcessAccess>\n</RuleGroup>\n```\n\n```text\nEventID: 10 (Sysmon · ProcessAccess)\nSourceImage: C:\\Windows\\System32\\rundll32.exe\nTargetImage: C:\\Windows\\system32\\lsass.exe\nGrantedAccess: 0x1FFFFF\nCallTrace: C:\\Windows\\SYSTEM32\\ntdll.dll+9d4c4|C:\\Windows\\System32\\KERNELBASE.dll+2c13e|C:\\Windows\\System32\\comsvcs.dll+27e4b|...\nSourceUser: EJEMPLO\\adm_local\n```\n\nrundll32 con acceso total a lsass y `comsvcs.dll` en la traza: volcado mediante la función MiniDump de esa DLL, sin ninguna herramienta externa.\n\n> [!warning] Error típico: alertar por cualquier acceso a lsass. Antivirus, EDR y procesos del sistema lo abren constantemente; sin filtrar por `GrantedAccess` y excluir orígenes conocidos, la regla es inservible en una hora.",
+ "deep": [
+  "La clave es el bit de lectura de memoria (0x10): sin él no se puede volcar. Las máscaras que solo consultan información (0x1000, 0x1400) son muy frecuentes y casi siempre benignas; filtrar por las que incluyen 0x10 reduce el ruido drásticamente.",
+  "`UNKNOWN` en CallTrace indica que la llamada sale de memoria que no pertenece a ningún módulo cargado desde disco: código inyectado o shellcode. Es una señal fuerte aunque el proceso origen sea legítimo.",
+  "Formas de volcar sin malware, todas vistas en incidentes: el Administrador de tareas («Crear archivo de volcado»), ProcDump de Sysinternals y `comsvcs.dll` con rundll32. Por eso se detecta el acceso a lsass y no la herramienta.",
+  "El volcado deja un segundo rastro: un fichero grande, a menudo `.dmp`, creado en Temp o en una carpeta pública (Sysmon 11). Correlacionar evento 10 y evento 11 del mismo proceso en segundos da una alerta de alta fidelidad.",
+  "LSA Protection (RunAsPPL) ejecuta lsass como proceso protegido y bloquea la lectura desde procesos normales; Credential Guard aísla los secretos en un proceso separado (lsaiso.exe). Ambos elevan el coste, pero un atacante con un driver vulnerable puede saltarlos.",
+  "T1003 tiene más sub-técnicas que no tocan lsass y que Sysmon 10 no ve: copia de las colmenas SAM y SYSTEM (T1003.002, `reg save`), copia de NTDS.dit (T1003.003) y DCSync (T1003.006). Cubrir solo lsass deja huecos.",
+  "Tras confirmar un volcado, la respuesta no es solo aislar el equipo: todas las cuentas con sesión en él se consideran comprometidas, incluidas las de administradores que entraron por RDP. Hay que cambiar sus contraseñas y revisar dónde más se han usado."
+ ],
+ "res": ["sysmon", "sysmon-cfg", "atomic"],
+ "predict": "Tu antivirus también abre lsass.exe decenas de veces por hora. ¿Qué campo crees que diferenciará su acceso del de una herramienta de volcado?",
+ "do": [
+  "En tu VM Windows de laboratorio, instala Sysmon con una configuración que incluya ProcessAccess sobre lsass.exe y comprueba con `Sysmon64.exe -c` que la regla está cargada.",
+  "Deja la VM en uso normal 15 minutos y lista los eventos 10 hacia lsass: agrupa por SourceImage y GrantedAccess con `Get-WinEvent` y `Group-Object`, hasta tener tu línea base de accesos legítimos.",
+  "En tu propia VM y como administrador, genera un volcado con el Administrador de tareas (pestaña Detalles → lsass.exe → Crear archivo de volcado) y localiza el evento 10 correspondiente: anota SourceImage, GrantedAccess y CallTrace.",
+  "Repite con ProcDump de Sysinternals (`procdump64.exe -accepteula -ma lsass.exe C:\\Temp\\lab.dmp`) y compara máscara y traza con el caso anterior; localiza también el evento 11 del fichero creado. Si el antivirus lo bloquea, anota qué registró él.",
+  "Borra los ficheros de volcado de forma segura al terminar: contienen las credenciales de tu VM. Verifica que no quedan en Temp ni en la papelera.",
+  "Activa LSA Protection en la VM (valor `RunAsPPL` en `HKLM\\SYSTEM\\CurrentControlSet\\Control\\Lsa`), reinicia y repite el intento con el Administrador de tareas; documenta qué cambia en el resultado y en los eventos.",
+  "Escribe una regla de detección (Sigma) para accesos a lsass con máscaras que incluyan lectura de memoria, excluyendo los orígenes de tu línea base, y documéntala con falsos positivos, técnica ATT&CK y pasos de respuesta."
+ ],
+ "check": [
+  "Tienes una línea base con al menos 3 procesos legítimos que acceden a lsass y sus máscaras.",
+  "Encuentras los eventos 10 de tus dos volcados y explicas en qué se diferencian de la línea base.",
+  "No queda ningún fichero .dmp en la VM al terminar.",
+  "Tu regla detecta tus volcados y no se dispara con la actividad normal de 15 minutos."
+ ],
+ "explain": "Explica por qué acceder a la memoria de lsass.exe es sospechoso, por qué no puedes alertar por todos los accesos y qué harías con las cuentas del equipo tras confirmar un volcado.",
+ "cards": [
+  ["¿Qué registra el evento 10 de Sysmon?", "Que un proceso abre un handle a otro proceso, con el origen, el destino y los permisos."],
+  ["¿Qué guarda lsass.exe en memoria?", "Las credenciales de las sesiones activas, como hashes NT y tickets Kerberos de los usuarios conectados."],
+  ["¿Qué bit de GrantedAccess es necesario para volcar memoria?", "El 0x10, lectura de memoria del proceso, presente en máscaras como 0x1010 o 0x1FFFFF."],
+  ["¿Qué indica UNKNOWN en el campo CallTrace?", "Que la llamada procede de memoria sin módulo en disco, típico de código inyectado."],
+  ["¿Qué DLL del sistema permite volcar lsass con rundll32?", "comsvcs.dll, mediante su función MiniDump, sin necesidad de llevar herramientas externas al equipo."],
+  ["¿Qué hace LSA Protection (RunAsPPL)?", "Ejecuta lsass como proceso protegido e impide que procesos normales lean su memoria."],
+  ["¿Qué segundo evento confirma un volcado de lsass?", "Un evento 11 de Sysmon con un fichero grande de volcado creado por el mismo proceso."],
+  ["¿Qué cuentas se dan por comprometidas tras un volcado?", "Todas las que tenían sesión abierta en ese equipo, incluidas las de administradores remotos."]
+ ],
+ "tpl": "09-documentar-deteccion"
+}

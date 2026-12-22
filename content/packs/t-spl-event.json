@@ -1,0 +1,45 @@
+{
+ "t": "SPL: eventstats y streamstats para líneas base y anomalías",
+ "why": "Un umbral fijo (\"más de 20 fallos\") no sirve igual para una cuenta de servicio que para una persona. Con `eventstats` y `streamstats` comparas cada entidad con su propio comportamiento normal, que es como se detecta lo anómalo de verdad.",
+ "min": 75,
+ "kind": "practicar",
+ "lesson": "```flow\nEventos -> stats por intervalo -> streamstats (línea base) -> eval umbral -> where anomalía\n```\n\n| Comando | Qué añade | Colapsa filas |\n|---|---|---|\n| `stats` | Agregado por grupo | Sí |\n| `eventstats` | El agregado del grupo en cada fila | No |\n| `streamstats` | Agregado acumulado hasta esa fila, en orden | No |\n\n- `window=6`: solo las 6 filas anteriores (media móvil).\n- `current=f`: excluye la fila actual del cálculo.\n- `BY user`: una línea base independiente por usuario.\n- `time_window=1h`: ventana por tiempo; exige eventos ordenados por `_time`.\n\n```spl\nindex=auth action=failure\n| bin _time span=10m\n| stats count AS fallos BY _time user\n| streamstats window=6 current=f avg(fallos) AS media stdev(fallos) AS desv BY user\n| eval umbral=media+3*desv\n| where fallos>umbral AND fallos>=10\n```\n\n```\n_time             user        fallos  media  desv  umbral\n2025-03-11 02:40  svc_backup  12      11.2   1.3   15.1    (normal, no sale)\n2025-03-11 02:40  ana.ruiz    47      1.5    0.8   3.9     (anomalía)\n```\n\nCon `eventstats` comparas contra el conjunto: `| eventstats avg(fallos) AS media_global` y luego `where fallos>5*media_global`.\n\n> [!warning] Error típico: olvidar `current=f`. El pico entra en su propia media, sube el umbral y la anomalía se oculta a sí misma.",
+ "deep": [
+  "Los intervalos sin eventos no existen como filas: `stats BY _time user` no genera ceros, así que la media móvil se calcula solo sobre intervalos con actividad y sale inflada. Usa `timechart` (rellena huecos) y `untable`, o `makecontinuous` con `fillnull`.",
+  "`streamstats` depende del orden de llegada de las filas. Tras un `stats BY _time` el orden es ascendente, pero sobre eventos crudos es descendente: un `sort 0 _time` previo cambia por completo el resultado.",
+  "Media y desviación típica se rompen con datos sesgados o con pocos puntos: con una `desv` cercana a 0 cualquier variación mínima dispara. Añade siempre un suelo absoluto (`fallos>=10`) y valora mediana y percentiles (`perc95`).",
+  "Un atacante paciente contamina la línea base: si sube el volumen poco a poco, la media móvil lo acepta como normal. Por eso se combinan ventanas cortas con una línea base larga y congelada (por ejemplo, guardada en un lookup).",
+  "`streamstats current=f last(_time) AS previo BY user` da el evento anterior de cada usuario; restando obtienes el tiempo entre dos logins, base de detecciones como el viaje imposible entre dos ubicaciones.",
+  "`eventstats` debe retener todas las filas en memoria y tiene un límite configurable; con millones de eventos se degrada o trunca. Redúcelo antes con `stats` o `fields` y aplícalo sobre el resultado agregado.",
+  "Ninguno de los dos se distribuye a los indexers: se ejecutan en el search head. En una búsqueda programada cada 5 minutos, ese coste se nota; calcula la línea base una vez al día y guárdala."
+ ],
+ "res": ["splunk-courses", "splunk-dl"],
+ "predict": "Un usuario falla 2 veces cada 10 minutos de forma constante y de pronto falla 40. Si calculas la media móvil incluyendo el intervalo actual, ¿el umbral sube, baja o se queda igual? ¿Detectarías el pico?",
+ "do": [
+  "Genera en tu laboratorio 24 horas de fallos sintéticos para 5 usuarios con `makeresults count=2000`, repartiendo `_time` con `eval _time=now()-random()%86400` y dando a un usuario (`svc_backup`) mucho más volumen que al resto, hasta que `timechart span=1h count BY user` muestre perfiles distintos.",
+  "Añade un pico artificial: 60 eventos de `ana.ruiz` concentrados en 10 minutos (con `append` y un segundo `makeresults`), hasta que el pico se vea claramente en el `timechart`.",
+  "Calcula con `bin` + `stats` + `streamstats window=6 current=f avg() stdev() BY user` la media móvil por usuario, hasta que cada fila tenga `media`, `desv` y `umbral`.",
+  "Repite con `current=t` y compara el umbral del intervalo del pico en ambas versiones; anota los dos valores.",
+  "Arregla los huecos: rehaz la serie con `timechart span=10m count BY user | untable _time user fallos` y vuelve a calcular la línea base, hasta que veas cómo baja la media de los usuarios poco activos.",
+  "Añade con `eventstats` la media y el percentil 95 globales y crea una segunda condición (`fallos>perc95_global`); comprueba cuál de las dos detecciones marca a `svc_backup` como falso positivo.",
+  "Documenta la detección final: consulta, qué línea base usa, por qué tiene suelo absoluto, un falso positivo esperado y cómo podría evadirla un atacante lento."
+ ],
+ "check": [
+  "Tu detección marca el pico de `ana.ruiz` y no marca el volumen habitual de `svc_backup`.",
+  "Puedes enseñar los dos umbrales (con `current=t` y `current=f`) y explicar la diferencia.",
+  "Tu serie incluye intervalos a cero y sabes qué comando los generó.",
+  "La documentación recoge al menos un falso positivo y una forma de evasión."
+ ],
+ "explain": "Explica con un ejemplo numérico por qué una línea base por entidad detecta cosas que un umbral fijo no ve, y qué nuevo punto débil introduce frente a un atacante paciente.",
+ "cards": [
+  ["¿En qué se diferencia `eventstats` de `stats`?", "`eventstats` añade el agregado a cada fila sin colapsarlas; `stats` reduce los resultados a una fila por grupo."],
+  ["¿Qué calcula `streamstats` que no calcula `eventstats`?", "Agregados acumulados o móviles según el orden de las filas, no sobre todo el grupo a la vez."],
+  ["¿Para qué sirve `current=f` en `streamstats`?", "Excluye la fila actual del cálculo, para que un pico no contamine su propia línea base."],
+  ["¿Qué hace `window=6` en `streamstats`?", "Limita el cálculo a las seis filas anteriores, lo que produce una media móvil de seis intervalos."],
+  ["¿Por qué los intervalos sin eventos inflan la media móvil?", "Porque `stats` no genera filas a cero y la media solo cuenta los intervalos con actividad."],
+  ["¿Por qué añadir un suelo absoluto además del umbral estadístico?", "Con desviación casi nula, cualquier variación mínima supera el umbral y genera falsos positivos constantes."],
+  ["¿Cómo puede un atacante engañar a una media móvil?", "Aumentando el volumen poco a poco, de modo que la línea base lo absorba como comportamiento normal."],
+  ["¿Dónde se ejecutan `eventstats` y `streamstats` en un entorno distribuido?", "En el search head, no en los indexers; conviene reducir los datos antes de aplicarlos."]
+ ],
+ "tpl": "09-documentar-deteccion"
+}

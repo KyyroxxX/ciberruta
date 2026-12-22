@@ -1,0 +1,45 @@
+{
+ "t": "Entrevistar y redactar como auditor",
+ "why": "Un hallazgo técnico correcto pero mal redactado se discute, se rechaza o no se arregla. Preguntar sin poner a la gente a la defensiva y escribir hechos verificables es lo que hace que un informe de auditoría produzca cambios.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nPregunta abierta -> Escucha y notas -> Pedir la evidencia -> Contrastar con el criterio -> Redactar el hallazgo -> Validar con el auditado\n```\n\nEstructura de un hallazgo que no admite discusión:\n\n| Parte | Responde a | Ejemplo |\n|---|---|---|\n| Criterio | ¿Qué se exige? | Política de contraseñas, ap. 3.1 |\n| Condición | ¿Qué se ha visto? | 7 de 25 cuentas sin MFA |\n| Evidencia | ¿Cómo se sabe? | Exportación del 2026-11-10 |\n| Causa | ¿Por qué ocurre? | Alta manual sin lista de comprobación |\n| Efecto | ¿Qué riesgo supone? | Acceso con una sola credencial robada |\n\nPreguntas que funcionan: 'Enséñame cómo…', '¿Qué ocurre cuando…?', '¿Dónde queda registrado?', '¿Quién lo hace si tú no estás?'.\n\n```text\nANTES (observación vaga)\n 'El control de accesos es deficiente y no se cumple la política.'\n\nDESPUÉS (hallazgo verificable)\n Criterio:  NOR-02 Política de autenticación, ap. 3.1: 'Todas las\n            cuentas con acceso remoto usan MFA'. Control A.8.5.\n Condición: En la exportación de la VPN del 2026-11-10, 7 de las 25\n            cuentas activas no tienen MFA registrado (28 %).\n Evidencia: EV-A0805-vpn-usuarios-2026-11-10.csv; entrevista con\n            el técnico de redes, 2026-11-10 11:20.\n Efecto:    Una credencial comprometida basta para entrar en la red.\n Clasificación: No conformidad menor.\n```\n\n> [!warning] Error típico: usar adjetivos y opiniones ('deficiente', 'insuficiente', 'parece que') en lugar de cifras, fechas y el requisito concreto. Lo que no se puede verificar, no es un hallazgo.",
+ "deep": [
+  "ISO 19011 enumera los principios del auditor: integridad, presentación imparcial, debido cuidado profesional, confidencialidad, independencia, enfoque basado en la evidencia y enfoque basado en el riesgo. En una entrevista de trabajo te pueden pedir un ejemplo de cómo aplicas alguno.",
+  "El auditado no es el acusado: se audita el proceso, no a la persona. Los hallazgos se redactan sin nombres propios siempre que se pueda ('en el proceso de altas…') y con cargos cuando hace falta identificar una función.",
+  "Evita las preguntas dirigidas ('¿verdad que revisáis los accesos cada trimestre?') porque obtienen un sí automático. La secuencia fiable es preguntar cómo se hace, pedir que te lo enseñen y luego pedir el registro de las últimas veces.",
+  "Lo que alguien cuenta es una pista, no una evidencia. Hay que corroborarlo por una segunda vía: registro, observación o prueba. Si entrevista y registro se contradicen, el hallazgo es la contradicción y hay que entender su origen antes de escribir.",
+  "Cuantifica siempre con numerador, denominador y periodo: '7 de 25 cuentas activas a fecha X'. Un porcentaje sin base o un 'varios' invita a la discusión, y un número sin fecha no se puede volver a comprobar.",
+  "El auditor describe el problema y su riesgo; la solución la decide el propietario del proceso. En auditoría interna se admiten recomendaciones separadas del hallazgo; en auditoría de certificación el auditor no puede asesorar.",
+  "Ante un auditado a la defensiva, vuelve al criterio y a la evidencia y ofrece la posibilidad de aportar más información antes del cierre. Negociar la redacción es razonable; negociar los hechos, no."
+ ],
+ "res": [],
+ "predict": "Lee esta frase de un informe: 'La gestión de parches es mejorable y en varios servidores hay actualizaciones pendientes desde hace tiempo'. ¿Cuántos datos verificables contiene? Cuéntalos y anota qué preguntaría el responsable de sistemas para rebatirla.",
+ "do": [
+  "Escribe 5 observaciones vagas típicas (por ejemplo: 'las copias no son fiables', 'falta formación', 'los proveedores no están controlados') y subraya en cada una las palabras que no se pueden verificar.",
+  "Inventa para cada una los datos sintéticos que la sostendrían (criterio, muestra, fechas, cifras) y reescríbela con criterio, condición, evidencia y efecto, hasta que no quede ningún adjetivo valorativo.",
+  "Añade a cada hallazgo su clasificación (no conformidad mayor o menor, observación u oportunidad de mejora) con una línea de justificación.",
+  "Prepara un guion de entrevista de 12 preguntas para auditar la gestión de copias de seguridad: abiertas, en orden de general a concreto, cada una con la evidencia que pedirías después.",
+  "Practica la entrevista con otra persona o grábate haciendo de auditor y de auditado durante 10 minutos; escucha la grabación y cuenta cuántas preguntas cerradas o dirigidas has hecho, hasta bajar a dos o menos en un segundo intento.",
+  "Simula un auditado a la defensiva: escribe 3 objeciones a uno de tus hallazgos y tu respuesta a cada una apoyándote solo en el criterio y la evidencia.",
+  "Redacta un informe breve de una página con los 5 hallazgos, un resumen ejecutivo de 5 líneas y la conclusión."
+ ],
+ "check": [
+  "Tus 5 hallazgos tienen criterio, condición con numerador y denominador, evidencia identificada y efecto.",
+  "Ningún hallazgo contiene adjetivos valorativos ni nombres propios de personas.",
+  "Tu guion tiene 12 preguntas abiertas con la evidencia asociada a cada una.",
+  "En el segundo intento de entrevista has hecho como máximo 2 preguntas cerradas o dirigidas."
+ ],
+ "explain": "Explica por qué un hallazgo redactado con hechos, cifras y el requisito incumplido es más difícil de rebatir y más fácil de corregir que uno redactado con valoraciones, usando un ejemplo propio.",
+ "cards": [
+  ["¿Qué partes componen un hallazgo de auditoría bien redactado?", "Criterio exigido, condición observada, evidencia que la sostiene y, cuando se conoce, causa y efecto o riesgo."],
+  ["¿Por qué hay que evitar las preguntas dirigidas en una entrevista?", "Porque sugieren la respuesta y producen un sí automático que no aporta información ni conduce a evidencias."],
+  ["¿Cómo se cuantifica correctamente una desviación?", "Con numerador, denominador y fecha o periodo, por ejemplo siete de veinticinco cuentas activas en una fecha concreta."],
+  ["¿Qué valor tiene lo que afirma un entrevistado?", "Es una pista que debe corroborarse con un registro, una observación directa o una prueba antes de darla por cierta."],
+  ["¿A quién se audita: a la persona o al proceso?", "Al proceso; los hallazgos se redactan sin nombres propios y se refieren a funciones o cargos si hace falta."],
+  ["¿Puede el auditor de certificación recomendar cómo solucionar un hallazgo?", "No, porque comprometería su imparcialidad; describe el incumplimiento y la organización decide la acción correctiva."],
+  ["¿Qué hacer si entrevista y registros se contradicen?", "Investigar el origen de la discrepancia, porque la propia contradicción es el hallazgo y debe sostenerse con evidencia."],
+  ["¿Cita tres principios de auditoría de ISO 19011?", "Integridad, presentación imparcial y enfoque basado en la evidencia, junto con confidencialidad, independencia y debido cuidado profesional."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

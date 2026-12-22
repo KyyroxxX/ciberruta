@@ -1,0 +1,45 @@
+{
+ "t": "MISP y compartir indicadores",
+ "why": "Lo que tu SOC descubre hoy le sirve mañana a otra organización, y al revés. MISP es la plataforma libre más extendida para compartir inteligencia de amenazas, y usarla mal (indicadores sin contexto o datos filtrados) hace más daño que no compartir.",
+ "min": 75,
+ "kind": "aprender",
+ "lesson": "```flow\nIndicador hallado -> Validar y dar contexto -> Evento MISP -> Atributos y objetos -> Etiquetas y TLP -> Elegir distribución -> Publicar -> Sightings y caducidad\n```\n\n| Concepto | Qué es | Ejemplo |\n|---|---|---|\n| Evento | El contenedor: un caso o campaña | \"Phishing de facturas, marzo\" |\n| Atributo | Un dato con tipo y categoría | `domain`, `ip-dst`, `sha256`, `url` |\n| `to_ids` | Si sirve para detección automática | `true` en un dominio de C2 |\n| Etiqueta | Clasificación compartida | `tlp:amber`, técnica de ATT&CK |\n| Distribución | Hasta dónde viaja el evento | Solo mi organización, mi comunidad, comunidades conectadas, todas |\n| Sighting | \"Yo también lo he visto\" | Confirma o desmiente un indicador |\n\nTLP 2.0, de más a menos restrictivo: RED, AMBER+STRICT, AMBER, GREEN y CLEAR.\n\nEvento simplificado, con datos de laboratorio:\n\n```json\n{\n  \"Event\": {\n    \"info\": \"Phishing con adjunto: campaña de facturas (laboratorio)\",\n    \"threat_level_id\": \"2\",\n    \"analysis\": \"1\",\n    \"distribution\": \"0\",\n    \"Tag\": [{\"name\": \"tlp:amber\"}],\n    \"Attribute\": [\n      {\"type\": \"domain\", \"category\": \"Network activity\",\n       \"value\": \"facturas.ejemplo.test\", \"to_ids\": true,\n       \"comment\": \"C2 visto en proxy el 2026-03-04, 3 equipos\"},\n      {\"type\": \"ip-dst\", \"category\": \"Network activity\",\n       \"value\": \"203.0.113.50\", \"to_ids\": false,\n       \"comment\": \"Alojamiento compartido: no bloquear por IP\"}\n    ]\n  }\n}\n```\n\n- `distribution` 0 = solo tu organización; `analysis` 1 = en curso; `threat_level_id` 2 = medio.\n- El comentario dice dónde y cuándo se vio: sin él, el indicador no vale nada.\n\n> [!warning] Error típico: marcar `to_ids` en todo. Una IP de alojamiento compartido o de una CDN exportada a los cortafuegos de toda la comunidad bloquea miles de sitios legítimos.",
+ "deep": [
+  "El TLP lo fija quien origina la información y obliga a quien la recibe. Reenviar un evento AMBER fuera de tu organización y sus clientes, o subir su contenido a un servicio público, rompe la confianza que hace funcionar toda la red de intercambio.",
+  "Antes de compartir, limpia lo que identifica a la víctima: direcciones de correo de empleados, nombres de equipos, rutas con nombre de usuario, direccionamiento interno. Un indicador puede incluir datos personales, y entonces aplica la normativa de protección de datos.",
+  "Las warninglists de MISP avisan cuando un atributo coincide con listas de valores benignos conocidos (resolutores DNS públicos, rangos de grandes proveedores, dominios muy populares). Ignorar ese aviso es el origen de muchos bloqueos masivos por error.",
+  "Los indicadores caducan a ritmos distintos: una IP puede valer horas, un dominio semanas, un hash solo hasta la siguiente recompilación. Sin fecha de observación y política de caducidad, las listas de bloqueo crecen hasta ser inútiles.",
+  "Compartir también informa al adversario: si publicas que conoces su dominio, lo cambia. En un incidente en curso se suele compartir restringido (grupo de intercambio cerrado) hasta que la contención termina.",
+  "Un evento útil lleva contexto y no solo indicadores: técnicas de ATT&CK mediante las galaxias, objetos que relacionan atributos entre sí (un archivo con su nombre, hash y tamaño) y qué detección o mitigación funcionó.",
+  "MISP se integra con el resto del SOC por su API (por ejemplo con PyMISP) y exporta a formatos como STIX o a reglas de IDS. Preguntan en entrevistas: \"¿cómo llega un indicador desde un informe hasta una regla en el SIEM?\"."
+ ],
+ "res": ["mitre", "pop", "incibe"],
+ "predict": "Antes de seguir: has encontrado en un incidente un dominio de C2, la IP a la que resuelve (un alojamiento compartido), el hash del adjunto y el correo del empleado que lo abrió. ¿Cuáles compartirías con la comunidad, con qué TLP y cuáles marcarías para detección automática?",
+ "do": [
+  "Inventa un caso de phishing de laboratorio con seis indicadores sintéticos (dominio .test, IP de 203.0.113.0/24, hash, URL, asunto del correo y remitente). Para cada uno anota dónde se habría observado, cuándo y con qué confianza, hasta tener una tabla de seis filas.",
+  "Clasifica cada indicador: tipo y categoría de atributo en MISP, si lleva `to_ids` y por qué, y cuánto tiempo crees que será válido. Termina cuando puedas justificar cada `to_ids` con una frase.",
+  "Sanea el caso: señala qué datos identifican a la víctima o son personales y decide si se eliminan, se generalizan o se quedan solo en tu organización, hasta que la versión para compartir no permita saber quién fue la víctima.",
+  "Asigna TLP y nivel de distribución al evento y, si hace falta, uno distinto a atributos concretos. Escribe quién podría recibirlo con cada nivel y quién no.",
+  "Escribe el evento completo en JSON siguiendo el ejemplo de la lección, con etiquetas de TLP y de la técnica de ATT&CK correspondiente, y valídalo con `python -m json.tool evento.json` hasta que no dé error.",
+  "Opcional si tu equipo lo permite: levanta una instancia de MISP en Docker en tu laboratorio, crea el evento desde la interfaz, comprueba qué warninglists saltan al añadir un resolutor DNS público y expórtalo, hasta ver cómo cambia la exportación según `to_ids`.",
+  "Redacta el procedimiento de una página \"cómo compartimos un indicador\": validación, contexto mínimo obligatorio, saneado, TLP, distribución, quién aprueba la publicación, caducidad y qué hacer si se compartió algo erróneo."
+ ],
+ "check": [
+  "Tu evento JSON es válido y cada atributo tiene tipo, categoría, `to_ids` y un comentario con fecha y lugar de observación.",
+  "La versión para compartir no contiene datos que identifiquen a la víctima ni datos personales.",
+  "Justificas el TLP y la distribución elegidos y nombras a quién no puede llegar.",
+  "Tu procedimiento incluye cómo retirar o corregir un indicador erróneo."
+ ],
+ "explain": "Explica por qué un indicador sin contexto puede ser peor que ningún indicador, qué decide el campo `to_ids` y qué consecuencias tiene, para tu organización y para la comunidad, ignorar el TLP de una información recibida.",
+ "cards": [
+  ["¿Qué decide el indicador to_ids de un atributo?", "Si el valor se exporta para detección o bloqueo automático en sistemas como IDS, cortafuegos o SIEM."],
+  ["¿Quién fija el TLP de una información compartida?", "Quien la origina; el receptor debe respetarlo y pedir permiso antes de difundirla más allá."],
+  ["¿Por qué no marcar para bloqueo una IP de alojamiento compartido?", "Porque aloja también muchos sitios legítimos y bloquearla causa falsos positivos en toda la comunidad."],
+  ["¿Qué diferencia hay entre un evento y un atributo en MISP?", "El evento agrupa un caso o campaña; el atributo es cada dato concreto con su tipo y categoría."],
+  ["¿Para qué sirven las warninglists?", "Avisan cuando un indicador coincide con valores benignos conocidos, como resolutores públicos o grandes proveedores."],
+  ["¿Qué aporta un sighting a un indicador existente?", "Confirma que otra organización lo ha observado y cuándo, lo que ayuda a valorar su vigencia."],
+  ["¿Qué debes eliminar de un evento antes de compartirlo fuera?", "Datos que identifiquen a la víctima o a personas: correos, nombres de equipo, rutas y direcciones internas."],
+  ["¿Por qué los indicadores necesitan fecha y caducidad?", "Porque direcciones y dominios cambian de dueño y una lista sin depurar acaba bloqueando servicios legítimos."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

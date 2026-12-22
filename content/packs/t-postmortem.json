@@ -1,0 +1,45 @@
+{
+ "t": "Post-mortem sin culpas y lecciones aprendidas",
+ "why": "Un incidente del que no se aprende se repite. El post-mortem convierte un mal día en mejoras concretas de detección y proceso, y participar bien en uno es de las cosas que más rápido te hacen crecer como analista.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nIncidente cerrado -> Recopilar hechos -> Reunión sin culpas -> Causas y factores -> Acciones con dueño -> Seguimiento\n```\n\n| Sección | Contenido |\n|---|---|\n| Resumen | Qué pasó e impacto, en 4 líneas |\n| Línea de tiempo | Horas clave en UTC, con detección y contención |\n| Qué fue bien | Lo que hay que conservar |\n| Qué fue mal | Fallos de control, proceso o herramienta |\n| Dónde tuvimos suerte | Lo que salió bien por casualidad |\n| Causas y factores | Por qué fue posible, no quién fue |\n| Acciones | Tarea, responsable, fecha, ticket |\n\n```\nCausa raíz y factores contribuyentes (INC-0457)\n- El filtro de correo permitía adjuntos .xlsm de remitentes externos.\n- Las macros de Office no estaban bloqueadas para ficheros de Internet en el grupo de finanzas.\n- La cuenta j.mora tenía permisos de administración local en SRV-FS01 sin necesidad actual.\n- No existía detección para Office lanzando PowerShell; se detectó 34 min después, por el EDR.\n\nAcciones\nID  Acción                                             Responsable   Fecha       Ticket\nA1  Bloquear macros de Internet por directiva          Sistemas      2025-03-21  CHG-1182\nA2  Regla: proceso de Office que lanza powershell.exe  SOC (L. Vega) 2025-03-18  DET-0093\n```\n\n- Escrito mal: \"El usuario abrió el adjunto por descuido\".\n- Escrito bien: \"El adjunto llegó al buzón y las macros podían ejecutarse\".\n\n> [!warning] Error típico: acciones del tipo \"concienciar más a los usuarios\" o \"tener más cuidado\". Sin tarea, dueño y fecha, no es una acción: es un deseo.",
+ "deep": [
+  "Sin culpas no significa sin responsabilidad: significa asumir que la gente actuó razonablemente con la información y las herramientas que tenía. Si se castiga a quien cuenta su error, el siguiente incidente no lo contará nadie.",
+  "\"Error humano\" nunca es causa raíz; es el punto donde empieza el análisis. La pregunta útil es qué hizo que ese error fuera posible, fácil o invisible: un permiso de más, una alerta ausente, un procedimiento ambiguo.",
+  "Los \"5 porqués\" ayudan a no quedarse en el síntoma, pero inducen a buscar una única cadena causal. Los incidentes reales tienen varios factores contribuyentes en paralelo; lístalos todos en vez de forzar una sola raíz.",
+  "Cuidado con el sesgo retrospectivo: frases como \"debería haberse visto\" juzgan con información que entonces no existía. Sustitúyelas por qué señal había, dónde estaba y por qué no llegó a quien podía actuar.",
+  "\"Dónde tuvimos suerte\" es la sección más valiosa y la que más se omite: la detección que saltó de casualidad o el técnico que justo estaba de guardia. Cada golpe de suerte es un control que falta.",
+  "Para un SOC, el resultado principal es el análisis de huecos de detección: para cada paso del atacante (por técnica de ATT&CK), si había telemetría, si había regla y si alguien la vio. De ahí salen las nuevas detecciones.",
+  "Las guías de respuesta a incidentes, como la del NIST, incluyen la actividad posterior al incidente como fase propia. Un post-mortem cuyas acciones no se revisan a las pocas semanas es papel; el seguimiento es parte del proceso."
+ ],
+ "res": ["mitre", "nist-csf"],
+ "predict": "En un incidente, un empleado abrió un adjunto malicioso. ¿Cuál dirías que es la causa raíz? Escríbela ahora y revísala al terminar la sesión.",
+ "do": [
+  "Parte del incidente simulado de tus sesiones anteriores (línea de tiempo y comunicaciones) o crea uno sintético de 10-15 eventos; escribe el resumen de 4 líneas con impacto y las tres horas clave.",
+  "Rellena tres listas con al menos 3 puntos cada una: qué fue bien, qué fue mal y dónde tuviste suerte, hasta que la de suerte no esté vacía.",
+  "Aplica los 5 porqués a dos hechos distintos del incidente (por ejemplo, \"la macro se ejecutó\" y \"tardamos 34 minutos en detectar\") y escribe ambas cadenas completas.",
+  "Reescribe en lenguaje sin culpas cualquier frase que nombre a una persona como causa, hasta que ninguna atribuya el incidente a un descuido individual.",
+  "Haz el análisis de huecos de detección: una tabla con cada paso del atacante, su técnica de ATT&CK, si había telemetría, si había regla y si se vio; marca cada hueco.",
+  "Convierte los hallazgos en 5 acciones como mínimo, cada una con tarea verificable, responsable (un rol), fecha y cómo se comprobará que está hecha; elimina las que sean genéricas.",
+  "Monta el documento final de post-mortem con todas las secciones de la tabla y añade al final la fecha de la revisión de seguimiento de las acciones."
+ ],
+ "check": [
+  "Tu documento no nombra a ninguna persona como causa del incidente.",
+  "Hay varios factores contribuyentes, no una única causa raíz.",
+  "Todas las acciones tienen responsable, fecha y criterio de verificación.",
+  "El análisis de huecos relaciona cada paso del atacante con telemetría y regla."
+ ],
+ "explain": "Explica por qué \"error humano\" no es una causa raíz aceptable y qué preguntas harías en su lugar durante la reunión.",
+ "cards": [
+  ["¿Qué significa que un post-mortem sea sin culpas?", "Que busca qué permitió el fallo en el sistema, no qué persona lo cometió."],
+  ["¿Por qué \"error humano\" no es una causa raíz?", "Porque es donde empieza el análisis: hay que explicar qué hizo posible ese error."],
+  ["¿Qué debe tener una acción para ser válida?", "Una tarea verificable, un responsable, una fecha y una forma de comprobar que se hizo."],
+  ["¿Qué recoge la sección \"dónde tuvimos suerte\"?", "Lo que salió bien por casualidad, que señala controles que en realidad no existen."],
+  ["¿Qué limitación tienen los 5 porqués?", "Empujan hacia una sola cadena causal cuando los incidentes suelen tener varios factores paralelos."],
+  ["¿Qué es el sesgo retrospectivo en un post-mortem?", "Juzgar las decisiones pasadas con información que solo se conoció después del incidente."],
+  ["¿Qué analiza un SOC en el análisis de huecos de detección?", "Para cada paso del atacante, si había telemetría, regla y alguien que la viera."],
+  ["¿Qué convierte un post-mortem en algo útil?", "El seguimiento posterior de las acciones hasta comprobar que se han completado de verdad."]
+ ],
+ "tpl": "02-informe-de-incidente"
+}

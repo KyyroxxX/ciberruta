@@ -1,0 +1,45 @@
+{
+ "t": "Enumerar servicios: SMB, FTP, SSH, SNMP y NFS",
+ "why": "Un puerto abierto solo te dice que hay algo; enumerarlo bien es lo que revela usuarios, recursos compartidos y configuraciones flojas que acaban siendo la vía de entrada.",
+ "min": 45,
+ "kind": "practicar",
+ "lesson": "```flow\nPuerto abierto -> Banner/versión -> Acceso anónimo -> Listar recursos -> Credenciales débiles\n```\n\nCada servicio 'regala' información si preguntas bien. El patrón es siempre el mismo: versión, acceso sin credenciales, y qué se puede listar.\n\n| Servicio | Puerto | Primera comprobación |\n|---|---|---|\n| FTP | 21 | login anónimo (anonymous) |\n| SSH | 22 | versión y métodos de auth |\n| SMB | 445 | shares y sesión nula |\n| SNMP | 161/udp | community 'public' |\n| NFS | 2049 | exports montables |\n\n- SMB con sesión nula puede listar usuarios y shares sin contraseña.\n- SNMP con community por defecto filtra procesos, software y usuarios.\n- FTP anónimo da acceso de lectura (a veces escritura) sin credenciales.\n\n```bash\n$ smbclient -L //10.10.10.6/ -N        # -N: sin contraseña (sesión nula)\n  Sharename  Type   Comment\n  datos      Disk   Compartido interno\n  IPC$       IPC    IPC Service\n$ snmpwalk -v2c -c public 10.10.10.6 | head\nSNMPv2-MIB::sysDescr.0 = Linux victima 5.4 ...\n```\n\n> [!warning] Error típico: quedarte en 'puerto 445 abierto' sin intentar la sesión nula ni listar shares. El hallazgo no está en el puerto, está en lo que el servicio te deja ver.",
+ "deep": [
+  "La sesión nula de SMB (acceso sin usuario) estaba activa por defecto en Windows antiguos; en modernos suele estar restringida, pero en Samba mal configurado sigue funcionando.",
+  "SNMP v1/v2c manda la 'community string' en claro y 'public'/'private' son los valores de fábrica; v3 añade autenticación y cifrado, por eso encontrar v2c ya es un hallazgo.",
+  "rpcclient contra SMB permite enumerar usuarios y políticas (enumdomusers, querydominfo) incluso cuando smbclient solo lista shares.",
+  "FTP anónimo con permiso de escritura es grave: puedes subir una webshell si ese directorio lo sirve un servidor web, encadenando dos fallos.",
+  "NFS con 'no_root_squash' deja que montes un export y accedas como root a los ficheros; es una vía de escalada además de un fallo de exposición.",
+  "En ATT&CK esto cae en Remote System Discovery y en abuso de servicios; del lado defensor, la enumeración masiva de SMB genera eventos de acceso a IPC$ detectables.",
+  "Documenta la versión exacta de cada servicio: es lo que luego cruzas con exploits públicos, y un banner como 'vsftpd 2.3.4' es una pista enorme."
+ ],
+ "res": ["hacktricks"],
+ "predict": "Si ves el puerto 445 abierto, ¿qué información crees que podrías sacar antes de tener ninguna credencial válida?",
+ "do": [
+  "En tu VM víctima, identifica los servicios abiertos de la lista (FTP, SSH, SMB, SNMP, NFS) a partir del escaneo anterior.",
+  "Prueba el login anónimo de FTP y anota si tienes lectura o escritura, hasta confirmar el nivel de acceso.",
+  "Lista los shares de SMB con sesión nula (`smbclient -L //IP/ -N`) y, si hay, intenta enumerar usuarios con rpcclient.",
+  "Si hay SNMP, prueba la community 'public' con snmpwalk y anota 3 datos que filtre (procesos, software o usuarios).",
+  "Comprueba los exports de NFS y, si alguno es montable, anota qué permisos tendrías, hasta identificar si hay no_root_squash.",
+  "Apunta la versión exacta de cada servicio enumerado, hasta poder cruzarla después con exploits públicos.",
+  "Escribe un write-up por servicio: qué comprobaste, qué información regaló y cómo se corregiría esa exposición."
+ ],
+ "check": [
+  "Para cada servicio anoté versión y nivel de acceso sin credenciales",
+  "Listé los shares de SMB o justifiqué por qué la sesión nula falla",
+  "Identifiqué al menos un dato sensible filtrado por un servicio",
+  "Mi write-up incluye la corrección de cada exposición encontrada"
+ ],
+ "explain": "Explica por qué 'el puerto está abierto' no es un hallazgo y qué transforma esa información en algo accionable para el cliente.",
+ "cards": [
+  ["¿Qué es una sesión nula de SMB?", "Un acceso sin usuario ni contraseña que, mal configurado, permite listar shares y usuarios."],
+  ["¿Por qué SNMP v2c con 'public' es un hallazgo?", "Manda la community en claro y 'public' es el valor de fábrica, filtrando mucha información del sistema."],
+  ["¿Qué comprobarías primero en un FTP abierto?", "Si permite login anónimo y con qué nivel de acceso, lectura o escritura."],
+  ["¿Por qué es grave un FTP anónimo con escritura?", "Permite subir ficheros, por ejemplo una webshell si el directorio lo sirve un servidor web."],
+  ["¿Qué permite 'no_root_squash' en NFS?", "Montar un export y acceder a los ficheros como root, sirviendo también para escalar privilegios."],
+  ["¿Para qué usas rpcclient contra SMB?", "Para enumerar usuarios y políticas del dominio, como enumdomusers, cuando smbclient solo lista shares."],
+  ["¿Por qué anotar la versión exacta de cada servicio?", "Porque es el dato que cruzas con exploits públicos para encontrar vulnerabilidades conocidas."],
+  ["¿Qué diferencia SNMP v2c de v3?", "v2c no cifra ni autentica; v3 añade autenticación y cifrado de la comunicación."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

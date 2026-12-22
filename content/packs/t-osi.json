@@ -1,0 +1,45 @@
+{
+ "t": "Modelo OSI y TCP/IP aplicados a la seguridad",
+ "why": "Cada log y cada ataque vive en una capa. Si sabes en cuál, sabes qué fuente de datos mirar y qué control lo frena.",
+ "min": 45,
+ "kind": "aprender",
+ "lesson": "```flow\nAplicación -> Transporte -> Red -> Enlace -> Físico\nDato -> Segmento -> Paquete -> Trama -> Bits\n```\n\n| Capa OSI | Qué identifica | Ejemplos | Ataque típico | Dónde lo ves |\n|---|---|---|---|---|\n| 7 Aplicación | URL, usuario, consulta | HTTP, DNS, SMTP | SQLi, phishing | Proxy, WAF, logs de aplicación |\n| 4 Transporte | Puerto | TCP, UDP | SYN flood, escaneo de puertos | Firewall, NetFlow |\n| 3 Red | Dirección IP | IP, ICMP | IP spoofing | Router, firewall |\n| 2 Enlace | Dirección MAC | Ethernet, ARP, 802.1Q | ARP spoofing, MAC flooding | Switch, DHCP |\n| 1 Físico | Señal | Cable, radio | Dispositivo pinchado | Inspección física |\n\n- TCP/IP lo resume en 4 capas: acceso a red, internet, transporte y aplicación (OSI 5, 6 y 7 juntas).\n- Cada capa envuelve a la superior: es la encapsulación.\n- Handshake TCP: `SYN -> SYN/ACK -> ACK`. Un `RST` de vuelta suele indicar puerto cerrado.\n\n```text\nFrame 42: 74 bytes on wire\nEthernet II, Src: 08:00:27:aa:10:01, Dst: 08:00:27:bb:20:02\nInternet Protocol Version 4, Src: 10.0.2.15, Dst: 203.0.113.80\nTransmission Control Protocol, Src Port: 49822, Dst Port: 443, Flags: [SYN]\n```\n\nLectura: una trama (capa 2) que lleva un paquete IP (capa 3) con un segmento TCP (capa 4) hacia el 443. Todavía no hay datos de capa 7.\n\n> [!warning] Error típico: buscar un ataque de capa 2 en el firewall perimetral. El ARP no cruza routers: solo lo ves dentro de la misma red local.",
+ "deep": [
+  "Las direcciones MAC solo valen dentro del segmento local: en cada salto de router la trama se reescribe. Por eso un log de firewall con la MAC de origen casi siempre muestra la del router anterior, no la del equipo atacante.",
+  "Un firewall clásico decide en capas 3 y 4 (IP, puerto, estado de la conexión); un WAF o un proxy deciden en capa 7. Un C2 por HTTPS al puerto 443 pasa el primero sin problema: la detección tiene que venir de capa 7 o del comportamiento del tráfico.",
+  "TLS no encaja limpio en OSI: se suele situar entre transporte y aplicación (o en presentación). En entrevistas se valora más que razones dónde opera y qué protege que acertar un número de capa.",
+  "ARP spoofing es Adversary-in-the-Middle (ATT&CK T1557.002) y capturar tráfico es Network Sniffing (T1040). Se frenan en el switch con Dynamic ARP Inspection y DHCP snooping, y se detectan por cambios bruscos de la MAC asociada al gateway.",
+  "UDP no tiene handshake, así que falsificar la IP de origen es trivial: es la base de los ataques de reflexión y amplificación (DNS, NTP). En TCP, falsificar el origen impide completar el handshake, salvo que el atacante esté en el camino.",
+  "Un escaneo SYN (nmap -sS) nunca completa el handshake: las aplicaciones no registran nada, pero el firewall y los flujos sí. Si un servicio no loguea una conexión, no significa que nadie lo haya tocado.",
+  "La pregunta clásica de entrevista, qué ocurre al escribir una URL en el navegador, se responde recorriendo las capas: DNS, ARP hacia el gateway, handshake TCP, handshake TLS y petición HTTP. Cada paso deja un log distinto."
+ ],
+ "res": ["netacad", "wireshark"],
+ "predict": "Un compañero dice que el equipo 10.0.2.15 está haciendo ARP spoofing. ¿Lo verías en los logs del proxy web? Decide sí o no y en qué fuente de datos buscarías antes de seguir.",
+ "do": [
+  "Dibuja de memoria las 7 capas OSI y las 4 de TCP/IP una al lado de la otra, con la unidad de datos de cada una (bits, trama, paquete, segmento, dato), hasta que lo hagas sin mirar en menos de 2 minutos.",
+  "Asigna a su capa estos 10 protocolos: ARP, IP, ICMP, TCP, UDP, DNS, HTTP, TLS, SMTP y Ethernet. Comprueba cada uno con el material de Networking Academy hasta tener 10 de 10 (anota por qué TLS es discutible).",
+  "Asigna a su capa estos 10 ataques y escribe al lado la fuente de log donde lo verías: ARP spoofing, MAC flooding, IP spoofing, SYN flood, escaneo de puertos, DNS tunneling, SQL injection, phishing, fuerza bruta de SSH y robo de cookie de sesión. Hecho cuando cada uno tenga capa y fuente.",
+  "En tu máquina virtual, abre Wireshark, captura mientras ejecutas `curl http://example.com` y localiza en un único paquete la MAC de origen, la IP de destino, el puerto de destino y el método HTTP, hasta que señales la capa de cada dato en el panel de detalle.",
+  "Aplica el filtro `tcp.flags.syn == 1 && tcp.flags.ack == 0` y después `arp`. Cuenta cuántas conexiones nuevas abrió tu equipo y encuentra la petición ARP que pregunta por tu gateway, hasta que puedas explicar por qué el ARP aparece antes que el primer SYN.",
+  "En tu laboratorio, lanza `nmap -sS -p 22,80,443` contra otra máquina virtual tuya mientras capturas. Identifica la respuesta de un puerto abierto (SYN/ACK) y la de uno cerrado (RST) hasta distinguirlas a simple vista.",
+  "Escribe una nota de estudio con tu tabla definitiva: capa, protocolo, ataque, fuente de log y control que lo frena. Terminada cuando tenga al menos 10 filas y la entiendas sin abrir apuntes."
+ ],
+ "check": [
+  "Colocas 10 protocolos y 10 ataques en su capa con 9 aciertos o más sin consultar nada.",
+  "Para cada ataque nombras al menos una fuente de log concreta donde quedaría rastro.",
+  "En una captura propia señalas MAC, IP, puerto y método HTTP y dices a qué capa pertenece cada dato.",
+  "Explicas en menos de un minuto por qué un firewall de capa 4 no detiene un C2 por HTTPS."
+ ],
+ "explain": "Explica, capa por capa, qué ocurre y qué rastro queda en cada fuente de log desde que un usuario hace clic en un enlace hasta que su navegador recibe la página.",
+ "cards": [
+  ["¿Por qué no verás un ARP spoofing en los logs del firewall perimetral?", "Porque ARP es de capa 2 y no cruza routers: solo es visible dentro del mismo segmento de red local."],
+  ["¿Qué dato identifica a un equipo en capa 2, en capa 3 y en capa 4?", "La dirección MAC en capa 2, la dirección IP en capa 3 y el puerto en la capa 4."],
+  ["¿Qué responde un servidor a un SYN si el puerto está abierto y si está cerrado?", "Con SYN/ACK si el puerto está abierto y normalmente con un RST si el puerto está cerrado."],
+  ["¿Por qué es fácil falsificar la IP de origen en UDP y no en TCP?", "UDP no tiene handshake; en TCP la respuesta SYN/ACK va a la IP falsa y la conexión no se completa."],
+  ["¿En qué capas decide un firewall clásico y en cuál un WAF?", "El firewall clásico decide con IP, puerto y estado (capas 3 y 4); el WAF inspecciona la capa 7."],
+  ["¿Qué capas OSI agrupa la capa de aplicación del modelo TCP/IP?", "Agrupa las capas 5, 6 y 7 de OSI: sesión, presentación y aplicación en una sola."],
+  ["¿Por qué un escaneo SYN puede no aparecer en los logs de la aplicación escaneada?", "Porque nunca completa el handshake TCP, así que la aplicación no llega a aceptar ninguna conexión."],
+  ["¿Qué MAC de origen ves en una trama que llega desde Internet a tu servidor?", "La del último router del camino, porque la trama de capa 2 se reescribe en cada salto."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

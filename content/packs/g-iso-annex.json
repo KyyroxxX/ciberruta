@@ -1,0 +1,44 @@
+{
+ "t": "Anexo A y los controles de ISO 27002",
+ "why": "El Anexo A es el vocabulario común entre técnicos, auditores y clientes. Saber a qué control corresponde cada medida técnica te permite traducir tu trabajo diario a evidencias de cumplimiento.",
+ "min": 60,
+ "kind": "aprender",
+ "lesson": "```flow\nRiesgo identificado -> Control necesario -> Comparar con Anexo A -> Implantar con guía 27002\n```\n\nEl Anexo A de ISO 27001:2022 lista 93 controles en cuatro temas. ISO 27002:2022 desarrolla cada uno con propósito y guía.\n\n| Tema | Nº | Ejemplos |\n|---|---|---|\n| A.5 Organizativos | 37 | 5.1 políticas, 5.9 inventario, 5.15 control de acceso, 5.23 servicios en la nube |\n| A.6 Personas | 8 | 6.1 investigación de antecedentes, 6.3 concienciación y formación, 6.7 teletrabajo |\n| A.7 Físicos | 14 | 7.1 perímetros físicos, 7.4 monitorización física, 7.10 soportes |\n| A.8 Tecnológicos | 34 | 8.5 autenticación segura, 8.8 vulnerabilidades técnicas, 8.13 copias, 8.15 registros |\n\n- Cada control de 27002 lleva **atributos**: tipo (preventivo, detectivo, correctivo), propiedad (C, I, D), concepto de ciberseguridad, capacidad operativa y dominio.\n- La edición 2022 añadió 11 controles nuevos, entre ellos inteligencia de amenazas, DLP, filtrado web y codificación segura.\n\n```text\nFICHA DE CONTROL - Gestora Almadén (ficticia)\nControl:      A.8.15 Registros de actividad\nTema:         Tecnológico      Tipo: detectivo\nPropiedades:  C, I, D\nImplantación: Eventos de autenticación y cambios de privilegios de\n              servidores y cortafuegos enviados al SIEM; retención\n              12 meses; reloj sincronizado por NTP interno.\nEvidencia:    Consulta al SIEM con eventos de 3 fuentes distintas y\n              política de retención configurada (captura fechada).\nResponsable:  Jefe de Operaciones TI\n```\n\n> [!warning] Error típico: tratar el Anexo A como una lista de tareas que hay que cumplir entera. Es una lista de comprobación para no olvidar controles; lo que manda es tu análisis de riesgos.",
+ "deep": [
+  "El Anexo A no es exhaustivo: la norma permite añadir controles propios o de otras fuentes (ENS, CIS Controls, PCI DSS) si el riesgo lo pide. La SoA debe recogerlos igual que los del anexo.",
+  "Los 11 controles nuevos de 2022 son: inteligencia de amenazas, seguridad en servicios en la nube, preparación TIC para la continuidad, monitorización de la seguridad física, gestión de la configuración, borrado de información, enmascaramiento de datos, prevención de fuga de datos, actividades de monitorización, filtrado web y codificación segura.",
+  "Un mismo mecanismo técnico suele dar evidencia a varios controles: un SIEM bien desplegado apoya registros de actividad, monitorización y gestión de incidentes. Mapear herramienta a controles evita recoger la misma evidencia tres veces.",
+  "Los atributos de 27002 permiten crear vistas: filtrar por 'detectivo' enseña enseguida si todo tu SGSI es preventivo y no detectarías un fallo. Un auditor con experiencia busca ese desequilibrio.",
+  "En auditoría se distingue diseño de eficacia operativa: un control puede estar bien definido en un procedimiento y no ejecutarse. La evidencia que convence es la de funcionamiento durante un periodo, no el documento.",
+  "Pregunta de entrevista frecuente: qué control aplicarías ante un riesgo concreto, por ejemplo la salida de un empleado con accesos privilegiados. Respuesta esperada: responsabilidades tras el cese, retirada de derechos de acceso, devolución de activos y revisión de accesos privilegiados, con su evidencia.",
+  "Los controles organizativos son los que más fallan en pymes: el tecnológico existe porque lo trae la herramienta, pero no hay propietario del activo, ni revisión periódica de accesos, ni acuerdo con el proveedor que lo respalde."
+ ],
+ "res": ["incibe"],
+ "predict": "Tienes estas cinco medidas: MFA en la VPN, formación anual de phishing, cámaras en el CPD, contrato con cláusulas de seguridad para un proveedor y cifrado de discos. ¿A qué tema del Anexo A (organizativo, personas, físico, tecnológico) asignarías cada una? Anótalo antes de seguir.",
+ "do": [
+  "Escribe 20 medidas de seguridad reales que conozcas (por ejemplo: MFA, copias, tornos de acceso, acuerdo de confidencialidad, escaneo de vulnerabilidades) y clasifica cada una en uno de los cuatro temas, hasta que puedas justificar cada clasificación con la pregunta '¿quién o qué lo ejecuta?'.",
+  "Para 10 de esas medidas, asigna el tipo de control (preventivo, detectivo o correctivo) y la propiedad que protege (C, I, D), hasta detectar al menos dos medidas que sean de dos tipos a la vez.",
+  "Cuenta cuántos controles preventivos, detectivos y correctivos tienes y escribe qué te falta, hasta poder nombrar un riesgo que hoy no detectarías.",
+  "Elige 5 controles y redacta para cada uno una ficha como la del ejemplo (implantación, evidencia, responsable) aplicada a una empresa ficticia, hasta que la evidencia sea algo que se pueda enseñar en una pantalla o un documento.",
+  "Monta una tabla herramienta-controles: elige 4 herramientas de un laboratorio propio (por ejemplo un SIEM gratuito, un gestor de contraseñas, un escáner de vulnerabilidades, un sistema de copias) y anota qué controles apoya cada una, hasta que alguna herramienta cubra tres controles.",
+  "Escribe una nota de estudio con tu tabla de 20 medidas clasificadas y un párrafo sobre el desequilibrio que has encontrado entre tipos de control."
+ ],
+ "check": [
+  "Tienes 20 medidas clasificadas en los cuatro temas, con al menos 3 en cada tema.",
+  "10 medidas tienen tipo de control y propiedad asignados y puedes defender cada asignación.",
+  "Tus 5 fichas incluyen una evidencia concreta y un responsable con cargo, no un departamento genérico.",
+  "Sabes nombrar de memoria al menos 6 de los 11 controles nuevos de 2022."
+ ],
+ "explain": "Explica por qué el Anexo A se usa después del análisis de riesgos y no antes, y qué problema práctico aparece cuando una organización lo usa como lista de tareas.",
+ "cards": [
+  ["¿En qué cuatro temas agrupa los controles el Anexo A de 2022?", "Organizativos (37), de personas (8), físicos (14) y tecnológicos (34), que suman los 93 controles de referencia."],
+  ["¿Qué aporta ISO 27002 que no está en el Anexo A?", "El propósito, la guía de implantación y los atributos de cada control; el anexo solo da el enunciado."],
+  ["¿Para qué sirven los atributos de los controles en ISO 27002?", "Para filtrar y crear vistas por tipo de control, propiedad protegida, concepto de ciberseguridad, capacidad y dominio."],
+  ["¿Se pueden usar controles que no están en el Anexo A?", "Sí, la norma permite controles propios o de otros marcos si el riesgo lo requiere, y deben figurar en la SoA."],
+  ["¿En qué tema encaja la concienciación y formación en seguridad?", "En el tema de personas, porque el control lo ejecutan individuos y no un proceso organizativo ni una tecnología."],
+  ["¿Qué diferencia hay entre diseño y eficacia operativa de un control?", "El diseño dice cómo debería funcionar; la eficacia operativa demuestra con registros que funcionó durante un periodo."],
+  ["¿Qué tipo de control es el registro y análisis de eventos en un SIEM?", "Principalmente detectivo, porque revela un incidente en curso o ya ocurrido en lugar de impedir que suceda."],
+  ["¿Cita tres controles añadidos en la edición 2022?", "Inteligencia de amenazas, prevención de fuga de datos y codificación segura, entre los once controles nuevos de esa edición."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

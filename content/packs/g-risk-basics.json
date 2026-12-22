@@ -1,0 +1,45 @@
+{
+ "t": "Riesgo: amenaza, vulnerabilidad, probabilidad e impacto",
+ "why": "Casi todos los registros de riesgos reales están mal escritos y por eso nadie decide con ellos. Formular bien un riesgo es la habilidad base de cualquier puesto de GRC.",
+ "min": 45,
+ "kind": "practicar",
+ "lesson": "```flow\nAmenaza -> explota Vulnerabilidad -> afecta Activo -> Impacto\nCausa -> Evento -> Consecuencia\nRiesgo inherente -> Controles -> Riesgo residual\n```\n\n| Concepto | Qué es | Ejemplo |\n|---|---|---|\n| Activo | Lo que tiene valor | Base de datos de pedidos |\n| Amenaza | Quien o lo que puede dañar | Grupo de ransomware, un incendio, un error humano |\n| Vulnerabilidad | Debilidad que lo permite | VPN sin MFA, copia sin probar |\n| Probabilidad | Frecuencia esperada en un periodo | Una vez cada 2-5 años |\n| Impacto | Daño al negocio si ocurre | 4 días sin expedir, sanción |\n| Riesgo | Combinación de lo anterior | Ver registro |\n\nPlantilla: **Debido a** `causa`, **puede ocurrir** `evento`, **lo que provocaría** `consecuencia`.\n\n- «Ransomware» a secas es una amenaza, no un riesgo: no dice qué activo, por qué puede ocurrir ni qué pasaría.\n- Sin causa no se puede elegir control; sin consecuencia no se puede priorizar.\n\nEjemplo: dos filas del registro de riesgos de Norvia Logística (ficticia).\n\n```text\nID     R-012\nRiesgo Debido a que la VPN de acceso remoto no exige MFA, un atacante con\n       credenciales robadas puede entrar en la red y cifrar el SGA, lo que\n       pararía la expedición de pedidos varios días.\nActivo A-001 SGA · Dueño: Dir. Operaciones\nInherente  Prob 4/5 · Impacto 5/5 · Controles actuales: copia diaria, EDR\nResidual   Prob 3/5 · Impacto 4/5 · Revisión: trimestral\n\nID     R-019  (MAL FORMULADO)\nRiesgo Ransomware.\n```\n\n> [!warning] Error típico: escribir como riesgo la ausencia de un control («no hay MFA»). Eso es la causa; falta el evento y la consecuencia.",
+ "deep": [
+  "ISO 31000 define riesgo como el efecto de la incertidumbre sobre los objetivos. La palabra clave es objetivos: un riesgo que no se puede conectar con un objetivo de negocio (facturar, entregar, cumplir un contrato) no le importa a quien tiene que financiar su tratamiento.",
+  "Riesgo inherente es el que habría sin controles; residual, el que queda con los controles actuales. En la práctica el inherente es difícil de estimar con honestidad, y muchas organizaciones trabajan con riesgo actual y riesgo objetivo.",
+  "Apetito de riesgo es cuánto riesgo quiere asumir la organización para lograr sus fines; tolerancia es la desviación aceptable alrededor de ese nivel. Se preguntan juntos en entrevistas y la respuesta debe incluir quién los fija: dirección.",
+  "La probabilidad depende de la amenaza y de la exposición: la misma vulnerabilidad en un servicio expuesto a internet y en uno interno aislado no produce el mismo riesgo. Por eso una puntuación CVSS no es una valoración de riesgo.",
+  "El impacto se expresa en términos de negocio y con varias dimensiones: económico, operativo, legal, reputacional y sobre las personas. Con datos personales, el RGPD obliga a valorar el daño a los derechos de los afectados, no solo a la empresa.",
+  "Un registro se degrada cuando acumula riesgos genéricos duplicados. Regla de trabajo: si dos filas comparten causa y control, son el mismo riesgo; si un mismo evento tiene causas distintas que requieren controles distintos, son riesgos separados.",
+  "El escenario de riesgo se enriquece con técnicas concretas: decir que la entrada sería por cuentas válidas en un servicio remoto externo (MITRE ATT&CK lo cataloga como Valid Accounts y External Remote Services) permite elegir controles y detecciones precisos."
+ ],
+ "res": ["mitre", "enisa"],
+ "predict": "De estas tres frases, ¿cuál es un riesgo bien formulado: «phishing», «los empleados no están formados» o «un empleado introduce sus credenciales en una web falsa y el atacante accede al correo de dirección»? Anota cuál y qué le falta a las otras.",
+ "do": [
+  "Para cinco activos de tu inventario, escribe una amenaza realista y una vulnerabilidad que la haga posible, en tres columnas separadas, hasta que no haya ninguna celda donde hayas mezclado amenaza con vulnerabilidad.",
+  "Escribe diez riesgos con la plantilla causa, evento y consecuencia, cubriendo al menos confidencialidad, integridad y disponibilidad, hasta que cada uno nombre un activo concreto y una consecuencia de negocio.",
+  "Somete tus diez riesgos a esta prueba: ¿se deduce de la causa qué control aplicarías? ¿se deduce de la consecuencia a quién le importa? Reescribe los que fallen hasta que los diez pasen ambas preguntas.",
+  "Define una escala de probabilidad y otra de impacto de cinco niveles con criterios verificables (frecuencia en años, euros, días de parada), hasta que dos personas puntuarían igual el mismo riesgo.",
+  "Puntúa cada riesgo en inherente y residual, anotando qué controles actuales explican la diferencia, hasta que ninguna reducción quede sin control que la justifique.",
+  "Asigna a cada riesgo un dueño con nombre de puesto de negocio y una fecha de revisión, hasta que ninguno tenga como dueño al equipo de seguridad.",
+  "Escribe una nota de estudio con tu registro de diez riesgos y un párrafo sobre los tres errores de formulación que más has cometido."
+ ],
+ "check": [
+  "Tus diez riesgos contienen causa, evento y consecuencia identificables por separado.",
+  "Las escalas de probabilidad e impacto tienen criterios numéricos o verificables en los cinco niveles.",
+  "Cada diferencia entre inherente y residual está justificada por un control concreto.",
+  "Ningún riesgo tiene como dueño a seguridad o a TI de forma genérica."
+ ],
+ "explain": "Explica con un ejemplo propio por qué «no tenemos copias de seguridad probadas» no es un riesgo, y conviértelo en uno bien formulado.",
+ "cards": [
+  ["¿Qué tres partes tiene un riesgo bien formulado?", "Causa, evento y consecuencia: por qué puede ocurrir, qué ocurre y qué daño produce al negocio."],
+  ["¿Qué diferencia hay entre amenaza y vulnerabilidad?", "La amenaza es quien o lo que puede causar daño; la vulnerabilidad es la debilidad que lo permite."],
+  ["¿Qué es el riesgo residual?", "El riesgo que permanece después de aplicar los controles existentes, y que alguien debe aceptar formalmente."],
+  ["¿Por qué «ransomware» no es un riesgo?", "Porque solo nombra la amenaza: falta el activo afectado, la causa que lo permite y la consecuencia."],
+  ["¿Qué diferencia apetito de tolerancia al riesgo?", "El apetito es el nivel de riesgo deseado; la tolerancia es la desviación aceptable alrededor de él."],
+  ["¿Por qué una puntuación CVSS no equivale a un riesgo?", "Porque mide la gravedad técnica del fallo, sin considerar la exposición ni el valor del activo afectado."],
+  ["¿Cómo define ISO 31000 el riesgo?", "Como el efecto de la incertidumbre sobre los objetivos, lo que obliga a vincularlo con metas de negocio."],
+  ["¿Cuándo dos filas del registro son el mismo riesgo?", "Cuando comparten causa y control de tratamiento, aunque estén redactadas con palabras o activos parecidos."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

@@ -1,0 +1,45 @@
+{
+ "t": "Entrevista técnica SOC: preguntas frecuentes y cómo pensar en voz alta",
+ "why": "En una entrevista de SOC no se busca que lo sepas todo, sino ver cómo razonas ante una alerta con información incompleta. Es exactamente lo que harás en el turno, así que entrenarlo te sirve dos veces.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nEscuchar la pregunta -> Aclarar el contexto -> Decir tus hipótesis -> Qué datos mirarías -> Qué decides con cada resultado -> Contener o escalar -> Documentar\n```\n\n| Tipo de pregunta | Ejemplo | Lo que evalúan |\n|---|---|---|\n| Fundamentos | Diferencia entre hash, codificación y cifrado | Precisión sin rodeos |\n| Redes | ¿Qué ocurre al abrir una web? (DNS, TCP, TLS, HTTP) | Que conectas capas |\n| Windows | Tipos de inicio de sesión del 4624: 2, 3 y 10 | Que has mirado logs de verdad |\n| Escenario | 50 fallos y un acierto desde la misma IP | Método y prioridades |\n| Criterio | ¿Cuándo escalas a N2? | Que conoces tus límites |\n| Conducta | Cuéntame un error tuyo | Honestidad y aprendizaje |\n\nRespuesta pensada en voz alta al escenario:\n\n```text\n\"Primero preguntaría: ¿la IP es interna o externa? ¿Qué servicio es?\nHipótesis principal: fuerza bruta con éxito. Alternativa: un usuario que olvidó la clave\no un servicio con una contraseña antigua guardada.\nMiraría si los fallos van contra una cuenta o contra muchas, el intervalo entre intentos,\nsi esa IP es habitual para el usuario y, sobre todo, qué pasó después del acierto.\nSi el patrón es automático y el origen es nuevo, lo trato como cuenta comprometida:\nsegún el procedimiento, pido restablecer la credencial y escalo a N2 con la cronología.\nSi es el usuario, lo confirmo por otro canal y lo documento.\"\n```\n\n- Puertos que debes decir sin pensar: 22, 53, 80, 88, 389, 443, 445, 3389.\n- Estructura para preguntas de conducta: situación, tarea, acción y resultado (STAR).\n\n> [!warning] Error típico: saltar a la conclusión (\"es un ataque, bloqueo la IP\"). Sin hipótesis alternativa ni datos, eso es adivinar, y en el turno real produce bloqueos erróneos.",
+ "deep": [
+  "\"No lo sé\" bien dicho suma puntos: \"no lo he usado; por lo que conozco de X supongo que funciona así, y lo comprobaría en la documentación o en el laboratorio\". Lo que descalifica es inventar con seguridad.",
+  "Las preguntas de escenario no tienen una respuesta única. Te puntúan por pedir contexto, considerar la explicación benigna, priorizar qué mirar primero y saber cuándo parar y escalar.",
+  "Confirmar con el usuario tiene trampa: si la cuenta está comprometida, el correo o el chat de esa cuenta los lee el atacante. Se confirma por un canal distinto (teléfono, responsable) y esa matización distingue a quien ha pensado el caso.",
+  "Un N1 no decide solo acciones de alto impacto. La respuesta madura menciona el procedimiento (\"según el playbook\"), la aprobación necesaria y la evidencia que adjuntas al escalar, no una actuación heroica.",
+  "Preguntas trampa habituales: IDS frente a IPS (detecta o además bloquea), falso positivo frente a verdadero positivo benigno, vulnerabilidad frente a amenaza frente a riesgo, y diferencia entre autenticación y autorización.",
+  "Te preguntarán por tu propio proyecto con detalle. Repasa por qué elegiste cada umbral, qué falso positivo te encontraste y qué harías distinto; es la parte de la entrevista que controlas tú.",
+  "Las preguntas que haces al final también se evalúan. Preguntar por el volumen de alertas por turno, la proporción de falsos positivos, cómo es el traspaso de turno y cómo se forma a los nuevos demuestra que sabes cómo funciona un SOC."
+ ],
+ "res": ["win-events", "letsdefend"],
+ "predict": "Antes de practicar: te preguntan \"un usuario dice que no ha recibido ningún correo en dos días; ¿qué haces?\". Escribe en dos líneas lo primero que dirías. Después comprueba si has preguntado algo antes de proponer una acción.",
+ "do": [
+  "Escribe una lista de 10 preguntas: tres de fundamentos, dos de redes, dos de logs de Windows, dos de escenario y una de conducta. Usa las de la tabla y añade las tuyas a partir de tres ofertas de analista SOC.",
+  "Grábate respondiendo las 10 en voz alta sin preparar, con un máximo de dos minutos por pregunta, hasta tener la grabación completa. No la repitas todavía.",
+  "Escucha la grabación y puntúa cada respuesta de 0 a 2 en cuatro criterios: pidió contexto, dio una hipótesis alternativa, nombró datos concretos (eventos, campos, puertos) y cerró con una decisión. Termina cuando tengas la tabla de puntuaciones.",
+  "Para las tres peores, escribe un esquema de cinco líneas con el flujo de la lección y estudia el dato que te faltó, hasta poder responderlas sin mirar el esquema.",
+  "Regrábate las 10. Compara puntuaciones y duración con la primera toma, hasta que ninguna respuesta de escenario empiece por una acción.",
+  "Practica la gestión del desconocimiento: pide a alguien que te haga tres preguntas fuera de tu temario, o elígelas al azar de un glosario, y responde con la fórmula \"no lo sé, lo relaciono con, lo comprobaría así\" en menos de un minuto cada una.",
+  "Escribe tu hoja de entrevista: las 10 preguntas con su esquema, tus cinco preguntas para el entrevistador y los tres datos de tu proyecto que quieres mencionar pase lo que pase."
+ ],
+ "check": [
+  "En la segunda grabación todas las respuestas de escenario incluyen una pregunta de contexto y una hipótesis benigna.",
+  "Tu puntuación total sube respecto a la primera toma y sabes en qué criterio mejoraste más.",
+  "Respondes de memoria a los tipos de inicio de sesión 2, 3 y 10 y a los ocho puertos de la lección.",
+  "Tu hoja incluye cinco preguntas para el entrevistador que no se responden leyendo la oferta."
+ ],
+ "explain": "Explica por qué en una pregunta de escenario vale más decir qué datos mirarías y qué decidirías con cada resultado que acertar el diagnóstico, y por qué no debes confirmar una actividad sospechosa escribiendo al usuario por su propio correo.",
+ "cards": [
+  ["¿Qué haces primero ante una pregunta de escenario?", "Pedir el contexto que falta: tipo de activo, origen, servicio afectado y si la actividad es habitual."],
+  ["¿Qué diferencia hay entre los inicios de sesión de tipo 2, 3 y 10?", "El 2 es interactivo en el equipo, el 3 por red y el 10 interactivo remoto por escritorio remoto."],
+  ["¿Qué diferencia hay entre codificar, cifrar y calcular un hash?", "Codificar es reversible sin clave, cifrar exige una clave y el hash no se puede invertir."],
+  ["¿Por qué mencionar siempre una explicación benigna?", "Porque demuestra que contrastas hipótesis con datos y evita actuaciones erróneas basadas en una sola interpretación."],
+  ["¿Cómo se confirma una actividad sospechosa con el usuario afectado?", "Por un canal distinto de la cuenta implicada, como el teléfono, porque el atacante podría leer el correo."],
+  ["¿Qué diferencia hay entre un IDS y un IPS?", "El IDS detecta y avisa; el IPS está en línea y además puede bloquear el tráfico que detecta."],
+  ["¿Cómo respondes a algo que no sabes?", "Lo reconoces, lo relacionas con lo que sí conoces y explicas cómo lo comprobarías en documentación o laboratorio."],
+  ["¿Qué estructura usas en las preguntas de conducta?", "Situación, tarea, acción y resultado, terminando con lo que aprendiste y harías diferente la próxima vez."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

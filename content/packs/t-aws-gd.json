@@ -1,0 +1,45 @@
+{
+ "t": "GuardDuty: tipos de hallazgos y respuesta",
+ "why": "GuardDuty es la fuente de alertas más habitual en un SOC que vigila AWS. Saber leer el nombre de un hallazgo y decidir en dos minutos qué hacer con él es trabajo diario de un analista cloud.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nCloudTrail + VPC Flow Logs + DNS -> GuardDuty -> Hallazgo -> EventBridge -> Triage y respuesta\n```\n\nEl nombre del hallazgo se lee por partes: `Propósito:Recurso/Familia.Mecanismo!Artefacto`.\n\n| Hallazgo | Qué significa | Primera acción |\n|---|---|---|\n| `Recon:EC2/PortProbeUnprotectedPort` | Sondean un puerto abierto a Internet | Revisar el security group |\n| `UnauthorizedAccess:EC2/SSHBruteForce` | Fuerza bruta SSH hacia o desde la instancia | Mirar el sentido del tráfico |\n| `CryptoCurrency:EC2/BitcoinTool.B!DNS` | La instancia resuelve dominios de minería | Aislar e investigar |\n| `UnauthorizedAccess:IAMUser/InstanceCredentialExfiltration.OutsideAWS` | Credenciales del rol de una instancia usadas desde fuera de AWS | Revocar sesiones del rol |\n| `Stealth:IAMUser/CloudTrailLoggingDisabled` | Han desactivado un trail | Reactivar y buscar al actor |\n| `Policy:IAMUser/RootCredentialUsage` | Se ha usado el usuario raíz | Confirmar con el propietario |\n\nHallazgo resumido tal como llega por EventBridge o por la CLI:\n\n```\n{\n  \"type\": \"UnauthorizedAccess:IAMUser/InstanceCredentialExfiltration.OutsideAWS\",\n  \"severity\": 8,\n  \"region\": \"eu-west-1\",\n  \"resource\": {\n    \"resourceType\": \"AccessKey\",\n    \"accessKeyDetails\": { \"userName\": \"rol-web-lab\", \"userType\": \"AssumedRole\" }\n  },\n  \"service\": {\n    \"action\": {\n      \"actionType\": \"AWS_API_CALL\",\n      \"awsApiCallAction\": {\n        \"api\": \"ListBuckets\",\n        \"remoteIpDetails\": { \"ipAddressV4\": \"198.51.100.23\" }\n      }\n    },\n    \"count\": 14\n  }\n}\n```\n\n> [!warning] Error típico: priorizar solo por la severidad numérica. Un hallazgo medio sobre una credencial pesa más que uno alto de sondeo de puertos contra un servidor web público.",
+ "deep": [
+  "La severidad va por tramos: baja de 1,0 a 3,9, media de 4,0 a 6,9 y alta de 7,0 a 8,9, con un tramo crítico por encima reservado a secuencias de ataque correlacionadas. La gravedad real la pones tú con el contexto: qué recurso es, qué datos toca y qué permisos tiene.",
+  "GuardDuty es regional: hay que activarlo en todas las regiones, también en las que no usas, porque ahí es donde un atacante lanza instancias de minería sin que nadie mire. En una organización se gestiona desde una cuenta de administrador delegado.",
+  "No ve lo que no pasa por sus fuentes: la detección por DNS solo funciona si la instancia usa el resolver de Amazon, y no inspecciona el contenido del tráfico ni lo que ocurre dentro del sistema operativo salvo que actives las protecciones adicionales de runtime.",
+  "Un hallazgo repetido no genera uno nuevo: incrementa `service.count` y actualiza la fecha de última observación, y esas actualizaciones se publican en EventBridge con una frecuencia configurable. Mira siempre `eventFirstSeen` y `eventLastSeen` para saber cuánto dura la actividad.",
+  "Las reglas de supresión archivan automáticamente hallazgos que cumplen un filtro, y las listas de IP de confianza hacen que no se generen. Úsalas para ruido conocido, como tu escáner de vulnerabilidades, pero revísalas: un atacante con permisos puede crearlas para esconderse.",
+  "`InstanceCredentialExfiltration` suele ser la consecuencia de un SSRF o de acceso a la instancia que permitió leer el servicio de metadatos (ATT&CK T1552.005). La respuesta no es solo aislar la máquina: hay que invalidar las sesiones del rol y corregir la causa, por ejemplo exigiendo IMDSv2.",
+  "Los hallazgos de tipo `Policy:` o `PenTest:` describen configuración o herramientas, no necesariamente un ataque. Aun así, `PenTest:IAMUser/KaliLinux` sobre una identidad de producción sin prueba de intrusión planificada es motivo de escalado."
+ ],
+ "res": ["aws-gd", "aws-free"],
+ "predict": "Llegan a la vez dos hallazgos: `Recon:EC2/PortProbeUnprotectedPort` con severidad baja sobre un servidor web y `UnauthorizedAccess:IAMUser/InstanceCredentialExfiltration.OutsideAWS` con severidad alta sobre el rol de ese mismo servidor. ¿Están relacionados? ¿Cuál atiendes primero y cuál es tu primera acción concreta?",
+ "do": [
+  "En tu cuenta de pruebas activa GuardDuty en una región. Tiene un periodo de prueba gratuito de 30 días y después se cobra por volumen analizado: apunta la fecha y desactívalo al terminar si no vas a usarlo. Obtén el identificador con `aws guardduty list-detectors`.",
+  "Genera hallazgos de muestra con `aws guardduty create-sample-findings --detector-id <id> --finding-types` seguido de los seis tipos de la tabla de la lección y dos más que elijas de la documentación, hasta ver ocho hallazgos marcados como muestra en la consola.",
+  "Descarga uno con `aws guardduty list-findings` y `aws guardduty get-findings --detector-id <id> --finding-ids <id>` y localiza en el JSON: tipo, severidad, recurso afectado, tipo de acción, IP remota, primera y última vez visto. Repite hasta encontrarlos sin buscar.",
+  "Construye una tabla con los ocho hallazgos: partes del nombre, fuente de datos que lo origina, severidad de GuardDuty, gravedad que le das tú con el contexto que supongas y primera acción de respuesta en una línea.",
+  "Para tres de ellos escribe qué consultarías en CloudTrail o en los flow logs para confirmar o descartar, indicando el campo y el valor concretos (por ejemplo, la clave de acceso o la IP remota del hallazgo).",
+  "Crea una regla de supresión para un caso de ruido justificado (por ejemplo, sondeos de puertos contra una instancia etiquetada como señuelo) y comprueba que el hallazgo de muestra correspondiente pasa a archivado.",
+  "Redacta el triage completo de uno de los hallazgos sobre credenciales: qué ha pasado, alcance, veredicto, acciones tomadas y recomendadas. Después archiva las muestras y desactiva GuardDuty si no vas a continuar."
+ ],
+ "check": [
+  "Tu tabla tiene ocho hallazgos y cada uno lleva fuente de datos, dos valoraciones de gravedad y una acción concreta.",
+  "Sabes descomponer cualquier nombre de hallazgo en propósito, recurso, familia y artefacto sin mirar la documentación.",
+  "Has localizado en el JSON la IP remota y las fechas de primera y última observación de un hallazgo.",
+  "El triage escrito termina con un veredicto claro y no con una lista de posibilidades."
+ ],
+ "explain": "Explica de qué fuentes saca GuardDuty sus detecciones, qué tipo de actividad no puede ver, y por qué la severidad que asigna no basta para decidir el orden en que atiendes los hallazgos.",
+ "cards": [
+  ["¿Qué indica la primera parte del nombre de un hallazgo, antes de los dos puntos?", "El propósito de la amenaza, como reconocimiento, acceso no autorizado, minería, persistencia o evasión."],
+  ["¿Qué significa `InstanceCredentialExfiltration.OutsideAWS`?", "Que las credenciales temporales del rol de una instancia se están usando desde una IP externa a AWS."],
+  ["¿De qué fuentes principales obtiene datos GuardDuty?", "De eventos de CloudTrail, de VPC Flow Logs y de registros de DNS, sin que tengas que activarlos tú."],
+  ["¿Por qué activar GuardDuty en regiones que no usas?", "Porque un atacante despliega recursos donde nadie mira y el servicio solo analiza la región donde está activo."],
+  ["¿Qué hace una regla de supresión?", "Archiva automáticamente los hallazgos nuevos que cumplen un filtro, sin impedir que GuardDuty los genere."],
+  ["¿Qué ocurre cuando la misma actividad se repite?", "Se actualiza el hallazgo existente, aumentando su contador y la fecha de última observación."],
+  ["¿Qué limita la detección basada en DNS?", "Solo ve las consultas hechas al resolver de Amazon; con otro servidor DNS esas detecciones no saltan."],
+  ["¿Cuál es la respuesta mínima ante credenciales de instancia exfiltradas?", "Revocar las sesiones activas del rol y corregir la vía de acceso al servicio de metadatos."]
+ ],
+ "tpl": "01-triage-de-alerta"
+}

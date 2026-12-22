@@ -1,0 +1,45 @@
+{
+ "t": "Turnos, SLA y métricas de un SOC (MTTD, MTTA, MTTR)",
+ "why": "Tu trabajo en un SOC se mide con estas cifras: saber calcularlas y discutirlas te permite defender tus decisiones y detectar dónde se pierde el tiempo.",
+ "min": 45,
+ "kind": "aprender",
+ "lesson": "```flow\nInicio del ataque -> Detección -> Reconocimiento del analista -> Contención -> Resolución\n```\n\n| Métrica | Mide | Se calcula |\n|---|---|---|\n| MTTD | Lo que tardas en enterarte | media de (detección − inicio) |\n| MTTA | Lo que tarda alguien en coger la alerta | media de (asignación − alerta) |\n| MTTC | Lo que tardas en frenar el daño | media de (contención − detección) |\n| MTTR | Lo que tardas en resolver | media de (resolución − detección) |\n| SLA | Plazo máximo pactado por severidad | contrato con el cliente |\n\n- Turnos 24x7: mañana, tarde y noche, con **relevo escrito** (handover) entre turnos.\n- El SLA suele fijar tiempo de primera respuesta y tiempo de resolución por severidad.\n- El SLA es el compromiso; el SLO, el objetivo interno; el KPI, lo que mides.\n\n```text\nid       inicio  detectado  resuelto  TTD(min)  TTR(min)\nINC-101  08:00   08:40      11:40     40        180\nINC-102  10:15   10:20      10:50     5         30\nINC-103  02:00   09:30      13:30     450       240\n\nMTTD = (40+5+450)/3   = 165 min   (mediana: 40)\nMTTR = (180+30+240)/3 = 150 min\n```\n\nUn solo incidente nocturno (INC-103) triplica el MTTD: la media esconde dónde está el problema.\n\n> [!warning] Error típico: dar un MTTR sin decir desde qué momento cuentas (inicio, detección o apertura del ticket) ni hasta cuál (contención o cierre). Sin esa definición, la cifra no se puede comparar.",
+ "deep": [
+  "MTTR no significa lo mismo en todas partes: Respond, Remediate, Resolve o Recover. En una entrevista, antes de dar una cifra, pregunta o aclara qué eventos de inicio y fin usa ese SOC.",
+  "La media es muy sensible a valores extremos; los SOC maduros informan también de mediana y percentil 90, y separan las métricas por severidad y por franja horaria.",
+  "El inicio real del ataque casi nunca se conoce al abrir el ticket: se fija después, en la investigación. Por eso el MTTD fiable se recalcula al cierre, no en tiempo real.",
+  "Una métrica se puede maquillar: cerrar tickets rápido sin investigar baja el MTTR y sube el riesgo. Contrapésala con la tasa de reaperturas, de falsos positivos y de incidentes escalados tarde.",
+  "El dwell time (tiempo que el atacante pasa dentro sin ser visto) es lo que el MTTD intenta reducir; se ataca con mejor cobertura de logs y mejores detecciones, no pidiendo a los analistas que corran más.",
+  "El relevo de turno es un punto clásico de fallo: un incidente a medias sin nota de handover se queda huérfano. Un buen relevo dice qué está abierto, qué se ha hecho, qué falta y quién espera respuesta.",
+  "La fatiga de alertas degrada todas las métricas a la vez: si el 90 % de lo que entra es ruido, el MTTA sube y las alertas reales se cierran por inercia. Ajustar reglas es trabajo de SOC, no un extra."
+ ],
+ "res": [],
+ "predict": "Un SOC tiene un MTTR excelente pero un MTTD de varios días. ¿Está protegiendo bien a la organización? Di sí o no y por qué antes de calcular nada.",
+ "do": [
+  "Crea una hoja de cálculo con 8 incidentes inventados y las columnas: id, severidad, inicio, alerta, asignación, contención y resolución. Incluye al menos 2 nocturnos y 1 de fin de semana, hasta que cada fila tenga las 5 marcas de tiempo.",
+  "Añade columnas calculadas TTD, TTA, TTC y TTR en minutos con fórmulas, hasta que ninguna celda esté escrita a mano.",
+  "Calcula media, mediana y percentil 90 de cada métrica (funciones PROMEDIO, MEDIANA y PERCENTIL) y anota en cuál se separan más media y mediana.",
+  "Define un SLA de ejemplo para 3 severidades (primera respuesta y resolución) y marca con color las filas que lo incumplen, hasta poder decir el porcentaje de cumplimiento por severidad.",
+  "Separa las métricas por turno (mañana, tarde, noche) y localiza el turno con peor MTTA; propón una causa y cómo la comprobarías.",
+  "Escribe una nota de relevo de turno de 6-8 líneas para el incidente más grave que siga abierto: estado, acciones hechas, pendientes y a quién avisar.",
+  "Redacta un resumen de media página para un responsable: las 4 métricas, el cumplimiento del SLA y 2 decisiones concretas que cambiarías (personal, reglas, automatización) justificadas con tus datos."
+ ],
+ "check": [
+  "Puedes recalcular MTTD y MTTR a mano para 3 incidentes y coincide con la hoja.",
+  "Cada métrica de tu resumen dice explícitamente su evento de inicio y su evento de fin.",
+  "Tu nota de relevo la entendería alguien que no ha visto el incidente, sin preguntarte nada.",
+  "Tus 2 decisiones citan un dato concreto de la tabla, no una impresión."
+ ],
+ "explain": "Explica por qué bajar el MTTR cerrando tickets más deprisa puede empeorar la seguridad, y qué otras métricas mirarías para darte cuenta.",
+ "cards": [
+  ["¿Qué mide exactamente el MTTD?", "El tiempo medio entre el inicio de la actividad maliciosa y el momento en que se detecta."],
+  ["¿En qué se diferencia el MTTA del MTTD?", "El MTTA cuenta desde que salta la alerta hasta que un analista la asume, no desde el ataque."],
+  ["¿Por qué conviene dar la mediana además de la media?", "Porque un solo incidente muy largo dispara la media y oculta el comportamiento habitual del equipo."],
+  ["¿Qué diferencia hay entre SLA y SLO?", "El SLA es un compromiso contractual con el cliente; el SLO es un objetivo interno, normalmente más exigente."],
+  ["¿Qué debe contener una nota de relevo de turno?", "Incidentes abiertos, acciones ya hechas, tareas pendientes y personas que están esperando una respuesta del SOC."],
+  ["¿Qué es el dwell time?", "El tiempo que un atacante permanece dentro del entorno antes de ser detectado y expulsado."],
+  ["¿Cómo se puede falsear un buen MTTR?", "Cerrando tickets sin investigar a fondo; se delata por reaperturas y por incidentes escalados demasiado tarde."],
+  ["¿Por qué el MTTD se recalcula al cerrar el incidente?", "Porque el inicio real del ataque solo se conoce tras investigar, no cuando se abre el ticket."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

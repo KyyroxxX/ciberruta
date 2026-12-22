@@ -1,0 +1,45 @@
+{
+ "t": "Hipótesis de hunting a partir de ATT&CK",
+ "why": "Las alertas solo encuentran lo que alguien previó. El hunting busca lo que ninguna regla ha visto, y empieza siempre por una hipótesis comprobable: sin ella solo estás paseando por los logs.",
+ "min": 75,
+ "kind": "practicar",
+ "lesson": "```flow\nTécnica ATT&CK -> Hipótesis comprobable -> Datos necesarios -> Consulta de prueba -> Separar lo raro -> Hallazgo, hueco o detección nueva\n```\n\n| Parte de la hipótesis | Ejemplo |\n|---|---|\n| Técnica | T1053.005, tarea programada para persistir |\n| Si ocurriera, vería… | Tareas creadas por procesos que no son de administración |\n| Fuente de datos | Security 4698, Sysmon 1 (`schtasks.exe`) |\n| Lo normal es… | Las crea el sistema de despliegue, en horario laboral |\n| La refuta… | Todas las tareas de 30 días tienen origen conocido |\n\nOtras fuentes por técnica:\n\n- T1003.001 (volcado de LSASS): Sysmon 10 con `TargetImage` lsass.exe.\n- T1547.001 (claves Run): Sysmon 13.\n- T1021.002 (SMB y recursos administrativos): 5140, 5145 y 7045 (servicio nuevo).\n- T1059.001 (PowerShell): 4104.\n\nConsulta de prueba por rareza (stacking): lo que aparece pocas veces va arriba.\n\n```spl\nindex=sysmon EventCode=1 Image=\"*\\\\schtasks.exe\" CommandLine=\"*/create*\"\n| stats count dc(host) AS equipos values(User) AS usuarios BY ParentImage\n| sort count\n```\n\n```text\nParentImage                                  count  equipos  usuarios\nC:\\Users\\ana.ruiz\\AppData\\Local\\Temp\\upd.exe      1       1  LAB\\ana.ruiz\nC:\\Windows\\System32\\cmd.exe                       6       2  LAB\\admin.lab\nC:\\Program Files\\Despliegue\\agente.exe          214      12  NT AUTHORITY\\SYSTEM\n```\n\n- Una hipótesis buena se puede refutar con datos que tienes.\n- Acota: una técnica, un periodo, un conjunto de equipos.\n- No encontrar nada también es un resultado, si el dato existía.\n\n> [!warning] Error típico: \"buscar cosas raras en PowerShell\". Sin técnica, fuente y criterio de normalidad no sabrás cuándo has terminado ni qué has descartado.",
+ "deep": [
+  "Antes de concluir \"no hay nada\", demuestra que podías verlo: confirma que la fuente está activa en todos los equipos del alcance y que cubre el periodo. Un hunt sobre datos que no existen da una falsa tranquilidad peor que no haberlo hecho.",
+  "El resultado de un hunt rara vez es un intruso. Lo habitual, y lo valioso, es una detección nueva, un hueco de visibilidad documentado o una mala práctica encontrada (una cuenta de servicio con sesión interactiva, por ejemplo).",
+  "Lo raro no es malicioso y lo frecuente no es benigno: un atacante que usa la herramienta de despliegue de la empresa queda en la fila de 214 ejecuciones. El stacking prioriza por dónde mirar, no dicta el veredicto.",
+  "Fuentes de hipótesis, de más a menos accionable: informes de inteligencia sobre adversarios de tu sector, incidentes propios anteriores, huecos de tu tabla de cobertura y, al final, técnicas nuevas publicadas.",
+  "Marcos que conviene nombrar en una entrevista: el modelo de madurez de hunting (HMM, niveles 0 a 4) y PEAK, que distingue hunts guiados por hipótesis, por líneas base y asistidos por modelos.",
+  "Caza comportamientos, no indicadores: buscar un hash o una IP conocida es comprobar una lista, y el atacante los cambia gratis. La pirámide del dolor explica por qué las TTP son lo que más le cuesta modificar.",
+  "Si encuentras actividad maliciosa real, el hunt se detiene y empieza la respuesta a incidentes: se preserva lo encontrado, se escala y no se sigue explorando por cuenta propia el equipo afectado."
+ ],
+ "res": ["mitre", "pop", "navigator"],
+ "predict": "Antes de consultar: en la tabla de salida de la lección, ¿qué fila investigarías primero y qué dos datos pedirías para decidir si es maliciosa? ¿Y por qué no puedes dar por buena la fila de 214 ejecuciones sin mirar nada?",
+ "do": [
+  "Elige cinco técnicas de ATT&CK de tácticas distintas (por ejemplo ejecución, persistencia, acceso a credenciales, movimiento lateral y exfiltración) y lee en su página los apartados de procedimientos y de detección, hasta poder describir cada una en una frase tuya.",
+  "Escribe para cada técnica una hipótesis con las cinco partes de la tabla de la lección, incluida la condición que la refutaría. Reescribe las que no se puedan refutar con datos de tu laboratorio.",
+  "Para cada hipótesis comprueba que el dato existe: busca en tu SIEM o en tu lab un evento de la fuente indicada en el periodo elegido. Marca como hueco de visibilidad las que no tengan fuente y decide qué habría que activar.",
+  "Escribe la consulta de prueba de cada hipótesis usando rareza (`stats count ... | sort count`) o comparación con una línea base, hasta que las cinco se ejecuten sin error sobre tus datos.",
+  "Ejecuta en tu laboratorio dos de las técnicas (con Atomic Red Team o a mano) mezcladas con actividad normal y lanza las consultas, hasta comprobar si tu actividad aparece entre lo más raro.",
+  "Convierte en regla la consulta que mejor haya separado lo malicioso de lo normal y anota los falsos positivos que esperas. Para las demás, escribe qué dato adicional las mejoraría.",
+  "Redacta el informe de hunting de una página: las cinco hipótesis, datos usados y periodo, qué encontraste, qué refutaste, huecos de visibilidad y la detección nueva que propones."
+ ],
+ "check": [
+  "Tus cinco hipótesis nombran técnica, fuente de datos, criterio de normalidad y condición de refutación.",
+  "Cada hipótesis tiene una consulta que se ejecuta, o está marcada como hueco con la fuente que falta.",
+  "Las dos técnicas ejecutadas aparecen en los resultados de sus consultas.",
+  "El informe incluye al menos un hueco de visibilidad y una detección propuesta."
+ ],
+ "explain": "Explica la diferencia entre buscar un indicador conocido y cazar con una hipótesis sobre un comportamiento, y por qué un hunt que no encuentra nada puede ser un éxito o no valer nada según cómo se haya hecho.",
+ "cards": [
+  ["¿Qué hace que una hipótesis de hunting sea comprobable?", "Que nombre una técnica, una fuente de datos concreta y un resultado que permitiría darla por refutada."],
+  ["¿Qué es el stacking en hunting?", "Agrupar eventos por un campo y contar, para examinar primero los valores que aparecen muy pocas veces."],
+  ["¿Por qué lo más frecuente no puede darse por benigno?", "Porque un atacante que abusa de herramientas legítimas de la empresa queda oculto entre la actividad habitual."],
+  ["¿Qué debes verificar antes de concluir que no hay nada?", "Que la fuente de datos estaba activa en todos los equipos del alcance durante todo el periodo analizado."],
+  ["¿Cuáles son los resultados más habituales de un buen hunt?", "Una detección nueva, un hueco de visibilidad documentado o una mala práctica corregida, más que un intruso."],
+  ["¿Qué evento de Sysmon ayuda a cazar el acceso a la memoria de LSASS?", "El evento 10, acceso a proceso, filtrando por lsass.exe como imagen de destino del acceso."],
+  ["¿Por qué cazar comportamientos en vez de hashes o direcciones IP?", "Porque el atacante cambia sus indicadores sin coste, pero modificar su forma de operar le resulta caro."],
+  ["¿Qué haces si el hunt descubre actividad maliciosa real?", "Parar la exploración, preservar lo hallado y escalarlo para que empiece el proceso de respuesta a incidentes."]
+ ],
+ "tpl": "09-documentar-deteccion"
+}

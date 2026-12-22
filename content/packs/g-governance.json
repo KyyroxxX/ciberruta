@@ -1,0 +1,44 @@
+{
+ "t": "Gobierno de la seguridad: comité, CISO y responsabilidades",
+ "why": "Cuando algo falla, lo primero que se pregunta es quién tenía que decidir. Un gobierno claro evita que la seguridad dependa de la buena voluntad de una persona.",
+ "min": 45,
+ "kind": "aprender",
+ "lesson": "```flow\nConsejo -> Dirección general -> Comité de seguridad -> CISO -> Responsables de área\nPolítica -> Objetivos -> Presupuesto -> Seguimiento\n```\n\n| Figura | Qué decide o hace | Ante quién responde |\n|---|---|---|\n| Dirección general | Aprueba política, apetito de riesgo y presupuesto | Consejo |\n| Comité de seguridad | Prioriza, acepta riesgos altos, resuelve conflictos | Dirección general |\n| CISO | Propone estrategia, mide, informa del riesgo | Dirección o comité |\n| Responsable de sistemas | Implanta y opera los controles técnicos | CIO |\n| Dueño de la información | Clasifica el dato y aprueba accesos | Su dirección de área |\n| DPO | Supervisa la protección de datos personales | Máximo nivel directivo |\n\n- Cada actividad tiene una sola A: dos responsables finales equivale a ninguno.\n- El CISO propone y mide; el riesgo lo acepta negocio.\n\nEjemplo: matriz RACI del reglamento del comité de Norvia Logística (ficticia).\n\n```text\nR = ejecuta · A = responde (uno solo) · C = consultado · I = informado\n\nActividad                          DG   CISO  CIO  RR.HH.  Dueño dato  DPO\nAprobar política de seguridad      A    R     C    C       I           C\nAceptar riesgo residual alto       A    C     C    -       R           C\nAlta y baja de accesos             -    C     R    R       A           -\nNotificar brecha de datos          I    C     C    -       I           R/A\nRevisión trimestral de accesos     -    A     R    I       R           -\n\nComité: mensual · quorum: DG o delegado + CISO · actas con decisiones y fecha límite\n```\n\n> [!warning] Error típico: poner al CISO como responsable final de todo. Si no controla el presupuesto ni los sistemas, no puede responder de ellos.",
+ "deep": [
+  "La línea de reporte del CISO es una decisión de gobierno, no un detalle: si depende del CIO, quien prioriza disponibilidad y plazos de proyecto también decide qué riesgos se escalan. Por eso muchas organizaciones le dan además acceso directo al comité o al consejo.",
+  "El ENS distingue responsable de la información, responsable del servicio, responsable de la seguridad y responsable del sistema, y pide que la seguridad no dependa jerárquicamente de quien opera el sistema. Es segregación de funciones aplicada al gobierno.",
+  "El RGPD exige que el DPO actúe con independencia, sin recibir instrucciones sobre cómo desempeñar sus funciones, y que rinda cuentas al más alto nivel directivo. Nombrar DPO al responsable de TI suele generar conflicto de intereses.",
+  "NIS2 hace responsables a los órganos de dirección de aprobar y supervisar las medidas de gestión de riesgos de ciberseguridad y les exige formación. La consecuencia práctica es que el comité necesita actas que demuestren que decidió con información.",
+  "Un comité que solo recibe informes no gobierna. Señales de que sí lo hace: cada sesión termina con decisiones fechadas, hay riesgos aceptados con nombre y firma, y los temas que no se resuelven suben de nivel en un plazo fijado.",
+  "En empresas pequeñas no hay CISO a tiempo completo. Las alternativas reales son un responsable de seguridad a tiempo parcial con mandato escrito o un CISO externo (vCISO); en ambos casos la responsabilidad final sigue dentro de la empresa.",
+  "Pregunta de entrevista habitual: diferencia entre responsable (accountable) y ejecutor (responsible). El primero responde del resultado y no se delega; el segundo hace el trabajo y puede ser un proveedor."
+ ],
+ "res": ["ens", "enisa"],
+ "predict": "En una empresa de 200 personas, ¿de quién debería depender el responsable de seguridad: del director de sistemas, del director financiero o de dirección general? Elige uno y anota qué problema tendría cada una de las otras dos opciones.",
+ "do": [
+  "Dibuja el organigrama de seguridad de una empresa ficticia de 200 personas con dirección, comité, CISO, sistemas, RR.HH., legal y DPO, hasta que cada caja tenga un nombre de puesto y una línea de reporte.",
+  "Redacta el mandato del comité de seguridad en diez líneas: composición, frecuencia, quorum, qué decide y qué escala, hasta que quede claro qué decisiones no puede tomar el CISO solo.",
+  "Construye una matriz RACI con ocho actividades (aprobar política, aceptar riesgos, altas y bajas, gestión de parches, respuesta a incidentes, notificación de brechas, formación, contratación de proveedores), hasta que cada fila tenga exactamente una A.",
+  "Busca en tu RACI tres conflictos de segregación de funciones (quien pide, aprueba y ejecuta es la misma persona) y propón cómo separarlos, hasta que ninguna actividad crítica dependa de un único rol.",
+  "Escribe el orden del día y el acta de una reunión ficticia del comité con tres decisiones, cada una con responsable y fecha límite, hasta que alguien ausente pudiera saber qué se decidió.",
+  "Resume en una nota de una página el modelo de gobierno elegido y justifica de quién depende el CISO y por qué."
+ ],
+ "check": [
+  "El organigrama muestra línea de reporte para cada rol y una vía de escalado del CISO a dirección.",
+  "La matriz RACI tiene ocho filas y ninguna tiene cero o más de una A.",
+  "El acta recoge tres decisiones con responsable y fecha.",
+  "Has identificado y resuelto tres conflictos de segregación de funciones."
+ ],
+ "explain": "Explica por qué el CISO no debe ser quien acepte los riesgos y qué ocurre en la práctica cuando lo hace.",
+ "cards": [
+  ["¿Quién aprueba la política de seguridad y el apetito de riesgo?", "La dirección general o el consejo, porque fijan cuánto riesgo asume el negocio y con qué recursos."],
+  ["¿Qué significa la A en una matriz RACI?", "El único rol que responde del resultado final de la actividad y no puede delegar esa responsabilidad."],
+  ["¿Por qué es problemático que el CISO dependa solo del CIO?", "Porque quien prioriza plazos y disponibilidad decide también qué riesgos de seguridad llegan a dirección."],
+  ["¿Qué función tiene el comité de seguridad?", "Priorizar, resolver conflictos entre áreas y aceptar formalmente los riesgos que superan la autoridad del CISO."],
+  ["¿Qué exige el RGPD sobre la posición del DPO?", "Independencia en sus funciones y rendición de cuentas directa ante el más alto nivel directivo."],
+  ["¿Qué separa el ENS entre responsable de seguridad y del sistema?", "Que quien supervisa la seguridad no dependa jerárquicamente de quien opera y administra el sistema."],
+  ["¿Qué diferencia hay entre dueño de la información y custodio?", "El dueño clasifica el dato y aprueba accesos; el custodio lo almacena y protege según esas decisiones."],
+  ["¿Cómo se nota que un comité gobierna de verdad?", "Sus actas recogen decisiones con responsable y fecha, y riesgos aceptados con nombre de quien firma."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

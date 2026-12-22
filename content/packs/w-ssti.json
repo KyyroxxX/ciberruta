@@ -1,0 +1,45 @@
+{
+ "t": "Inyección en plantillas (SSTI)",
+ "why": "Cuando la entrada del usuario llega a un motor de plantillas, se puede pasar de un simple texto a ejecutar código en el servidor. Es un fallo elegante y de alto impacto que distingue a quien entiende cómo funciona el backend.",
+ "min": 75,
+ "kind": "practicar",
+ "lesson": "```flow\nEntrada en plantilla -> El motor la evalua -> Ejecuta expresiones\nDetectar motor -> Escalar a lectura o ejecucion\n```\n\n| Motor | Sonda que delata |\n|---|---|\n| Jinja2 (Python) | `{{7*7}}` da `49` |\n| Twig (PHP) | `{{7*7}}` da `49` |\n| Freemarker (Java) | `${7*7}` da `49` |\n| ERB (Ruby) | `<%= 7*7 %>` da `49` |\n| Texto plano | `{{7*7}}` sale tal cual |\n\nDiferencia entre uso seguro e inseguro de una plantilla:\n\n```python\n# Vulnerable: la entrada forma parte de la plantilla\nTemplate('Hola ' + nombre).render()\n# nombre = {{7*7}}  -> 'Hola 49'  (el motor evalua)\n\n# Seguro: la entrada es un dato que se pasa a la plantilla\nTemplate('Hola {{ nombre }}').render(nombre=nombre)\n# nombre = {{7*7}}  -> 'Hola {{7*7}}'  (texto literal)\n```\n\n- Señal inicial: una expresión matemática entre las llaves del motor se evalúa.\n- Identificar el motor es el paso clave: cada uno tiene su sintaxis y su alcance.\n\n> [!warning] Error típico: confundir SSTI con XSS porque ambos usan entrada reflejada. En XSS el código corre en el navegador; en SSTI corre en el servidor. Probar `{{7*7}}` y ver `49` confirma que es del lado servidor.",
+ "deep": [
+  "La causa raíz es construir la plantilla concatenando entrada del usuario, en vez de pasarla como variable de contexto. La corrección es nunca permitir que el usuario defina la plantilla: su dato va siempre como parámetro que el motor trata como texto.",
+  "El salto de `{{7*7}}` a ejecución depende del motor: se navega por los objetos del lenguaje (en Python, a través de atributos como `__class__` y la jerarquía de clases) hasta alcanzar funciones del sistema. Son ejercicios de laboratorio, no cadenas para lanzar contra terceros.",
+  "Algunos motores ofrecen un modo sandbox que limita a qué objetos se llega; varios de esos sandboxes han sido evadidos históricamente. Confiar solo en el sandbox del motor no es una defensa suficiente por sí sola.",
+  "Distinguir SSTI de XSS es una pregunta clásica de entrevista: la sonda matemática lo decide. Si `{{7*7}}` se evalúa a `49`, es servidor; si el navegador no lo evalúa pero ejecuta `<script>`, es cliente.",
+  "El impacto máximo de SSTI es ejecución de código en el servidor, como la inyección de comandos; en ATT&CK cae también en Command and Scripting Interpreter (T1059). Por eso se clasifica como crítico aunque empiece pareciendo inofensivo.",
+  "Aparece a menudo en funciones de personalización: plantillas de correo, facturas o informes donde el usuario aporta texto con formato. Revisar cualquier punto donde el usuario controle contenido con sintaxis de plantilla es parte de la metodología.",
+  "Detección: en los logs aparecen parámetros con llaves dobles, `${...}` o etiquetas de plantilla; y si escala, los mismos indicadores que la inyección de comandos (procesos hijo anómalos). Una regla que marque `{{` o `${` en campos de texto plano detecta las sondas."
+ ],
+ "res": ["portswigger", "payloads"],
+ "predict": "Si escribes `{{7*7}}` en un campo y la página muestra `49`, ¿qué te dice eso sobre dónde se evalúa tu entrada, y en qué se diferencia esto de un XSS donde verías el texto ejecutarse en tu navegador?",
+ "do": [
+  "Usa un laboratorio de SSTI de Web Security Academy, hasta tener un punto donde tu entrada se refleje a través de una plantilla.",
+  "Lanza la sonda `{{7*7}}` y `${7*7}` y observa el resultado, hasta identificar si hay evaluación del lado servidor y qué sintaxis responde.",
+  "Identifica el motor de plantillas combinando la sintaxis que funciona con mensajes de error provocados a propósito, hasta nombrar el motor con razones.",
+  "En el laboratorio, escala de la sonda a leer una variable de entorno o un dato del servidor siguiendo la guía del propio laboratorio, hasta comprender el camino desde la expresión hasta el sistema (solo en tu entorno).",
+  "Reproduce en tu equipo la diferencia entre plantilla concatenada y plantilla con variable de contexto en el lenguaje que uses, hasta ver que la segunda trata tu entrada como texto.",
+  "Prueba a activar el modo autoescape o sandbox del motor y repite la sonda, hasta describir qué limita y qué no.",
+  "Entrega un hallazgo con la sonda, el motor identificado, el impacto, la corrección (entrada como variable, nunca como plantilla) y la regla de detección basada en las llaves del motor."
+ ],
+ "check": [
+  "Has confirmado SSTI con la sonda matemática y has identificado el motor con evidencia.",
+  "Puedes explicar la diferencia entre SSTI y XSS con el resultado de `{{7*7}}`.",
+  "Has reproducido la forma segura (variable de contexto) y comprobado que neutraliza la sonda.",
+  "Tu hallazgo incluye corrección y una regla que marcaría las sondas en los logs."
+ ],
+ "explain": "Explica por qué la SSTI puede llegar a ejecución de código en el servidor y por qué la corrección es pasar la entrada como variable de contexto en lugar de dejar que el usuario defina la plantilla.",
+ "cards": [
+  ["¿Qué confirma que `{{7*7}}` se muestre como `49`?", "Que la entrada se evalúa en un motor de plantillas del lado servidor, lo que indica una SSTI."],
+  ["¿En qué se diferencia la SSTI del XSS?", "La SSTI ejecuta en el servidor a través del motor de plantillas; el XSS ejecuta en el navegador de la víctima."],
+  ["¿Cuál es la causa raíz de la SSTI?", "Construir la plantilla concatenando entrada del usuario, en vez de pasarla como variable de contexto al motor."],
+  ["¿Cuál es la corrección correcta de la SSTI?", "No dejar que el usuario defina la plantilla; su dato va siempre como parámetro que el motor trata como texto."],
+  ["¿Por qué es importante identificar el motor de plantillas?", "Porque la sintaxis y el camino hacia la ejecución dependen del motor concreto que procese la entrada."],
+  ["¿Es suficiente confiar en el sandbox del motor?", "No; varios sandboxes se han evadido históricamente, así que no basta como única defensa."],
+  ["¿Cuál es el impacto máximo de una SSTI?", "Ejecución de código en el servidor, igual que una inyección de comandos, de ahí su criticidad."],
+  ["¿Cómo detecta un defensor sondas de SSTI?", "Buscando llaves dobles o secuencias dólar-llave en parámetros que deberían contener solo texto plano."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

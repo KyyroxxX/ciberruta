@@ -1,0 +1,45 @@
+{
+ "t": "Lo que se espera de un N2: criterio, mentoría y mejora continua",
+ "why": "El salto a N2 no consiste en saber más herramientas, sino en decidir con menos supervisión, hacer mejores a los N1 y dejar el SOC algo mejor tras cada caso. Saber qué se evalúa te permite prepararlo desde el primer día.",
+ "min": 60,
+ "kind": "aprender",
+ "lesson": "```flow\nRecibir escalado -> Validar el triage -> Determinar alcance -> Decidir contención -> Coordinar con otros equipos -> Cerrar con causa raíz -> Mejorar detección y playbook -> Devolver feedback a N1\n```\n\n| Dimensión | N1 | N2 |\n|---|---|---|\n| Pregunta que responde | ¿Es real y lo escalo? | ¿Hasta dónde llega y qué hacemos? |\n| Autonomía | Sigue el playbook | Decide cuando el playbook no llega |\n| Alcance | Una alerta | El incidente: equipos, cuentas y cronología |\n| Detección | Informa de un falso positivo | Ajusta la regla y lo documenta |\n| Equipo | Pide ayuda | Enseña, revisa tickets y da feedback |\n| Comunicación | Ticket | Informe para técnicos y para negocio |\n\nUn mismo caso, visto en los dos niveles:\n\n```text\nN1, 10:20  Alerta \"PowerShell codificado\" en WS-014. Usuario j.soler. Comando decodificado:\n           descarga desde 203.0.113.50. No es actividad habitual del puesto. Escalo a N2\n           con evento, línea de comandos y hash.\nN2, 10:35  Alcance: misma IP contactada por WS-014 y WS-022 en los últimos 7 días.\n           Origen: adjunto de correo recibido por 6 buzones; 2 lo abrieron.\n           Decisión: aislar los 2 equipos (aprobado por el responsable de turno),\n           restablecer 2 credenciales, retirar el correo de los 6 buzones.\n           Después: regla nueva para el adjunto y cambio propuesto en el playbook.\n           Feedback a N1: buen escalado; la próxima vez adjunta también el proceso padre.\n```\n\n- Métricas que maneja: MTTD, MTTR y proporción de falsos positivos por regla.\n- Cada incidente cerrado deja una mejora: regla, playbook o fuente de datos.\n\n> [!warning] Error típico: creer que N2 es \"N1 más rápido\". Cerrar más tickets no demuestra criterio; demostrarlo es acotar bien un incidente y justificar cada decisión.",
+ "deep": [
+  "Criterio es decidir con información incompleta y dejar escrito por qué: qué sabías, qué asumiste y qué harías si la suposición resulta falsa. Una decisión razonada que sale mal se defiende; una acertada sin razonamiento no se puede repetir.",
+  "La contención tiene coste de negocio. Aislar un servidor de producción puede hacer más daño que el atacante, así que un N2 propone opciones con su impacto y consigue la aprobación de quien corresponde, en vez de actuar por reflejo.",
+  "Acotar el alcance es pivotar: de un equipo a la IP, de la IP a otros equipos, de ahí a las cuentas usadas y a qué accedieron. La pregunta que cierra un incidente es \"¿cómo sé que no hay más?\", y hay que poder responderla con consultas.",
+  "Mentoría no es resolverle el ticket al N1. Es revisar sus casos, explicarle el porqué y devolverle feedback concreto; los SOC valoran a quien reduce los escalados innecesarios de todo el turno, no solo los suyos.",
+  "La mejora continua se mide: falsos positivos por regla antes y después del ajuste, tiempo de triage por tipo de alerta, pasos del playbook que nadie sigue. Sin el dato de antes, \"he mejorado la regla\" es una opinión.",
+  "MTTD es el tiempo medio hasta detectar y MTTR el tiempo medio hasta responder o resolver, según cómo lo defina cada organización. Pregunta siempre la definición exacta: comparar métricas con definiciones distintas lleva a conclusiones falsas.",
+  "La revisión posterior a un incidente sin culpables busca qué falló en el sistema (visibilidad, procedimiento, formación) y no quién. Un N2 que señala personas consigue que la próxima vez nadie escale a tiempo."
+ ],
+ "res": ["mitre", "letsdefend", "cyberdefenders"],
+ "predict": "Antes de autoevaluarte: de las seis dimensiones de la tabla, ¿en cuál crees que estás más cerca de N2 y en cuál más lejos? Escribe las dos y la evidencia concreta que tienes de cada una.",
+ "do": [
+  "Elige tres ofertas de analista N2 (o de nivel intermedio) de la sección Mercado de la app y extrae sus requisitos, hasta tener una lista única de 12 a 15 competencias agrupadas en técnicas, de criterio y de equipo.",
+  "Autoevalúate en cada competencia de 0 a 3 (0 no lo conozco, 1 lo he estudiado, 2 lo he hecho en laboratorio, 3 lo he hecho y documentado) y anota al lado la evidencia. Sin evidencia, la nota máxima es 1.",
+  "Toma una alerta que hayas triado en una sesión anterior o en un simulador gratuito y amplíala a análisis de N2: escribe las consultas de alcance que lanzarías (otros equipos, otras cuentas, mismo indicador en 7 días), hasta tener al menos cuatro pivotes.",
+  "Para ese mismo caso, redacta tres opciones de contención con su impacto en el negocio, cuál recomiendas y quién debería aprobarla.",
+  "Practica la mentoría: revisa un ticket o write-up tuyo antiguo como si fuera de un compañero N1 y escribe el feedback en tres partes: qué estaba bien, qué faltaba y qué pedirías la próxima vez.",
+  "Propón una mejora medible a partir de ese caso: un ajuste de regla, un paso nuevo de playbook o una fuente de datos. Indica la métrica de antes, la esperada después y cómo la comprobarías.",
+  "Escribe tu plan de 90 días hacia N2: las tres competencias con menor nota, una acción concreta de laboratorio para cada una, la evidencia que generará y la fecha de revisión."
+ ],
+ "check": [
+  "Tu autoevaluación cubre al menos 12 competencias y cada nota de 2 o más cita una evidencia.",
+  "Tu análisis de alcance incluye al menos cuatro pivotes con la consulta o el dato que usarías.",
+  "Tus opciones de contención indican impacto y quién aprueba.",
+  "El plan de 90 días tiene tres acciones con evidencia y fecha."
+ ],
+ "explain": "Explica con un ejemplo la diferencia entre triar una alerta y acotar un incidente, y por qué un analista que reduce los escalados innecesarios de sus compañeros aporta más al SOC que uno que simplemente cierra más tickets.",
+ "cards": [
+  ["¿Qué pregunta responde un N2 que no responde un N1?", "Hasta dónde llega el incidente y qué se hace, no solo si la alerta es real."],
+  ["¿Qué significa acotar el alcance de un incidente?", "Identificar todos los equipos, cuentas y datos afectados pivotando desde los indicadores iniciales del caso."],
+  ["¿Por qué un N2 no aísla un servidor crítico por reflejo?", "Porque la contención tiene coste de negocio y debe proponerse con su impacto y aprobarse."],
+  ["¿En qué consiste la mentoría de un N2 hacia un N1?", "En revisar sus casos, explicar el razonamiento y dar feedback concreto, no en resolverle los tickets."],
+  ["¿Qué debe dejar cada incidente cerrado además del informe?", "Una mejora concreta: una regla ajustada, un playbook corregido o una fuente de datos nueva."],
+  ["¿Qué miden MTTD y MTTR?", "El tiempo medio hasta detectar un incidente y el tiempo medio hasta responder o resolverlo."],
+  ["¿Cómo demuestras que has mejorado una regla de detección?", "Comparando sus falsos positivos y aciertos antes y después del cambio sobre un mismo periodo."],
+  ["¿Qué busca una revisión posterior al incidente sin culpables?", "Los fallos de visibilidad, procedimiento o formación del sistema, no a la persona que cometió el error."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

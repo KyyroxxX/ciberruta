@@ -1,0 +1,45 @@
+{
+ "t": "auditd: auditoría de Linux",
+ "why": "Los logs normales de Linux no dicen quién tocó un fichero ni qué comandos se ejecutaron. auditd sí, a nivel de kernel, y es la fuente que usan los SOC y que exigen las auditorías.",
+ "min": 75,
+ "kind": "practicar",
+ "lesson": "```flow\nProceso hace syscall -> Kernel evalúa reglas audit -> auditd escribe audit.log -> ausearch / aureport / SIEM\n```\n\n| Elemento | Qué es |\n|---|---|\n| `/etc/audit/rules.d/*.rules` | Reglas persistentes; se cargan con `augenrules --load` |\n| `auditctl -l` / `-s` | Lista reglas activas / estado y eventos perdidos |\n| `-w ruta -p rwxa -k clave` | Vigilar un fichero: lectura, escritura, ejecución, atributos |\n| `-a always,exit -S syscall -F filtro` | Regla de llamada al sistema |\n| `/var/log/audit/audit.log` | Registro; se consulta con `ausearch` y `aureport` |\n\n- `auid` es el usuario que inició sesión originalmente: **no cambia** con `su` ni `sudo`.\n- `auid=4294967295` (o `unset`) significa proceso sin sesión de usuario, como un servicio.\n\n```text\n# Regla\n-w /etc/passwd -p wa -k cambios_identidad\n\n# sudo ausearch -k cambios_identidad -i\ntype=PROCTITLE msg=audit(11/03/25 02:16:02.114:412) : proctitle=useradd -o -u 0 soporte2\ntype=PATH msg=audit(11/03/25 02:16:02.114:412) : item=0 name=/etc/passwd inode=131094 nametype=NORMAL\ntype=SYSCALL msg=audit(11/03/25 02:16:02.114:412) : arch=x86_64 syscall=openat success=yes exit=5\n  auid=deploy uid=root euid=root tty=pts0 comm=useradd exe=/usr/sbin/useradd key=cambios_identidad\n```\n\nVarios registros con el mismo identificador (`:412`) forman un único evento. `uid=root` pero `auid=deploy`: fue deploy, tras elevar, quien creó un segundo usuario con UID 0.\n\n> [!warning] Error típico: añadir la regla con `auditctl` y creer que ya está. Las reglas puestas así se pierden al reiniciar; las permanentes van en `/etc/audit/rules.d/` y se cargan con `augenrules --load`.",
+ "deep": [
+  "Para registrar todos los comandos ejecutados se audita `execve`: `-a always,exit -F arch=b64 -S execve -F auid>=1000 -F auid!=unset -k ejecucion`. El filtro por auid limita el volumen a usuarios reales y deja fuera a los servicios.",
+  "En sistemas de 64 bits hay que duplicar las reglas de syscall para `arch=b32`: un binario de 32 bits usa otra tabla de llamadas y, sin esa regla, pasa sin registrarse. Es un fallo de configuración muy común.",
+  "El campo `proctitle` y los argumentos de `EXECVE` aparecen codificados en hexadecimal cuando contienen espacios o caracteres especiales. `ausearch -i` los interpreta; en el SIEM hay que descodificarlos o las búsquedas por texto fallan.",
+  "`-e 2` al final de las reglas las hace inmutables hasta el siguiente reinicio: ni root puede cambiarlas ni desactivar la auditoría en caliente. Protege frente a T1562.012, pero obliga a reiniciar para cualquier cambio legítimo.",
+  "auditd puede perder eventos bajo carga si el búfer se llena: `auditctl -s` muestra los contadores `lost` y `backlog`. Si `lost` crece, hay que subir el búfer con `-b` o reducir reglas; una auditoría con pérdidas no vale como evidencia completa.",
+  "Vigilar un fichero no vigila su contenido: verás que alguien abrió `/etc/passwd` para escritura, no qué línea cambió. Para eso se combina con monitorización de integridad o con una copia previa del fichero.",
+  "Reglas con mucho valor y poco ruido: cambios en `/etc/passwd`, `/etc/shadow`, `/etc/sudoers` y `/etc/sudoers.d/`, en `authorized_keys`, en las propias reglas de audit, carga de módulos del kernel y ejecuciones desde `/tmp` o `/dev/shm`."
+ ],
+ "res": ["virtualbox", "mitre"],
+ "predict": "Un usuario hace `sudo su -` y como root edita /etc/passwd. En el evento de auditd, ¿qué valor tendrá uid y cuál auid? ¿Cuál te dice quién fue?",
+ "do": [
+  "En tu VM Linux, instala auditd (`sudo apt install auditd` en Debian o Ubuntu), comprueba que está activo con `systemctl status auditd` y lista las reglas actuales con `sudo auditctl -l`.",
+  "Añade una regla temporal `sudo auditctl -w /etc/passwd -p wa -k cambios_identidad`, crea un usuario de prueba con `sudo useradd prueba_lab` y encuentra el evento con `sudo ausearch -k cambios_identidad -i`.",
+  "En ese evento, identifica los registros SYSCALL, PATH y PROCTITLE, comprueba que comparten identificador y anota auid, uid, exe y la clave; repite tras `sudo su -` para ver que auid se mantiene.",
+  "Haz la regla persistente: escríbela en `/etc/audit/rules.d/50-identidad.rules` junto con las de `/etc/shadow` y `/etc/sudoers`, carga con `sudo augenrules --load` y verifica con `auditctl -l` que sobrevive a un reinicio.",
+  "Añade la regla de execve para usuarios reales (b64 y b32), ejecuta 5 comandos y recupera la lista con `sudo ausearch -k ejecucion -i | grep proctitle`; mira cuánto crece audit.log en 10 minutos.",
+  "Genera resúmenes con `sudo aureport --summary`, `sudo aureport -au` y `sudo aureport -x --summary`, y revisa `sudo auditctl -s` para ver si hay eventos perdidos.",
+  "Borra el usuario de prueba y escribe un documento de una página con tu juego de reglas final: cada regla, qué detecta, técnica ATT&CK relacionada, volumen esperado y cómo la probaste."
+ ],
+ "check": [
+  "`ausearch -k cambios_identidad` devuelve el evento de tu useradd con el auid correcto.",
+  "Tus reglas siguen cargadas tras reiniciar la VM.",
+  "Sabes explicar con tu propio evento la diferencia entre uid y auid.",
+  "Tu documento incluye las reglas de 32 y 64 bits para execve y el volumen medido."
+ ],
+ "explain": "Explica por qué auid es el campo más importante de auditd para atribuir una acción, y qué limitaciones tiene una regla que solo vigila un fichero.",
+ "cards": [
+  ["¿Qué hace la regla -w /etc/passwd -p wa -k clave?", "Registra escrituras y cambios de atributos sobre ese fichero y etiqueta los eventos con la clave."],
+  ["¿Qué representa el campo auid?", "El usuario que inició la sesión originalmente; no cambia aunque después use su o sudo."],
+  ["¿Cómo se hacen persistentes las reglas de auditd?", "Escribiéndolas en /etc/audit/rules.d y cargándolas con augenrules --load, no solo con auditctl."],
+  ["¿Qué comando busca eventos por clave y los interpreta?", "ausearch -k seguido de la clave, con -i para traducir identificadores y valores hexadecimales."],
+  ["¿Por qué duplicar reglas de syscall para arch=b32?", "Porque los binarios de 32 bits usan otra tabla de llamadas y escaparían a la regla."],
+  ["¿Qué efecto tiene -e 2 al final de las reglas?", "Las vuelve inmutables hasta reiniciar, de modo que ni root puede cambiarlas en caliente."],
+  ["¿Cómo sabes si auditd está perdiendo eventos?", "Con auditctl -s, mirando si el contador de eventos perdidos aumenta bajo carga del sistema."],
+  ["¿Qué syscall se audita para registrar comandos ejecutados?", "execve, filtrando por auid para quedarse con usuarios reales y reducir el volumen generado."]
+ ],
+ "tpl": "09-documentar-deteccion"
+}

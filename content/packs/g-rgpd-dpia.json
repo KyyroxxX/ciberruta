@@ -1,0 +1,45 @@
+{
+ "t": "Evaluación de impacto (EIPD) y registro de actividades",
+ "why": "El registro de actividades es el inventario que seguridad y privacidad comparten, y la EIPD es donde te pedirán que valores riesgos y propongas medidas antes de lanzar un sistema nuevo. Es una de las tareas donde más colaboran el equipo de seguridad y el delegado de protección de datos.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nNuevo tratamiento -> Alta en el registro -> ¿Alto riesgo probable? -> EIPD -> Medidas -> ¿Riesgo residual alto? -> Consulta previa a la AEPD\n```\n\nEl **registro de actividades de tratamiento** (art. 30) recoge, por cada tratamiento del responsable:\n\n- identidad y contacto del responsable y del delegado de protección de datos;\n- fines, categorías de interesados y de datos;\n- destinatarios y transferencias internacionales;\n- plazos de supresión y descripción general de las medidas de seguridad.\n\nLa **EIPD** (art. 35) es obligatoria cuando es probable un alto riesgo para las personas:\n\n| Supuesto del reglamento | Ejemplo |\n|---|---|\n| Evaluación sistemática con efectos jurídicos | Puntuación automática de solvencia |\n| Categorías especiales a gran escala | Historias clínicas de un hospital |\n| Observación sistemática a gran escala de zonas públicas | Videovigilancia de una estación |\n\n```text\nEIPD-2026-02 - Residencias Monteluz (ficticia) - extracto\nTratamiento: pulseras de localización para residentes con demencia\nNecesidad y proporcionalidad: alternativa menos intrusiva (sensores\n  de puerta) evaluada y descartada por no evitar salidas de riesgo\nRiesgo                      | Inicial | Medida                   | Residual\nAcceso indebido a ubicación | Alto    | Acceso por rol + registro | Medio\nUso para controlar personal | Alto    | Prohibición + auditoría   | Bajo\nPérdida de disponibilidad   | Medio   | Modo local sin conexión   | Bajo\nOpinión del DPD: favorable con revisión a 12 meses\n```\n\n> [!warning] Error típico: hacer la EIPD cuando el sistema ya está comprado y en producción. Debe hacerse antes del tratamiento, cuando todavía se puede cambiar el diseño.",
+ "deep": [
+  "El contenido mínimo de una EIPD según el reglamento: descripción sistemática del tratamiento y sus fines, evaluación de la necesidad y la proporcionalidad, evaluación de los riesgos para los derechos y libertades, y medidas previstas para afrontarlos. Una EIPD que solo tiene una matriz de riesgos está incompleta.",
+  "Cada autoridad de control publica listas de tratamientos que requieren EIPD. La AEPD tiene la suya, basada en la concurrencia de varios criterios de riesgo (perfilado, datos sensibles, gran escala, personas vulnerables, tecnologías innovadoras…). Consulta la lista vigente en lugar de decidir solo con el texto del reglamento.",
+  "Si tras aplicar medidas el riesgo residual sigue siendo alto, el responsable debe consultar a la autoridad de control antes de iniciar el tratamiento (consulta previa, art. 36). En la práctica es una señal de que hay que rediseñar.",
+  "El registro de actividades tiene una exención para organizaciones de menos de 250 personas, pero no aplica si el tratamiento no es ocasional, entraña riesgo o incluye categorías especiales. Como casi nadie trata nóminas o clientes de forma ocasional, en la práctica casi todos lo necesitan.",
+  "El encargado de tratamiento lleva su propio registro, con un contenido distinto: categorías de tratamientos efectuados por cuenta de cada responsable. Si tu empresa presta servicios con datos de clientes, necesita los dos registros.",
+  "Para seguridad, el registro es un mapa de dónde están los datos personales. Cruzarlo con el inventario de activos revela sistemas con datos personales que nadie había clasificado y tratamientos que se sostienen sobre TI no controlada.",
+  "La EIPD no es un documento que se firma y se archiva: debe revisarse cuando cambia el riesgo, por ejemplo al añadir una finalidad, cambiar de proveedor o tras una brecha. El delegado de protección de datos asesora, pero la responsabilidad es del responsable del tratamiento."
+ ],
+ "res": ["aepd"],
+ "predict": "Una pyme de 30 empleados instala un sistema de fichaje por huella dactilar. ¿Crees que necesita registro de actividades? ¿Y evaluación de impacto? Decide las dos respuestas y el motivo antes de seguir.",
+ "do": [
+  "Inventa una organización con 5 tratamientos (nóminas, clientes, videovigilancia, selección de personal, boletín) y crea un registro de actividades en una hoja de cálculo con las columnas del artículo 30, hasta completar las 5 filas sin celdas vacías.",
+  "Añade a cada fila el sistema o activo que lo soporta y el encargado si lo hay, hasta poder cruzar el registro con un inventario de activos.",
+  "Diseña un sexto tratamiento de más riesgo (por ejemplo, una aplicación que perfila hábitos de salud de clientes) y evalúa con los supuestos del reglamento y la lista publicada por la AEPD (recurso recomendado) si requiere EIPD, anotando qué criterios concurren.",
+  "Escribe la descripción sistemática de ese tratamiento: datos, origen, flujos, destinatarios, tecnología y conservación, hasta que ocupe media página y no deje dudas sobre qué se hace.",
+  "Evalúa necesidad y proporcionalidad: plantea una alternativa menos intrusiva y argumenta si serviría, hasta tener una conclusión justificada.",
+  "Identifica al menos 6 riesgos para las personas, valóralos, propón medidas y calcula el riesgo residual en una tabla como la del ejemplo.",
+  "Redacta la conclusión de la EIPD en 10 líneas: si el tratamiento puede iniciarse, con qué condiciones y cuándo se revisa."
+ ],
+ "check": [
+  "Tu registro tiene al menos 5 tratamientos con fines, categorías, destinatarios, plazos y medidas.",
+  "Has justificado con criterios concretos por qué el sexto tratamiento requiere o no EIPD.",
+  "Tu EIPD incluye descripción, necesidad y proporcionalidad, riesgos y medidas, no solo la matriz.",
+  "Los 6 riesgos están formulados como daño a una persona y tienen riesgo inicial y residual."
+ ],
+ "explain": "Explica qué diferencia hay entre un análisis de riesgos de seguridad de la información y una EIPD, y por qué un tratamiento puede tener riesgo bajo para la empresa y exigir EIPD igualmente.",
+ "cards": [
+  ["¿Cuándo es obligatoria una evaluación de impacto?", "Cuando es probable que el tratamiento entrañe un alto riesgo para los derechos y libertades de las personas físicas."],
+  ["¿Qué cuatro partes mínimas tiene una EIPD?", "Descripción del tratamiento, evaluación de necesidad y proporcionalidad, evaluación de riesgos y medidas previstas para afrontarlos."],
+  ["¿En qué momento debe hacerse la EIPD?", "Antes de iniciar el tratamiento, cuando el diseño aún puede cambiarse, y revisarse cuando cambie el riesgo."],
+  ["¿Qué ocurre si el riesgo residual sigue siendo alto tras las medidas?", "El responsable debe realizar una consulta previa a la autoridad de control antes de comenzar el tratamiento."],
+  ["¿Qué contiene el registro de actividades del responsable?", "Responsable y delegado, fines, categorías de interesados y datos, destinatarios, transferencias, plazos de supresión y medidas."],
+  ["¿Por qué la exención de 250 empleados casi nunca aplica?", "Porque no cubre tratamientos habituales, con riesgo o de categorías especiales, y casi toda empresa trata datos de forma habitual."],
+  ["¿Lleva registro de actividades el encargado del tratamiento?", "Sí, uno propio con las categorías de tratamientos que efectúa por cuenta de cada responsable al que presta servicio."],
+  ["¿Para qué le sirve a seguridad el registro de actividades?", "Para localizar dónde hay datos personales y cruzarlo con el inventario de activos y la clasificación de la información."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

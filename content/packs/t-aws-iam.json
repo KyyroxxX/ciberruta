@@ -1,0 +1,45 @@
+{
+ "t": "AWS IAM a fondo: usuarios, roles y políticas",
+ "why": "Casi todos los incidentes en AWS empiezan o terminan en IAM: una credencial robada vale lo que valgan sus permisos. Saber leer y escribir políticas es la habilidad que más se usa en seguridad cloud.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nPetición firmada -> Autenticación -> Evaluar políticas -> Allow o Deny\nDeny explícito -> Gana siempre\nSin Allow -> Deny implícito\n```\n\n| Pieza | Qué es | Dato clave |\n|---|---|---|\n| Usuario | Identidad con credenciales de larga duración | Claves que empiezan por `AKIA` |\n| Rol | Identidad que se asume, sin contraseña | Credenciales temporales `ASIA` vía STS |\n| Política de identidad | Qué puede hacer quien la lleva | `Effect`, `Action`, `Resource`, `Condition` |\n| Política de confianza | Quién puede asumir el rol | Lleva `Principal` y `sts:AssumeRole` |\n| Política de recurso | Quién accede a ese recurso | Bucket policy, key policy |\n\nPolítica mínima de solo lectura sobre un prefijo y su prueba en el simulador:\n\n```\n{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [{\n    \"Sid\": \"LeerInformes\",\n    \"Effect\": \"Allow\",\n    \"Action\": \"s3:GetObject\",\n    \"Resource\": \"arn:aws:s3:::lab-informes-ejemplo/informes/*\"\n  }]\n}\n\n$ aws iam simulate-principal-policy \\\n    --policy-source-arn arn:aws:iam::111122223333:user/ana.lab \\\n    --action-names s3:GetObject s3:PutObject \\\n    --resource-arns arn:aws:s3:::lab-informes-ejemplo/informes/q1.csv \\\n    --query 'EvaluationResults[].[EvalActionName,EvalDecision]' --output text\ns3:GetObject    allowed\ns3:PutObject    implicitDeny\n```\n\n- `s3:ListBucket` se concede sobre el bucket (`arn:aws:s3:::nombre`), no sobre `nombre/*`.\n- `aws sts get-caller-identity` te dice con qué identidad estás operando de verdad.\n\n> [!warning] Error típico: poner `\"Action\": \"*\"` o `\"Resource\": \"*\"` «para que funcione» y no volver nunca a recortarlo.",
+ "deep": [
+  "Orden de evaluación: un Deny explícito en cualquier política gana; después deben permitirlo a la vez la SCP de la organización, el permission boundary, la política de sesión y la política de identidad o de recurso. Un solo nivel sin Allow basta para denegar.",
+  "Dentro de la misma cuenta basta con que permita la política de identidad O la de recurso; entre cuentas distintas tienen que permitir las dos. Es pregunta clásica de entrevista y el origen de muchos accesos cruzados no previstos.",
+  "Escalada de privilegios: permisos como `iam:PassRole` junto a crear cómputo, `iam:CreatePolicyVersion`, `iam:AttachUserPolicy`, `iam:PutUserPolicy`, `iam:CreateAccessKey` sobre otro usuario o `iam:UpdateAssumeRolePolicy` equivalen a ser administrador aunque la política parezca limitada.",
+  "Confused deputy: cuando un tercero asume un rol en tu cuenta, la política de confianza debe exigir `sts:ExternalId`; para servicios de AWS se usan las condiciones `aws:SourceArn` y `aws:SourceAccount`. Sin ellas, otro cliente del mismo proveedor puede hacerle actuar sobre tu cuenta.",
+  "`NotAction` con `Allow` no es una lista negra segura: concede todo lo demás, incluidas las acciones que AWS añada en el futuro. Para excluir se usa `Deny`, que además no puede anularse con otro Allow.",
+  "En ATT&CK, el uso de credenciales válidas es T1078.004 (Cloud Accounts) y crear claves o credenciales adicionales para persistir es T1098.001. En CloudTrail se ven como `CreateAccessKey`, `CreateLoginProfile`, `AttachUserPolicy` o `UpdateAssumeRolePolicy`.",
+  "Para reducir permisos con datos y no a ojo: el informe de credenciales (`aws iam generate-credential-report`) muestra claves antiguas y usuarios sin MFA, y los datos de último acceso por servicio indican qué permisos no se usan desde hace meses."
+ ],
+ "res": ["aws-iam", "aws-free"],
+ "predict": "Un usuario tiene una política que permite `s3:*` sobre todos los recursos, y el bucket tiene una política con un Deny para ese mismo usuario en `s3:GetObject`. ¿Puede descargar objetos? ¿Y si el Deny estuviera en una SCP en lugar de en el bucket? Escribe tu respuesta y el porqué antes de probarlo.",
+ "do": [
+  "En tu cuenta de pruebas (IAM no tiene coste), activa MFA en el usuario raíz, crea una alerta de presupuesto y comprueba con `aws sts get-caller-identity` que operas con un usuario administrador y no con la raíz, hasta que el ARN devuelto no termine en `:root`.",
+  "Crea el usuario `ana.lab` sin permisos y una política gestionada por ti que solo permita `s3:GetObject` sobre un prefijo de un bucket de laboratorio. Adjúntala y valídala con `aws accessanalyzer validate-policy --policy-type IDENTITY_POLICY --policy-document file://politica.json` hasta que no devuelva hallazgos de tipo ERROR ni SECURITY_WARNING.",
+  "Lanza `aws iam simulate-principal-policy` para `s3:GetObject`, `s3:PutObject` y `s3:ListBucket` y anota la decisión de cada una, hasta que puedas explicar por qué `ListBucket` da `implicitDeny` y qué ARN de recurso necesitaría.",
+  "Añade a la política una sentencia `Deny` con la condición `\"Bool\": {\"aws:SecureTransport\": \"false\"}` y repite la simulación pasando esa clave de contexto con `--context-entries`, hasta ver `explicitDeny` cuando el valor es false y `allowed` cuando es true.",
+  "Crea un rol `lector-informes` cuya política de confianza solo permita asumirlo a `ana.lab`, asúmelo con `aws sts assume-role --role-arn ... --role-session-name prueba` y comprueba que la clave devuelta empieza por `ASIA` y trae fecha de caducidad.",
+  "Escribe una política deliberadamente peligrosa (por ejemplo `iam:CreatePolicyVersion` sobre `*`), no la adjuntes a nadie, y explica por escrito en tres líneas cómo permitiría llegar a administrador.",
+  "Borra el usuario, sus claves, el rol y las políticas creadas, y redacta una nota de estudio con tu política final, la tabla de decisiones del simulador y la regla de evaluación explicada con tus palabras."
+ ],
+ "check": [
+  "El simulador devuelve `allowed` solo para la acción y el prefijo previstos, y `implicitDeny` o `explicitDeny` para todo lo demás que has probado.",
+  "Tu política no contiene ningún `*` en `Action` y el `Resource` está acotado a un ARN concreto o a un prefijo.",
+  "Sabes decir, sin mirar, la diferencia entre la política de confianza y la política de permisos de un rol.",
+  "Al terminar, `aws iam list-users` y `aws iam list-roles` ya no muestran los recursos del ejercicio."
+ ],
+ "explain": "Explica cómo decide AWS si una petición se permite o se deniega cuando intervienen una política de identidad, una política de recurso, un permission boundary y una SCP, y por qué una política con pocos permisos puede seguir permitiendo llegar a administrador.",
+ "cards": [
+  ["¿Qué ocurre si una política permite una acción y otra la deniega explícitamente?", "Gana siempre el Deny explícito, esté en la política que esté, y ningún Allow posterior puede anularlo."],
+  ["¿Qué diferencia hay entre `implicitDeny` y `explicitDeny` en el simulador?", "Implícito significa que ninguna sentencia lo permite; explícito significa que una sentencia Deny lo prohíbe de forma expresa."],
+  ["¿Qué define la política de confianza de un rol?", "Qué principales pueden asumir el rol mediante `sts:AssumeRole` y bajo qué condiciones, no lo que el rol puede hacer."],
+  ["¿Qué indica que una clave de acceso empiece por `ASIA` en vez de `AKIA`?", "Que es una credencial temporal emitida por STS, con token de sesión y caducidad, y no una clave permanente de usuario."],
+  ["¿Sobre qué recurso hay que conceder `s3:ListBucket`?", "Sobre el ARN del bucket sin barra ni asterisco, porque es una acción de bucket y no de objeto."],
+  ["¿Por qué `iam:PassRole` es un permiso sensible?", "Permite entregar un rol más potente a un servicio de cómputo y ejecutar código con los permisos de ese rol."],
+  ["¿Qué limita un permission boundary?", "El máximo de permisos que una identidad puede llegar a tener; no concede nada por sí mismo, solo recorta."],
+  ["¿Cuándo hacen falta a la vez política de identidad y política de recurso?", "En accesos entre cuentas distintas; dentro de la misma cuenta basta con que una de las dos lo permita."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

@@ -1,0 +1,45 @@
+{
+ "t": "SPL: tstats y modelos de datos para búsquedas rápidas",
+ "why": "Las detecciones de un SOC real corren cada pocos minutos sobre volúmenes enormes; con búsquedas crudas no llegan a tiempo. `tstats` sobre modelos de datos acelerados es cómo se consigue, y casi todo el contenido de detección profesional está escrito así.",
+ "min": 75,
+ "kind": "practicar",
+ "lesson": "```flow\nEvento crudo -> Tags y campos CIM -> Modelo de datos -> Resumen acelerado (tsidx) -> tstats\n```\n\n| Búsqueda | Lee | Velocidad |\n|---|---|---|\n| `index=...` seguido de `stats` | Eventos crudos del disco | Lenta |\n| `tstats ... WHERE index=...` | Solo campos indexados (`host`, `source`, `sourcetype`, `_time`) | Muy rápida |\n| `tstats ... FROM datamodel=X` | Resúmenes del modelo acelerado | Muy rápida y con campos CIM |\n\n- `summariesonly=true`: solo datos ya resumidos (rápido, puede faltar lo más reciente).\n- Los campos llevan prefijo del conjunto: `Authentication.user`.\n- `BY _time span=10m`: series temporales directamente.\n- `tstats` es un comando generador: va el primero, con la barra delante.\n\n```spl\n| tstats summariesonly=true count AS fallos dc(Authentication.user) AS usuarios\n    FROM datamodel=Authentication\n    WHERE Authentication.action=\"failure\"\n    BY Authentication.src _time span=10m\n| rename Authentication.* AS *\n| where usuarios>=10\n```\n\n```\n_time             src            fallos  usuarios\n2025-03-11 02:40  203.0.113.45   96      38\n```\n\nInventario rápido de lo que entra en tu Splunk, sin modelo de datos:\n\n```spl\n| tstats count WHERE index=* BY index sourcetype\n```\n\n> [!warning] Error típico: filtrar en `tstats` por un campo extraído en tiempo de búsqueda que no está en el modelo. No da error: simplemente devuelve cero resultados.",
+ "deep": [
+  "`summariesonly=true` ignora todo lo que aún no está resumido: los últimos minutos y cualquier periodo fuera del rango de aceleración. Con `false` (valor por defecto) completa con datos crudos: exacto pero mucho más lento. En detecciones hay que elegir a conciencia.",
+  "Si una fuente no tiene bien los tags o los campos CIM, sus eventos no entran en el modelo y la detección queda ciega sin ningún error. Compruébalo comparando el recuento por sourcetype dentro del modelo con el de la búsqueda cruda.",
+  "La aceleración cuesta disco y CPU en los indexers y tiene un rango configurado (por ejemplo, 7 días). Una caza que mira 90 días atrás con `summariesonly=true` solo verá lo que cubra ese rango.",
+  "`tstats` también sirve fuera de los modelos: `TERM()` y `PREFIX()` permiten contar por tokens indexados del evento crudo. Es una optimización avanzada que depende de cómo estén delimitados los datos.",
+  "Para encadenar con `timechart` o `chart` se usa `prestats=t`, que entrega resultados parciales en el formato que esos comandos esperan; sin él, hay que agrupar por `_time` y pivotar después.",
+  "Una cardinalidad muy alta en la cláusula `BY` (por ejemplo, URL completas o líneas de comando) anula buena parte de la ventaja: el resumen sigue siendo enorme. Agrupa por campos de pocas variantes y baja al detalle después.",
+  "`| datamodel` y `| from datamodel:...` devuelven eventos, no estadísticas, y no aprovechan la aceleración como `tstats`. Sirven para explorar qué hay en el modelo, no para detecciones programadas."
+ ],
+ "res": ["splunk-courses", "splunk-dl"],
+ "predict": "Una búsqueda cruda tarda 90 segundos en contar eventos por sourcetype de los últimos 7 días. ¿Cuánto crees que tardará `| tstats count WHERE index=* BY sourcetype`? ¿Por qué `tstats` puede responder sin leer los eventos?",
+ "do": [
+  "En tu Splunk de laboratorio (con datos propios o el dataset de práctica BOTS) ejecuta `index=* | stats count BY index sourcetype` sobre 24 horas y apunta el tiempo que marca el Job Inspector.",
+  "Reescríbela como `| tstats count WHERE index=* BY index sourcetype` hasta obtener los mismos recuentos; apunta el nuevo tiempo y calcula cuántas veces es más rápida.",
+  "Añade `BY _time span=1h` y dibuja la serie por sourcetype, hasta localizar a simple vista cualquier hueco de ingesta.",
+  "Instala la app gratuita Common Information Model, abre el modelo Authentication en Settings > Data models y localiza sus restricciones (tags) y sus campos, hasta poder decir qué tag necesita un evento para entrar.",
+  "Consigue que tus eventos de autenticación (sintéticos o de Windows) entren en el modelo y ejecuta `| tstats count FROM datamodel=Authentication BY Authentication.action sourcetype` hasta ver tu sourcetype en el resultado.",
+  "Activa la aceleración del modelo en el laboratorio y compara `summariesonly=true` con `summariesonly=false` sobre la última hora; anota la diferencia de recuento y explica a qué se debe.",
+  "Escribe un write-up con la búsqueda original, la reescrita, los dos tiempos y una lista de comprobación de tres puntos para verificar que una fuente está realmente dentro del modelo."
+ ],
+ "check": [
+  "Tienes dos tiempos medidos (cruda y `tstats`) para la misma pregunta y los recuentos coinciden.",
+  "Sabes qué tag hace que un evento entre en el modelo Authentication.",
+  "Puedes explicar con tus datos la diferencia entre `summariesonly=true` y `false`.",
+  "Tu write-up incluye una lista de comprobación reutilizable."
+ ],
+ "explain": "Explica por qué una detección basada en `tstats` puede estar \"en verde\" durante meses sin ver ni un solo evento de una fuente crítica, y cómo lo comprobarías.",
+ "cards": [
+  ["¿Por qué `tstats` es mucho más rápido que `stats`?", "Lee los ficheros de índice y los resúmenes acelerados, sin abrir ni analizar los eventos crudos."],
+  ["¿Qué campos puede usar `tstats` sin modelo de datos?", "Solo campos indexados, como `host`, `source`, `sourcetype`, `index` y `_time`, no los de búsqueda."],
+  ["¿Qué hace `summariesonly=true`?", "Limita la búsqueda a datos ya resumidos por la aceleración; es rápido pero puede omitir lo reciente."],
+  ["¿Por qué los campos se escriben como `Authentication.user`?", "Porque en `tstats` cada campo lleva delante el nombre del conjunto del modelo de datos."],
+  ["¿Qué ocurre si una fuente no tiene los tags CIM correctos?", "Sus eventos no entran en el modelo y la detección no los ve, sin mostrar ningún error."],
+  ["¿Para qué sirve `prestats=t` en `tstats`?", "Entrega resultados en formato intermedio para encadenar después `timechart`, `chart` o un `stats` posterior."],
+  ["¿Qué limita una búsqueda de 90 días con `summariesonly=true`?", "El rango de aceleración configurado: lo que quede fuera de él no existe para esa búsqueda."],
+  ["¿Dónde debe ir `tstats` dentro de una búsqueda?", "Al principio y precedido de una barra, porque es un comando generador de resultados."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

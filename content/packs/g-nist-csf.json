@@ -1,0 +1,45 @@
+{
+ "t": "NIST CSF 2.0: funciones y perfiles",
+ "why": "El CSF es el marco más usado para explicar a la dirección dónde está la organización y adónde quiere llegar. Es gratuito, no se certifica y sirve como lenguaje común entre normas distintas.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nDefinir alcance -> Perfil actual -> Perfil objetivo -> Análisis de brechas -> Plan de acción priorizado -> Revisar\n```\n\nEl CSF 2.0 (2024) organiza los resultados de ciberseguridad en **6 funciones**, 22 categorías y 106 subcategorías.\n\n| Función | ID | Categorías de ejemplo |\n|---|---|---|\n| Gobernar | GV | GV.OC contexto, GV.RM estrategia de riesgo, GV.SC cadena de suministro |\n| Identificar | ID | ID.AM gestión de activos, ID.RA evaluación de riesgos |\n| Proteger | PR | PR.AA identidad y acceso, PR.DS seguridad de los datos |\n| Detectar | DE | DE.CM monitorización continua, DE.AE análisis de eventos |\n| Responder | RS | RS.MA gestión de incidentes, RS.MI mitigación |\n| Recuperar | RC | RC.RP ejecución del plan de recuperación |\n\n- **Perfil**: resultados que la organización tiene (actual) o quiere (objetivo).\n- **Niveles (tiers)** 1 a 4: Parcial, Informado por el riesgo, Repetible, Adaptativo.\n\n```text\nPERFIL CSF 2.0 - Distribuciones Ebrosur (ficticia) - 2026-06\nFunción | Actual | Objetivo | Brecha principal\nGV      |   1    |    3     | Sin apetito de riesgo aprobado\nID      |   2    |    3     | Inventario sin activos en la nube\nPR      |   3    |    3     | -\nDE      |   1    |    3     | Registros sin centralizar ni revisar\nRS      |   2    |    3     | Plan de respuesta nunca ensayado\nRC      |   1    |    2     | Restauración no probada desde 2024\nPrioridad 1: DE.CM  Prioridad 2: RC.RP  Prioridad 3: GV.RM\n```\n\n> [!warning] Error típico: usar los niveles como una nota de madurez que hay que llevar a 4 en todo. El objetivo lo fija el riesgo y el negocio; un nivel 2 puede ser el adecuado para una función.",
+ "deep": [
+  "La gran novedad de la versión 2.0 es la función Gobernar, que saca a primer plano la estrategia de riesgo, los roles, las políticas, la supervisión y la gestión del riesgo de la cadena de suministro. Además el marco deja de dirigirse solo a infraestructuras críticas y pasa a cualquier organización.",
+  "El CSF describe resultados ('qué'), no controles ('cómo'). Para el cómo remite a referencias informativas: correspondencias con catálogos como NIST SP 800-53, ISO 27001 o los CIS Controls. Por eso funciona como capa de traducción entre marcos.",
+  "No existe una certificación oficial del CSF. Quien diga estar 'certificado en NIST CSF' ha pasado una evaluación de un tercero con su propio criterio. Es voluntario, salvo que un contrato o un regulador lo imponga.",
+  "Los niveles (tiers) describen el rigor de las prácticas de gobierno y gestión del riesgo, no la implantación subcategoría por subcategoría. Muchas organizaciones añaden su propia escala de madurez para puntuar subcategorías; es legítimo, pero no forma parte del marco y conviene decirlo.",
+  "Las funciones no son fases secuenciales: operan a la vez. Gobernar condiciona a las otras cinco, y Detectar, Responder y Recuperar deben estar listas antes del incidente. Presentarlas como una cadena temporal es un error conceptual frecuente.",
+  "Un perfil objetivo creíble no es 'todo al máximo': se deriva de las amenazas relevantes, los requisitos legales y el presupuesto. NIST publica perfiles comunitarios y guías de inicio rápido, incluida una para pequeñas empresas, que sirven de punto de partida.",
+  "En entrevistas se pregunta a menudo por la relación con MITRE ATT&CK: el CSF dice qué capacidades necesitas (por ejemplo, monitorización continua) y ATT&CK describe las técnicas del adversario que esas capacidades deberían detectar o mitigar. Son complementarios y de niveles de detalle muy distintos."
+ ],
+ "res": ["nist-csf"],
+ "predict": "Una empresa invierte casi todo su presupuesto en cortafuegos, EDR y MFA. Si la evaluaras con las seis funciones, ¿cuáles crees que saldrían altas y cuáles bajas? Dibuja tu previsión antes de hacer la práctica.",
+ "do": [
+  "Describe una empresa ficticia de 80 personas en 10 líneas: negocio, sistemas clave, equipo de TI, incidentes pasados y requisitos de clientes, hasta tener datos suficientes para evaluarla.",
+  "Descarga el documento del CSF 2.0 desde la web de NIST (recurso recomendado) y, para cada función, elige 2 categorías y escribe qué evidencia buscarías en esa empresa, hasta tener 12 categorías con evidencia.",
+  "Puntúa el estado actual de cada función con una escala propia de 1 a 4, definiendo antes por escrito qué significa cada número, hasta que la puntuación sea repetible por otra persona.",
+  "Fija el perfil objetivo por función justificándolo con un riesgo o un requisito concreto, hasta que al menos una función tenga un objetivo inferior a 4 de forma razonada.",
+  "Calcula las brechas y prioriza las 5 acciones de mayor reducción de riesgo por coste, indicando categoría del CSF, responsable y plazo.",
+  "Representa actual y objetivo en un gráfico de radar o de barras con una hoja de cálculo, hasta que la brecha se vea de un vistazo.",
+  "Redacta un informe de una página para la dirección: situación, objetivo, 5 acciones y qué riesgo se asume si no se hacen."
+ ],
+ "check": [
+  "Tu evaluación cubre las 6 funciones con al menos 2 categorías y una evidencia por categoría.",
+  "Tu escala de puntuación está definida por escrito y la has distinguido de los niveles (tiers) del marco.",
+  "El perfil objetivo está justificado y no es el máximo en todas las funciones.",
+  "El informe tiene 5 acciones priorizadas con categoría, responsable y plazo."
+ ],
+ "explain": "Explica por qué el CSF resulta útil para hablar con la dirección aunque no diga qué controles implantar, y qué se pierde si se usa como lista de comprobación para puntuar.",
+ "cards": [
+  ["¿Cuáles son las seis funciones del NIST CSF 2.0?", "Gobernar, Identificar, Proteger, Detectar, Responder y Recuperar, identificadas como GV, ID, PR, DE, RS y RC."],
+  ["¿Qué función se añadió en la versión 2.0?", "Gobernar, que agrupa estrategia de riesgo, roles, políticas, supervisión y gestión del riesgo de la cadena de suministro."],
+  ["¿Qué es un perfil en el CSF?", "La descripción de los resultados de ciberseguridad que una organización tiene actualmente o que se propone alcanzar."],
+  ["¿Qué describen los niveles o tiers del CSF?", "El rigor de las prácticas de gobierno y gestión del riesgo, de Parcial a Adaptativo, no una nota de madurez."],
+  ["¿Se puede certificar una organización en NIST CSF?", "No existe certificación oficial: es un marco voluntario y cualquier evaluación la realiza un tercero con criterio propio."],
+  ["¿Qué son las referencias informativas del CSF?", "Correspondencias entre sus subcategorías y controles de otros marcos, como NIST SP 800-53, ISO 27001 o CIS Controls."],
+  ["¿Son las funciones del CSF fases secuenciales?", "No: operan de forma simultánea y continua, y Gobernar orienta a las otras cinco durante todo el ciclo."],
+  ["¿Cómo se relaciona el CSF con MITRE ATT&CK?", "El CSF indica qué capacidades tener y ATT&CK detalla las técnicas adversarias que esas capacidades deben cubrir."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

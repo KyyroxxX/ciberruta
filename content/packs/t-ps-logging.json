@@ -1,0 +1,45 @@
+{
+ "t": "Registro de PowerShell: Script Block Logging (4104)",
+ "why": "PowerShell es la herramienta favorita de los atacantes en Windows y suele ir ofuscada. El evento 4104 te da el código tal y como se ejecutó de verdad, ya descodificado.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nComando ofuscado -> Motor de PowerShell lo descodifica -> Compila el bloque -> Evento 4104 con el texto real\n```\n\n| Registro | Evento | Qué guarda |\n|---|---|---|\n| Script Block Logging | 4104 | El código de cada bloque al compilarse |\n| Module Logging | 4103 | Cada comando del pipeline con sus parámetros |\n| Transcription | fichero de texto | Entrada y salida de la sesión |\n| Windows PowerShell (clásico) | 400 | Arranque del motor y `EngineVersion` |\n\n- Log: `Microsoft-Windows-PowerShell/Operational`.\n- GPO: Plantillas administrativas → Componentes de Windows → Windows PowerShell → Activar el registro de bloques de script de PowerShell.\n- Registro: `HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\PowerShell\\ScriptBlockLogging`, valor `EnableScriptBlockLogging` = 1.\n- `-EncodedCommand` es Base64 sobre texto en **UTF-16LE**, no UTF-8.\n\n```text\n# Lo que ve el log de procesos (Sysmon 1 / 4688):\npowershell.exe -NoP -W Hidden -Enc VwByAGkAdABlAC0ATwB1AHQAcAB1AHQAIAAnAHAAcgB1AGUAYgBhAC0ANAAxADAANAAnAA==\n\n# Lo que guarda el 4104:\nEventID: 4104   Nivel: Detallado\nCreating Scriptblock text (1 of 1):\nWrite-Output 'prueba-4104'\nScriptBlock ID: 7c1f0a52-3b1e-4a7e-9d2c-0f4b5e6a1d33\nPath:\n```\n\n`Path` vacío indica que el código no venía de un fichero .ps1: se tecleó, llegó por parámetro o se generó en memoria.\n\n> [!warning] Error típico: descodificar el Base64 como UTF-8 y obtener texto con caracteres nulos intercalados, o dar por hecho que `-Enc` es malicioso. Muchas herramientas de administración lo usan; lo que se juzga es el contenido descodificado.",
+ "deep": [
+  "El 4104 registra cada capa: si un script descodifica una cadena y la pasa a `Invoke-Expression`, el contenido resultante se compila como un bloque nuevo y genera otro 4104. Siguiendo los eventos en orden ves la desofuscación hecha por el propio motor.",
+  "Los scripts largos se parten en varios eventos con el mismo ScriptBlock ID y el contador «(n de m)». Para leerlos hay que reensamblarlos por ese ID y ordenarlos; analizar un fragmento suelto lleva a conclusiones erróneas.",
+  "Aunque la directiva no esté activada, PowerShell 5 registra por su cuenta, con nivel de advertencia, los bloques que contienen términos que considera sospechosos. Es una red de seguridad, no un sustituto de activarlo.",
+  "Evasión clásica: forzar el motor 2.0 (`powershell -Version 2`), que no tiene Script Block Logging ni AMSI (T1562.010). Se detecta con el evento 400 del log clásico mirando `EngineVersion`, y se corta desinstalando esa característica.",
+  "No todo PowerShell pasa por powershell.exe: cualquier proceso puede cargar `System.Management.Automation.dll` y ejecutar scripts. El 4104 se sigue generando; buscar solo por nombre de proceso no lo ve. Sysmon 7 (carga de imagen) ayuda a localizar esos anfitriones.",
+  "El 4104 puede contener secretos (contraseñas en scripts de administración). Trata el log como sensible, limita quién lo consulta y conoce que existe el registro de eventos protegido, que cifra el contenido con un certificado.",
+  "Cadenas con mucho valor de detección en 4104: `FromBase64String`, `IEX` o `Invoke-Expression`, `DownloadString`, `Net.WebClient`, `Reflection.Assembly`, `VirtualAlloc`, `-bxor`. Una sola es ruido; varias juntas en un bloque sin `Path`, no."
+ ],
+ "res": ["win-events", "mitre", "atomic"],
+ "predict": "Lanzas un comando con -EncodedCommand. ¿Qué crees que quedará escrito en el evento 4104: el Base64 o el comando en claro? Apuesta antes de probar.",
+ "do": [
+  "En tu VM Windows, comprueba si Script Block Logging está activo con `Get-ItemProperty HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\PowerShell\\ScriptBlockLogging -ErrorAction SilentlyContinue` y actívalo por directiva local (gpedit.msc) o creando ese valor a 1 como administrador.",
+  "Abre una consola nueva, ejecuta `Get-Date` y localiza su 4104 con `Get-WinEvent -FilterHashtable @{LogName='Microsoft-Windows-PowerShell/Operational'; Id=4104} -MaxEvents 10 | Format-List TimeCreated, Message`.",
+  "Codifica un comando inofensivo: `$c = \"Write-Output 'prueba-4104'\"; $b = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($c)); powershell.exe -NoProfile -EncodedCommand $b` y encuentra el evento, hasta ver el texto en claro y no el Base64.",
+  "Haz el camino inverso a mano: descodifica el Base64 con `[Text.Encoding]::Unicode.GetString([Convert]::FromBase64String($b))` y repítelo con UTF8 para ver la diferencia.",
+  "Añade una capa: guarda en una variable un comando inofensivo en Base64, descodifícalo y ejecútalo con `Invoke-Expression`; cuenta cuántos 4104 se generan y qué contiene cada uno.",
+  "Ejecuta un script de más de 200 líneas (por ejemplo, uno propio con muchas funciones) y reensambla sus fragmentos agrupando por ScriptBlock ID y ordenando por el contador de partes.",
+  "Escribe una regla de detección documentada sobre 4104 que combine al menos 3 cadenas sospechosas y `Path` vacío; incluye 2 falsos positivos de administración legítima y cómo los excluirías."
+ ],
+ "check": [
+  "Tu 4104 muestra `Write-Output 'prueba-4104'` en claro tras lanzar el comando codificado.",
+  "Sabes descodificar un -EncodedCommand a mano y explicar por qué es UTF-16LE.",
+  "Has reensamblado un script partido en varios eventos por su ScriptBlock ID.",
+  "Tu regla no se dispara con `Get-Date` ni con tus comandos de administración habituales."
+ ],
+ "explain": "Explica por qué el 4104 muestra el código desofuscado aunque el atacante lo haya codificado varias veces, y cómo podría un atacante intentar que no se genere.",
+ "cards": [
+  ["¿En qué log se escribe el evento 4104?", "En Microsoft-Windows-PowerShell/Operational, con el texto de cada bloque de script al compilarse."],
+  ["¿Qué codificación usa el parámetro -EncodedCommand?", "Base64 aplicado sobre el texto del comando en UTF-16LE, no en UTF-8 como suele suponerse."],
+  ["¿Por qué el 4104 muestra el código en claro?", "Porque registra el bloque cuando el motor lo compila, ya descodificado y listo para ejecutarse."],
+  ["¿Cómo se reensambla un script partido en varios 4104?", "Agrupando los eventos por ScriptBlock ID y ordenándolos por su número de parte dentro del total."],
+  ["¿Qué diferencia hay entre el 4103 y el 4104?", "El 4103 registra cada comando ejecutado con sus parámetros; el 4104 registra el código fuente."],
+  ["¿Cómo evade el registro el motor de PowerShell 2.0?", "Esa versión no tiene Script Block Logging ni AMSI, así que no genera eventos 4104."],
+  ["¿Qué evento delata el uso del motor 2.0?", "El evento 400 del log clásico Windows PowerShell, en su campo EngineVersion con valor 2.0."],
+  ["¿Qué indica un 4104 con el campo Path vacío?", "Que el código no venía de un fichero de script, sino de la consola o de memoria."]
+ ],
+ "tpl": "09-documentar-deteccion"
+}

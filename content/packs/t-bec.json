@@ -1,0 +1,45 @@
+{
+ "t": "BEC y fraude del CEO: señales y respuesta",
+ "why": "El BEC no lleva malware ni enlaces: solo un correo convincente pidiendo dinero. Es de los fraudes más costosos y el antivirus no lo ve; lo paran el proceso y un analista atento.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nReconocimiento -> Suplantación o buzón comprometido -> Petición urgente -> Transferencia -> Dinero movido\nRespuesta: Banco -> Contener cuenta -> Reglas y sesiones -> Alcance -> Notificar -> Lecciones\n```\n\n| Variante | Cómo funciona | Señal |\n|---|---|---|\n| Fraude del CEO | Suplantan a un directivo y piden una transferencia urgente y confidencial | Dominio parecido, `Reply-To` distinto, presión de tiempo |\n| Cambio de cuenta de proveedor | Factura real con un IBAN nuevo | Cambio de datos bancarios por correo |\n| Buzón comprometido | El atacante escribe desde la cuenta real | Reglas de buzón nuevas, inicios de sesión anómalos |\n| Desvío de nómina | Piden a RR. HH. cambiar la cuenta de cobro | Solicitud fuera del canal habitual |\n\n- Sin adjunto ni enlace: los filtros basados en contenido malicioso no saltan.\n- En el buzón comprometido, SPF, DKIM y DMARC pasan: el correo es auténtico.\n\n```text\nFrom: \"Marta Ruiz (Directora General)\" <marta.ruiz@ejemp1o.test>\nReply-To: m.ruiz.direccion@correo-privado.example\nTo: contabilidad@ejemplo.test\nSubject: Operación confidencial - hoy antes de las 14:00\n\nRegla de buzón creada en la cuenta de contabilidad (auditoría):\n  Operation: New-InboxRule   User: contabilidad@ejemplo.test   ClientIP: 203.0.113.61\n  Condición: asunto o cuerpo contiene \"factura\", \"transferencia\", \"IBAN\"\n  Acción: mover a la carpeta \"RSS Feeds\" y marcar como leído\n```\n\nEl dominio usa un `1` en lugar de la `l`. La regla esconde las respuestas para que la víctima no vea la conversación.\n\n> [!warning] Error típico: empezar por el análisis técnico. Si ya se ha pagado, lo primero es que finanzas llame al banco para intentar retener o recuperar la transferencia: cada hora cuenta.",
+ "deep": [
+  "Las reglas de buzón maliciosas son la huella característica del buzón comprometido: reenvío a una dirección externa (ATT&CK T1114.003, Email Forwarding Rule) o mover y ocultar mensajes (T1564.008, Email Hiding Rules). Cambiar la contraseña no las elimina: hay que revisarlas y borrarlas.",
+  "Restablecer la contraseña tampoco invalida las sesiones ni los tokens ya emitidos, ni retira el consentimiento dado a una aplicación OAuth maliciosa. La contención completa incluye revocar sesiones, revisar los métodos de MFA registrados y las aplicaciones con acceso al buzón.",
+  "El secuestro de hilo es la versión más eficaz: el atacante responde dentro de una conversación real de facturas con el formato, la firma y el tono correctos. Aquí no hay señal técnica en el mensaje; solo la detecta el control de proceso.",
+  "El control que de verdad frena el BEC es organizativo: verificar todo cambio de datos bancarios y toda transferencia urgente por un segundo canal, llamando a un número ya conocido y nunca al que aparece en el correo, con doble aprobación para pagos por encima de un umbral.",
+  "Las posibilidades de recuperar el dinero caen muy rápido con el tiempo, porque los fondos se mueven a otras cuentas. Por eso el playbook empieza por el banco y la denuncia, en paralelo a la investigación, y no al terminar el informe.",
+  "Si el atacante accedió a un buzón, ha podido leer datos personales de clientes o empleados. Eso puede constituir una brecha de datos personales que hay que valorar con el delegado de protección de datos: el RGPD fija 72 horas desde que se conoce para notificar a la autoridad cuando proceda.",
+  "En ATT&CK encaja en T1566 (phishing) o T1534 (Internal Spearphishing) si se usa una cuenta interna, T1656 (Impersonation) y T1078 (Valid Accounts). El impacto es fraude financiero, no cifrado ni robo masivo, y por eso suele quedar fuera de las detecciones clásicas."
+ ],
+ "res": ["mitre", "mxtoolbox"],
+ "predict": "Contabilidad te avisa a las 12:00 de que pagó a las 10:30 una factura cuyo IBAN había cambiado por correo. Escribe en orden las 3 primeras cosas que harías, antes de leer el playbook.",
+ "do": [
+  "Redacta 4 correos de BEC de ejemplo con datos sintéticos, uno por variante de la tabla, incluyendo cabeceras From, Reply-To y Return-Path. Hecho cuando en cada uno puedas señalar al menos 2 señales de fraude.",
+  "Dáselos a otra persona, o reléelos al día siguiente mezclados con 4 correos legítimos que también escribas, y clasifica los 8, hasta acertar todos y anotar qué señal te hizo decidir en cada caso.",
+  "Genera con un script 200 dominios parecidos a `ejemplo.test` (sustitución de caracteres, letras duplicadas u omitidas, guiones, otro TLD) y ordénalos por parecido visual, hasta tener una lista de vigilancia de los 20 más creíbles.",
+  "Escribe un log de auditoría sintético de un buzón durante 3 días con inicios de sesión normales, uno anómalo desde 203.0.113.61, la creación de una regla que oculta mensajes y un reenvío externo. Construye la línea de tiempo hasta situar el acceso inicial y cada acción del atacante.",
+  "Redacta el playbook de respuesta a un BEC en 8 pasos ordenados, con responsable y plazo de cada uno: contacto con el banco, contención de la cuenta, revocación de sesiones, revisión de reglas y aplicaciones, alcance, notificaciones, comunicación interna y lecciones aprendidas.",
+  "Prueba tu playbook contra el caso de la pregunta inicial: recórrelo paso a paso y anota qué información te falta en cada paso y a quién se la pedirías, hasta que no quede ningún paso sin dueño.",
+  "Escribe el informe de incidente del caso inventado: resumen ejecutivo sin jerga, línea de tiempo, causa raíz, impacto económico, acciones realizadas y 3 recomendaciones de proceso. Terminado cuando un director financiero lo entienda sin ayuda."
+ ],
+ "check": [
+  "Clasificas 8 correos de ejemplo sin fallos y justificas cada veredicto con una señal concreta.",
+  "Tu playbook tiene 8 pasos con responsable y plazo, y empieza por la recuperación del dinero.",
+  "Enumeras 4 acciones de contención de un buzón además de cambiar la contraseña.",
+  "Tu informe separa hechos, impacto y recomendaciones en lenguaje no técnico."
+ ],
+ "explain": "Explica por qué un BEC desde un buzón comprometido es invisible para SPF, DKIM, DMARC y el antivirus, y qué controles técnicos y de proceso lo detectan o lo frenan.",
+ "cards": [
+  ["¿Por qué los filtros de correo no suelen detectar un BEC?", "Porque no lleva adjuntos ni enlaces maliciosos: es texto convincente que pide una acción económica."],
+  ["¿Cuál es la primera acción si ya se hizo la transferencia fraudulenta?", "Que finanzas contacte de inmediato con el banco para intentar retener o recuperar los fondos."],
+  ["¿Qué artefacto delata un buzón comprometido en un BEC?", "Reglas de buzón nuevas que reenvían correo fuera o esconden mensajes en carpetas poco usadas."],
+  ["¿Por qué cambiar la contraseña no basta para contener el buzón?", "Siguen vivas las sesiones, los tokens, las reglas de buzón y las aplicaciones OAuth autorizadas."],
+  ["¿Qué control de proceso frena el cambio fraudulento de IBAN?", "Verificar por un segundo canal, llamando a un número ya conocido y no al del correo."],
+  ["¿Qué es el secuestro de hilo en un BEC?", "Responder dentro de una conversación real desde un buzón comprometido para pedir el pago."],
+  ["¿Por qué un BEC puede obligar a notificar una brecha de datos?", "Porque el atacante pudo leer datos personales del buzón, lo que debe valorarse según el RGPD."],
+  ["¿Qué señal técnica es típica del fraude del CEO por suplantación?", "Un dominio casi idéntico al real o un Reply-To que desvía la respuesta a otra dirección."]
+ ],
+ "tpl": "02-informe-de-incidente"
+}

@@ -1,0 +1,45 @@
+{
+ "t": "SPL: lookups y enriquecimiento",
+ "why": "Un evento crudo solo dice \"IP 10.20.4.17 falló 40 veces\"; con un lookup sabes al instante que es la pasarela VPN y de quién es. Enriquecer es lo que convierte una búsqueda en una decisión de triage.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nCSV de referencia -> Lookup definition -> lookup en la búsqueda -> Campos nuevos -> Decisión de triage\n```\n\n- `| inputlookup ips_conocidas.csv`: lee el lookup como si fuera una tabla de resultados.\n- `| lookup ips_conocidas ip AS src_ip OUTPUT etiqueta propietario`: añade campos a cada fila que casa.\n- `OUTPUTNEW` en vez de `OUTPUT`: solo rellena si el campo aún no tiene valor.\n- `| outputlookup ips_conocidas.csv`: guarda los resultados de la búsqueda en el lookup.\n- Tipo de coincidencia `CIDR(ip)` en la definición: una fila `10.20.0.0/16` casa con toda la red.\n- Los CSV viven en la carpeta `lookups` de la app; la definición les da nombre, permisos y opciones.\n\n```spl\nindex=auth action=failure\n| stats count AS fallos dc(user) AS usuarios BY src_ip\n| lookup ips_conocidas ip AS src_ip OUTPUT etiqueta propietario\n| fillnull value=\"desconocida\" etiqueta\n| where etiqueta!=\"escaner_interno\"\n| sort - fallos\n```\n\n```\nsrc_ip         fallos  usuarios  etiqueta      propietario\n203.0.113.45   212     38        desconocida\n10.20.4.17     40      1         vpn_gateway   redes\n```\n\nLa primera fila es la que importa: IP externa, sin etiqueta, 38 usuarios distintos.\n\n> [!warning] Error típico: hacer el `lookup` antes del `stats`. Enriqueces millones de eventos para luego quedarte con diez filas; agrega primero y enriquece después.",
+ "deep": [
+  "Los lookups CSV comparan por defecto distinguiendo mayúsculas: `Ana.Ruiz` no casa con `ana.ruiz` y el campo queda vacío sin ningún error. Normaliza con `lower()` antes o desactiva la sensibilidad en la definición.",
+  "Un lookup usado como lista de exclusión es un punto de evasión: quien pueda editar ese CSV puede hacerse invisible para la detección. Restringe permisos de escritura, registra quién añadió cada fila, por qué y con qué fecha de caducidad.",
+  "`OUTPUT` sobrescribe campos que ya existían en el evento; si tu lookup devuelve un campo `user`, pisarás el original. Usa `OUTPUTNEW` o renombra con `AS` para conservar el dato de origen.",
+  "La relación IP-equipo cambia con DHCP. Enriquecer un evento de hace tres días con la tabla de hoy atribuye la actividad a la máquina equivocada; para eso existen los lookups temporales, que casan según la hora del evento.",
+  "Los CSV se replican a los indexers dentro del knowledge bundle; un lookup de cientos de megas puede romper esa replicación y dejar búsquedas fallando. Para tablas grandes o que cambian a menudo se usa KV Store.",
+  "Patrón profesional de \"primera vez visto\": una búsqueda programada guarda con `outputlookup` cada par usuario-IP con su primera y última fecha; la detección consiste en buscar pares que no están en esa tabla.",
+  "Un lookup automático (configurado en `props.conf` para un sourcetype) se aplica solo en cada búsqueda; es cómodo, pero si el CSV se borra o pierde permisos, los campos desaparecen y las alertas que dependen de ellos dejan de saltar en silencio."
+ ],
+ "res": ["splunk-courses", "splunk-dl"],
+ "predict": "Tienes 5 millones de fallos de login y un CSV de 300 IP conocidas. ¿Qué es más rápido y por qué: `lookup` y luego `stats`, o `stats` y luego `lookup`? ¿Y qué pasa con las IP que no están en el CSV: desaparecen de los resultados o se quedan?",
+ "do": [
+  "En tu Splunk de laboratorio genera datos sintéticos con `| makeresults count=300 | eval src_ip=mvindex(split(\"10.20.4.17,10.20.8.3,203.0.113.45,198.51.100.9\",\",\"), random()%4), user=\"user\".(random()%25), action=if(random()%3==0,\"success\",\"failure\")` hasta que `| stats count BY src_ip action` muestre las 4 IP con éxitos y fallos.",
+  "Crea `ips_conocidas.csv` con las columnas `ip,etiqueta,propietario` y tres filas (deja fuera 203.0.113.45), súbelo en Settings > Lookups y crea su definición, hasta que `| inputlookup ips_conocidas.csv` devuelva tus tres filas.",
+  "Añade a tu búsqueda `stats count AS fallos dc(user) AS usuarios BY src_ip` y después el `lookup` con `OUTPUT etiqueta propietario`, hasta que solo la IP no listada aparezca con `etiqueta` vacía; rellénala con `fillnull`.",
+  "Sustituye las dos filas 10.20.x.x por una sola `10.20.0.0/16` y configura la coincidencia `CIDR(ip)` en las opciones avanzadas de la definición, hasta que ambas IP internas reciban etiqueta con una única fila del CSV.",
+  "Provoca el fallo de mayúsculas: crea un segundo lookup `usuarios_vip.csv` con `user,rol` escribiendo `User3` con mayúscula, comprueba que `user3` no casa, y arréglalo de dos formas (con `lower()` y cambiando la definición) hasta que case en ambas.",
+  "Construye un rastreador de primera vez visto: `stats min(_time) AS primera max(_time) AS ultima BY user src_ip | outputlookup vistos.csv`; genera luego un par nuevo y encuéntralo con `lookup vistos ... OUTPUT primera | where isnull(primera)`, hasta que solo salga el par nuevo.",
+  "Escribe una nota de media página: qué lookups tendría un SOC real (activos, VIP, IP corporativas, exclusiones), quién debe poder editarlos y qué riesgo tiene una lista de exclusión sin caducidad."
+ ],
+ "check": [
+  "Tu búsqueda final hace `stats` antes que `lookup` y devuelve una fila por IP con etiqueta y propietario.",
+  "Una sola fila CIDR del CSV etiqueta correctamente dos IP distintas de la misma red.",
+  "Sabes reproducir y corregir un lookup que no casa por diferencias de mayúsculas.",
+  "Tu rastreador `vistos.csv` detecta un par usuario-IP nuevo y no devuelve los ya conocidos."
+ ],
+ "explain": "Explica por qué una lista de exclusión en un lookup puede convertirse en un agujero de detección, y qué tres controles pondrías para que no ocurra.",
+ "cards": [
+  ["¿Qué diferencia hay entre `inputlookup` y `lookup`?", "`inputlookup` lee la tabla entera como resultados; `lookup` añade campos de la tabla a eventos existentes."],
+  ["¿Qué hace `OUTPUTNEW` que no hace `OUTPUT`?", "Solo escribe el campo si aún no tiene valor; `OUTPUT` sobrescribe lo que hubiera en el evento."],
+  ["¿Por qué conviene hacer `stats` antes que `lookup`?", "Porque enriqueces unas pocas filas agregadas en lugar de millones de eventos individuales, y la búsqueda vuela."],
+  ["¿Qué pasa con un evento cuya IP no está en el lookup?", "El evento se conserva, pero los campos de salida quedan vacíos; hay que tratarlos con `fillnull` o `isnull()`."],
+  ["¿Para qué sirve el tipo de coincidencia CIDR en una definición?", "Permite que una fila con un rango de red case con cualquier IP contenida en ese rango."],
+  ["¿Por qué un lookup de exclusiones es un riesgo de seguridad?", "Quien pueda editarlo puede excluirse de la detección; necesita permisos restringidos, registro de cambios y caducidad."],
+  ["¿Qué problema introduce DHCP al enriquecer IP con nombre de equipo?", "La IP cambia de dueño con el tiempo; sin lookup temporal atribuyes la actividad al equipo equivocado."],
+  ["¿Cómo se detecta un par usuario-IP nunca visto con lookups?", "Se guarda el histórico con `outputlookup` y se buscan los pares actuales que no casan con esa tabla."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

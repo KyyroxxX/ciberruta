@@ -1,0 +1,45 @@
+{
+ "t": "Event IDs de Active Directory: 4768, 4769, 4771, 4776 y 4740",
+ "why": "Estos eventos del controlador de dominio son donde se ven el password spraying, el Kerberoasting y los bloqueos de cuentas. Saber qué campo mirar en cada uno convierte ruido en detecciones.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nUsuario pide TGT (4768) -> Pide ticket de servicio (4769) -> Accede al servidor (4624)\nContraseña incorrecta -> 4771 o 4776 -> Supera el umbral -> 4740 bloqueo\n```\n\n| Evento | Qué es | Campo clave | Ataque que revela |\n|---|---|---|---|\n| 4768 | Petición de TGT | Código de resultado, tipo de preautenticación | Enumeración de usuarios, AS-REP roasting |\n| 4769 | Petición de ticket de servicio | Nombre del servicio, tipo de cifrado | Kerberoasting |\n| 4771 | Fallo de preautenticación Kerberos | Código de fallo, IP del cliente | Spraying, fuerza bruta |\n| 4776 | Validación NTLM | Código de error, estación de trabajo | Spraying por NTLM |\n| 4740 | Cuenta bloqueada | Equipo que causó el bloqueo | Fuerza bruta o contraseña antigua guardada |\n\n- Códigos Kerberos: `0x6` usuario inexistente, `0x12` cuenta deshabilitada o bloqueada, `0x18` contraseña incorrecta.\n- Códigos NTLM (4776): `0xC0000064` usuario inexistente, `0xC000006A` contraseña incorrecta, `0xC0000234` cuenta bloqueada.\n- Cifrado en 4769: `0x12` AES256, `0x11` AES128, `0x17` RC4.\n\n```text\n10:02:11  4769  Cuenta: l.ortega@EJEMPLO.TEST  Servicio: svc_sql      Cifrado: 0x17  IP: ::ffff:10.20.4.57\n10:02:11  4769  Cuenta: l.ortega@EJEMPLO.TEST  Servicio: svc_backup   Cifrado: 0x17  IP: ::ffff:10.20.4.57\n10:02:12  4769  Cuenta: l.ortega@EJEMPLO.TEST  Servicio: svc_web      Cifrado: 0x17  IP: ::ffff:10.20.4.57\n10:02:12  4769  Cuenta: l.ortega@EJEMPLO.TEST  Servicio: svc_report   Cifrado: 0x17  IP: ::ffff:10.20.4.57\n```\n\nUn usuario pide en dos segundos tickets RC4 para cuatro cuentas de servicio distintas: patrón de Kerberoasting (T1558.003).\n\n> [!warning] Error típico: alertar por cada 4769. Un DC genera miles por hora de forma normal; filtra por cifrado RC4, por servicios que no acaben en `$` ni sean krbtgt, y por número de servicios distintos por cuenta.",
+ "deep": [
+  "Una contraseña incorrecta en Kerberos genera 4771 con código 0x18, no un 4768 fallido; un usuario que no existe sí genera 4768 con código 0x6. Muchos 0x6 desde un mismo origen son enumeración de usuarios.",
+  "El 4776 no trae dirección IP, solo el nombre de la estación de trabajo, que el cliente puede falsear o dejar vacío. Para localizar el origen real hay que cruzarlo con el 4625 del servidor donde se intentó el acceso.",
+  "El password spraying se detecta contando cuentas distintas con fallo por origen en una ventana corta; rara vez provoca 4740 porque el atacante se mantiene bajo el umbral de bloqueo. Esperar al bloqueo es llegar tarde.",
+  "El 4740 se registra en el DC que procesa el bloqueo y en el que tiene el rol de emulador de PDC. La mayoría de los 4740 son benignos: un móvil, una unidad de red o un servicio con la contraseña antigua. El campo del equipo origen lo resuelve.",
+  "Un 4768 con tipo de preautenticación 0 significa que la cuenta no exige preautenticación: es candidata a AS-REP roasting (T1558.004). Una consulta periódica de ese valor sirve a la vez de detección y de auditoría de configuración.",
+  "Una defensa activa contra Kerberoasting es una cuenta señuelo con SPN que nadie usa: cualquier 4769 hacia ella es una alerta de altísima fidelidad, sin falsos positivos.",
+  "Los nombres de servicio acabados en `$` son cuentas de equipo, con contraseñas largas y aleatorias: no son objetivo de Kerberoasting. Las cuentas de servicio creadas por personas, con contraseñas humanas, sí."
+ ],
+ "res": ["win-events", "mitre", "sigma"],
+ "predict": "Ves 300 eventos 4771 con código 0x18 en 5 minutos, desde una misma IP, contra 300 usuarios distintos, y ningún 4740. ¿Qué está pasando y por qué no hay bloqueos?",
+ "do": [
+  "Haz una tabla con los 5 eventos y las columnas: qué acción lo genera, en qué máquina se registra, campo clave, código que importa y escenario de ataque; hasta tenerla completa consultando la enciclopedia de eventos.",
+  "Genera un fichero CSV sintético de 200 eventos (hora, id, cuenta, IP 10.x, servicio, código, cifrado) que mezcle actividad normal con 3 ataques plantados: spraying (4771), Kerberoasting (4769 con 0x17) y enumeración de usuarios (4768 con 0x6).",
+  "Con PowerShell (`Import-Csv` y `Group-Object`) o con una hoja de cálculo, cuenta cuentas distintas con fallo por IP y servicios distintos pedidos por cuenta, hasta aislar los 3 ataques.",
+  "Si tienes un dominio de laboratorio, falla la contraseña de un usuario de prueba varias veces hasta bloquearlo y localiza en el DC los 4771 y el 4740; identifica el equipo que causó el bloqueo.",
+  "En ese mismo laboratorio, crea una cuenta de servicio de prueba con SPN (`setspn -S http/lab.ejemplo.test svc_lab`), accede al servicio o solicita su ticket y localiza el 4769 con su tipo de cifrado.",
+  "Escribe para cada evento la lógica de una detección con su umbral y ventana (por ejemplo, «más de 10 cuentas distintas con 4771 0x18 desde una IP en 5 minutos») y un falso positivo realista.",
+  "Redacta una ficha de referencia de una página: los 5 eventos, sus códigos y, para cada uno, la primera pregunta de triage que te harías."
+ ],
+ "check": [
+  "Tu análisis encuentra los 3 ataques plantados en el CSV y ninguno más.",
+  "Sabes decir qué evento genera una contraseña incorrecta por Kerberos y cuál por NTLM.",
+  "Puedes explicar qué significan 0x6, 0x18 y 0x17 y en qué evento aparece cada uno.",
+  "Cada detección tiene umbral, ventana y falso positivo."
+ ],
+ "explain": "Explica cómo distinguirías un password spraying de un usuario que ha olvidado su contraseña usando solo estos eventos, y por qué el bloqueo de cuentas no es una buena señal de spraying.",
+ "cards": [
+  ["¿Qué evento genera una contraseña incorrecta en Kerberos?", "El 4771 con código de fallo 0x18, registrado en el controlador de dominio que atendió la petición."],
+  ["¿Qué significa el código 0x6 en un 4768?", "Que el usuario solicitado no existe en el dominio; muchos seguidos indican enumeración de cuentas."],
+  ["¿Qué tipo de cifrado en un 4769 sugiere Kerberoasting?", "El 0x17, que corresponde a RC4, sobre todo si se piden muchos servicios distintos seguidos."],
+  ["¿Qué dato le falta al evento 4776?", "La dirección IP de origen; solo incluye el nombre de la estación, que se puede falsear."],
+  ["¿Qué campo del 4740 ayuda a resolver un bloqueo?", "El nombre del equipo que originó los intentos fallidos que provocaron el bloqueo de la cuenta."],
+  ["¿Por qué el spraying no suele provocar bloqueos?", "Porque prueba pocas contraseñas por cuenta y se queda por debajo del umbral de bloqueo."],
+  ["¿Qué indica un 4768 con preautenticación de tipo 0?", "Que la cuenta no exige preautenticación y es vulnerable a un ataque de AS-REP roasting."],
+  ["¿Por qué excluir los servicios acabados en $ al buscar Kerberoasting?", "Porque son cuentas de equipo con contraseñas aleatorias largas que no se pueden descifrar."]
+ ],
+ "tpl": "09-documentar-deteccion"
+}

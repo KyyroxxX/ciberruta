@@ -1,0 +1,45 @@
+{
+ "t": "Continuidad de negocio: BIA, RTO y RPO",
+ "why": "Cuando un ransomware o un incendio paran la empresa, lo que decide si sobrevive es haber definido antes qué se recupera primero y en cuánto tiempo, y haberlo probado.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nProcesos críticos -> BIA -> RTO y RPO -> Estrategia -> Plan -> Pruebas -> Mejora\nÚltima copia válida -> Incidente -> Servicio recuperado -> Operación normal\n```\n\n| Término | Qué mide | Quién lo fija |\n|---|---|---|\n| BIA | Impacto de la parada de cada proceso a lo largo del tiempo | Negocio, con método de GRC |\n| MTPD | Tiempo máximo de parada antes de un daño inasumible | Negocio |\n| RTO | Tiempo objetivo para recuperar el servicio (menor que el MTPD) | Negocio, validado por TI |\n| RPO | Cuánto dato reciente se puede perder, en tiempo | Negocio, validado por TI |\n| BCP | Cómo sigue operando el negocio | Dueños de proceso |\n| DRP | Cómo se recupera la tecnología | TI |\n\n- El RPO determina la frecuencia de copia; el RTO, la estrategia de recuperación.\n- Un RTO que nunca se ha probado es una hipótesis, no un dato.\n\nEjemplo: extracto del BIA de Norvia Logística (ficticia).\n\n```text\nProceso               Impacto 4 h   24 h      72 h       MTPD   RTO    RPO    Depende de            Alternativa manual\nExpedición pedidos    Moderado      Grave     Crítico    48 h   8 h    1 h    SGA, BD pedidos, AD   Albaranes en papel (máx. 1 día)\nFacturación           Menor         Menor     Serio      7 d    72 h   24 h   ERP                   No\nNóminas (día 25-30)   Menor         Serio     Crítico    3 d    48 h   24 h   SaaS nóminas, banco   Repetir transferencia del mes anterior\nAtención al cliente   Moderado      Serio     Grave      3 d    24 h   4 h    Correo, telefonía     Móviles corporativos\n\nÚltima prueba de restauración SGA: tiempo real 14 h · RTO 8 h -> NO CUMPLE (acción BC-04)\n```\n\n> [!warning] Error típico: que TI fije el RTO según lo que su tecnología permite. El orden es al revés: negocio dice lo que necesita y TI responde cuánto cuesta lograrlo.",
+ "deep": [
+  "RTO y RPO de una aplicación dependen de toda su cadena: si el SGA tiene RTO de 8 horas pero necesita el directorio activo y este tiene 24, el RTO real es 24. El orden de recuperación se deduce del mapa de dependencias, y la identidad y la red casi siempre van primero.",
+  "El ransomware cambia los supuestos clásicos: el atacante busca y destruye las copias accesibles, y restaurar encima de un entorno aún comprometido reinfecta. Hacen falta copias inmutables o fuera de línea, un entorno limpio donde restaurar y tiempo para la investigación forense, que alarga el RTO.",
+  "La regla 3-2-1 pide tres copias, en dos soportes distintos y una fuera de la sede; las versiones actuales añaden una copia inmutable o desconectada y verificación de que se restaura sin errores. La copia que no se ha restaurado nunca no cuenta.",
+  "El impacto no es lineal ni constante: la nómina es irrelevante el día 10 y crítica el 28. Un BIA serio recoge los periodos punta de cada proceso y fija el RTO para el peor momento.",
+  "Los tipos de prueba van de menos a más exigentes: revisión de escritorio, simulacro guiado (tabletop), prueba técnica de restauración y prueba completa con conmutación. La mayoría de planes falla por detalles que solo aparecen en las dos últimas: una licencia, una contraseña que estaba en el sistema caído.",
+  "ISO 22301 es la norma certificable de sistemas de gestión de continuidad, y tanto ISO 27001 como el ENS incluyen requisitos de continuidad. NIS2 la cita entre las medidas mínimas, junto con la gestión de copias y la gestión de crisis.",
+  "El plan debe ser accesible cuando todo está caído: copia impresa o en un servicio independiente, con teléfonos personales de contacto. Un plan guardado solo en el servidor de ficheros cifrado es un fallo clásico."
+ ],
+ "res": ["incibe", "ens"],
+ "predict": "Negocio pide un RPO de 1 hora para los pedidos y la copia de seguridad se hace cada noche. ¿Cuánto dato se pierde en el peor caso y se cumple el RPO? Calcula antes de seguir.",
+ "do": [
+  "Elige cinco procesos de tu empresa ficticia y, para cada uno, describe el impacto de una parada de 4 horas, 24 horas, 72 horas y una semana en términos económicos, legales y de clientes, hasta que cada celda tenga un impacto concreto.",
+  "Fija para cada proceso MTPD, RTO y RPO, comprobando que el RTO sea menor que el MTPD, y anota el periodo del mes o del año en que es más crítico, hasta que puedas justificar cada cifra por el impacto.",
+  "Mapea las dependencias de cada proceso (aplicaciones, datos, proveedores, personas clave) y recalcula el RTO efectivo con el de la dependencia más lenta, hasta tener el orden de recuperación de los sistemas.",
+  "Para cada RPO, indica la frecuencia y el tipo de copia necesarios, y para cada RTO una estrategia de recuperación con su coste relativo, hasta detectar al menos un objetivo que la estrategia actual no cumple.",
+  "En tu laboratorio, haz una copia de una carpeta o de una máquina virtual, bórrala y restáurala cronometrando el tiempo total, incluida la verificación de integridad con `sha256sum` o `Get-FileHash`, hasta tener un tiempo real que comparar con tu RTO.",
+  "Escribe el procedimiento alternativo manual de un proceso crítico y cuánto tiempo aguanta, hasta que una persona nueva pudiera seguirlo.",
+  "Redacta un informe de una página con la tabla BIA, el orden de recuperación, la brecha entre RTO objetivo y tiempo medido y las tres acciones que propones."
+ ],
+ "check": [
+  "Los cinco procesos tienen MTPD, RTO y RPO, y todo RTO es menor que su MTPD.",
+  "El RTO efectivo de cada proceso tiene en cuenta su dependencia más lenta.",
+  "Tienes un tiempo de restauración medido en laboratorio con integridad verificada.",
+  "El informe identifica al menos un objetivo que hoy no se cumpliría."
+ ],
+ "explain": "Explica la diferencia entre RTO y RPO con un ejemplo numérico y por qué un proceso puede necesitar un RPO muy bajo y admitir un RTO alto, o al revés.",
+ "cards": [
+  ["¿Qué mide el RTO?", "El tiempo objetivo para recuperar un servicio tras la interrupción, siempre inferior al máximo tolerable."],
+  ["¿Qué mide el RPO?", "La cantidad máxima de datos recientes, expresada en tiempo, que el negocio acepta perder."],
+  ["¿Qué es el MTPD?", "El tiempo máximo que un proceso puede estar parado antes de causar un daño inasumible."],
+  ["¿Quién fija RTO y RPO?", "El dueño del proceso de negocio según el impacto; TI valida la viabilidad y el coste."],
+  ["¿Cómo afecta una dependencia al RTO de una aplicación?", "El RTO real es el de su dependencia más lenta, como el directorio o la red."],
+  ["¿Qué diferencia un BCP de un DRP?", "El BCP mantiene operando el negocio; el DRP recupera la tecnología que lo sostiene."],
+  ["¿Por qué el ransomware exige copias inmutables o fuera de línea?", "Porque el atacante localiza y destruye las copias accesibles desde la red antes de cifrar."],
+  ["¿Qué demuestra que un RTO es real?", "Una prueba de restauración cronometrada y verificada, no la estimación escrita en el plan."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

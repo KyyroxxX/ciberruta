@@ -1,0 +1,45 @@
+{
+ "t": "Recoger y guardar evidencias de cumplimiento",
+ "why": "En una auditoría, un control sin evidencia es un control que no existe. Gran parte del trabajo real de GRC consiste en definir qué prueba cada control, recogerla a tiempo y poder encontrarla meses después.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nControl -> Qué lo demuestra -> Fuente y responsable -> Frecuencia -> Recogida fechada -> Almacén con integridad -> Muestra para el auditor\n```\n\nUna evidencia útil responde a cinco preguntas: **qué** muestra, **de qué sistema**, **cuándo** se obtuvo, **quién** la obtuvo y **cómo** repetirla.\n\n| Control | Evidencia | Frecuencia |\n|---|---|---|\n| Revisión de accesos | Acta con listado exportado y cambios aplicados | Trimestral |\n| Copias de seguridad | Informe del trabajo + prueba de restauración | Diaria / semestral |\n| Parcheo | Informe del escáner antes y después | Mensual |\n| Formación | Lista de asistentes y resultado del test | Anual y en altas |\n| Gestión de cambios | Tique con aprobación previa al despliegue | Por cambio |\n\n```powershell\n# Evidencia: miembros del grupo de administradores locales\nGet-LocalGroupMember -Group 'Administradores' |\n  Select-Object Name, ObjectClass, PrincipalSource |\n  Export-Csv .\\EV-A0802-admins-srv-fich01-2026-11-03.csv -NoTypeInformation\nGet-FileHash .\\EV-A0802-admins-srv-fich01-2026-11-03.csv -Algorithm SHA256\n\nAlgorithm  Hash                                             Path\nSHA256     9F2C41D0A7B35E6688C1F0E2D4A9B7C35E1D0F8A2B6C...   EV-A0802-admins-...\n```\n\n- Nombre de archivo: control, contenido, sistema y fecha.\n- En el índice: hash, quién la recogió y a qué periodo corresponde.\n\n> [!warning] Error típico: generar todas las evidencias la semana antes de la auditoría. Demuestran el estado de ese día, no que el control funcionó durante todo el periodo.",
+ "deep": [
+  "Los auditores distinguen evidencia de diseño (el procedimiento dice que se revisan los accesos) de evidencia de eficacia operativa (cuatro actas trimestrales con cambios aplicados). En los informes SOC 2 esa diferencia es la que separa un informe de Tipo I, en una fecha, de uno de Tipo II, sobre un periodo.",
+  "Una captura de pantalla es una evidencia débil si no muestra el sistema, el usuario y la fecha y hora. Siempre que puedas, prefiere una exportación generada por el sistema, con su consulta o comando, que el auditor pueda volver a ejecutar delante de ti.",
+  "El auditor pedirá primero la población completa (todos los cambios del año, todas las altas) y elegirá él la muestra. Si no puedes generar la población desde el sistema de origen, el problema ya no es el control sino la integridad del registro.",
+  "Las evidencias contienen datos sensibles: listados de usuarios, configuraciones, a veces datos personales. Hay que minimizarlas, restringir el acceso al repositorio y fijar un plazo de conservación coherente con el ciclo de auditoría y con protección de datos.",
+  "Automatizar la recogida (tareas programadas, exportaciones por API, herramientas de cumplimiento continuo) reduce el coste y elimina el sesgo de recoger solo cuando todo está bien. Una evidencia automática que muestra un fallo y su corrección es más creíble que un año de informes perfectos.",
+  "Una misma evidencia puede servir a varios marcos si el índice la mapea: la prueba de restauración vale para ISO 27001, ENS, NIS2 y PCI DSS. Montar el repositorio por control interno propio, y no por norma, evita duplicar trabajo.",
+  "El hash y el registro de quién recogió qué no convierten la evidencia de cumplimiento en prueba forense, pero permiten demostrar que no se alteró después. Si la evidencia puede acabar en un litigio, aplica además cadena de custodia."
+ ],
+ "res": [],
+ "predict": "Te piden demostrar que 'las copias de seguridad funcionan'. ¿Qué enseñarías: la política, la pantalla de la herramienta con el último trabajo en verde, o algo más? Escribe qué evidencia crees que convence a un auditor y cuál no.",
+ "do": [
+  "Elige 10 controles variados (accesos, copias, parches, formación, cambios, incidentes, proveedores, registros, antimalware, cifrado) y define para cada uno qué evidencia lo demuestra, de qué sistema sale, quién la recoge y cada cuánto, en una tabla sin celdas vacías.",
+  "Marca en la tabla cuáles son evidencias de diseño y cuáles de funcionamiento, hasta que cada control tenga al menos una de funcionamiento.",
+  "En una máquina virtual de tu laboratorio, recoge 3 evidencias reales por comando (por ejemplo usuarios con privilegios, política de contraseñas y actualizaciones instaladas) y guárdalas con un nombre normalizado que incluya control, sistema y fecha.",
+  "Calcula el hash SHA-256 de cada archivo y anótalo en un índice con fecha, autor, comando usado y periodo cubierto; modifica un archivo y comprueba que el hash cambia.",
+  "Diseña la estructura de carpetas del repositorio de evidencias para un año (por control y por trimestre) y define quién puede leer y quién escribir, hasta poder localizar cualquier evidencia en menos de un minuto.",
+  "Automatiza una de las recogidas con una tarea programada o un cron que genere el archivo con la fecha en el nombre, y verifica que se ejecuta sola al menos dos veces.",
+  "Redacta un procedimiento de una página: 'Recogida y custodia de evidencias', con la tabla de 10 controles como anexo."
+ ],
+ "check": [
+  "Tu tabla tiene 10 controles con evidencia, fuente, responsable y frecuencia.",
+  "Has recogido 3 evidencias reales con nombre normalizado, hash y entrada en el índice.",
+  "Has comprobado que alterar un archivo cambia su hash y lo has anotado.",
+  "Una recogida se ha ejecutado sola al menos dos veces y ha dejado dos archivos fechados."
+ ],
+ "explain": "Explica por qué un año de evidencias perfectas recogidas a mano la semana antes de la auditoría convence menos que evidencias automáticas que muestran algunos fallos y su corrección.",
+ "cards": [
+  ["¿Qué cinco datos debe permitir conocer una buena evidencia?", "Qué demuestra, de qué sistema procede, cuándo se obtuvo, quién la obtuvo y cómo se puede repetir."],
+  ["¿Qué diferencia hay entre evidencia de diseño y de eficacia operativa?", "La de diseño muestra cómo está definido el control; la operativa demuestra con registros que funcionó en un periodo."],
+  ["¿Por qué una captura de pantalla suele ser una evidencia débil?", "Porque a menudo no muestra sistema, usuario ni fecha, y no puede reproducirse como una exportación con su consulta."],
+  ["¿Qué pide el auditor antes de elegir una muestra?", "La población completa extraída del sistema de origen, para seleccionar él los elementos y comprobar que está íntegra."],
+  ["¿Para qué se calcula el hash de un archivo de evidencia?", "Para poder demostrar más adelante que su contenido no ha sido modificado desde el momento de la recogida."],
+  ["¿Por qué no sirve recoger todas las evidencias justo antes de auditar?", "Porque prueban el estado de ese día y no el funcionamiento continuado del control durante el periodo auditado."],
+  ["¿Qué ventaja tiene organizar las evidencias por control interno?", "Que una misma evidencia se reutiliza para varios marcos mediante un índice que la mapea a cada norma."],
+  ["¿Qué riesgo tiene el propio repositorio de evidencias?", "Contiene configuraciones, listados de usuarios y a veces datos personales, por lo que requiere acceso restringido y conservación limitada."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

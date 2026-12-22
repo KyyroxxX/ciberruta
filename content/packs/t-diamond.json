@@ -1,0 +1,45 @@
+{
+ "t": "Diamond Model y análisis de intrusiones",
+ "why": "Cuando solo tienes una IP o un hash, el Diamond Model te dice qué preguntar después y cómo saltar de un dato a otro hasta reconstruir la intrusión completa.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nAdversario -> Capacidad -> Víctima\nAdversario -> Infraestructura -> Víctima\n```\n\n| Vértice | Pregunta | Ejemplos |\n|---|---|---|\n| Adversario | ¿Quién? | Operador, cliente que encarga, alias |\n| Capacidad | ¿Con qué? | Malware, exploit, macro, técnica |\n| Infraestructura | ¿Desde dónde? | IP, dominios, cuentas de correo, C2 |\n| Víctima | ¿Contra quién? | Persona, equipo, organización, activo |\n\n- Cada **evento** es un diamante: un adversario usa una capacidad sobre una infraestructura contra una víctima.\n- **Metacaracterísticas**: marca de tiempo, fase, resultado, dirección, metodología y recursos.\n- **Pivotar**: partir de un vértice conocido para descubrir otro (de un dominio a su IP, de la IP a otros dominios).\n- Eje sociopolítico: adversario ↔ víctima. Eje tecnológico: capacidad ↔ infraestructura.\n\n```text\nEvento 1 · fase: entrega · resultado: éxito · 2025-04-02 09:14 UTC\n  Adversario      desconocido (actividad agrupada como GRUPO-A)\n  Capacidad       factura_marzo.docm con macro que lanza PowerShell (T1566.001, T1059.001)\n  Infraestructura remitente facturas@proveedor-ejemplo.test · descarga desde 203.0.113.50\n  Víctima         l.ortega (Contabilidad) · PC-CONTA-03\n\nPivote: 203.0.113.50 -> en proxy, otros 2 equipos la han contactado -> 2 víctimas nuevas\nPivote: hash de la macro -> mismo hash en un adjunto recibido por RR. HH.\n```\n\n> [!warning] Error típico: rellenar «Adversario» con el nombre de un grupo famoso porque coincide una herramienta. La atribución exige muchas más pruebas; lo honesto es «desconocido» y agrupar la actividad por lo que sí ves.",
+ "deep": [
+  "El modelo se publicó en 2013 (Caltagirone, Pendergast y Betz) y nació para análisis de intrusiones, no como lista de fases: su valor es que cada vértice relleno sugiere consultas para rellenar los demás.",
+  "Encadenando eventos por fase obtienes un hilo de actividad (activity thread): aquí el Diamond se combina con la Kill Chain. Cada fase de la cadena es un diamante, y las flechas entre ellos son hipótesis que confirmar.",
+  "Los grupos de actividad (activity groups) agrupan eventos por rasgos comunes de capacidad e infraestructura sin necesidad de saber quién está detrás; por eso los fabricantes usan nombres propios y distintos para el mismo actor.",
+  "La infraestructura puede ser de tipo 1 (controlada por el adversario) o de tipo 2 (de un tercero comprometido o intermediario). Bloquear una de tipo 2, como una web legítima comprometida, tiene daños colaterales.",
+  "Cada vértice mapea con un nivel de la Pirámide del Dolor: la infraestructura (IP, dominios) es barata de cambiar; la capacidad y, sobre todo, la metodología (TTP) son caras. Prioriza detecciones sobre lo caro.",
+  "La atribución suele ser irrelevante para un analista N1/N2: lo que cambia tu respuesta es la capacidad y la infraestructura. Saber el «quién» importa a nivel estratégico y legal, y requiere inteligencia que el SOC rara vez tiene.",
+  "ATT&CK describe el vértice de capacidad y la metodología con mucho más detalle; lo profesional es usar Diamond para estructurar el caso y ATT&CK para etiquetar cada técnica dentro de él."
+ ],
+ "res": ["mitre", "lockheed-kc", "pop"],
+ "predict": "Recibes un único dato: la IP 203.0.113.50 aparece en una alerta. ¿Qué vértice es y cuál crees que podrás rellenar más fácilmente a partir de ella? Apuesta antes de modelar.",
+ "do": [
+  "Escribe un caso de phishing ficticio en 8-10 líneas (correo, adjunto, ejecución, C2, robo de credenciales) con datos sintéticos: dominios .test o .example e IP de 203.0.113.0/24.",
+  "Modela el evento de entrega con los 4 vértices y las 6 metacaracterísticas, hasta que cada campo tenga un valor o un «desconocido» explícito.",
+  "Crea un diamante por cada fase de la Kill Chain que aparezca en tu caso (mínimo 4) y únelos en un hilo de actividad en una tabla o dibujo.",
+  "Para cada vértice conocido, escribe 2 pivotes concretos con la consulta que harías (por ejemplo: «en el proxy, qué otros equipos contactaron con esta IP en 30 días»), hasta tener 8 pivotes.",
+  "Inventa los resultados de 3 de esos pivotes y actualiza el modelo: nuevas víctimas, nueva infraestructura o nueva capacidad.",
+  "Etiqueta cada capacidad con su técnica ATT&CK y sitúa cada indicador en la Pirámide del Dolor; marca cuál usarías para una detección duradera.",
+  "Escribe un write-up de una página: caso, diamantes, pivotes realizados, qué sigues sin saber y 2 detecciones que propondrías."
+ ],
+ "check": [
+  "Tu evento de entrega tiene los 4 vértices y las 6 metacaracterísticas rellenos o marcados como desconocidos.",
+  "Tienes al menos 4 diamantes encadenados por fase.",
+  "Cada pivote está escrito como una consulta ejecutable sobre una fuente de log concreta.",
+  "Tu write-up separa claramente hechos observados de hipótesis."
+ ],
+ "explain": "Explica qué significa pivotar en el Diamond Model y por qué dejar el adversario como «desconocido» es más profesional que atribuir el ataque a un grupo conocido.",
+ "cards": [
+  ["¿Cuáles son los 4 vértices del Diamond Model?", "Adversario, capacidad, infraestructura y víctima; cada evento de intrusión relaciona los cuatro entre sí."],
+  ["¿Qué es pivotar en análisis de intrusiones?", "Usar un dato conocido de un vértice para descubrir datos nuevos de otro vértice distinto."],
+  ["¿Qué une el eje tecnológico del diamante?", "La capacidad con la infraestructura, es decir, las herramientas con los medios desde los que operan."],
+  ["¿Qué es un hilo de actividad?", "Una cadena de eventos diamante ordenados por fase que reconstruye una intrusión de principio a fin."],
+  ["¿Qué es un grupo de actividad?", "Un conjunto de eventos con capacidades e infraestructura similares, sin necesidad de identificar al autor."],
+  ["¿Qué es infraestructura de tipo 2?", "La que pertenece a un tercero comprometido o intermediario y el adversario usa para ocultarse."],
+  ["¿Cómo se combinan Diamond Model y Kill Chain?", "Cada fase de la cadena se modela como un diamante y se enlazan en orden temporal."],
+  ["¿Por qué evitar atribuir un ataque por una herramienta coincidente?", "Porque muchas herramientas son públicas o compartidas y no identifican a un único grupo atacante."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

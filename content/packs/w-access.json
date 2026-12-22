@@ -1,0 +1,45 @@
+{
+ "t": "Control de acceso roto e IDOR",
+ "why": "Es la categoría número uno del OWASP Top 10 y la más barata de encontrar: cambiar un id o una ruta y ver datos ajenos. Aparece en casi toda auditoría y los clientes la temen por su impacto directo.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nPeticion autorizada -> Cambiar id o ruta -> Dato de otro usuario\nHorizontal (otro igual) | Vertical (mas privilegios)\n```\n\n| Fallo | Ejemplo |\n|---|---|\n| IDOR | `GET /factura/1043` devuelve la de otro cliente |\n| Horizontal | Acceder a datos de un usuario del mismo nivel |\n| Vertical | Un usuario normal llega a `/admin` |\n| Forzado de ruta | La URL de admin no está enlazada pero responde |\n| Parámetro de rol | `role=admin` enviado por el cliente se respeta |\n| Método alterno | `POST` bloqueado pero `PUT` o `GET` no |\n\nMismo endpoint, dos sesiones:\n\n```http\n# Sesion de ana (id 1043 es suyo) -> correcto\nGET /api/facturas/1043  Cookie: session=ana   -> 200 (su factura)\n\n# Misma peticion, cambiando el id al de otro -> fallo\nGET /api/facturas/1044  Cookie: session=ana   -> 200 (factura ajena)\n# Esperado: 403 Forbidden\n```\n\n- Señal clara: puedes leer o modificar algo que no es tuyo sin error.\n- Corrección: comprobar en el servidor que el recurso pertenece al usuario de la sesión.\n\n> [!warning] Error típico: confiar en que un id largo o aleatorio (un UUID) ya protege. Si no se comprueba la propiedad en el servidor, basta con conocer o filtrar ese identificador; la aleatoriedad no es autorización.",
+ "deep": [
+  "La corrección siempre es del lado del servidor y por cada petición: verificar que el usuario de la sesión tiene permiso sobre el recurso concreto. Ocultar el botón o el enlace en la interfaz no es control de acceso, solo cosmética.",
+  "El control de acceso roto rara vez lo encuentra un escáner automático, porque la herramienta no sabe qué debería poder ver cada rol. Por eso se prueba manualmente comparando sesiones de distintos usuarios sobre las mismas peticiones.",
+  "Un patrón potente es repetir cada acción con dos cuentas de prueba (A y B) y la petición de la otra: si la sesión de A opera sobre recursos de B, hay fallo horizontal. Herramientas como la extensión Autorize de Burp automatizan esta comparación.",
+  "Los identificadores aleatorios (UUID) reducen el descubrimiento por fuerza bruta pero no sustituyen la autorización: el id se filtra por referencias, logs, URLs compartidas o respuestas de otra función. Seguridad por oscuridad no es seguridad.",
+  "El control puede romperse por el método HTTP o por el formato: un `DELETE` o un `PUT` sin la comprobación que sí tiene el `POST`, o una ruta que acepta `.json` y se salta un filtro. Hay que probar verbos y variantes, no solo el flujo normal.",
+  "En ATT&CK se relaciona con el acceso a datos y la escalada de privilegios dentro de la aplicación. El impacto va de la fuga de datos personales (con implicaciones de RGPD y notificación de brecha) a tomar funciones de administración.",
+  "Detección: un mismo usuario accediendo a identificadores secuenciales o a muchos recursos distintos en poco tiempo, respuestas 200 donde el patrón normal del usuario daría 403, y accesos a rutas de administración desde cuentas sin ese rol. Correlacionar id de usuario con id de recurso en los logs es clave."
+ ],
+ "res": ["portswigger", "owasp-wstg"],
+ "predict": "Si una API usa UUID aleatorios en lugar de números para identificar facturas, ¿crees que eso basta para impedir el IDOR? ¿En qué situaciones podría un atacante llegar a conocer el UUID de otro usuario?",
+ "do": [
+  "Crea dos cuentas de prueba (usuario A y usuario B) en una aplicación vulnerable propia (Juice Shop o un laboratorio de access control de Web Security Academy), hasta tener datos propios en cada una.",
+  "Con el proxy, captura una petición de A que acceda a un recurso suyo por id y reenvíala cambiando el id al de B, hasta comprobar si obtienes datos ajenos (IDOR horizontal).",
+  "Intenta llegar a una función de administración desde la cuenta normal forzando la ruta o enviando un parámetro de rol, hasta determinar si hay escalada vertical.",
+  "Repite acciones cambiando el método HTTP (`GET`, `POST`, `PUT`, `DELETE`) y el formato de la respuesta, hasta encontrar alguna variante que se salte el control que sí aplica el flujo normal.",
+  "Prueba la extensión Autorize de Burp (o compara a mano) reproduciendo la navegación de A con la sesión de B, hasta tener un listado de endpoints con control de acceso defectuoso.",
+  "Propón por escrito la corrección en pseudocódigo: comprobación de propiedad en servidor por petición, y verifica que con el arreglo la petición cruzada devolvería 403.",
+  "Entrega un hallazgo con pasos, las dos sesiones, impacto (qué datos o funciones se exponen), corrección y una consulta de detección que correlacione usuario y recurso en los logs."
+ ],
+ "check": [
+  "Has demostrado al menos un IDOR horizontal y has intentado una escalada vertical con evidencia del resultado.",
+  "Tienes una lista de endpoints probados indicando cuáles verifican la propiedad y cuáles no.",
+  "Tu corrección en pseudocódigo comprueba la autorización en el servidor por cada petición.",
+  "Tu consulta de detección relaciona el usuario de la sesión con el identificador del recurso."
+ ],
+ "explain": "Explica por qué ocultar un enlace o usar un identificador aleatorio no es control de acceso, y qué comprobación exacta debe hacer el servidor en cada petición para que un IDOR sea imposible.",
+ "cards": [
+  ["¿Qué es un IDOR?", "Acceder a un recurso ajeno cambiando su identificador en la petición porque el servidor no comprueba la propiedad."],
+  ["¿Dónde debe aplicarse siempre el control de acceso?", "En el servidor y en cada petición, verificando que el usuario de la sesión tiene permiso sobre ese recurso."],
+  ["¿En qué se diferencia la escalada horizontal de la vertical?", "La horizontal accede a datos de otro usuario del mismo nivel; la vertical gana privilegios de un rol superior."],
+  ["¿Por qué un UUID aleatorio no corrige el IDOR?", "Porque la aleatoriedad dificulta adivinar el id pero no es autorización; el identificador puede filtrarse por otras vías."],
+  ["¿Por qué este fallo rara vez lo detecta un escáner?", "Porque la herramienta no sabe qué debería poder ver cada rol, así que se prueba manualmente comparando sesiones."],
+  ["¿Cómo se prueba el control de acceso con dos cuentas?", "Reproduciendo las peticiones de un usuario con la sesión del otro y viendo si opera sobre recursos ajenos."],
+  ["¿Qué variantes hay que probar además del flujo normal?", "Otros métodos HTTP como PUT o DELETE y otros formatos de respuesta que puedan saltarse el control del POST."],
+  ["¿Cómo detecta un defensor un abuso de control de acceso?", "Correlacionando usuario y recurso: un usuario que accede a ids secuenciales o a rutas de admin sin ese rol."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

@@ -1,0 +1,45 @@
+{
+ "t": "Reconocimiento pasivo y OSINT de una organización",
+ "why": "Antes de tocar nada dibujas la superficie de ataque con información pública. Cuanto mejor es el recon, menos ruido haces después y más encuentras.",
+ "min": 45,
+ "kind": "practicar",
+ "lesson": "```flow\nDominio -> Subdominios -> DNS/WHOIS -> Tecnologías -> Correos y fugas\n```\n\nReconocimiento **pasivo** = recoger información sin enviar tráfico a los sistemas del objetivo (usas fuentes públicas e intermediarios). No interactúas con el servidor del cliente, así que no te detecta.\n\n| Fuente | Qué da |\n|---|---|\n| WHOIS / RDAP | Titular, fechas, contactos |\n| DNS (A, MX, TXT) | IPs, correo, SPF |\n| Certificados (CT logs) | Subdominios en certificados |\n| Buscadores (dorks) | Documentos y paneles expuestos |\n| Repos públicos | Secretos filtrados en código |\n\n- `whois ejemplo.test` y registros con `dig`.\n- Transparencia de certificados revela subdominios olvidados.\n- Los metadatos de PDF/Office públicos filtran usuarios y software.\n\n```bash\n$ dig +short ejemplo.test MX\n10 mail.ejemplo.test.\n$ dig +short ejemplo.test TXT\n\"v=spf1 include:_spf.ejemplo.test -all\"\n$ dig +short app.ejemplo.test A\n203.0.113.20\n# Google dork (en el navegador):  site:ejemplo.test ext:pdf\n```\n\n> [!warning] Error típico: confundir pasivo con activo. Resolver DNS por fuentes públicas es pasivo; un escaneo de subdominios por fuerza bruta ya envía tráfico y es activo (y detectable).",
+ "deep": [
+  "Los Certificate Transparency logs son oro: cada certificado emitido queda registrado públicamente, revelando subdominios internos que nadie pensaba que se verían (dev, staging, vpn).",
+  "WHOIS cada vez da menos datos personales por el RGPD; muchos registros aparecen 'redacted', pero RDAP y las fechas de registro siguen siendo útiles.",
+  "Los metadatos de documentos ofimáticos públicos (autor, software, rutas) permiten deducir nombres de usuario y versiones de software antes de tocar un sistema.",
+  "Los Google dorks (site:, ext:, inurl:) encuentran paneles de login, backups y ficheros de configuración indexados por error; es recon pasivo porque consultas al buscador, no al objetivo.",
+  "Correos filtrados y su formato (nombre.apellido@) alimentan luego password spraying; por eso el recon pasivo y los ataques a credenciales están conectados.",
+  "En ATT&CK esto es la táctica Reconnaissance (TA0043), con técnicas como Gather Victim Identity Information (T1589); saber nombrarlo cuenta en entrevistas.",
+  "El recon pasivo deja poca o ninguna huella en el objetivo, pero sí en servicios de terceros; aun así, es la fase más 'silenciosa' y por eso se hace primero."
+ ],
+ "res": [],
+ "predict": "¿Cuál de estas acciones NO es reconocimiento pasivo: mirar certificados en CT logs, hacer whois, o lanzar un escaneo de subdominios por fuerza bruta contra el servidor?",
+ "do": [
+  "Elige un dominio .test ficticio (o tu propio dominio) y recoge sus registros DNS A, MX y TXT con `dig`, hasta tener la tabla de registros.",
+  "Consulta el WHOIS/RDAP y anota qué datos están disponibles y cuáles aparecen redactados.",
+  "Busca subdominios en logs de transparencia de certificados y lista los que encuentres, marcando los que parezcan internos (dev, staging).",
+  "Practica 3 Google dorks distintos (site:, ext:, inurl:) sobre un dominio y anota qué tipo de información expondrían.",
+  "Identifica el formato probable de correo de la organización a partir de fuentes públicas, hasta deducir el patrón (p. ej. inicial+apellido).",
+  "Clasifica cada hallazgo como pasivo o activo y justifica por qué, hasta no tener dudas en ninguno.",
+  "Escribe una nota con el 'mapa' de la superficie: dominios, subdominios, IPs, tecnologías y correos, señalando qué aún no has tocado activamente."
+ ],
+ "check": [
+  "Tengo registros DNS A, MX y TXT del objetivo",
+  "Mi lista de subdominios distingue los internos de los públicos",
+  "Clasifico correctamente cada técnica como pasiva o activa",
+  "Mi nota resume la superficie de ataque sin haber enviado tráfico al objetivo"
+ ],
+ "explain": "Explica la diferencia entre reconocimiento pasivo y activo y por qué el pasivo se hace primero y es más difícil de detectar.",
+ "cards": [
+  ["¿Qué es el reconocimiento pasivo?", "Recoger información del objetivo usando fuentes públicas e intermediarios, sin enviar tráfico a sus sistemas."],
+  ["¿Qué revelan los logs de transparencia de certificados?", "Subdominios incluidos en certificados emitidos, a menudo internos y olvidados como dev o staging."],
+  ["¿Qué información da un registro DNS TXT con SPF?", "Qué servidores están autorizados a enviar correo en nombre del dominio."],
+  ["¿Por qué un Google dork es recon pasivo?", "Porque consultas al buscador, no al servidor del objetivo, así que este no lo detecta."],
+  ["¿Para qué sirven los metadatos de documentos públicos?", "Revelan autores, software y rutas, de los que se deducen usuarios y versiones."],
+  ["¿Por qué el WHOIS da menos datos que antes?", "Porque el RGPD obliga a redactar datos personales de contacto en muchos registros."],
+  ["¿Para qué sirve deducir el formato de correo?", "Para construir listas de usuarios válidas que luego alimentan un ataque de password spraying."],
+  ["¿Qué táctica de MITRE ATT&CK cubre esto?", "Reconnaissance (TA0043), con técnicas de recopilación de información de la víctima."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

@@ -1,0 +1,45 @@
+{
+ "t": "Controles: tipos, CIS Controls y cómo elegirlos",
+ "why": "Elegir controles es decidir en qué se gasta el presupuesto de seguridad. Un marco priorizado como CIS Controls evita empezar por lo llamativo y dejar sin hacer lo básico.",
+ "min": 45,
+ "kind": "practicar",
+ "lesson": "```flow\nRiesgo -> Objetivo de control -> Control -> Evidencia -> Medición\nPrevenir -> Detectar -> Corregir -> Recuperar\n```\n\n| Por función | Qué hace | Ejemplo |\n|---|---|---|\n| Preventivo | Impide que ocurra | MFA, cortafuegos, cifrado |\n| Detectivo | Avisa de que ocurre | SIEM, EDR, revisión de accesos |\n| Correctivo | Limita y repara | Aislar equipo, parchear, restaurar copia |\n| Disuasorio | Desincentiva | Aviso legal, régimen sancionador |\n| Compensatorio | Suple a otro inviable | VLAN aislada para equipo sin soporte |\n\n- Por naturaleza: organizativo (política, formación), técnico (configuración) o físico (cerradura).\n- CIS Controls v8: 18 controles divididos en salvaguardas, agrupadas en IG1, IG2 e IG3.\n- IG1 es la higiene esencial: el mínimo para cualquier organización, también pequeñas.\n\nEjemplo: matriz riesgo-control de Norvia Logística (ficticia).\n\n```text\nRiesgo                          Control CIS                              Tipo        IG   Evidencia\nR-012 Ransomware por VPN        6  Gestión de control de acceso (MFA)    Preventivo  IG1  Export de política MFA\nR-012 Ransomware por VPN        11 Recuperación de datos                 Correctivo  IG1  Prueba de restauración\nR-008 Equipos sin inventariar   1  Inventario de activos empresariales   Detectivo   IG1  Conciliación mensual\nR-015 Phishing a contabilidad   14 Concienciación y formación            Preventivo  IG1  Registro de formación\nR-015 Phishing a contabilidad   9  Protección de correo y navegador      Preventivo  IG1  Config. de filtrado\nR-020 Intrusión no detectada    8  Gestión de registros de auditoría     Detectivo   IG1  Registros activados\n```\n\n> [!warning] Error típico: confundir herramienta con control. Tener un EDR instalado no es un control; lo es que cubra todos los equipos, que alguien atienda sus alertas y que puedas demostrarlo.",
+ "deep": [
+  "Los 18 controles de CIS v8 empiezan por inventario de activos, inventario de software, protección de datos y configuración segura, y terminan en respuesta a incidentes y pruebas de penetración. El orden es deliberado: no tiene sentido hacer un pentest sin saber qué equipos tienes.",
+  "Los grupos de implantación son acumulativos: IG2 incluye todo IG1 e IG3 todo IG2. Se eligen por el perfil de la organización (recursos, sensibilidad de los datos), no por ambición; declarar IG3 sin cumplir IG1 no tiene valor.",
+  "Defensa en profundidad significa que para cada riesgo importante haya al menos un control preventivo y otro detectivo o correctivo que no dependan del mismo fallo. Dos controles preventivos sobre el mismo punto no son profundidad.",
+  "Un auditor evalúa dos cosas distintas: la eficacia del diseño (¿reduciría el riesgo si se ejecutara?) y la eficacia operativa (¿se ha ejecutado durante todo el periodo?). Un control bien diseñado que solo se ejecutó la semana previa a la auditoría falla en la segunda.",
+  "Los marcos se cruzan entre sí: CIS publica correspondencias con NIST CSF e ISO/IEC 27001, cuyo Anexo A (edición 2022) agrupa 93 controles en cuatro temas: organizativos, de personas, físicos y tecnológicos. Un mismo control implantado sirve de evidencia en varios marcos.",
+  "Las medidas del ENS se organizan en marco organizativo, marco operacional y medidas de protección, y su exigencia crece con la categoría del sistema. En licitaciones públicas españolas es el lenguaje de controles que se pide.",
+  "Los controles manuales se degradan con el tiempo y con la rotación de personal. Siempre que se pueda se automatiza y se convierte la evidencia en un dato extraíble (un informe de configuración) en lugar de una declaración de alguien."
+ ],
+ "res": ["cis-controls", "nist-csf"],
+ "predict": "Con presupuesto para un solo control este año en una empresa que no tiene nada, ¿elegirías un SIEM, un pentest anual o un inventario de activos con MFA? Elige y anota por qué antes de consultar CIS.",
+ "do": [
+  "Abre los CIS Controls v8 y escribe la lista de los 18 controles con una frase propia que explique qué pide cada uno, hasta poder decir de memoria al menos los seis primeros.",
+  "Clasifica veinte controles concretos (MFA, copia fuera de línea, cámara, política de escritorio limpio, EDR, revisión de accesos, etc.) por función y por naturaleza, hasta que cada uno tenga las dos etiquetas justificadas.",
+  "Asigna a cada uno de tus diez riesgos al menos un control CIS con su número de control y su grupo de implantación, hasta que ningún riesgo alto quede sin control.",
+  "Revisa la profundidad: para tus tres riesgos más altos, comprueba que haya al menos un control preventivo y uno detectivo o correctivo independientes, y añade los que falten.",
+  "Para cada control asignado, escribe la evidencia que demostraría que opera, quién la genera y con qué frecuencia, hasta que ninguna evidencia sea «lo dice el responsable».",
+  "Elige cinco salvaguardas de IG1 y evalúa tu propio equipo o laboratorio contra ellas con cumple, parcial o no cumple, hasta tener anotada la prueba de cada respuesta.",
+  "Escribe una nota de una página con tu matriz riesgo-control y las tres carencias de IG1 que corregirías primero y por qué."
+ ],
+ "check": [
+  "Cada uno de los diez riesgos tiene al menos un control CIS identificado por número.",
+  "Los tres riesgos más altos tienen controles de al menos dos funciones distintas.",
+  "Cada control tiene evidencia, responsable y frecuencia definidos.",
+  "La autoevaluación de cinco salvaguardas IG1 tiene una prueba por respuesta."
+ ],
+ "explain": "Explica por qué instalar una herramienta de seguridad no equivale a tener un control, usando un ejemplo con su evidencia de diseño y de operación.",
+ "cards": [
+  ["¿Qué diferencia un control preventivo de uno detectivo?", "El preventivo impide que el evento ocurra; el detectivo avisa de que está ocurriendo o ha ocurrido."],
+  ["¿Cuántos controles tiene CIS Controls v8 y cómo se agrupan?", "Dieciocho controles, divididos en salvaguardas repartidas en tres grupos de implantación acumulativos."],
+  ["¿Qué representa el grupo IG1 de CIS?", "La higiene esencial: el conjunto mínimo de salvaguardas que toda organización debería tener implantado."],
+  ["¿Por qué los primeros controles CIS son de inventario?", "Porque el resto de controles se aplica sobre la lista de activos y software conocidos."],
+  ["¿Qué es defensa en profundidad?", "Combinar controles de funciones distintas e independientes para que el fallo de uno no baste."],
+  ["¿Qué diferencia eficacia de diseño y eficacia operativa?", "El diseño evalúa si el control reduciría el riesgo; la operativa, si se ejecutó todo el periodo."],
+  ["¿Cuándo un producto instalado pasa a ser un control?", "Cuando tiene cobertura definida, alguien responde de él y existe evidencia periódica de su funcionamiento."],
+  ["¿Cómo agrupa sus controles el Anexo A de ISO 27001:2022?", "En cuatro temas: organizativos, de personas, físicos y tecnológicos, sumando noventa y tres controles."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

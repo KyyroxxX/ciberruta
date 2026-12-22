@@ -1,0 +1,45 @@
+{
+ "t": "Qué ve el defensor: ruido, logs y detección de tus acciones",
+ "why": "Un buen pentester sabe qué rastro deja cada acción. Entender la vista del defensor te hace más sigiloso y te permite escribir hallazgos que mejoran la detección del cliente.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nTu acción -> Evento (log/Sysmon) -> Regla de detección -> Alerta en el SOC\n```\n\nCada paso ofensivo genera telemetría. Con Sysmon activo, el defensor ve procesos, conexiones y ficheros. Saber qué ID deja cada acción es lo que te permite medir tu ruido.\n\n| Tu acción | Rastro típico |\n|---|---|\n| Nuevo proceso | Sysmon ID 1 (con línea de comandos) |\n| Conexión saliente (shell) | Sysmon ID 3 |\n| Fichero soltado en disco | Sysmon ID 11 |\n| Login fallido / correcto | Evento 4625 / 4624 |\n| Borrar el log de seguridad | Evento 1102 |\n\n- Sysmon ID 1 incluye la línea de comandos completa: tu PowerShell codificado se ve entero.\n- Encadenar ID 1 (proceso) + ID 3 (red) es la firma de una reverse shell.\n- Borrar logs (1102) no te esconde: deja su propio evento ruidoso.\n\n```text\nSysmon EventID 1\n  Image: C:\\Windows\\System32\\cmd.exe\n  ParentImage: C:\\...\\service.exe\n  CommandLine: cmd /c powershell -enc SQBFAFgA...\n  -> padre anómalo + comando codificado = alerta\n```\n\n> [!warning] Error típico: creer que borrar logs te oculta. El borrado del registro de seguridad genera el evento 1102, que muchas reglas vigilan como señal de intrusión.",
+ "deep": [
+  "Sysmon registra la línea de comandos completa (ID 1), por eso el PowerShell con -EncodedCommand no te esconde: el defensor decodifica el base64 y ve exactamente qué hiciste.",
+  "La relación padre-hijo delata: winword.exe lanzando powershell.exe, o un service.exe lanzando cmd.exe, son árboles de proceso que no ocurren en uso normal y disparan reglas.",
+  "Sigma es el formato donde se escriben estas detecciones de forma portable; leer una regla Sigma te dice exactamente qué campo te delata y cómo reducir ese ruido.",
+  "Evadir no es solo ofuscar: reducir volumen (menos escaneo, menos binarios en disco, vivir en memoria) baja la probabilidad de cruzar un umbral de alerta.",
+  "El evento 1102 (log de seguridad borrado) y la detención del servicio de eventos son indicadores de defense evasion (ATT&CK T1070, T1562) que casi todo SOC vigila.",
+  "Line-of-business ruido: en un entorno real hay miles de procesos legítimos; el defensor usa 'baseline' para distinguir lo anómalo, y el atacante intenta parecerse a ese baseline.",
+  "Esta visión es doble ganancia: te hace más sigiloso y te permite redactar hallazgos accionables ('su Sysmon no registra ID 3, no verían una reverse shell'), que es lo que el cliente valora."
+ ],
+ "res": ["sysmon"],
+ "predict": "Vas a lanzar una reverse shell desde una VM Windows con Sysmon activo. ¿Qué dos IDs de Sysmon crees que delatarán la acción?",
+ "do": [
+  "Instala Sysmon con una configuración conocida en tu VM Windows de laboratorio, hasta que registre eventos.",
+  "Repite un ataque que ya hayas practicado (p. ej. una reverse shell o una escalada) con Sysmon activo, hasta completarlo.",
+  "Revisa el visor de eventos y lista cada evento que dejaste con su ID y lo que revela, hasta tener la tabla acción-evento.",
+  "Lanza un PowerShell con comando codificado y confirma que Sysmon ID 1 muestra la línea de comandos entera.",
+  "Prueba a borrar el log de seguridad y comprueba que genera el evento 1102, hasta verlo registrado.",
+  "Escribe una regla Sigma sencilla que detecte uno de tus comportamientos (p. ej. padre anómalo lanzando cmd), hasta que describa el campo delator.",
+  "Documenta la detección con la plantilla: qué comportamiento detecta, qué evento lo soporta y qué falsos positivos tendría."
+ ],
+ "check": [
+  "Tengo la tabla que relaciona cada acción con su evento y lo que revela",
+  "Confirmé que Sysmon ID 1 muestra la línea de comandos codificada",
+  "Verifiqué que borrar el log genera el evento 1102",
+  "Escribí una regla de detección con su campo delator y sus falsos positivos"
+ ],
+ "explain": "Explica por qué un PowerShell con comando codificado no esconde al atacante si Sysmon está bien configurado.",
+ "cards": [
+  ["¿Qué registra el evento Sysmon ID 1?", "La creación de un proceso, incluyendo su línea de comandos completa y el proceso padre."],
+  ["¿Qué combinación de IDs delata una reverse shell?", "Sysmon ID 1 (proceso) encadenado con ID 3 (conexión de red saliente)."],
+  ["¿Por qué un PowerShell codificado no te esconde?", "Sysmon registra la línea de comandos entera y el defensor decodifica el base64."],
+  ["¿Qué evento genera borrar el log de seguridad?", "El evento 1102, que muchas reglas vigilan como señal de intrusión."],
+  ["¿Por qué importa la relación padre-hijo de procesos?", "Árboles anómalos como service.exe lanzando cmd.exe no ocurren en uso normal y disparan alertas."],
+  ["¿Para qué sirve Sigma en este contexto?", "Para escribir detecciones portables que indican qué campo exacto delata una acción."],
+  ["¿Qué táctica de ATT&CK es borrar logs o parar servicios?", "Defense Evasion, con técnicas como Indicator Removal (T1070)."],
+  ["¿Cómo aprovechas la vista del defensor en tu informe?", "Redactando hallazgos accionables sobre qué no registran y qué ataque no verían."]
+ ],
+ "tpl": "09-documentar-deteccion"
+}

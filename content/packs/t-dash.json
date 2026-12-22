@@ -1,0 +1,45 @@
+{
+ "t": "Dashboards que usa un analista de verdad",
+ "why": "Un buen panel de triage responde en diez segundos a \"¿qué miro primero?\" y te lleva con un clic al evento crudo. Uno malo es decoración que consume recursos del SIEM y nadie abre.",
+ "min": 60,
+ "kind": "proyecto",
+ "lesson": "```flow\nPregunta del analista -> Panel -> Clic (drilldown) -> Eventos crudos -> Decisión\n```\n\n| Panel | Pregunta que responde | Visualización |\n|---|---|---|\n| Fallos de login en el tiempo | ¿Hay un pico ahora? | Líneas (`timechart`) |\n| Orígenes con más usuarios distintos | ¿Quién está haciendo spraying? | Tabla ordenada |\n| Éxitos tras muchos fallos | ¿Alguien ha conseguido entrar? | Tabla con color |\n| Fuentes sin datos recientes | ¿Estoy ciego en algo? | Valor único |\n\n- Una búsqueda base y paneles que la reutilizan: menos carga.\n- Un selector de tiempo común para todos los paneles.\n- Tokens (`$campo$`) para filtrar y para pasar el valor clicado.\n\n```xml\n<form version=\"1.1\">\n  <label>Triage de autenticación</label>\n  <fieldset>\n    <input type=\"time\" token=\"t\"><default><earliest>-24h@h</earliest><latest>now</latest></default></input>\n  </fieldset>\n  <search id=\"base\">\n    <query>tag=authentication | bin _time span=1h | stats count BY _time action src user</query>\n    <earliest>$t.earliest$</earliest><latest>$t.latest$</latest>\n  </search>\n  <row><panel><table>\n    <search base=\"base\">\n      <query>| search action=failure | stats sum(count) AS fallos dc(user) AS usuarios BY src | sort - usuarios</query>\n    </search>\n    <drilldown><link target=\"_blank\">search?q=tag%3Dauthentication%20src%3D$row.src$</link></drilldown>\n  </table></panel></row>\n</form>\n```\n\n> [!warning] Error típico: un panel por cada dato que se puede pintar. Si un panel no cambia ninguna decisión del analista, sobra.",
+ "deep": [
+  "Cada panel sin búsqueda base lanza su propia consulta por cada persona que abre el dashboard. Ocho paneles, diez analistas y refresco cada minuto son 80 búsquedas por minuto compitiendo con las detecciones.",
+  "La búsqueda base debe ser transformadora (terminar en `stats` o similar) o declarar los campos con `fields`; si devuelve eventos crudos, los paneles derivados pierden campos y el resultado se trunca al superar el límite de eventos.",
+  "Para paneles pesados o históricos, lo profesional es alimentarlos con una búsqueda programada y cargar su resultado (`loadjob` o un informe programado): el panel abre al instante y la carga es constante.",
+  "El panel más valioso suele ser el menos vistoso: salud de las fuentes. Un valor único con las fuentes que llevan más de N minutos sin enviar datos evita perseguir fantasmas durante un incidente.",
+  "Un dashboard no es una detección: nadie lo mira a las 4 de la madrugada. Todo lo que exija actuar debe ser una alerta; el panel sirve para dar contexto y priorizar una vez que ya estás mirando.",
+  "Evita gráficos de tarta y mapas salvo que respondan a una pregunta concreta. Para comparar magnitudes, tablas ordenadas y barras; para detectar cambios, series temporales con el mismo eje.",
+  "Splunk tiene dos tecnologías: Simple XML (clásica) y Dashboard Studio (definición en JSON). Los conceptos de búsqueda base, tokens y drilldown existen en ambas; en una entrevista importa el diseño, no la sintaxis."
+ ],
+ "res": ["splunk-dl", "botsv1"],
+ "predict": "Antes de construir nada: si solo pudieras tener 4 paneles para decidir qué alerta de autenticación atender primero, ¿cuáles serían y qué decisión tomarías con cada uno?",
+ "do": [
+  "Escribe en papel las 4 preguntas que debe responder tu panel de triage y, junto a cada una, la decisión que tomarías según la respuesta; descarta cualquier panel que no cambie una decisión.",
+  "En tu Splunk de laboratorio (con tus datos sintéticos o el dataset BOTS v1) escribe y prueba por separado las 4 consultas, hasta que cada una devuelva resultados en menos de 10 segundos.",
+  "Crea el dashboard clásico con un selector de tiempo común y las 4 visualizaciones, hasta que cambiar el rango actualice todos los paneles a la vez.",
+  "Refactoriza a una búsqueda base con paneles de posproceso y compara en el Job Inspector cuántas búsquedas se lanzan antes y después al abrir el panel.",
+  "Añade drilldown a la tabla de orígenes para que un clic abra los eventos crudos de esa IP en una pestaña nueva, hasta que el valor clicado llegue bien a la búsqueda.",
+  "Añade un panel de salud: `| tstats latest(_time) AS ultimo WHERE index=* BY sourcetype | eval minutos=round((now()-ultimo)/60) | where minutos>30`, y comprueba que marca una fuente a la que dejes de enviar datos.",
+  "Escribe una ficha de una página del dashboard: para quién es, qué pregunta responde cada panel, qué clic sigue a cada uno y qué has dejado fuera a propósito."
+ ],
+ "check": [
+  "Los 4 paneles comparten selector de tiempo y cargan en pocos segundos.",
+  "Sabes cuántas búsquedas lanza tu dashboard al abrirse, antes y después de la búsqueda base.",
+  "Un clic en un origen te lleva a sus eventos crudos.",
+  "Tu ficha asocia cada panel con una decisión concreta."
+ ],
+ "explain": "Explica por qué un dashboard no sustituye a una alerta y qué coste oculto tiene un panel con auto-refresco que abren diez personas.",
+ "cards": [
+  ["¿Qué ventaja tiene una búsqueda base en un dashboard?", "Varios paneles reutilizan una sola consulta, lo que reduce mucho la carga sobre el SIEM."],
+  ["¿Qué requisito debe cumplir una búsqueda base?", "Debe ser transformadora o declarar sus campos, para que los paneles derivados no los pierdan."],
+  ["¿Qué es un drilldown?", "La acción asociada a un clic, que lleva del dato resumido a los eventos que lo explican."],
+  ["¿Qué es un token en un dashboard?", "Una variable entre dólares que transporta valores de selectores o clics hacia las consultas."],
+  ["¿Por qué un dashboard no sustituye a una alerta?", "Porque exige que alguien lo esté mirando; lo que requiere acción debe avisar por sí solo."],
+  ["¿Qué panel evita investigar a ciegas durante un incidente?", "El de salud de fuentes, que muestra cuáles llevan demasiado tiempo sin enviar datos."],
+  ["¿Cómo se alimentan los paneles pesados sin saturar el SIEM?", "Con una búsqueda programada cuyo último resultado se carga, en vez de relanzar la consulta."],
+  ["¿Cuál es el criterio para eliminar un panel?", "Que su contenido no cambie ninguna decisión del analista, por muy vistoso que resulte."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

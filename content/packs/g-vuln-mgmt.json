@@ -1,0 +1,45 @@
+{
+ "t": "Gestión de vulnerabilidades como proceso",
+ "why": "Escanear es fácil; lo difícil es que lo encontrado se corrija a tiempo. Gobernar ese ciclo con plazos, responsables y excepciones es lo que reduce de verdad la exposición.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nInventario -> Detectar -> Priorizar -> Asignar -> Corregir -> Verificar -> Medir\nNo se puede corregir -> Excepción con compensación y caducidad\n```\n\n| Señal de prioridad | Qué aporta |\n|---|---|\n| CVSS base (0-10) | Gravedad técnica: 9.0-10.0 crítica, 7.0-8.9 alta, 4.0-6.9 media, 0.1-3.9 baja |\n| EPSS | Probabilidad estimada de explotación en los próximos 30 días |\n| Catálogo KEV de CISA | Se está explotando activamente |\n| Exposición | ¿Accesible desde internet? |\n| Criticidad del activo | Valor según el inventario |\n\nEjemplo: norma de plazos y cola priorizada de Norvia Logística (ficticia).\n\n```text\nPLAZOS DE CORRECCIÓN (desde la detección)\nPrioridad  Criterio                                              Plazo     Escala a\nP0         En KEV o explotación conocida + expuesto a internet   48 h      CISO\nP1         CVSS >= 9.0, o >= 7.0 en activo crítico               7 días    Dir. Sistemas\nP2         CVSS 7.0-8.9 en activo no crítico                     30 días   Resp. de área\nP3         CVSS 4.0-6.9                                          90 días   -\n\nID       Activo          Hallazgo                CVSS  EPSS   KEV  Expuesto  Prioridad  Vence     Estado\nV-0412   vpn01           RCE sin autenticación   9.8   0.94   Sí   Sí        P0         en 48 h   EN CURSO\nV-0398   srv-sga01       Escalada local          7.8   0.02   No   No        P1         en 7 d    ASIGNADA\nV-0377   pc-oficina(63)  Fallo en navegador      8.8   0.31   No   No        P2         en 30 d   AUTOMÁTICA\nV-0291   lector-muelle2  SO sin soporte          -     -      -    No        Excepción  AR-007    COMPENSADA\n```\n\n> [!warning] Error típico: ordenar solo por CVSS. Una puntuación 9.8 en un equipo aislado puede esperar más que una 7.5 explotada activamente en tu VPN.",
+ "deep": [
+  "La puntuación base de CVSS mide gravedad intrínseca, no riesgo. El propio estándar prevé métricas de amenaza y de entorno para ajustarla a tu contexto, y la versión 4.0 las reorganiza en grupos base, amenaza, entorno y suplementario. Casi nadie las usa y por eso hay que añadir contexto por otra vía.",
+  "Solo una pequeña parte de las vulnerabilidades publicadas llega a explotarse. Por eso las señales de explotación real (catálogo KEV, EPSS, inteligencia de amenazas) priorizan mejor que la gravedad sola; SSVC propone un árbol de decisión basado en explotación, exposición e impacto.",
+  "El plazo cuenta desde la detección o desde la publicación del parche, y hay que elegir y escribirlo. La métrica que importa es el porcentaje corregido dentro de plazo y la antigüedad de lo abierto, no el número total de hallazgos, que depende de cuánto escanees.",
+  "Los escaneos sin credenciales ven solo lo expuesto en red y dan falsos negativos; los autenticados o basados en agente ven el software instalado. La cobertura (activos escaneados sobre inventario) es el primer indicador del proceso: lo que no se escanea aparece como limpio.",
+  "Una corrección no es siempre un parche: puede ser un cambio de configuración, desactivar un servicio, segmentar o una regla de WAF o IPS como parche virtual temporal. El cierre exige verificación con un nuevo escaneo, no el aviso de que se aplicó.",
+  "Los atacantes desarrollan exploits a partir del parche publicado, a veces en días, y escanean internet en masa buscando servicios perimetrales vulnerables; MITRE ATT&CK lo recoge como Exploit Public-Facing Application. De ahí los plazos mucho más cortos para lo expuesto.",
+  "Las excepciones son inevitables en sistemas industriales, médicos o heredados. Un proceso maduro las registra con compensación, dueño y caducidad, y las presenta a dirección como riesgo aceptado, en lugar de dejarlas eternamente como hallazgo abierto."
+ ],
+ "res": ["cvss", "cis-controls", "nmap-doc"],
+ "predict": "Tienes dos hallazgos y tiempo para uno hoy: CVSS 9.8 en un servidor interno sin acceso desde internet, o CVSS 7.5 en la VPN pública que figura como explotada activamente. ¿Cuál corriges primero? Anótalo y por qué.",
+ "do": [
+  "Escribe tu norma de plazos de corrección con cuatro prioridades, criterio de cada una, plazo, desde cuándo cuenta y a quién se escala si vence, hasta que cualquier hallazgo caiga en una sola prioridad.",
+  "Monta en tu laboratorio una máquina vulnerable de práctica (por ejemplo, una de VulnHub en red aislada) y escanéala con `nmap -sV --script vuln 10.0.0.X` o con Greenbone Community Edition, hasta tener una lista de al menos diez hallazgos.",
+  "Vuelca los hallazgos a una hoja con activo, descripción, CVSS, exposición, criticidad y prioridad según tu norma, hasta que la cola esté ordenada por fecha de vencimiento y no por CVSS.",
+  "Para tres hallazgos, lee su vector CVSS completo (por ejemplo `CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H`) y explica cada métrica, hasta poder decir por qué uno puntúa más que otro.",
+  "Corrige en el laboratorio dos hallazgos (actualizando, desactivando el servicio o cambiando la configuración) y repite el escaneo, hasta que desaparezcan y puedas cerrar con evidencia.",
+  "Registra una excepción para un hallazgo que decides no corregir, con motivo, compensación, aprobador y caducidad.",
+  "Define tres indicadores del proceso (cobertura de escaneo, porcentaje corregido en plazo por prioridad, antigüedad del hallazgo más viejo), calcúlalos con tus datos y escribe una nota de una página con la norma, la cola y los indicadores."
+ ],
+ "check": [
+  "La norma asigna a todo hallazgo una única prioridad con plazo y escalado.",
+  "La cola está ordenada por vencimiento y usa al menos tres señales además de CVSS.",
+  "Dos hallazgos están cerrados con un segundo escaneo como evidencia.",
+  "Tienes los tres indicadores calculados y una excepción documentada con caducidad."
+ ],
+ "explain": "Explica por qué CVSS por sí solo no sirve para decidir qué se parchea primero y qué otras tres señales usarías para priorizar.",
+ "cards": [
+  ["¿Qué mide la puntuación base de CVSS?", "La gravedad técnica intrínseca de la vulnerabilidad, sin tener en cuenta tu entorno ni la amenaza."],
+  ["¿Qué estima EPSS?", "La probabilidad de que una vulnerabilidad sea explotada en los próximos treinta días."],
+  ["¿Qué indica que una vulnerabilidad esté en el catálogo KEV?", "Que hay constancia de explotación real, por lo que debe priorizarse sobre la gravedad teórica."],
+  ["¿Qué rango de CVSS v3.1 se considera crítico?", "De nueve a diez; alta va de siete a ocho coma nueve, media de cuatro a seis coma nueve."],
+  ["¿Cuál es la métrica principal del proceso?", "El porcentaje de hallazgos corregidos dentro de plazo por prioridad, junto a la antigüedad pendiente."],
+  ["¿Por qué importa la cobertura de escaneo?", "Porque los activos no escaneados aparecen sin hallazgos y dan una falsa imagen de limpieza."],
+  ["¿Cuándo se considera cerrada una vulnerabilidad?", "Cuando un nuevo escaneo o prueba verifica que ya no está, no al aplicar el parche."],
+  ["¿Qué se hace si un sistema no puede parchearse?", "Se registra una excepción con control compensatorio, responsable que la aprueba y fecha de caducidad."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

@@ -1,0 +1,45 @@
+{
+ "t": "Seguridad de contenedores y Kubernetes: conceptos",
+ "why": "La mayoría de aplicaciones nuevas se despliegan en contenedores, y un contenedor mal configurado es una puerta directa al host y al resto del clúster. Un analista de cloud tiene que saber revisar una imagen y leer un manifiesto con ojo de atacante.",
+ "min": 75,
+ "kind": "aprender",
+ "lesson": "```flow\nDockerfile -> Imagen -> Registro -> Despliegue -> Contenedor en ejecución\nEscaneo de imagen -> Control de admisión -> Detección en runtime\n```\n\n| Riesgo de una imagen | Cómo se comprueba | Corrección |\n|---|---|---|\n| Paquetes con vulnerabilidades | `trivy image nombre:tag` | Imagen base mínima y actualizada |\n| Proceso como root | `docker inspect --format '{{.Config.User}}' img` | Instrucción `USER` sin privilegios |\n| Secretos en capas | `docker history --no-trunc img` | Secretos en tiempo de ejecución |\n| Etiqueta `latest` | Revisar el manifiesto | Fijar versión o digest |\n| Herramientas de más | Listar binarios de la imagen | Compilación multietapa |\n\n- Un contenedor comparte el kernel del host: el aislamiento son namespaces, cgroups y capabilities, no una máquina virtual.\n- En Kubernetes todos los pods se hablan entre sí por defecto, salvo que haya una NetworkPolicy.\n\nContexto de seguridad razonable en un pod:\n\n```\napiVersion: v1\nkind: Pod\nmetadata:\n  name: api-lab\nspec:\n  automountServiceAccountToken: false\n  containers:\n  - name: api\n    image: registro.ejemplo.test/api:1.4.2\n    securityContext:\n      runAsNonRoot: true\n      allowPrivilegeEscalation: false\n      readOnlyRootFilesystem: true\n      capabilities:\n        drop: [\"ALL\"]\n      seccompProfile:\n        type: RuntimeDefault\n```\n\n> [!warning] Error típico: creer que un Secret de Kubernetes está cifrado. Por defecto solo va codificado en base64; cualquiera con permiso de lectura lo obtiene en claro.",
+ "deep": [
+  "Vías clásicas de escape al host (ATT&CK T1611): contenedor con `privileged: true`, montar el socket de Docker dentro del contenedor, montar rutas sensibles del host con `hostPath`, o compartir los namespaces de procesos o de red del host. Cualquiera de ellas equivale a ser root en el nodo.",
+  "Cada pod recibe por defecto un token de su ServiceAccount montado en `/var/run/secrets/kubernetes.io/serviceaccount/`. Si esa cuenta tiene permisos amplios de RBAC, una ejecución de comandos en la aplicación se convierte en control del clúster. `kubectl auth can-i --list` muestra lo que puede hacer.",
+  "Verbos de RBAC que son escalada encubierta: `create` sobre pods (permite montar secretos o el host), `get` sobre secrets, `impersonate`, `escalate` y `bind`, y cualquier asignación de `cluster-admin`. En una revisión se buscan antes que nada.",
+  "En un clúster gestionado en la nube, un pod puede alcanzar el servicio de metadatos del nodo y obtener las credenciales de su rol si no se bloquea. Por eso se asignan identidades de nube por pod y se limita ese acceso: es el puente habitual entre comprometer un contenedor y comprometer la cuenta.",
+  "Un escáner de imágenes detecta vulnerabilidades conocidas en paquetes, no una mala configuración ni un fallo en tu código. Y una CVE presente no siempre es explotable: se prioriza por exposición, existencia de exploit y si el componente se carga realmente.",
+  "Los estándares de seguridad de pods definen tres niveles (`privileged`, `baseline`, `restricted`) que el controlador de admisión integrado aplica por espacio de nombres mediante etiquetas. Es el control preventivo básico; para reglas propias se usan motores de políticas como Kyverno u OPA Gatekeeper.",
+  "La detección necesita dos fuentes: los registros de auditoría del servidor de la API (quién creó un pod privilegiado, quién leyó un secreto, quién hizo `exec`) y la observación en tiempo de ejecución con herramientas como Falco (un shell dentro de un contenedor, escritura en rutas del sistema). ATT&CK tiene una matriz específica de contenedores, con técnicas como T1610 y T1609."
+ ],
+ "res": ["hacktricks"],
+ "predict": "Un contenedor ejecuta su proceso como root, pero sin `privileged` y con las capabilities por defecto. Un atacante consigue ejecutar comandos dentro. ¿Es ya root en el host? ¿Qué cambiaría si además el contenedor tuviera montado el socket de Docker?",
+ "do": [
+  "En tu equipo con Docker, descarga una imagen oficial antigua (por ejemplo una versión de hace varios años de una imagen de servidor web) y escanéala con Trivy usando `trivy image`. Repite con la versión actual en variante reducida y compara el número de vulnerabilidades críticas y altas.",
+  "Escribe un Dockerfile deliberadamente malo para una aplicación mínima: base con etiqueta `latest`, una contraseña inventada en una instrucción `ENV`, sin `USER` y con herramientas de red instaladas. Constrúyelo y recupera la contraseña con `docker history --no-trunc`, hasta verla en claro.",
+  "Lista los cinco riesgos típicos de esa imagen en una tabla con la evidencia que has obtenido de cada uno (salida del comando) y la corrección concreta.",
+  "Reescribe el Dockerfile corrigiendo los cinco: versión fijada, compilación multietapa o base mínima, usuario sin privilegios y sin secretos. Comprueba con `docker inspect` que el usuario ya no es root y con Trivy que bajan los hallazgos.",
+  "Ejecuta el contenedor endurecido con `docker run --read-only --cap-drop ALL --security-opt no-new-privileges` e intenta desde dentro escribir en el sistema de archivos raíz, hasta comprobar que falla. Anota qué opción impide cada cosa.",
+  "Opcional: crea un clúster local con kind o minikube (sin coste, todo en tu máquina), despliega el pod de la lección con tu imagen y un segundo pod con `privileged: true`. Etiqueta un espacio de nombres con el nivel `restricted` de los estándares de seguridad de pods y comprueba que el segundo pod es rechazado al crearlo.",
+  "Escribe una nota de estudio con tu tabla de cinco riesgos, el antes y el después del Dockerfile, y una lista de comprobación de ocho puntos para revisar un manifiesto de Kubernetes antes de aprobarlo."
+ ],
+ "check": [
+  "Has recuperado el secreto de las capas de la imagen mala y no aparece en la imagen corregida.",
+  "`docker inspect` muestra un usuario distinto de root en la imagen final y el escaneo tiene menos hallazgos críticos y altos que la inicial.",
+  "Sabes decir qué impide cada una de las tres opciones de `docker run` que has usado.",
+  "Tu lista de comprobación de manifiestos tiene ocho puntos verificables, no recomendaciones genéricas."
+ ],
+ "explain": "Explica por qué un contenedor no aísla igual que una máquina virtual, qué configuraciones permiten pasar de un contenedor al host y del host al clúster o a la cuenta de nube, y qué controles pondrías en la construcción, en el despliegue y en la ejecución.",
+ "cards": [
+  ["¿Por qué un contenedor aísla menos que una máquina virtual?", "Porque comparte el kernel del host y su aislamiento depende de namespaces, cgroups y capabilities."],
+  ["¿Qué riesgo tiene montar el socket de Docker en un contenedor?", "Permite controlar el motor de Docker del host y crear contenedores privilegiados, lo que equivale a ser root."],
+  ["¿Cómo se guarda por defecto un Secret de Kubernetes?", "Codificado en base64 y sin cifrar, legible por quien tenga permiso de lectura sobre el recurso."],
+  ["¿Qué tráfico permite Kubernetes entre pods si no hay NetworkPolicy?", "Todo: cualquier pod puede comunicarse con cualquier otro del clúster, en cualquier espacio de nombres."],
+  ["¿Por qué no usar la etiqueta `latest` en producción?", "Porque no identifica una versión fija y el contenido puede cambiar sin que nadie lo revise."],
+  ["¿Qué hace `allowPrivilegeEscalation: false`?", "Impide que un proceso del contenedor obtenga más privilegios que su proceso padre, por ejemplo mediante binarios setuid."],
+  ["¿Qué permite el token de ServiceAccount montado en un pod?", "Autenticarse contra la API de Kubernetes con los permisos de RBAC que tenga asignados esa cuenta."],
+  ["¿Qué no detecta un escáner de vulnerabilidades de imágenes?", "Las malas configuraciones de ejecución y los fallos propios del código de la aplicación."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

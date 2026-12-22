@@ -1,0 +1,44 @@
+{
+ "t": "PCI DSS: cuándo aplica y qué pide",
+ "why": "Cualquier organización que acepte pagos con tarjeta está sujeta a PCI DSS por contrato. Saber delimitar el entorno de datos de tarjeta y reducirlo es lo que separa un cumplimiento asumible de uno inabordable.",
+ "min": 75,
+ "kind": "aprender",
+ "lesson": "```flow\n¿Almacena, procesa o transmite datos de tarjeta? -> Delimitar el CDE -> Reducir alcance -> Aplicar 12 requisitos -> Validar (SAQ o ROC) -> Mantener todo el año\n```\n\nPCI DSS es un estándar del PCI Security Standards Council, exigido por las marcas de tarjetas a través del banco adquirente. No es una ley.\n\n| Dato | ¿Se puede almacenar? |\n|---|---|\n| PAN (número de tarjeta) | Sí, ilegible (cifrado, truncado, hash o token) |\n| Titular, caducidad, código de servicio | Sí, protegidos |\n| Banda o chip completos | Nunca tras la autorización |\n| Código de verificación (CVV2/CVC2) | Nunca tras la autorización |\n| PIN o bloque de PIN | Nunca tras la autorización |\n\nLos 12 requisitos cubren: controles de red, configuración segura, protección de datos almacenados, cifrado en tránsito, antimalware, desarrollo seguro, acceso por necesidad, autenticación, acceso físico, registros y monitorización, pruebas periódicas y políticas.\n\n```text\nHALLAZGO DE REVISIÓN - Librería Tintaviva (ficticia) - 2026-10-02\nSistema:   srv-tienda01 (10.20.5.14), base de datos 'pedidos'\nConsulta:  SELECT pan, cvv, caducidad FROM pagos LIMIT 2;\nResultado: 4111111111111111 | 123 | 12/28   (tarjeta de prueba)\n           4111111111111111 | 456 | 03/29   (tarjeta de prueba)\nIncumple:  PAN almacenado en claro (requisito 3)\n           Código de verificación almacenado tras autorizar (requisito 3)\nAlcance:   Toda la VLAN 10.20.5.0/24 queda dentro del CDE\nAcción:    Eliminar la columna cvv; migrar a pasarela con tokenización\n```\n\n> [!warning] Error típico: guardar el CVV 'cifrado' para facilitar compras futuras. Los datos sensibles de autenticación no pueden conservarse tras la autorización, ni siquiera cifrados.",
+ "deep": [
+  "El alcance no es solo donde está la tarjeta: incluye los sistemas que almacenan, procesan o transmiten datos de tarjeta, los conectados a ellos y los que pueden afectar a su seguridad (directorio, registros, antimalware, puestos de administración). Una red plana mete a toda la empresa en el alcance.",
+  "La segmentación de red no es un requisito, pero es la forma de reducir alcance, y si te apoyas en ella debes probar periódicamente que funciona con pruebas de penetración específicas. Una regla de cortafuegos permisiva puede devolver al alcance cientos de equipos.",
+  "La mejor medida es no tocar el dato: una pasarela de pago alojada por un proveedor validado, tokenización o cifrado punto a punto validado (P2PE) en los terminales. El comercio sigue siendo responsable de cumplir, pero con un cuestionario mucho más corto.",
+  "La validación depende del nivel del comercio, que definen las marcas de tarjetas y el adquirente según el volumen de transacciones: los mayores pasan una auditoría in situ de un QSA que emite el informe de cumplimiento (ROC); el resto rellena un cuestionario de autoevaluación (SAQ) del tipo que corresponda a su forma de cobrar. Consulta los umbrales con el adquirente.",
+  "La versión 4 introdujo el enfoque personalizado: cumplir el objetivo de un requisito con un control distinto del definido, con un análisis de riesgos documentado y validación del evaluador. Además amplió la autenticación multifactor a todos los accesos al entorno de datos de tarjeta.",
+  "El requisito de registros pide conservar el historial de auditoría al menos doce meses, con los tres más recientes disponibles de inmediato para análisis, y revisarlo de forma periódica. Es uno de los puntos donde un SOC aporta evidencia directa de cumplimiento.",
+  "PCI DSS es cumplimiento continuo: escaneos externos trimestrales por un proveedor aprobado (ASV), escaneos internos, pruebas de penetración anuales y tras cambios significativos. Muchas brechas ocurren en entidades que habían validado y dejaron degradarse los controles."
+ ],
+ "res": [],
+ "predict": "Un comercio en línea redirige al cliente a la página de pago de su banco y nunca ve el número de tarjeta. ¿Le aplica PCI DSS? ¿Mucho, poco o nada? Decide y razona antes de seguir.",
+ "do": [
+  "Inventa un comercio con tres canales de cobro (tienda web, terminal en mostrador, pedidos por teléfono) y dibuja el flujo del dato de tarjeta en cada canal, hasta marcar todos los puntos donde el PAN se ve, se transmite o se guarda.",
+  "Sobre ese diagrama delimita el entorno de datos de tarjeta e incluye los sistemas conectados y los que afectan a la seguridad, hasta poder contar cuántos equipos quedan dentro.",
+  "Propón 3 medidas de reducción de alcance (pasarela alojada, tokenización, segmentación, terminales con P2PE) y redibuja, hasta que el número de sistemas dentro baje al menos a la mitad.",
+  "En tu laboratorio, crea una base de datos de prueba (SQLite o similar) con una tabla de pagos que contenga números de tarjeta de prueba ficticios y un código de verificación; escribe la consulta que detectaría el incumplimiento y corrige el esquema dejando solo los 4 últimos dígitos y un token.",
+  "Elige 6 de los 12 requisitos y escribe para cada uno un control concreto y la evidencia que lo demostraría en tu comercio ficticio, hasta que cada evidencia sea un registro con fecha.",
+  "Redacta una explicación de una página para el dueño del comercio, sin jerga: qué puede guardar, qué no, qué le conviene externalizar y qué tendrá que hacer cada año."
+ ],
+ "check": [
+  "Tu diagrama muestra el flujo del dato de tarjeta en los tres canales y el límite del entorno de datos de tarjeta.",
+  "Tras la reducción de alcance, el número de sistemas dentro ha bajado y puedes decir por qué.",
+  "Tu tabla corregida no contiene el número completo ni el código de verificación.",
+  "La explicación al comerciante distingue lo que puede almacenarse protegido de lo que no puede almacenarse nunca."
+ ],
+ "explain": "Explica por qué la primera decisión de un proyecto PCI DSS es de arquitectura y no de controles, y cómo cambia el esfuerzo de cumplimiento entre una red plana y un entorno segmentado con pasarela externa.",
+ "cards": [
+  ["¿A quién aplica PCI DSS?", "A toda entidad que almacena, procesa o transmite datos de tarjeta, o que puede afectar a su seguridad."],
+  ["¿Qué datos no pueden almacenarse nunca tras la autorización?", "Los datos sensibles de autenticación: banda o chip completos, código de verificación y PIN, ni siquiera cifrados."],
+  ["¿Cómo debe almacenarse el PAN si es necesario conservarlo?", "De forma ilegible, mediante cifrado robusto, truncado, hash o sustitución por un token, y con acceso restringido."],
+  ["¿Qué es el CDE o entorno de datos de tarjeta?", "El conjunto de personas, procesos y sistemas que almacenan, procesan o transmiten datos de tarjeta o de autenticación."],
+  ["¿Por qué importa la segmentación de red en PCI DSS?", "Porque aísla el entorno de datos de tarjeta y reduce el número de sistemas sujetos a los requisitos."],
+  ["¿Quién exige PCI DSS si no es una ley?", "Las marcas de tarjetas a través del contrato con el banco adquirente, que puede imponer penalizaciones."],
+  ["¿Qué diferencia hay entre SAQ y ROC?", "El SAQ es un cuestionario de autoevaluación; el ROC es el informe de una auditoría realizada por un evaluador cualificado."],
+  ["¿Cuánto tiempo pide PCI DSS conservar los registros de auditoría?", "Al menos doce meses, con los tres meses más recientes disponibles de forma inmediata para su análisis."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

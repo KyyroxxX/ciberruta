@@ -1,0 +1,45 @@
+{
+ "t": "El informe de pentest: hallazgo, evidencia, riesgo y solución",
+ "why": "El informe es el producto que cobra el cliente. Encontrar el fallo no vale nada si no sabes explicarlo para que lo entiendan y lo corrijan.",
+ "min": 60,
+ "kind": "proyecto",
+ "lesson": "```flow\nResumen ejecutivo -> Hallazgos priorizados -> Detalle técnico -> Solución -> Anexos\n```\n\nUn informe tiene dos lectores: dirección (quiere riesgo y decisión) y técnicos (quieren reproducir y arreglar). Cada hallazgo sigue siempre la misma estructura.\n\n| Campo del hallazgo | Contenido |\n|---|---|\n| Título | Claro y concreto |\n| Riesgo | CVSS + impacto en el negocio |\n| Descripción | Qué es y por qué pasa |\n| Evidencia | Pasos y capturas reproducibles |\n| Solución | Acción concreta y verificable |\n\n- El resumen ejecutivo va primero y sin jerga: lo lee quien decide.\n- La evidencia debe permitir reproducir el fallo paso a paso.\n- La solución es accionable: 'actualiza a X', no 'mejora la seguridad'.\n\n```text\nH-003  Credenciales por defecto en el panel de administración\nRiesgo:  Alto (CVSS 8.8)\nActivo:  app.ejemplo.test/admin\nEvidencia:\n  1) Acceso a /admin  2) login admin:admin  3) sesión de administrador\nImpacto: control total de la aplicación y sus datos.\nSolución: forzar cambio de credenciales y habilitar MFA.\n```\n\n> [!warning] Error típico: pegar la salida de un escáner como informe. Sin priorización, impacto en el negocio ni soluciones accionables, el cliente no sabe por dónde empezar.",
+ "deep": [
+  "El resumen ejecutivo decide si el informe sirve: en media página, sin tecnicismos, di el estado de seguridad, los 3-5 riesgos top y la recomendación; dirección rara vez lee más.",
+  "Separar riesgo técnico (CVSS) de riesgo de negocio es clave: un XSS en un portal interno sin datos es distinto del mismo XSS en el área de clientes; el informe debe explicar esa diferencia.",
+  "La reproducibilidad es innegociable: cada hallazgo con pasos numerados y capturas, porque el equipo que corrige necesita verlo fallar antes y pasar en el retest.",
+  "Evita el 'muro de críticos': si todo es crítico, nada lo es; prioriza y agrupa por esfuerzo de corrección para que el cliente planifique.",
+  "Las soluciones deben ser verificables y realistas: 'habilita MFA en el panel' se puede comprobar; 'concienciar al personal' no cierra el hallazgo.",
+  "En entrevistas y en el trabajo valoran la empatía con el lector: un buen informe no humilla al equipo de TI, explica el riesgo y da un camino claro para arreglarlo.",
+  "Datos sensibles en el informe: ofusca contraseñas y datos reales, cifra el entregable y pacta cómo se destruye; el propio informe es un objetivo valioso para un atacante."
+ ],
+ "res": ["cvss"],
+ "predict": "Antes de redactar: si un directivo solo leyera una página de tu informe, ¿qué tres cosas tendrían que quedarle claras?",
+ "do": [
+  "Elige un hallazgo real de tu laboratorio (de sesiones anteriores) y escribe su título claro y su nivel de riesgo con CVSS, hasta tenerlo definido.",
+  "Redacta la descripción: qué es el fallo y por qué ocurre, en lenguaje que entienda un técnico que no estuvo, hasta que se comprenda solo.",
+  "Documenta la evidencia con pasos numerados y referencias a capturas, hasta que otra persona pueda reproducirlo.",
+  "Escribe la solución concreta y verificable, y cómo se comprobaría en el retest, hasta que sea accionable.",
+  "Redacta un resumen ejecutivo de media página sin jerga con los riesgos top y la recomendación, hasta que lo entienda alguien no técnico.",
+  "Ofusca cualquier dato sensible y añade una nota de confidencialidad y destrucción del informe, hasta dejarlo listo para entregar.",
+  "Reúne todo en un informe breve completo (resumen + al menos un hallazgo detallado + anexo) como pieza de portfolio."
+ ],
+ "check": [
+  "Mi hallazgo tiene título, riesgo CVSS, descripción, evidencia y solución",
+  "La evidencia permite reproducir el fallo paso a paso",
+  "El resumen ejecutivo se entiende sin conocimientos técnicos",
+  "El informe ofusca datos sensibles e incluye nota de confidencialidad"
+ ],
+ "explain": "Explica por qué la salida de un escáner no es un informe de pentest y qué le falta para serlo.",
+ "cards": [
+  ["¿Para qué dos lectores se escribe un informe de pentest?", "Dirección, que quiere riesgo y decisión, y técnicos, que quieren reproducir y corregir el fallo."],
+  ["¿Qué campos lleva siempre un hallazgo?", "Título, riesgo, descripción, evidencia reproducible y solución accionable."],
+  ["¿Qué contiene el resumen ejecutivo?", "El estado de seguridad, los riesgos principales y la recomendación, sin jerga técnica."],
+  ["¿Por qué separar riesgo técnico de riesgo de negocio?", "El mismo fallo impacta distinto según el activo y los datos que expone en ese contexto."],
+  ["¿Por qué debe ser reproducible cada hallazgo?", "Para que el equipo lo vea fallar antes de corregir y pasar en el retest."],
+  ["¿Qué problema tiene marcar todo como crítico?", "Si todo es crítico, nada lo es, y el cliente no sabe por dónde empezar a corregir."],
+  ["¿Cómo debe ser una buena solución en el informe?", "Concreta y verificable, como 'habilitar MFA', no vaga como 'mejorar la seguridad'."],
+  ["¿Por qué proteger el propio informe?", "Contiene vulnerabilidades y datos valiosos; se ofusca, se cifra y se pacta su destrucción."]
+ ],
+ "tpl": "02-informe-de-incidente"
+}

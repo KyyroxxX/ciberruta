@@ -1,0 +1,45 @@
+{
+ "t": "Reconocimiento web: rutas, parámetros y tecnologías",
+ "why": "No puedes probar lo que no sabes que existe: la mayoría de hallazgos graves están en rutas, parámetros o paneles que nadie recordaba. Un buen mapa decide la calidad de toda la auditoría.",
+ "min": 45,
+ "kind": "practicar",
+ "lesson": "```flow\nNavegar con proxy -> Mapa del sitio -> Descubrir contenido -> Inventario\nCabeceras y JS -> Tecnologías y versiones -> Hipótesis de prueba\n```\n\n| Fuente | Qué revela |\n|---|---|\n| `robots.txt`, `sitemap.xml` | Rutas que el propio sitio declara |\n| Cabeceras `Server`, `X-Powered-By`, cookies | Servidor, lenguaje y framework |\n| Ficheros JavaScript | Endpoints de API, parámetros, rutas de administración |\n| Fuzzing de contenido con diccionario | Directorios y ficheros no enlazados |\n| Errores y páginas 404 | Versiones, rutas internas, trazas |\n| Comentarios HTML y `.map` | Notas de desarrollo y código fuente original |\n\nDescubrimiento de contenido contra tu laboratorio:\n\n```bash\n$ curl -sI http://10.10.10.5:8080/ | grep -iE 'server|powered|set-cookie'\nServer: Apache/2.4.52 (Ubuntu)\nX-Powered-By: PHP/8.1.2\nSet-Cookie: PHPSESSID=k3v9s1; path=/\n\n$ ffuf -u http://10.10.10.5:8080/FUZZ -w common.txt -mc 200,301,302,403\nadmin        [Status: 301, Size: 312]\nbackup       [Status: 403, Size: 277]\nconfig.php   [Status: 200, Size: 0]\nrobots.txt   [Status: 200, Size: 41]\n```\n\n- Un `403` confirma que el recurso existe: apúntalo.\n- `Size: 0` con `200` suele ser un fichero que se ejecuta y no imprime nada.\n- El resultado es un inventario: ruta, método, parámetros, si exige sesión y tecnología.\n\n> [!warning] Error típico: lanzar el diccionario más grande sin haber navegado antes la aplicación a mano; generas ruido, saturas el laboratorio y te pierdes lo que solo aparece estando autenticado.",
+ "deep": [
+  "Muchas aplicaciones de una sola página responden `200` a cualquier ruta (soft 404). Antes de fuzzear, pide una ruta aleatoria que no existe y filtra por su tamaño o número de palabras (en ffuf, `-fs` o `-fw`); si no, todo parecerán aciertos.",
+  "El reconocimiento autenticado y el no autenticado dan mapas distintos. El profesional hace los dos, con cada rol disponible, y la diferencia entre mapas es ya la lista de pruebas de control de acceso.",
+  "Los parámetros ocultos importan tanto como las rutas: un endpoint puede aceptar `debug`, `admin` o `redirect` aunque la interfaz nunca los envíe. Se descubren leyendo el JavaScript y probando nombres habituales contra una respuesta de referencia.",
+  "En la metodología OWASP WSTG esta fase es Information Gathering. En MITRE ATT&CK el equivalente del atacante es Reconnaissance, con Active Scanning (T1595) y su subtécnica de Wordlist Scanning.",
+  "La defensa lo ve con claridad: ráfaga de 404 desde una IP, User-Agent de herramienta, peticiones por orden alfabético y rutas que ningún usuario real pide. Una regla de umbral de 404 por IP y minuto detecta casi todo el fuzzing sin afinar.",
+  "Ocultar la versión en las cabeceras reduce información gratuita pero no corrige nada; el framework se sigue identificando por nombres de cookies, orden de cabeceras, páginas de error y rutas de recursos estáticos.",
+  "En un encargo real el ritmo se acuerda: limitar peticiones por segundo evita tumbar un entorno frágil y forma parte de las reglas de enfrentamiento. Tirar un servicio del cliente por fuzzear sin límite es un fallo profesional, no un hallazgo."
+ ],
+ "res": ["owasp-wstg", "portswigger"],
+ "predict": "Antes de lanzar nada: ¿de dónde crees que saldrán más rutas útiles en tu laboratorio, del diccionario de fuzzing o de leer los ficheros JavaScript y navegar con el proxy? Apunta tu apuesta y el porqué.",
+ "do": [
+  "Elige una aplicación vulnerable propia (DVWA o Juice Shop en Docker en tu equipo) y navega todas sus funciones con el proxy encendido y el scope definido, hasta que el mapa del sitio del proxy tenga todas las secciones visibles.",
+  "Revisa `robots.txt`, `sitemap.xml`, los comentarios HTML y las cabeceras de respuesta con `curl -sI`, hasta tener anotados servidor, lenguaje, framework y nombre de la cookie de sesión.",
+  "Abre los ficheros JavaScript desde el proxy y busca rutas que empiecen por `/api` o `/rest` y nombres de parámetros, hasta listar al menos cinco endpoints que no habías visto navegando.",
+  "Pide una ruta inexistente para medir la respuesta de referencia y lanza `ffuf` o `gobuster dir` con un diccionario pequeño limitando el ritmo, hasta que los resultados no contengan falsos positivos.",
+  "Repite la navegación con otro usuario o sin sesión y compara, hasta tener marcadas las rutas que solo debería ver un rol concreto.",
+  "Mira los logs de acceso del contenedor mientras fuzzeas (`docker logs`), hasta que puedas describir cómo se ve tu propio reconocimiento desde el lado del servidor.",
+  "Entrega un inventario escrito en tabla: ruta, método, parámetros, requiere sesión, tecnología y la prueba que harías en cada una, más dos líneas sobre cómo lo detectaría el defensor."
+ ],
+ "check": [
+  "Tu inventario tiene al menos 15 rutas con método y parámetros, y distingue las que exigen sesión.",
+  "Has identificado servidor, lenguaje y framework citando la evidencia concreta de cada uno.",
+  "Tu fuzzing no incluye falsos positivos porque filtraste la respuesta de referencia.",
+  "Puedes señalar en el log del servidor las líneas que corresponden a tu fuzzing."
+ ],
+ "explain": "Explica por qué un código 403 o una respuesta de tamaño cero son información valiosa en reconocimiento, y cómo decides si una ruta descubierta merece una prueba o se descarta.",
+ "cards": [
+  ["¿Qué es un soft 404 y por qué estropea el fuzzing?", "Una respuesta 200 para rutas inexistentes; hace que todas las palabras del diccionario parezcan aciertos válidos."],
+  ["¿Qué indica un 403 al descubrir contenido?", "Que el recurso existe pero se deniega el acceso, así que merece anotarse y probarse con otros roles."],
+  ["¿Por qué leer los ficheros JavaScript de la aplicación?", "Porque contienen endpoints de API, parámetros y rutas de administración que la interfaz no enlaza."],
+  ["¿Qué pista da una cookie llamada `PHPSESSID`?", "Que el backend es PHP con su gestor de sesiones por defecto, aunque no haya cabecera de versión."],
+  ["¿Por qué hacer reconocimiento con sesión y sin sesión?", "Porque cada rol ve rutas distintas y la diferencia entre mapas marca qué probar en control de acceso."],
+  ["¿Cómo detecta un defensor el fuzzing de directorios?", "Por una ráfaga de errores 404 desde una misma IP, con rutas en orden de diccionario y agente de herramienta."],
+  ["¿Qué debe contener el inventario final de reconocimiento?", "Ruta, método, parámetros, si exige sesión, tecnología detectada y la prueba prevista para cada entrada."],
+  ["¿Por qué limitar las peticiones por segundo en un encargo?", "Para no degradar el servicio del cliente y cumplir las reglas de enfrentamiento acordadas antes de empezar."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

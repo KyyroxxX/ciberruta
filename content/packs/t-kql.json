@@ -1,0 +1,45 @@
+{
+ "t": "KQL y Microsoft Sentinel: lo básico",
+ "why": "Muchísimas empresas usan Microsoft Sentinel y Defender, y ambos se consultan con KQL. Si ya piensas en SPL, pasar a KQL es cuestión de horas, y saber los dos multiplica las ofertas a las que puedes optar.",
+ "min": 45,
+ "kind": "aprender",
+ "lesson": "```flow\nTabla -> where (filtrar) -> extend (calcular) -> summarize (agrupar) -> sort / take\n```\n\n| SPL | KQL |\n|---|---|\n| `index=... sourcetype=...` | Nombre de la tabla: `SecurityEvent`, `SigninLogs`, `Syslog` |\n| `search` / `where` | `where` |\n| `eval` | `extend` |\n| `stats count BY x` | `summarize count() by x` |\n| `table` / `fields` | `project` |\n| `head 10` | `take 10` |\n| `bin _time span=1h` | `bin(TimeGenerated, 1h)` |\n\n- `==` distingue mayúsculas; `=~` no.\n- `has` busca una palabra completa (rápido); `contains` busca una subcadena (lento).\n- El tiempo vive en `TimeGenerated`, en UTC: `ago(24h)`.\n\n```kql\nSecurityEvent\n| where TimeGenerated > ago(24h)\n| where EventID == 4625\n| summarize Fallos = count(), Usuarios = dcount(TargetUserName) by IpAddress\n| where Fallos >= 20\n| sort by Fallos desc\n```\n\n```\nIpAddress      Fallos  Usuarios\n203.0.113.45   212     38\n10.20.4.17     40      1\n```\n\nEquivalente en SPL: `index=wineventlog EventCode=4625 | stats count AS Fallos dc(TargetUserName) AS Usuarios BY IpAddress | where Fallos>=20 | sort - Fallos`.\n\n> [!warning] Error típico: comparar con `==` un valor cuyas mayúsculas no controlas. `where Account == \"ANA.RUIZ\"` no devuelve `ana.ruiz` y parece que no hay actividad.",
+ "deep": [
+  "En KQL cada columna tiene un tipo fijo. En `SigninLogs`, `ResultType` es texto: el inicio de sesión correcto es `\"0\"` con comillas. Comparar tipos equivocados da error o, peor, cero resultados.",
+  "`has` usa el índice de términos y es mucho más rápido que `contains`, pero solo casa palabras completas: `has \"power\"` no encuentra `powershell`. Elegir mal uno u otro cambia tanto el rendimiento como el resultado.",
+  "Filtra por tiempo lo primero y lo más arriba posible. Sentinel factura por datos ingeridos y limita el tiempo de consulta; una consulta sin filtro temporal sobre una tabla grande acaba en timeout.",
+  "`take` devuelve filas cualesquiera, no las más recientes ni las mismas cada vez. Para \"los últimos 10\" hay que usar `top 10 by TimeGenerated desc` o `sort` seguido de `take`.",
+  "Las tablas dependen de qué conectores estén activos: `SecurityEvent` (Windows), `SigninLogs` y `AuditLogs` (Entra ID), `Syslog`, `CommonSecurityLog` (cortafuegos en formato CEF), y las `Device*` de Defender. Lo primero en un entorno nuevo es ver qué tablas reciben datos.",
+  "`TimeGenerated` es el momento del evento, no el de llegada. La función `ingestion_time()` da el de ingesta; la diferencia es el retraso que debes tener en cuenta al programar una regla analítica.",
+  "En Sentinel una detección es una regla analítica programada: consulta KQL, frecuencia, periodo consultado, umbral y mapeo de entidades (cuenta, host, IP). El mapeo es lo que permite agrupar alertas en incidentes."
+ ],
+ "res": [],
+ "predict": "Sin mirar documentación: ¿cómo crees que se escribe en KQL \"cuenta los fallos por usuario en la última hora y quédate con los 5 que más tienen\"? Escribe tu intento y compáralo después.",
+ "do": [
+  "Entra en un entorno gratuito para escribir KQL: el entorno de demostración de Log Analytics de Microsoft o el clúster de ayuda de Azure Data Explorer (ambos con datos de ejemplo y sin coste), hasta poder ejecutar `search *` limitado con `take 10` sobre alguna tabla.",
+  "Explora qué tablas existen y su esquema: ejecuta `NombreTabla | getschema` y `NombreTabla | take 5` sobre tres tablas, hasta saber de cada una qué columna guarda el tiempo y cuál el usuario o el equipo.",
+  "Traduce a KQL tu primera consulta SPL (un recuento por campo con `stats count BY`), hasta que devuelva una fila por valor con su recuento ordenado.",
+  "Traduce la segunda (una serie temporal con `timechart span=1h count`) usando `summarize count() by bin(TimeGenerated, 1h)` y dibújala con `| render timechart`.",
+  "Traduce la tercera (un filtro con `eval` y `where`) usando `extend` y `where`; prueba la misma condición con `==`, `=~`, `has` y `contains` y anota cuántas filas devuelve cada una.",
+  "Comprueba la trampa de `take`: ejecuta dos veces la misma consulta con `take 5` y luego con `top 5 by TimeGenerated desc`, y anota la diferencia.",
+  "Escribe tu propia chuleta SPL-KQL de una página con las 10 equivalencias que más usas y las tres diferencias que te han sorprendido."
+ ],
+ "check": [
+  "Tienes tres consultas KQL que funcionan y sus equivalentes en SPL al lado.",
+  "Sabes explicar con un ejemplo propio la diferencia entre `has` y `contains`.",
+  "Sabes obtener el esquema de una tabla que no conoces.",
+  "Tu chuleta cabe en una página y la has escrito tú."
+ ],
+ "explain": "Explica a alguien que solo conoce SPL las tres diferencias de KQL que más errores le van a causar el primer día.",
+ "cards": [
+  ["¿Cuál es el equivalente en KQL de `stats count BY campo`?", "`summarize count() by campo`, que agrupa las filas y calcula el agregado por cada valor."],
+  ["¿Qué operador de KQL equivale a `eval` de SPL?", "`extend`, que añade una columna calculada a cada fila sin eliminar las columnas existentes."],
+  ["¿Qué diferencia hay entre `==` y `=~` en KQL?", "`==` compara distinguiendo mayúsculas y minúsculas; `=~` hace la misma comparación sin distinguirlas."],
+  ["¿Qué diferencia hay entre `has` y `contains`?", "`has` busca términos completos usando el índice; `contains` busca cualquier subcadena y es más lento."],
+  ["¿En qué columna está el tiempo del evento en Sentinel?", "En `TimeGenerated`, expresado en UTC; se filtra habitualmente con la función `ago()`."],
+  ["¿Por qué `take 10` no sirve para ver lo más reciente?", "Devuelve diez filas arbitrarias sin orden garantizado; para las últimas se usa `top` con orden."],
+  ["¿Qué sustituye en KQL a `index` y `sourcetype`?", "El nombre de la tabla, que tiene columnas con tipos fijos definidos por su esquema."],
+  ["¿Qué permite el mapeo de entidades en una regla analítica?", "Relacionar alertas por cuenta, equipo o IP para que Sentinel las agrupe en incidentes."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

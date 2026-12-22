@@ -1,0 +1,45 @@
+{
+ "t": "Traspaso de turno excelente",
+ "why": "Los atacantes no respetan los cambios de turno, y es justo ahí donde se pierden los casos: una alerta a medio investigar que nadie retoma. Un buen traspaso es la habilidad más barata y más valorada de un analista N1.",
+ "min": 45,
+ "kind": "practicar",
+ "lesson": "```flow\nRevisar casos abiertos -> Escribir el traspaso -> Repasarlo en voz alta -> El entrante confirma -> Turno cerrado\n```\n\n| Bloque | Qué incluye |\n|---|---|\n| Estado general | Volumen del turno y anomalías |\n| Casos abiertos | Ticket, qué es, qué se ha hecho, siguiente paso, dueño |\n| En vigilancia | Lo que no es incidente pero hay que seguir mirando, y hasta cuándo |\n| Pendiente de terceros | A quién se pidió qué y cuándo debería contestar |\n| Cambios y problemas | Fuentes caídas, reglas ajustadas, mantenimientos |\n\n```\nTRASPASO SOC · Turno de noche -> mañana · 11 mar 07:00 CET · De: L. Vega · A: A. Ruiz\n\nEstado: 34 alertas, 31 cerradas, 3 abiertas.\n\nABIERTOS\n1. INC-0461 [ALTA] Posible spraying desde 203.0.113.45 contra 38 cuentas (02:40-03:10).\n   Hecho: IP bloqueada en el cortafuegos a las 03:25. Ninguna cuenta bloqueada.\n   Falta: confirmar que no hubo ningún inicio correcto desde esa IP.\n   Siguiente paso: ejecutar la consulta y, si hay éxito, escalar a N2 con el runbook RB-012.\n2. INC-0463 [MEDIA] PowerShell codificado en WS-0231. Parece el script de inventario de Sistemas.\n   Falta: respuesta de Sistemas (preguntado 05:10). Si a las 09:00 no contestan, llamar.\n\nEN VIGILANCIA\n- svc_backup: fallos de login repetidos desde 10.20.4.17 desde las 04:00.\n\nCAMBIOS\n- El proxy no envía logs desde las 06:12. Avisado (OPS-3310).\n```\n\n> [!warning] Error típico: escribir \"revisar INC-0461\". Sin decir qué se ha hecho, qué falta y cuál es el siguiente paso, el entrante empieza de cero.",
+ "deep": [
+  "La prueba de calidad es simple: ¿puede el entrante continuar cada caso sin llamarte? Si para entender una línea hace falta tu memoria, esa línea está incompleta.",
+  "Los marcos de traspaso de otros sectores críticos, como SBAR en sanidad (situación, antecedentes, evaluación, recomendación), existen porque los errores se concentran en los relevos. El orden fijo hace que se note enseguida si falta algo.",
+  "Distingue siempre hecho de hipótesis. \"Parece el script de inventario\" está bien si queda marcado como sin confirmar; el peligro es que el siguiente turno lo lea como cerrado y deje de mirar.",
+  "Lo que no es incidente también se traspasa: una fuente que ha dejado de enviar logs significa que el siguiente turno trabaja parcialmente a ciegas, y debe saberlo antes de fiarse de la ausencia de alertas.",
+  "Cada pendiente de terceros necesita un plazo y una acción si se incumple (\"si a las 09:00 no contestan, llamar\"). Sin eso, las peticiones quedan en el aire y los casos envejecen abiertos.",
+  "El traspaso escrito se complementa con dos minutos de palabra, y el entrante confirma lo que ha entendido. Esa confirmación activa detecta malentendidos que ningún documento evita.",
+  "Los traspasos son registro: sirven para reconstruir quién sabía qué y cuándo en un post-mortem. Escríbelos en el sistema de tickets o en el canal oficial, no en mensajes privados que nadie más podrá consultar."
+ ],
+ "res": ["letsdefend"],
+ "predict": "Terminas el turno con un caso a medias y escribes \"INC-0461: sigo investigando, parece spraying\". ¿Qué tres preguntas tendrá que hacerse el compañero entrante que tu nota no responde?",
+ "do": [
+  "Prepara el material: tres escenarios sintéticos de fin de turno, uno tranquilo (todo cerrado, una cosa en vigilancia), uno medio (dos casos abiertos y un pendiente de terceros) y uno complejo (incidente en curso, una fuente caída y varias acciones repartidas).",
+  "Escribe el traspaso del turno tranquilo en menos de 8 líneas, hasta que deje claro que no hay nada abierto y qué queda en vigilancia.",
+  "Escribe el traspaso del turno medio con la estructura de la lección: para cada caso, qué es, qué se ha hecho, qué falta, siguiente paso y dueño.",
+  "Escribe el traspaso del turno complejo ordenando por prioridad y separando claramente hechos, hipótesis y pendientes con plazo.",
+  "Haz la prueba del entrante: deja pasar unas horas (o dáselo a otra persona) y, leyendo solo el traspaso, responde para cada caso cuál es tu siguiente acción; anota cada dato que hayas echado en falta.",
+  "Reescribe los tres traspasos corrigiendo lo detectado y recorta todo lo que no ayude a continuar el trabajo, hasta que ninguno supere una pantalla.",
+  "Guarda tu plantilla personal de traspaso con los bloques fijos y una lista de 5 comprobaciones que harás siempre antes de enviarlo."
+ ],
+ "check": [
+  "Cada caso abierto tiene hecho, falta, siguiente paso y dueño.",
+  "Los pendientes de terceros tienen plazo y acción si no hay respuesta.",
+  "Hechos e hipótesis están diferenciados en los tres traspasos.",
+  "Tienes una plantilla propia con 5 comprobaciones previas al envío."
+ ],
+ "explain": "Explica qué diferencia un traspaso que permite continuar el trabajo de uno que obliga a empezar de cero, usando un caso concreto.",
+ "cards": [
+  ["¿Qué debe incluir cada caso abierto en un traspaso?", "Qué es, qué se ha hecho, qué falta, cuál es el siguiente paso y quién lo lleva."],
+  ["¿Cuál es la prueba de calidad de un traspaso?", "Que el entrante pueda continuar cada caso sin necesidad de llamarte ni preguntarte nada."],
+  ["¿Por qué traspasar que una fuente no envía logs?", "Porque el siguiente turno trabaja parcialmente a ciegas y no debe fiarse de la calma."],
+  ["¿Qué necesita cada pendiente de un tercero?", "Un plazo de respuesta y la acción concreta a tomar si ese plazo se incumple."],
+  ["¿Qué va en el bloque \"en vigilancia\"?", "Lo que no es incidente pero conviene seguir observando, indicando el motivo y hasta cuándo."],
+  ["¿Por qué marcar las hipótesis como no confirmadas?", "Para que el siguiente turno no las lea como conclusiones y deje de investigar."],
+  ["¿Por qué complementar el traspaso escrito con uno hablado?", "La confirmación del entrante detecta malentendidos que el documento por sí solo no evita."],
+  ["¿Dónde debe quedar registrado el traspaso?", "En el sistema de tickets o canal oficial, donde otros puedan consultarlo más adelante."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

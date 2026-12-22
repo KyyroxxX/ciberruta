@@ -1,0 +1,45 @@
+{
+ "t": "VPN y accesos remotos: logs y abusos",
+ "why": "Una credencial válida en la VPN es una puerta directa a la red interna sin explotar nada. Detectar a tiempo una sesión ajena evita muchos ransomware.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nUsuario remoto -> Concentrador VPN -> Autenticación (IdP, MFA) -> IP interna asignada -> Red interna\n```\n\n| Campo del log | Ejemplo | Pregunta que responde |\n|---|---|---|\n| Usuario | `mlopez` | ¿Quién dice ser? |\n| IP pública de origen | `203.0.113.88` | ¿Desde dónde? (país, ASN) |\n| Resultado y motivo | `success`, `fail: bad password` | ¿Entró? |\n| MFA | `push aprobado`, `denegado` | ¿Segundo factor? |\n| IP interna asignada | `10.200.5.17` | ¿Qué IP buscar en los demás logs? |\n| Cliente y equipo | versión, nombre de host | ¿Dispositivo conocido? |\n| Duración y bytes | `04:12:55`, enviados y recibidos | ¿Cuánto hizo? |\n\n- Señales: viaje imposible, hora inusual, dispositivo nuevo, sesiones simultáneas, origen en un proveedor de hosting, muchos fallos y un éxito.\n\n```text\n2026-12-21T08:02:11Z vpn-gw auth user=mlopez src=198.51.100.34 geo=ES result=success mfa=push_ok host=PT-MLOPEZ assigned=10.200.5.17\n2026-12-21T17:31:40Z vpn-gw logout user=mlopez duration=09:29:29 bytes_out=412MB bytes_in=1.9GB\n2026-12-22T03:14:09Z vpn-gw auth user=mlopez src=203.0.113.88 geo=?? result=fail reason=mfa_denied host=DESKTOP-7K2\n2026-12-22T03:14:52Z vpn-gw auth user=mlopez src=203.0.113.88 geo=?? result=fail reason=mfa_denied host=DESKTOP-7K2\n2026-12-22T03:16:27Z vpn-gw auth user=mlopez src=203.0.113.88 geo=?? result=success mfa=push_ok host=DESKTOP-7K2 assigned=10.200.5.41\n```\n\nContraseña correcta (llega al MFA), dos push rechazados y un tercero aprobado a las 03:16 desde un equipo desconocido: fatiga de MFA.\n\n> [!warning] Error típico: cerrar la alerta porque 'el MFA fue aprobado'. Un push aprobado tras varios rechazados a las tres de la madrugada es la señal, no la coartada.",
+ "deep": [
+  "El viaje imposible genera muchos falsos positivos: geolocalización errónea, salida a Internet por una sede en otro país, datos móviles con salida en otra región y VPN personales. Mejora mucho si lo combinas con dispositivo nuevo y ASN de hosting en vez de alertar solo por distancia.",
+  "La IP interna que asigna la VPN es el pivote de toda la investigación: con ella y el intervalo de la sesión buscas en firewall, proxy, controladores de dominio y servidores qué hizo ese usuario. Las IP del pool se reutilizan, así que acota siempre por hora de inicio y fin.",
+  "Bombardear con notificaciones push hasta que el usuario acepta es ATT&CK T1621 (Multi-Factor Authentication Request Generation). Lo mitigan el number matching, limitar el número de intentos y, mejor aún, factores resistentes a phishing como FIDO2.",
+  "El acceso inicial por VPN con credenciales válidas se mapea como T1133 (External Remote Services) más T1078 (Valid Accounts). Las credenciales suelen venir de infostealers, phishing o password spraying (T1110.003): muchos usuarios, pocas contraseñas, ritmo lento.",
+  "Cuentas de proveedores, cuentas de servicio y usuarios dados de baja que conservan acceso VPN son el eslabón débil habitual: a menudo sin MFA y sin nadie que eche de menos su actividad. Revisar esa lista es un control básico que se pide en auditoría.",
+  "Los propios concentradores VPN y gateways de acceso remoto son objetivo frecuente de explotación (T1190): un equipo perimetral comprometido puede no dejar ningún login anómalo. Por eso se vigila también su versión, su integridad y las sesiones que no tienen autenticación previa.",
+  "Una VPN de acceso completo deja al equipo remoto dentro de la red como si estuviera en la oficina. La tendencia es dar acceso por aplicación y comprobar la postura del dispositivo; en entrevistas te pueden pedir comparar VPN clásica y acceso de confianza cero."
+ ],
+ "res": ["mitre"],
+ "predict": "Un usuario entra por VPN desde Madrid a las 09:00 y desde otro continente a las 09:40, ambos con MFA correcto. Antes de practicar: escribe 2 explicaciones legítimas y 1 maliciosa, y qué dato las distingue.",
+ "do": [
+  "Define por escrito 6 señales de VPN comprometida y, para cada una, el campo del log que la revela y un falso positivo típico, hasta tener una tabla de 6 filas completa.",
+  "Genera con un script un log sintético de 30 días para 15 usuarios con el formato de la lección (horarios laborales, 1 o 2 IP habituales por usuario) e inyecta 3 anomalías: viaje imposible, password spraying y fatiga de MFA. Hecho cuando el fichero supere las 600 líneas.",
+  "Detecta el password spraying: cuenta fallos por IP de origen y usuarios distintos por IP con awk o Python, hasta que la IP atacante destaque por tener muchos usuarios y pocos intentos por usuario.",
+  "Detecta la fatiga de MFA: busca usuarios con 2 o más `mfa_denied` seguidos de un `success` en menos de 10 minutos, hasta aislar el caso inyectado sin falsos positivos en tus datos.",
+  "Construye una línea base por usuario (horas habituales, IP y equipos conocidos) y lista los inicios de sesión que se salen de ella, hasta que aparezca el viaje imposible y puedas contar cuántos avisos falsos produce tu criterio.",
+  "Para la sesión maliciosa, anota la IP interna asignada y el intervalo exacto, y escribe las 4 búsquedas que harías en otras fuentes (firewall, proxy, autenticación en el dominio, acceso a ficheros) para saber qué hizo el intruso.",
+  "Documenta una de las tres detecciones: lógica, umbral, falsos positivos conocidos, y respuesta paso a paso (contactar al usuario por otro canal, cortar la sesión, restablecer credenciales, revisar actividad de la IP interna). Terminada cuando sea accionable por otro analista."
+ ],
+ "check": [
+  "Tus búsquedas encuentran las 3 anomalías inyectadas y puedes decir cuántos falsos positivos genera cada una.",
+  "Nombras 6 señales de VPN comprometida con el campo de log asociado a cada una.",
+  "Explicas por qué la IP interna asignada es el pivote y por qué hay que acotarla en el tiempo.",
+  "Tu documento de detección incluye pasos de contención concretos y ordenados."
+ ],
+ "explain": "Explica por qué 'credenciales correctas y MFA aprobado' no basta para considerar legítima una sesión VPN, y qué combinación de señales te haría cortarla aunque todo parezca válido.",
+ "cards": [
+  ["¿Qué es un viaje imposible en logs de acceso remoto?", "Dos inicios de sesión del mismo usuario desde lugares tan lejanos que no dan tiempo a viajar."],
+  ["¿Qué patrón delata un ataque de fatiga de MFA?", "Varios push rechazados o ignorados seguidos de uno aprobado en pocos minutos y a hora rara."],
+  ["¿Cómo se distingue el password spraying de la fuerza bruta clásica?", "Prueba pocas contraseñas contra muchos usuarios, despacio, para no bloquear cuentas ni llamar la atención."],
+  ["¿Para qué sirve la IP interna asignada por la VPN?", "Para buscar en firewall, proxy y servidores qué hizo esa sesión dentro de la red interna."],
+  ["¿Por qué hay que acotar por hora la IP interna de una sesión VPN?", "Porque el pool se reutiliza y la misma dirección pertenece a otros usuarios en otros momentos."],
+  ["¿Qué falsos positivos típicos tiene el viaje imposible?", "Geolocalización errónea, salida a Internet por otra sede, datos móviles y servicios de VPN personales."],
+  ["¿Qué técnicas de ATT&CK describen entrar por VPN con credenciales robadas?", "T1133, External Remote Services, combinada con T1078, Valid Accounts, como acceso inicial a la red."],
+  ["¿Qué cuentas con acceso VPN son más arriesgadas?", "Las de proveedores, de servicio y de bajas, que suelen carecer de MFA y de supervisión."]
+ ],
+ "tpl": "09-documentar-deteccion"
+}

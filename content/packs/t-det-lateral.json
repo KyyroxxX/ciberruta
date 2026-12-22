@@ -1,0 +1,45 @@
+{
+ "t": "Detectar movimiento lateral (T1021)",
+ "why": "Entre el primer equipo comprometido y el desastre (ransomware, robo de datos) el atacante tiene que saltar de máquina en máquina. Es la fase en la que más tiempo pasa y donde un SOC tiene más oportunidades de pararlo.",
+ "min": 75,
+ "kind": "practicar",
+ "lesson": "```flow\nEquipo comprometido -> Credenciales válidas -> SMB, RDP o WinRM -> Nuevo equipo -> Repetir\n```\n\n| Subtécnica | Puerto | Rastro principal en el destino |\n|---|---|---|\n| T1021.001 RDP | 3389 | 4624 tipo 10 |\n| T1021.002 SMB / recursos admin | 445 | 4624 tipo 3 + 5140/5145 (`ADMIN$`, `C$`) + 7045 |\n| T1021.006 WinRM | 5985 / 5986 | 4624 tipo 3 + proceso `wsmprovhost.exe` |\n| T1021.004 SSH | 22 | Log de `sshd` |\n\n- 4624: inicio correcto (el tipo de inicio dice cómo).\n- 4648: inicio con credenciales explícitas (en el origen).\n- 4672: privilegios especiales asignados a la sesión.\n- 7045 (System): servicio nuevo instalado.\n\n```spl\nindex=wineventlog EventCode=4624 LogonType=3 TargetUserName!=\"*$\" IpAddress!=\"-\"\n| bin _time span=1h\n| stats dc(host) AS destinos values(host) AS equipos BY _time TargetUserName IpAddress\n| eval hora=tonumber(strftime(_time, \"%H\"))\n| where destinos>=5 AND (hora<7 OR hora>=20)\n```\n\n```\n_time             TargetUserName  IpAddress   destinos  equipos\n2025-03-11 02:00  adm.jmora       10.20.8.3   9         SRV-FS01, SRV-APP02, WS-0114...\n```\n\nUna cuenta de administración, desde un puesto de usuario, contra 9 equipos a las 2 de la madrugada.\n\n> [!warning] Error típico: alertar por cada 4624 tipo 3. Es el evento más abundante del dominio; sin línea base ni combinación con otras señales es inutilizable.",
+ "deep": [
+  "Los inicios de red de puesto a puesto son raros en una red sana: los puestos hablan con servidores, no entre sí. Un 4624 tipo 3 cuyo origen y destino son ambos puestos de usuario es una de las señales con mejor relación señal-ruido.",
+  "La ejecución remota por SMB al estilo PsExec deja un patrón claro en el destino: acceso a `ADMIN$` (5140/5145), un servicio nuevo (7045) y un proceso hijo de `services.exe`. Las variantes de otras herramientas usan nombres de servicio aleatorios: detecta el patrón, no el nombre.",
+  "Pass-the-hash se ve como 4624 tipo 3 con paquete de autenticación NTLM desde un equipo donde ese usuario no trabaja. En el origen puede aparecer un 4624 tipo 9 (NewCredentials) con proceso de inicio `seclogo`.",
+  "Para RDP, además del 4624 tipo 10, existen los registros TerminalServices-LocalSessionManager (21, 24, 25) y RemoteConnectionManager (1149), que conservan la IP de origen y suelen sobrevivir cuando el registro Security ya ha rotado.",
+  "Los eventos 5140 y 5145 no se generan por defecto: requieren activar la auditoría de recursos compartidos. Antes de diseñar una detección, comprueba que el evento existe en tus datos; muchas reglas fallan por telemetría ausente.",
+  "El 4648 se registra en el equipo de origen y dice contra qué servidor se usaron credenciales explícitas. Junto con el Sysmon 3 (conexión de red por proceso) permite reconstruir el salto desde el lado del atacante.",
+  "Los falsos positivos son administradores, herramientas de gestión, escáneres y copias de seguridad. Se gestionan con una lista de equipos de salto y cuentas autorizadas, y la regla más valiosa es justo la contraria: administración desde un equipo que no está en esa lista."
+ ],
+ "res": ["mitre", "win-events", "atomic"],
+ "predict": "En una red de 500 equipos hay cientos de miles de 4624 tipo 3 al día. ¿Qué tres propiedades combinarías para quedarte solo con los que parecen movimiento lateral? Escribe tu apuesta antes de practicar.",
+ "do": [
+  "En tu laboratorio (dos VM Windows en red aislada, ambas enviando Security, System y Sysmon a Splunk) activa la auditoría de inicio de sesión y la de recursos compartidos, hasta ver llegar 4624 y 5140 al acceder de una a otra.",
+  "Genera actividad lateral legítima entre tus dos máquinas: abre `\\\\VM2\\C$` con una cuenta administradora, inicia una sesión RDP y ejecuta `Enter-PSSession` por WinRM; localiza para cada una el 4624 en el destino y anota tipo de inicio, paquete de autenticación e IP de origen.",
+  "Crea un servicio remoto en tu segunda VM con `sc.exe \\\\VM2 create` (o con el test de Atomic Red Team para T1021.002) y encuentra la cadena completa en el destino: 4624 tipo 3, acceso a recurso administrativo y 7045.",
+  "Escribe la detección 1: una misma cuenta con 4624 tipo 3 en varios equipos distintos por hora y fuera de horario; como tu laboratorio es pequeño, baja el umbral a 2 y simula más destinos con eventos sintéticos.",
+  "Escribe la detección 2: `7045` precedido en menos de 2 minutos por un 4624 tipo 3 en el mismo equipo, uniendo ambos con `stats` por host y ventana.",
+  "Construye una línea base de pares origen-destino con `outputlookup` durante un periodo normal y escribe la detección 3: par origen-destino nunca visto, con cuenta privilegiada.",
+  "Documenta las tres detecciones: subtécnica, telemetría que exigen, falsos positivos, cómo podría evadirlas un atacante y cuál pondrías primero en producción y por qué."
+ ],
+ "check": [
+  "Sabes identificar en tus logs RDP, SMB y WinRM por tipo de inicio y eventos asociados.",
+  "Has encontrado la cadena 4624 tipo 3, recurso administrativo y 7045 de tu propia prueba.",
+  "Tu detección de pares nuevos señala un salto que no estaba en la línea base.",
+  "La documentación indica qué política de auditoría necesita cada regla."
+ ],
+ "explain": "Explica por qué un 4624 tipo 3 aislado no significa nada y qué contexto lo convierte en una señal fiable de movimiento lateral.",
+ "cards": [
+  ["¿Qué tipo de inicio de sesión indica un 4624 por RDP?", "El tipo 10, RemoteInteractive, registrado en el equipo de destino con la IP de origen."],
+  ["¿Qué tipo de inicio deja un acceso por SMB o WinRM?", "El tipo 3, de red, que es también el más abundante en cualquier dominio Windows."],
+  ["¿Qué evento registra la instalación de un servicio nuevo?", "El 7045 en el registro System, clave para detectar ejecución remota de tipo PsExec."],
+  ["¿Qué eventos muestran el acceso a recursos como `ADMIN$`?", "El 5140 y el 5145, que requieren activar antes la auditoría de recursos compartidos."],
+  ["¿Dónde se registra el evento 4648 y qué aporta?", "En el equipo de origen; indica contra qué destino se usaron credenciales explícitas distintas."],
+  ["¿Por qué son valiosos los inicios de red entre puestos de usuario?", "Porque son raros en una red sana, donde los puestos se conectan a servidores."],
+  ["¿Cómo se ve un pass-the-hash en el destino?", "Como un 4624 tipo 3 con NTLM desde un equipo inusual para esa cuenta de usuario."],
+  ["¿Qué subtécnica de ATT&CK cubre SMB y recursos administrativos?", "T1021.002, dentro de la técnica de servicios remotos que agrupa RDP, SSH y WinRM."]
+ ],
+ "tpl": "09-documentar-deteccion"
+}

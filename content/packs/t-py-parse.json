@@ -1,0 +1,45 @@
+{
+ "t": "Python: parsear JSON y CSV de seguridad",
+ "why": "Casi todo lo que exporta una herramienta de seguridad (alertas del SIEM, CloudTrail, EDR, inventarios) sale en JSON o CSV. Resumirlo en una tabla con cuatro líneas de Python es el script que más vas a escribir.",
+ "min": 45,
+ "kind": "practicar",
+ "lesson": "```flow\nArchivo de alertas -> json.load o DictReader -> Lista de diccionarios -> Filtrar y contar -> Tabla resumen -> CSV de salida\n```\n\n| Necesitas | Usa |\n|---|---|\n| Un JSON completo (lista u objeto) | `json.load(f)` |\n| JSON Lines (un objeto por línea) | `json.loads(linea)` en un bucle |\n| Leer CSV con cabecera | `csv.DictReader(f)` |\n| Escribir CSV | `csv.DictWriter` con `newline=\"\"` |\n| Campo que puede faltar | `a.get(\"user\", \"-\")` |\n| Contar por valor | `collections.Counter` |\n\n```python\nimport json, csv\nfrom collections import Counter\n\nwith open(\"alertas.json\", encoding=\"utf-8\") as f:\n    alertas = json.load(f)\n\npor_regla = Counter(a[\"rule\"] for a in alertas)\ncriticas = [a for a in alertas if a.get(\"severity\") in (\"high\", \"critical\")]\npor_host = Counter(a.get(\"host\", \"-\") for a in criticas)\n\nprint(f\"{'Regla':<28}{'Total':>6}\")\nfor regla, n in por_regla.most_common():\n    print(f\"{regla:<28}{n:>6}\")\n\nwith open(\"resumen.csv\", \"w\", newline=\"\", encoding=\"utf-8\") as f:\n    w = csv.DictWriter(f, fieldnames=[\"host\", \"criticas\"])\n    w.writeheader()\n    w.writerows({\"host\": h, \"criticas\": n} for h, n in por_host.most_common())\n```\n\n```text\nRegla                        Total\nFuerza bruta SSH                41\nPowerShell codificado            7\nKerberoasting                    2\n```\n\n- En un CSV todo llega como texto: convierte con `int()` antes de comparar.\n- Los campos anidados se leen encadenando: `a[\"src\"][\"ip\"]`.\n\n> [!warning] Error típico: usar `a[\"campo\"]` en datos reales. Basta una alerta sin ese campo para que el script muera con KeyError a mitad del archivo.",
+ "deep": [
+  "Inyección de fórmulas en CSV: si un campo controlado por el atacante (asunto de un correo, nombre de usuario) empieza por `=`, `+`, `-` o `@`, la hoja de cálculo puede interpretarlo como fórmula al abrir tu informe. Neutralízalo anteponiendo una comilla simple.",
+  "Muchas exportaciones de seguridad son JSON Lines, no un JSON único: `json.load` falla con \"Extra data\". Y otras envuelven los eventos en una clave, como `Records` en los archivos de CloudTrail.",
+  "No cargues en memoria un archivo de varios gigas. Con JSON Lines y CSV se procesa línea a línea, acumulando solo los contadores; es la diferencia entre un script que tarda segundos y uno que tumba el portátil.",
+  "Las fechas llegan en formatos y zonas distintas. Convierte todo a `datetime` con zona UTC en cuanto lo lees; comparar horas como texto ordena mal en cuanto se mezclan dos fuentes.",
+  "Los exportados desde Windows suelen traer BOM: la primera cabecera aparece como `\\ufeffhost` y tu `a[\"host\"]` falla. Ábrelos con `encoding=\"utf-8-sig\"`.",
+  "Un resumen sin denominador engaña: \"41 alertas de fuerza bruta\" no dice nada sin el periodo, cuántos equipos y cuántas eran del mismo origen. Agrupa también por la entidad (host, usuario, IP), no solo por regla.",
+  "Cuando el análisis crece (uniones, agrupaciones múltiples, series temporales) se pasa a pandas, pero en una entrevista o en un servidor sin dependencias te pedirán resolverlo con la biblioteca estándar."
+ ],
+ "res": [],
+ "predict": "Antes de ejecutar: en un CSV la columna `count` trae los valores 9, 10 y 100. Si filtras con `fila[\"count\"] > \"50\"` sin convertir, ¿qué filas pasan el filtro? Escribe cuáles y por qué.",
+ "do": [
+  "Genera con un script un `alertas.json` sintético de 60 alertas con los campos rule, severity, host, user, src_ip y time; deja a propósito cinco alertas sin `user` y tres sin `host`. Termina cuando `len(json.load(f))` devuelva 60.",
+  "Ejecuta el código de la lección y amplíalo con un recuento por severidad y otro por usuario, hasta que las tres tablas sumen 60 cada una, contando las alertas sin campo como \"-\".",
+  "Convierte el mismo contenido a JSON Lines y a CSV, y escribe una función de lectura para cada formato que devuelva la misma lista de diccionarios, hasta que los tres resúmenes sean idénticos.",
+  "Resuelve la pregunta de predicción en código: reproduce el filtro erróneo con texto, corrígelo con `int()` y comprueba el resultado con los tres valores.",
+  "Convierte el campo time a `datetime` y saca las alertas por hora del día, hasta identificar la hora con más actividad y el host que más alertas críticas concentra.",
+  "Añade al JSON una alerta cuyo `user` sea `=1+1` y escribe una función que neutralice los valores peligrosos al exportar a CSV. Abre el resultado en una hoja de cálculo y comprueba que se ve el texto y no un 2.",
+  "Escribe un resumen de cinco líneas para el turno siguiente a partir de tus tablas: periodo, total, las tres reglas principales, el equipo más afectado y qué mirarías primero."
+ ],
+ "check": [
+  "El script procesa las 60 alertas sin excepciones aunque falten campos.",
+  "Los resúmenes desde JSON, JSON Lines y CSV coinciden cifra a cifra.",
+  "El valor `=1+1` aparece como texto en la hoja de cálculo.",
+  "Tu resumen de turno cita periodo, totales y la entidad más afectada."
+ ],
+ "explain": "Explica qué diferencia hay entre un JSON único y un JSON Lines, cómo afecta a la memoria al procesar archivos grandes y por qué un campo de texto controlado por un atacante es un riesgo incluso en un simple informe CSV.",
+ "cards": [
+  ["¿Qué diferencia hay entre json.load y json.loads?", "load lee y convierte desde un archivo abierto; loads convierte una cadena de texto ya cargada en memoria."],
+  ["¿Por qué usar a.get(\"user\", \"-\") en vez de a[\"user\"]?", "Porque devuelve un valor por defecto si falta el campo, en lugar de detener el script con KeyError."],
+  ["¿Qué es JSON Lines y cómo se procesa?", "Un objeto JSON independiente por línea; se lee línea a línea aplicando loads a cada una."],
+  ["¿Qué tipo tienen los valores que devuelve csv.DictReader?", "Todos son cadenas de texto; hay que convertirlos a número o fecha antes de comparar u ordenar."],
+  ["¿Qué es la inyección de fórmulas en CSV?", "Un valor que empieza por igual, más, menos o arroba y la hoja de cálculo ejecuta como fórmula."],
+  ["¿Para qué sirve encoding utf-8-sig al abrir un archivo?", "Elimina la marca BOM inicial que, si no, se pega al nombre de la primera columna."],
+  ["¿Por qué pasar newline vacío al abrir un CSV para escribir?", "Evita que en Windows aparezca una línea en blanco entre cada fila del archivo generado."],
+  ["¿Por qué normalizar las fechas a UTC nada más leerlas?", "Porque comparar horas de fuentes con zonas distintas como texto desordena la cronología del incidente."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

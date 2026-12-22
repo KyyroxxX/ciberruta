@@ -1,0 +1,45 @@
+{
+ "t": "Respuesta a incidentes en AWS: instancia o credencial comprometida",
+ "why": "Una clave de acceso publicada por error se explota en minutos de forma automatizada. Quien sabe contener, medir el alcance y erradicar en AWS sin destruir evidencias es quien resuelve el incidente; el resto solo rota la clave y espera.",
+ "min": 75,
+ "kind": "practicar",
+ "lesson": "```flow\nDetección -> Identificar credencial -> Contener -> Medir alcance en CloudTrail -> Erradicar persistencia -> Recuperar -> Lecciones\n```\n\n| Paso | Credencial de usuario (`AKIA`) | Credencial de rol (`ASIA`) |\n|---|---|---|\n| Identificar | `aws iam get-access-key-last-used` | `sessionIssuer` en CloudTrail |\n| Contener | `aws iam update-access-key --status Inactive` | Revocar sesiones con un Deny por `aws:TokenIssueTime` |\n| Alcance | `lookup-events` por `AccessKeyId` | Igual, y por nombre de sesión |\n| Erradicar | Borrar la clave y lo que creó el atacante | Corregir cómo se obtuvieron |\n\nReconstruir lo que hizo la clave:\n\n```\n$ aws cloudtrail lookup-events \\\n    --lookup-attributes AttributeKey=AccessKeyId,AttributeValue=AKIAIOSFODNN7EXAMPLE \\\n    --query 'Events[].[EventTime,EventName,EventSource]' --output text\n2026-03-14T02:11:07Z  GetCallerIdentity  sts.amazonaws.com\n2026-03-14T02:11:19Z  ListUsers          iam.amazonaws.com\n2026-03-14T02:12:40Z  CreateUser         iam.amazonaws.com\n2026-03-14T02:12:44Z  AttachUserPolicy   iam.amazonaws.com\n2026-03-14T02:12:51Z  CreateAccessKey    iam.amazonaws.com\n2026-03-14T02:15:02Z  RunInstances       ec2.amazonaws.com\n```\n\n- Instancia comprometida: etiquetar, sacar del autoescalado, snapshot con `aws ec2 create-snapshot`, aislar con un security group de cuarentena. No terminar.\n- Busca en todas las regiones, no solo en la tuya.\n\n> [!warning] Error típico: desactivar la clave filtrada y cerrar el incidente. El atacante ya creó otro usuario con su propia clave y sigue dentro.",
+ "deep": [
+  "Las credenciales temporales emitidas a partir de una clave pueden seguir siendo válidas después de desactivarla o borrarla. La contención completa añade una política con `Deny` a todo cuando `aws:TokenIssueTime` es anterior al momento actual, que es lo que hace la opción de revocar sesiones de un rol.",
+  "Persistencia que hay que buscar siempre: usuarios y claves nuevos, perfiles de inicio de sesión creados con `CreateLoginProfile`, políticas adjuntadas, políticas de confianza modificadas con `UpdateAssumeRolePolicy` para admitir una cuenta externa, funciones Lambda nuevas, pares de claves de EC2 y proveedores de identidad añadidos.",
+  "Lo primero que hace casi cualquier atacante con una clave robada es `GetCallerIdentity` seguido de llamadas de listado que fallan. Un `GetCallerIdentity` desde una IP o un agente de usuario nuevos para esa identidad es una de las señales tempranas más fiables.",
+  "El abuso más frecuente es lanzar instancias grandes en regiones que no usas para minar (ATT&CK T1496). Revisa `RunInstances` en todas las regiones y las cuotas de servicio; una alerta de facturación puede ser tu primera detección. Las credenciales robadas son T1078.004 y T1552.",
+  "Cuando AWS detecta una clave expuesta públicamente puede adjuntar al usuario una política gestionada de cuarentena que bloquea las acciones de mayor riesgo y abrir un caso de soporte. Esa política es una ayuda, no la contención: la clave sigue activa para lo demás.",
+  "Para una instancia, parar no es lo mismo que aislar: al parar se pierde la memoria y el almacenamiento efímero. Si necesitas análisis de memoria, captúrala antes; el snapshot de EBS conserva el disco y se comparte con una cuenta forense separada.",
+  "Si el origen fue el servicio de metadatos de una instancia (ATT&CK T1552.005), rotar no basta porque el rol sigue emitiendo credenciales nuevas a la misma máquina. Hay que cerrar la vía de entrada, exigir IMDSv2 y revocar las sesiones anteriores a la corrección."
+ ],
+ "res": ["aws-ct", "aws-iam", "cloudgoat"],
+ "predict": "Desactivas una clave de acceso filtrada a las 09:00. A las 09:30 sigues viendo llamadas a la API con éxito atribuidas a ese mismo usuario en CloudTrail. ¿Cómo es posible? Da al menos dos explicaciones y di qué campo mirarías para distinguirlas.",
+ "do": [
+  "En tu cuenta de pruebas crea el usuario `svc-informes` con una clave de acceso y una política de laboratorio que permita crear usuarios y adjuntar políticas. Asegúrate de tener un trail activo. No publiques nunca la clave en un repositorio real, ni siquiera para probar: la filtración se simula.",
+  "Haz de atacante en tu propia cuenta con esa clave en un perfil aparte de la CLI: `sts get-caller-identity`, varios listados que fallen, crea el usuario `soporte-tmp`, adjúntale una política y créale una clave. Apunta la hora de cada paso para compararla después.",
+  "Cambia al papel de respondedor con tu usuario administrador. Contén con `aws iam update-access-key --user-name svc-informes --access-key-id <id> --status Inactive` y verifica desde el perfil del atacante que la clave ya no funciona.",
+  "Mide el alcance con el comando `lookup-events` de la lección para la clave filtrada y después para la clave creada por el atacante, hasta tener una línea temporal completa. El historial puede tardar unos minutos en mostrar los eventos más recientes.",
+  "Erradica: localiza y elimina todo lo que creó el atacante (usuario, políticas adjuntas, claves), borra la clave filtrada y recorre todas las regiones con `aws ec2 describe-instances --region <región>` dentro de un bucle sobre `aws ec2 describe-regions`, hasta confirmar que no queda nada desconocido.",
+  "Escribe el runbook para una clave de acceso filtrada en formato de pasos numerados: disparador, comprobaciones, contención para clave de usuario y para credencial de rol, consultas de alcance, lista de persistencia a revisar, criterios de cierre y a quién se comunica.",
+  "Redacta el informe del incidente simulado con línea temporal en UTC, causa raíz, alcance, acciones tomadas y tres mejoras preventivas. Borra el usuario `svc-informes` y comprueba con el informe de credenciales que no quedan claves del ejercicio."
+ ],
+ "check": [
+  "Tu línea temporal reconstruida desde CloudTrail coincide con las horas que apuntaste al hacer de atacante.",
+  "Has encontrado y eliminado el usuario y la clave de persistencia sin consultar tus notas del paso 2.",
+  "El runbook distingue qué hacer con una clave de usuario y qué hacer con credenciales temporales de un rol.",
+  "El informe separa hechos confirmados de hipótesis y termina con mejoras concretas y verificables."
+ ],
+ "explain": "Explica por qué desactivar una clave filtrada no termina el incidente, cómo determinarías todo lo que hizo el atacante y qué dejó para volver, y qué cambia cuando la credencial comprometida es la de un rol de instancia en lugar de la de un usuario.",
+ "cards": [
+  ["¿Cuál es la primera acción de contención ante una clave de usuario filtrada?", "Desactivarla con `update-access-key`, lo que la invalida al instante y permite reactivarla si rompe algo."],
+  ["¿Cómo se invalidan las credenciales temporales de un rol ya emitidas?", "Con una política que deniegue todo a las sesiones cuyo `aws:TokenIssueTime` sea anterior a un instante."],
+  ["¿Por qué desactivar antes que borrar una clave?", "Porque es reversible y conserva el identificador para investigar su actividad en CloudTrail."],
+  ["¿Qué eventos indican persistencia tras un robo de credenciales?", "Creación de usuarios, claves o perfiles de consola, políticas adjuntadas y cambios en políticas de confianza."],
+  ["¿Por qué revisar todas las regiones en un incidente?", "Porque los atacantes lanzan recursos en regiones que la organización no usa ni vigila habitualmente."],
+  ["¿Qué se pierde al parar una instancia comprometida?", "El contenido de la memoria y el almacenamiento efímero, que no quedan recogidos en un snapshot posterior."],
+  ["¿Qué suele ser la primera llamada con una clave robada?", "`GetCallerIdentity`, para saber a qué cuenta e identidad pertenece la credencial obtenida."],
+  ["¿Por qué rotar no basta si el origen fue el servicio de metadatos?", "Porque el rol sigue entregando credenciales nuevas a la instancia mientras la vía de acceso continúe abierta."]
+ ],
+ "tpl": "02-informe-de-incidente"
+}

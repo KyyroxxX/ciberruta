@@ -1,0 +1,45 @@
+{
+ "t": "Alertas programadas: umbrales y throttling",
+ "why": "Una alerta que avisa 200 veces del mismo problema acaba silenciada, y una silenciada no detecta nada. Ajustar horario, umbral y supresión es lo que mantiene una detección útil y a los analistas cuerdos.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nBúsqueda -> Horario (cron) -> Ventana de tiempo -> Condición de disparo -> Throttling -> Acción\n```\n\n| Ajuste | Qué controla | Ejemplo |\n|---|---|---|\n| `cron_schedule` | Cada cuánto se ejecuta | `*/10 * * * *` |\n| `dispatch.earliest_time` / `latest_time` | Qué tramo de datos mira | `-15m@m` a `-5m@m` |\n| Condición | Cuándo dispara | número de resultados > 0 |\n| `alert.suppress.fields` | Por qué campo se suprime | `src` |\n| `alert.suppress.period` | Cuánto tiempo calla | `1h` |\n| `alert.digest_mode` | Un aviso por resultado o uno agrupado | `0` = por resultado |\n\n```ini\n# savedsearches.conf\n[Autenticacion - Muchos fallos desde un origen]\nsearch = tag=authentication action=failure \\\n| stats count AS fallos dc(user) AS usuarios BY src \\\n| where fallos>=20\ncron_schedule = */10 * * * *\ndispatch.earliest_time = -15m@m\ndispatch.latest_time = -5m@m\ncounttype = number of events\nrelation = greater than\nquantity = 0\nalert.digest_mode = 0\nalert.suppress = 1\nalert.suppress.fields = src\nalert.suppress.period = 1h\n```\n\nResultado: la IP 203.0.113.45 genera un solo aviso por hora; otra IP distinta avisa de inmediato.\n\n> [!warning] Error típico: suprimir sin indicar campo. Un primer atacante calla la alerta durante una hora y el segundo entra sin que nadie reciba nada.",
+ "deep": [
+  "Los eventos tardan en indexarse. Si la alerta mira hasta `now`, pierde los que llegan con retraso; por eso se deja un margen (`latest=-5m@m`). Mide tu retraso real con `eval retraso=_indextime-_time` antes de elegir el margen.",
+  "Ventana y frecuencia deben encajar: mirar 10 minutos cada 15 deja huecos sin vigilar; mirar 60 minutos cada 10 revisa siete veces el mismo evento, y sin throttling avisa siete veces.",
+  "Las ventanas fijas tienen un punto ciego: 19 fallos al final de una ventana y 19 al principio de la siguiente no llegan a 20 en ninguna. Se mitiga solapando ventanas y suprimiendo los duplicados.",
+  "El throttling oculta la evolución: si la IP suprimida pasa de 20 fallos a 5.000, o consigue un login correcto, nadie recibe un segundo aviso. Los casos graves necesitan una regla aparte de mayor severidad que no esté suprimida.",
+  "Cuando el planificador está saturado, salta ejecuciones (`index=_internal sourcetype=scheduler status=skipped`). Una búsqueda saltada es una ventana de tiempo sin vigilar; revisarlo forma parte del mantenimiento.",
+  "Un umbral no se elige a ojo: se calcula sobre el histórico (por ejemplo, el percentil 99 de fallos por origen en 30 días) y se revisa. Documenta el dato que lo justifica, porque te lo preguntarán.",
+  "La métrica que importa por alerta es su precisión: de los avisos del último mes, cuántos fueron verdaderos positivos. Una regla con precisión muy baja se arregla o se convierte en señal de contexto, no se deja sonando."
+ ],
+ "res": ["splunk-dl", "splunk-courses"],
+ "predict": "Una alerta se ejecuta cada 5 minutos mirando los últimos 60 minutos, sin throttling. Un atacante lanza una ráfaga de 30 fallos en un minuto y se detiene. ¿Cuántos avisos recibirá el analista por esa única ráfaga?",
+ "do": [
+  "En tu laboratorio crea una alerta sobre fallos de autenticación sintéticos con umbral 20, ejecución cada 5 minutos y ventana de 60 minutos, sin supresión; genera una ráfaga y cuenta los avisos en Activity > Triggered Alerts durante 30 minutos.",
+  "Ajusta ventana y frecuencia para que encajen (10 minutos cada 10, con margen de 5) y repite la ráfaga, hasta que genere un único aviso.",
+  "Mide tu retraso de indexación con `| eval retraso=_indextime-_time | stats avg(retraso) max(retraso) perc95(retraso) BY sourcetype` y decide si un margen de 5 minutos es suficiente.",
+  "Activa el throttling por `src` durante 1 hora y lanza ráfagas desde dos IP distintas (203.0.113.45 y 198.51.100.9), hasta comprobar que cada una avisa una sola vez y ninguna tapa a la otra.",
+  "Reproduce el punto ciego de frontera: genera 15 fallos justo antes y 15 justo después de un límite de ventana y comprueba que no dispara; rediseña con ventanas solapadas hasta que sí lo haga.",
+  "Calcula un umbral con datos: percentil 99 de fallos por origen y ventana sobre tu histórico sintético, y compáralo con el 20 que habías puesto a ojo.",
+  "Escribe la ficha de la alerta: lógica, horario, margen, umbral y su justificación, campos y periodo de supresión, y qué caso grave necesitaría una regla aparte sin suprimir."
+ ],
+ "check": [
+  "Una ráfaga única produce exactamente un aviso con tu configuración final.",
+  "Dos orígenes distintos generan dos avisos aunque haya throttling activo.",
+  "Tienes medido el retraso de indexación de tu laboratorio.",
+  "Tu ficha justifica el umbral con un dato y no con una impresión."
+ ],
+ "explain": "Explica por qué el throttling reduce ruido pero puede ocultar una escalada, y cómo diseñarías el conjunto de reglas para tener las dos cosas.",
+ "cards": [
+  ["¿Qué hace el throttling en una alerta?", "Suprime avisos repetidos durante un periodo, idealmente solo para el mismo valor de un campo."],
+  ["¿Por qué indicar un campo de supresión?", "Sin él se silencia la alerta entera y un segundo atacante distinto queda completamente oculto."],
+  ["¿Por qué no terminar la ventana en `now`?", "Los eventos llegan con retraso de indexación y los más recientes aún no están disponibles."],
+  ["¿Qué pasa si la ventana es mayor que la frecuencia?", "El mismo evento se evalúa varias veces y genera avisos duplicados si no hay supresión."],
+  ["¿Qué pasa si la ventana es menor que la frecuencia?", "Quedan tramos de tiempo que ninguna ejecución revisa y la actividad en ellos se pierde."],
+  ["¿Cuál es el punto ciego de las ventanas fijas?", "Una ráfaga repartida entre dos ventanas puede no superar el umbral en ninguna de ellas."],
+  ["¿Cómo se detectan ejecuciones saltadas del planificador?", "Buscando en `_internal` los eventos del sourcetype `scheduler` con estado `skipped` para esa búsqueda."],
+  ["¿Cómo se justifica un umbral de forma profesional?", "Calculándolo sobre el histórico, por ejemplo con un percentil alto, y revisándolo cada cierto tiempo."]
+ ],
+ "tpl": "09-documentar-deteccion"
+}

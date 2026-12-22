@@ -1,0 +1,45 @@
+{
+ "t": "Terraform básico para seguridad como código",
+ "why": "La infraestructura cloud ya no se crea a mano: se escribe, se revisa y se despliega como código. Quien sabe leer Terraform encuentra los fallos de seguridad antes de que existan, en la revisión, que es el punto más barato para corregirlos.",
+ "min": 75,
+ "kind": "proyecto",
+ "lesson": "```flow\nEscribir .tf -> terraform init -> terraform plan -> Revisión y escáner -> terraform apply -> Estado -> terraform destroy\n```\n\n| Comando | Para qué |\n|---|---|\n| `terraform init` | Descarga proveedores y prepara el backend |\n| `terraform fmt` y `terraform validate` | Formato y sintaxis |\n| `terraform plan -out=tfplan` | Muestra qué se va a crear, cambiar o destruir |\n| `terraform apply tfplan` | Aplica exactamente el plan revisado |\n| `terraform state list` | Recursos que Terraform gestiona |\n| `terraform destroy` | Elimina todo lo creado |\n\nBucket seguro (con el proveedor de AWS actual, cada control es un recurso aparte):\n\n```\nresource \"aws_s3_bucket\" \"datos\" {\n  bucket = \"lab-datos-ejemplo-7f3a\"\n}\n\nresource \"aws_s3_bucket_public_access_block\" \"datos\" {\n  bucket                  = aws_s3_bucket.datos.id\n  block_public_acls       = true\n  ignore_public_acls      = true\n  block_public_policy     = true\n  restrict_public_buckets = true\n}\n\nresource \"aws_s3_bucket_versioning\" \"datos\" {\n  bucket = aws_s3_bucket.datos.id\n  versioning_configuration {\n    status = \"Enabled\"\n  }\n}\n\nresource \"aws_s3_bucket_server_side_encryption_configuration\" \"datos\" {\n  bucket = aws_s3_bucket.datos.id\n  rule {\n    apply_server_side_encryption_by_default {\n      sse_algorithm = \"AES256\"\n    }\n  }\n}\n```\n\n- En la salida de `plan`, `+` crea, `~` modifica en el sitio y `-/+` destruye y vuelve a crear.\n\n> [!warning] Error típico: subir `terraform.tfstate` al repositorio. El estado guarda en claro contraseñas, claves y cualquier secreto que haya pasado por un recurso.",
+ "deep": [
+  "Marcar una variable o una salida como `sensitive = true` solo la oculta en la terminal: el valor sigue en claro en el archivo de estado. Por eso el estado se guarda en un backend remoto cifrado, con acceso restringido y bloqueo para evitar aplicaciones simultáneas.",
+  "Quien puede ejecutar `apply` tiene de hecho los permisos del rol que usa Terraform, que suelen ser muy amplios. El pipeline de despliegue es un objetivo de primer nivel: se le dan credenciales temporales mediante federación OIDC, no claves de larga duración guardadas como secreto.",
+  "Deriva de configuración: alguien cambia un recurso a mano en la consola y el código deja de reflejar la realidad. `terraform plan -detailed-exitcode` devuelve 2 cuando hay diferencias, lo que permite detectarla de forma programada; un security group abierto a mano aparece así.",
+  "Los escáneres estáticos de infraestructura como código, como Checkov o Trivy, leen los archivos y avisan de buckets sin cifrar, grupos abiertos o registros desactivados antes de desplegar. No ven lo que se decide en tiempo de ejecución, por eso algunos analizan también el plan exportado a JSON.",
+  "Los módulos y proveedores de terceros son código que se ejecuta con tus credenciales: es riesgo de cadena de suministro. Se fijan versiones, se conserva el archivo `.terraform.lock.hcl` en el repositorio y se revisa el origen de cada módulo.",
+  "Un `-/+` en el plan sobre una base de datos o un bucket significa pérdida de datos. El bloque `lifecycle` con `prevent_destroy = true` hace que el plan falle en lugar de destruir, y la revisión obligatoria del plan por otra persona es un control de cambios real.",
+  "La política como código (por ejemplo con Open Policy Agent o Sentinel) convierte normas en comprobaciones automáticas del plan: ningún bucket sin bloqueo de acceso público, ninguna regla con `0.0.0.0/0` al puerto 22. Es la evidencia que mejor encaja en una auditoría de cumplimiento."
+ ],
+ "res": ["aws-free"],
+ "predict": "Despliegas el bucket con Terraform. Después alguien desactiva el bloqueo de acceso público desde la consola. ¿Qué mostrará tu próximo `terraform plan`? ¿Y qué pasará con ese cambio manual si ejecutas `apply`? Escríbelo antes de probarlo.",
+ "do": [
+  "Instala Terraform (o OpenTofu, su bifurcación de código abierto con la misma sintaxis) y configura un perfil de la CLI de AWS para tu cuenta de pruebas. Crea una carpeta con un `main.tf` que declare el proveedor de AWS con versión fijada y la región, y ejecuta `terraform init` hasta que termine sin errores.",
+  "Escribe los cuatro recursos de la lección cambiando el nombre del bucket por uno único tuyo. Ejecuta `terraform fmt`, `terraform validate` y `terraform plan -out=tfplan`, y lee el plan entero hasta poder decir cuántos recursos se crean y que no se destruye ninguno.",
+  "Aplica con `terraform apply tfplan` (un bucket vacío apenas genera coste) y verifica el resultado fuera de Terraform con `aws s3api get-public-access-block` y `aws s3api get-bucket-encryption`, hasta confirmar los valores con tus propios ojos.",
+  "Añade una bucket policy con `aws_s3_bucket_policy` que deniegue las peticiones sin TLS usando la condición `aws:SecureTransport`, y un bloque `lifecycle` con `prevent_destroy = true` en el bucket. Vuelve a planificar y aplicar, y comprueba que el plan solo añade un recurso.",
+  "Provoca deriva: desactiva a mano uno de los cuatro ajustes de bloqueo de acceso público desde la consola. Ejecuta `terraform plan -detailed-exitcode`, comprueba que el código de salida es 2 y que el plan propone devolverlo a `true`, y aplica para corregirlo.",
+  "Pasa un escáner estático de código abierto (Checkov o Trivy en su modo de configuración) sobre la carpeta. Corrige o justifica por escrito cada aviso; lo normal es que pida registro de accesos o cifrado con KMS. Abre el archivo de estado y localiza qué información sensible contendría en un proyecto real.",
+  "Quita `prevent_destroy`, ejecuta `terraform destroy` y verifica que el bucket ya no existe. Escribe el write-up del proyecto: código final, salida resumida del plan, prueba de deriva, avisos del escáner con tu decisión sobre cada uno y un `.gitignore` adecuado."
+ ],
+ "check": [
+  "Los comandos de la CLI de AWS confirman los cuatro ajustes de bloqueo, el versionado y el cifrado sin mirar el código.",
+  "`terraform plan -detailed-exitcode` devolvió 2 tras el cambio manual y 0 después de corregirlo.",
+  "Cada aviso del escáner está corregido o tiene una justificación escrita.",
+  "Tu `.gitignore` excluye el estado, sus copias, la carpeta `.terraform` y los archivos de variables con secretos, pero no el archivo de bloqueo de versiones."
+ ],
+ "explain": "Explica qué ventajas de seguridad aporta definir la infraestructura como código frente a crearla a mano, qué riesgos nuevos introduce (estado, pipeline, módulos de terceros) y cómo detectarías que alguien ha cambiado un recurso fuera de Terraform.",
+ "cards": [
+  ["¿Qué hace `terraform plan`?", "Compara el código con el estado y la realidad y muestra los cambios que haría, sin aplicar ninguno."],
+  ["¿Por qué no debe subirse el archivo de estado al repositorio?", "Porque contiene en claro los atributos de los recursos, incluidos secretos, contraseñas y claves generadas."],
+  ["¿Qué significa `-/+` en la salida de un plan?", "Que el recurso se destruirá y se creará de nuevo, con posible pérdida de sus datos."],
+  ["¿Qué efecto real tiene `sensitive = true`?", "Oculta el valor en la salida de la terminal, pero sigue guardado sin cifrar en el estado."],
+  ["¿Qué es la deriva de configuración?", "La diferencia entre lo que declara el código y el estado real tras un cambio manual."],
+  ["¿Para qué sirve `.terraform.lock.hcl`?", "Fija las versiones y sumas de verificación de los proveedores para que todos usen exactamente los mismos."],
+  ["¿Qué aporta un escáner estático de infraestructura como código?", "Detecta configuraciones inseguras en los archivos antes del despliegue, cuando corregir cuesta menos."],
+  ["¿Qué hace `prevent_destroy` en un bloque `lifecycle`?", "Hace fallar cualquier plan que implique destruir ese recurso, protegiéndolo de borrados accidentales."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

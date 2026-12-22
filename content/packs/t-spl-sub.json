@@ -1,0 +1,45 @@
+{
+ "t": "SPL: subsearch, join y append (y cuándo usar stats en su lugar)",
+ "why": "Cruzar dos conjuntos de datos es el pan de cada día en una investigación. Saber cuándo `join` te miente por sus límites y cómo sustituirlo por `stats` distingue una consulta fiable de una que pierde resultados sin avisar.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nSubsearch entre corchetes -> Se ejecuta primero -> Devuelve condiciones -> Filtra la búsqueda externa\n```\n\n| Herramienta | Qué hace | Cuándo |\n|---|---|---|\n| Subsearch `[ search ... ]` | Genera un filtro `campo=valor OR ...` | Lista corta de valores para filtrar |\n| `join campo [ ... ]` | Une filas de dos búsquedas por un campo | Tablas pequeñas, último recurso |\n| `append [ ... ]` | Pega resultados debajo de los actuales | Combinar dos tablas distintas |\n| `stats ... BY campo` | Agrupa eventos de varias fuentes | Casi siempre: rápido y sin límites de subsearch |\n\nLa misma pregunta (fallos de login con el departamento del usuario), con `join`:\n\n```spl\nindex=auth action=failure\n| stats count AS fallos BY user\n| join type=left user [ search index=rrhh sourcetype=altas | fields user departamento ]\n```\n\nY con `stats`, leyendo las dos fuentes de una vez:\n\n```spl\n(index=auth action=failure) OR (index=rrhh sourcetype=altas)\n| stats count(eval(action=\"failure\")) AS fallos values(departamento) AS departamento BY user\n| where fallos>0\n```\n\n```\nuser        fallos  departamento\nana.ruiz    42      finanzas\nsvc_backup  310     sistemas\n```\n\n> [!warning] Error típico: usar `join` como en SQL para todo. Si la subsearch supera su límite, se trunca sin error y te faltan filas que nunca echarás de menos.",
+ "deep": [
+  "Los límites por defecto son silenciosos: una subsearch normal se corta a 10.000 resultados y 60 segundos, y la de `join` a 50.000 filas. El job termina \"bien\"; solo un aviso discreto en el Job Inspector delata el truncado.",
+  "En una detección, el truncado tiene dos caras: si la subsearch es una lista de exclusión (`NOT [ ... ]`), te inunda de falsos positivos; si es una lista de inclusión, crea falsos negativos y el ataque pasa.",
+  "`join` usa `type=inner` y `max=1` por defecto: descarta las filas sin pareja y, si hay varias coincidencias, se queda solo con la primera. Para conservar todo necesitas `type=left` y `max=0`.",
+  "Para ver qué devuelve realmente una subsearch, ejecútala sola y añade `| format`: verás la cadena `( ( user=\"a\" ) OR ( user=\"b\" ) )` que se inserta en la búsqueda externa.",
+  "`appendcols` pega columnas por posición de fila, no por clave: si las dos búsquedas no devuelven el mismo orden y número de filas, mezclas datos de entidades distintas sin ningún aviso.",
+  "El patrón `(A) OR (B) | stats ... BY clave` se distribuye en los indexers; `join` y `append` ejecutan su subsearch aparte y juntan en el search head. Por eso la diferencia de tiempo crece con el volumen.",
+  "Pregunta clásica de entrevista: \"¿cómo unirías dos sourcetypes sin join?\". La respuesta esperada es normalizar el nombre de la clave con `eval` o `coalesce` y agrupar con `stats values() BY clave`."
+ ],
+ "res": ["splunk-courses"],
+ "predict": "Una subsearch devuelve 14.000 usuarios y la usas para filtrar la búsqueda principal. ¿Qué crees que hace Splunk: da error, tarda más o devuelve resultados incompletos? ¿Cómo te enterarías?",
+ "do": [
+  "En tu laboratorio crea dos conjuntos sintéticos con `makeresults` y guárdalos con `outputlookup`: `auth_sint.csv` (500 filas: user, action, src_ip) y `rrhh_sint.csv` (30 filas: user, departamento), hasta que `| inputlookup` de cada uno muestre los campos esperados.",
+  "Escribe la versión con subsearch como filtro: fallos de login solo de usuarios de finanzas, usando `[ | inputlookup rrhh_sint.csv | search departamento=finanzas | fields user ]`; ejecuta la subsearch sola con `| format` hasta que entiendas la condición que genera.",
+  "Resuelve \"fallos por usuario con su departamento\" con `join type=left`, y después con `append` + `stats values(departamento) BY user`, hasta que ambas devuelvan exactamente el mismo número de filas.",
+  "Provoca el fallo de `max=1`: añade a `rrhh_sint.csv` un usuario con dos departamentos y comprueba qué devuelve `join` por defecto y qué devuelve con `max=0`; anota la diferencia.",
+  "Provoca un truncado: genera una subsearch de más de 10.000 valores distintos con `makeresults count=15000 | streamstats count AS n | eval user=\"u\".n` y úsala como filtro; abre el Job Inspector hasta localizar el aviso de truncado.",
+  "Mide con el Job Inspector el tiempo de la versión `join` y de la versión `stats` sobre el mismo rango y apunta ambos valores en una tabla.",
+  "Escribe una nota con una regla de decisión propia: cuándo usarías subsearch, cuándo `join`, cuándo `append` y cuándo `stats`, con un ejemplo de una línea para cada caso."
+ ],
+ "check": [
+  "Tus versiones `join` y `stats` devuelven las mismas filas y sabes explicar cualquier diferencia.",
+  "Has visto con tus ojos el aviso de truncado de una subsearch en el Job Inspector.",
+  "Sabes decir de memoria qué hacen `type=left` y `max=0` en un `join`.",
+  "Tu nota incluye una regla de decisión con un ejemplo por herramienta."
+ ],
+ "explain": "Explica por qué una detección que usa `NOT [ subsearch ]` puede empezar a fallar el día que la empresa crece, sin que nadie haya tocado la regla.",
+ "cards": [
+  ["¿Qué se ejecuta antes, la subsearch o la búsqueda externa?", "La subsearch se ejecuta primero y su resultado se inserta como condiciones en la búsqueda externa."],
+  ["¿Qué ocurre si una subsearch supera su límite de resultados?", "Se trunca sin error visible; la búsqueda termina con datos incompletos y solo avisa el Job Inspector."],
+  ["¿Qué hace `join` por defecto con filas sin pareja?", "Las descarta, porque el tipo por defecto es `inner`; para conservarlas hay que indicar `type=left`."],
+  ["¿Qué hace `join` por defecto si hay varias coincidencias?", "Se queda solo con la primera, porque `max` vale 1; con `max=0` devuelve todas las coincidencias."],
+  ["¿Cuál es la alternativa habitual a `join` entre dos fuentes?", "Buscar ambas con OR y agrupar con `stats ... BY clave`, normalizando antes el nombre del campo."],
+  ["¿Para qué sirve añadir `| format` a una subsearch?", "Muestra la cadena de condiciones exacta que la subsearch devolverá a la búsqueda externa."],
+  ["¿Qué diferencia hay entre `append` y `appendcols`?", "`append` añade filas debajo; `appendcols` añade columnas por posición de fila, sin comprobar ninguna clave."],
+  ["¿Por qué `stats` escala mejor que `join`?", "Se distribuye en los indexers y no depende de los límites de filas y tiempo de una subsearch."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

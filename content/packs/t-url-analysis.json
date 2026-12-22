@@ -1,0 +1,45 @@
+{
+ "t": "Analizar URLs sospechosas sin abrirlas",
+ "why": "Te llegarán decenas de enlaces dudosos al día. Tienes que dar un veredicto sin infectarte, sin avisar al atacante y sin exponer datos del usuario.",
+ "min": 45,
+ "kind": "practicar",
+ "lesson": "```flow\nURL recibida -> Desarmar (defang) -> Leer el dominio real -> Reputación y antigüedad -> Análisis remoto (urlscan, VirusTotal) -> Veredicto\n```\n\n| Parte | Ejemplo | Trampa habitual |\n|---|---|---|\n| Esquema | `https://` | El candado no implica legitimidad |\n| Usuario (antes de `@`) | `login.banco.example@` | Todo lo anterior a `@` se ignora como destino |\n| Host | `seguro.banco.example.verificar-cuenta.test` | El dominio real es lo último antes de la primera `/` |\n| Puerto | `:8443` | Puertos raros en servicios improvisados |\n| Ruta y parámetros | `/acceso?id=Zm9v&u=ana@ejemplo.test` | Identificador único o correo de la víctima |\n| Punycode | `xn--...` | Caracteres que imitan letras latinas |\n\n- Desarmar para compartir sin riesgo de clic: `hxxps://verificar-cuenta[.]test/acceso`.\n- Lee el host de derecha a izquierda: TLD, dominio registrado, subdominios.\n- Acortadores y redirecciones abiertas esconden el destino final.\n\n```text\nURL:      https://seguro.banco.example.verificar-cuenta.test/acceso?id=8f3a21&u=ana@ejemplo.test\nDominio registrado:  verificar-cuenta.test   (no banco.example)\nCreación del dominio: hace 2 días\nResuelve a:          203.0.113.45 (proveedor de hosting)\nurlscan:  redirige a /acceso/login.php, formulario con campos usuario y contraseña,\n          captura de pantalla con el logotipo del banco, certificado gratuito de 2 días\nVeredicto: phishing de credenciales. Alcance: buscar el dominio en proxy y correo.\n```\n\n> [!warning] Error típico: pegar la URL completa en un analizador público. Si lleva un identificador único o el correo del usuario, expones a la víctima y avisas al atacante de que alguien la investiga.",
+ "deep": [
+  "En urlscan y servicios similares, un análisis público queda visible y buscable por cualquiera. Elige visibilidad no listada o privada cuando la URL contenga tokens, correos o nombres internos, y elimina o sustituye esos parámetros antes de enviarla si no son necesarios para cargar la página.",
+  "Los kits de phishing filtran a los analistas: bloquean rangos de proveedores cloud y de empresas de seguridad, exigen un User-Agent móvil, un país concreto o el token válido, y muestran una página inocua al resto (cloaking). Un análisis remoto 'limpio' no descarta nada.",
+  "Los enlaces de un solo uso se queman con la primera visita: si la sandbox lo abre antes, puede que tú veas un error y que el atacante sepa que fue analizado. Por eso el orden importa: primero reputación y datos pasivos, después visita activa.",
+  "Las redirecciones abiertas y los servicios legítimos (formularios, almacenamiento cloud, creadores de sitios) permiten que el enlace del correo apunte a un dominio con reputación impecable. La reputación del primer salto dice poco; hay que seguir la cadena completa hasta la página final.",
+  "Los ataques de homógrafos usan caracteres de otros alfabetos que se ven iguales. La barra del navegador puede mostrarlos en su forma Unicode, pero el log y el DNS registran la forma Punycode que empieza por `xn--`: búscala siempre en esa forma.",
+  "Los proxies de phishing en tiempo real (adversary-in-the-middle) muestran la página de inicio de sesión auténtica a través del dominio del atacante y capturan la cookie de sesión tras el MFA. La página se ve perfecta; lo único falso es el dominio de la barra de direcciones.",
+  "El mapeo ATT&CK es T1566.002 (Spearphishing Link) y T1204.001 (User Execution: Malicious Link). El trabajo no termina en el veredicto: hay que buscar quién más recibió el enlace, quién hizo clic según el proxy y quién llegó a enviar credenciales."
+ ],
+ "res": ["urlscan", "vt"],
+ "predict": "¿A qué servidor lleva realmente `https://accounts.banco.example@203.0.113.9/login`? Decide el destino y por qué antes de seguir leyendo.",
+ "do": [
+  "Descompón a mano 8 URL que escribas tú mismo con trucos distintos (usuario antes de `@`, subdominios engañosos, puerto raro, Punycode, acortador, parámetro con correo) en esquema, host, dominio registrado, ruta y parámetros, hasta acertar el dominio real de las 8.",
+  "Comprueba tus respuestas con Python: `from urllib.parse import urlsplit; u=urlsplit('https://accounts.banco.example@203.0.113.9/login'); print(u.hostname, u.username, u.path)`, hasta que coincida con tu análisis manual en todas.",
+  "Escribe una función o un comando `sed` que desarme (`hxxp`, `[.]`) y rearme URL, y pásale tus 8 ejemplos hasta que el resultado sea seguro de pegar en un ticket.",
+  "En urlscan, sin enviar nada nuevo, usa la búsqueda para abrir 5 análisis públicos ya existentes marcados como phishing. Para cada uno anota dominio registrado, IP, cadena de redirecciones y qué marca suplanta, hasta completar una tabla de 5 filas.",
+  "Busca esos 5 dominios en VirusTotal y anota fecha de creación, detecciones y relaciones (otras URL en la misma IP), hasta poder decir cuál de las cinco campañas tiene más infraestructura asociada.",
+  "Monta en tu laboratorio una página de inicio de sesión falsa e inofensiva con `python3 -m http.server` y un HTML con un formulario, y analízala solo desde fuera con `curl -sI` y `curl -s` sin abrir un navegador, hasta identificar el formulario y a dónde enviaría los datos.",
+  "Redacta el análisis de phishing de una de las 5 URL: URL desarmada, dominio real, evidencias, veredicto, indicadores y acciones (bloqueo, búsqueda de clics, restablecer credenciales de quien envió datos). Terminado cuando no contenga ningún enlace que se pueda pulsar."
+ ],
+ "check": [
+  "Identificas el dominio registrado real en 8 URL engañosas sin herramientas.",
+  "Tu tabla de 5 análisis incluye dominio, IP, redirecciones y marca suplantada.",
+  "Explicas qué datos de una URL no deben enviarse a un analizador público.",
+  "Todas las URL de tu informe están desarmadas."
+ ],
+ "explain": "Explica el orden en que analizas una URL sospechosa (pasivo antes que activo) y qué puede salir mal en cada paso si lo haces al revés.",
+ "cards": [
+  ["¿Cómo se identifica el dominio real de una URL?", "Leyendo el host de derecha a izquierda: TLD y dominio registrado justo antes de la primera barra."],
+  ["¿Qué significa la parte anterior a una arroba en una URL?", "Son credenciales de usuario que el navegador ignora como destino; el host real va después."],
+  ["¿Qué es desarmar (defang) una URL?", "Alterarla con hxxp y corchetes en los puntos para que nadie pueda pulsarla por accidente."],
+  ["¿Por qué no debes pegar una URL con token en un analizador público?", "Porque identifica a la víctima, queda visible para terceros y puede quemar el enlace de un solo uso."],
+  ["¿Qué indica un host que empieza por xn--?", "Un nombre en Punycode, posible homógrafo con caracteres de otro alfabeto que imitan una marca."],
+  ["¿Por qué un análisis remoto limpio no descarta phishing?", "Porque el kit puede filtrar por IP, país o navegador y mostrar una página inocua al analista."],
+  ["¿Qué haces después de confirmar que una URL es phishing?", "Buscar en correo y proxy quién la recibió, quién hizo clic y quién envió sus credenciales."],
+  ["¿Por qué la reputación del primer dominio de un enlace dice poco?", "Porque redirecciones abiertas y servicios legítimos esconden el destino final tras un dominio fiable."]
+ ],
+ "tpl": "05-analisis-de-phishing"
+}

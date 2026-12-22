@@ -1,0 +1,45 @@
+{
+ "t": "Cadena de custodia y preservación de evidencias",
+ "why": "El analista de turno suele ser el primero en tocar un equipo afectado. Lo que haga en esos minutos decide si la evidencia servirá para saber qué pasó, para una reclamación al seguro o para un juzgado, o si quedará inutilizada.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nIdentificar -> Aislar sin apagar -> Capturar lo volátil -> Adquirir copia -> Calcular hash -> Registrar custodia -> Almacenar\n```\n\nOrden de volatilidad (de lo que antes se pierde a lo que más dura):\n\n| Orden | Evidencia | Se pierde al |\n|---|---|---|\n| 1 | Memoria RAM, procesos, conexiones de red | Apagar |\n| 2 | Ficheros temporales, sesiones abiertas | Reiniciar o seguir usando el equipo |\n| 3 | Disco | Sobrescribir |\n| 4 | Logs remotos y del SIEM | Caducar la retención |\n| 5 | Copias de seguridad y soportes archivados | A largo plazo |\n\n```powershell\nPS> Get-FileHash -Algorithm SHA256 E:\\evidencias\\WS-0114_disco.E01\n\nAlgorithm  Hash                                                              Path\nSHA256     9F2C4E1A7B3D5F60812A4C6E8D0B1F3A5C7E9D2B4F6A8C0E1D3B5F7A9C2E4D6F  E:\\evidencias\\WS-0114_disco.E01\n```\n\n```\nREGISTRO DE CUSTODIA · Caso INC-0457 · Evidencia EV-01\nDescripción: portátil corporativo WS-0114, n.º de serie SN-EJEMPLO-0114, encendido y bloqueado.\nFecha (UTC)        Acción                             Persona     Hash / observaciones\n2025-03-11 09:12   Aislado de red por EDR             L. Vega     No se apaga\n2025-03-11 09:40   Captura de memoria a disco externo L. Vega     SHA256 3A7C...\n2025-03-11 11:05   Imagen de disco completa           A. Ruiz     SHA256 9F2C...\n2025-03-11 11:30   Entrega del portátil precintado    A. Ruiz -> M. Soler  Precinto n.º 0042\n```\n\n> [!warning] Error típico: apagar el equipo \"para que no siga el ataque\". Pierdes la memoria, las conexiones activas y, con disco cifrado, quizá el acceso a los datos.",
+ "deep": [
+  "El orden de volatilidad está recogido en la RFC 3227, y la norma ISO/IEC 27037 describe las fases de identificación, recolección, adquisición y preservación de evidencia digital. Citarlas en una entrevista demuestra que conoces el marco, no solo la práctica.",
+  "Aislar no es apagar: la contención de red del EDR o desconectar el cable mantiene el equipo encendido con la memoria intacta. En memoria viven el malware sin fichero, las claves de cifrado y las conexiones con el servidor de mando y control.",
+  "Con cifrado de disco (BitLocker o similar), si apagas sin tener la clave de recuperación puedes quedarte sin acceso a la evidencia. Localiza la clave antes de cualquier apagado y regístralo.",
+  "El hash calculado en el momento de la adquisición es lo que demuestra después que la copia no ha cambiado. Se trabaja siempre sobre copias verificadas, nunca sobre el original, y cada verificación se apunta.",
+  "Tú también alteras la evidencia: iniciar sesión en el equipo cambia fechas, crea perfiles y registros, y si lo haces con una cuenta privilegiada dejas credenciales al alcance del atacante. Anota cada cosa que tocaste y a qué hora.",
+  "Una cadena de custodia con un hueco (un periodo en que no consta quién tenía la evidencia) puede invalidarla. No hace falta que sea compleja; hace falta que sea continua: quién, qué, cuándo, dónde y por qué.",
+  "En la nube y en contenedores la evidencia es efímera: una instancia que se autoescala desaparece con sus datos. La preservación consiste en instantáneas de disco, exportar registros antes de que caduquen y etiquetar el recurso para que nadie lo elimine."
+ ],
+ "res": ["incibe"],
+ "predict": "Llegas a un portátil encendido en el que el EDR acaba de detectar malware. Tienes tres opciones: apagarlo, desconectarlo de la red o dejarlo como está. ¿Cuál eliges y qué pierdes con cada una de las otras dos?",
+ "do": [
+  "Escribe, antes de tocar nada, tu procedimiento para un portátil afectado: los 8-10 pasos en orden, indicando en cada uno qué evidencia preservas y qué podrías perder si te lo saltas.",
+  "En tu laboratorio, toma una VM como \"equipo afectado\" y recoge los datos volátiles con comandos nativos (procesos, conexiones de red, usuarios con sesión, tareas programadas), guardando la salida en un disco externo o carpeta compartida, no en el propio equipo.",
+  "Crea un soporte de prueba pequeño (un disco virtual o un USB de pocos megas con algunos ficheros) y adquiere una imagen completa con una herramienta gratuita (por ejemplo, `dd` en Linux o FTK Imager en Windows).",
+  "Calcula el SHA-256 de la imagen con `Get-FileHash` o `sha256sum`, anótalo, copia la imagen a otra ubicación y verifica que el hash coincide.",
+  "Modifica un solo byte de una copia de la imagen (o añade un fichero al soporte y vuelve a adquirir) y recalcula el hash, hasta comprobar que cambia por completo.",
+  "Rellena un registro de custodia de tu ejercicio con al menos 5 entradas: fecha y hora en UTC, acción, persona, hash y observaciones, incluido un traspaso entre dos personas.",
+  "Redacta el procedimiento final de una página \"Preservación de evidencias de un portátil afectado\", corrigiendo tu borrador inicial con lo aprendido, e indica en qué punto avisarías a legal o a un forense externo."
+ ],
+ "check": [
+  "Tu procedimiento sigue el orden de volatilidad y no incluye apagar el equipo como primer paso.",
+  "Tienes una imagen con su hash verificado en dos ubicaciones.",
+  "Has comprobado que una modificación mínima cambia el hash.",
+  "Tu registro de custodia no tiene huecos de tiempo ni entradas sin persona."
+ ],
+ "explain": "Explica qué demuestra exactamente un hash en la cadena de custodia y qué no demuestra, y por qué un hueco en el registro puede invalidar la evidencia.",
+ "cards": [
+  ["¿Qué es el orden de volatilidad?", "El criterio de recoger primero la evidencia que antes se pierde, empezando por la memoria."],
+  ["¿Por qué no se apaga un equipo comprometido?", "Se pierden memoria, procesos y conexiones activas, y con disco cifrado quizá el acceso."],
+  ["¿Qué diferencia hay entre aislar y apagar?", "Aislar corta la red manteniendo el equipo encendido, con la memoria y los procesos intactos."],
+  ["¿Qué demuestra el hash de una imagen forense?", "Que la copia no ha cambiado desde su adquisición, siempre que se registrara en ese momento."],
+  ["¿Sobre qué se realiza el análisis forense?", "Sobre copias verificadas con hash, nunca sobre el original, que se conserva precintado y registrado."],
+  ["¿Qué datos lleva cada entrada del registro de custodia?", "Fecha y hora, acción realizada, persona responsable, hash si aplica y observaciones relevantes."],
+  ["¿Qué hay que localizar antes de apagar un disco cifrado?", "La clave de recuperación, porque sin ella puede perderse el acceso a todo el contenido."],
+  ["¿Cómo se preserva evidencia en la nube?", "Con instantáneas de disco, exportando registros antes de que caduquen y protegiendo el recurso."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

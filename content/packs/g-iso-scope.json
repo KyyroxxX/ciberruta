@@ -1,0 +1,44 @@
+{
+ "t": "Alcance y contexto del SGSI",
+ "why": "El alcance decide qué se audita, cuánto cuesta el proyecto y qué significa de verdad el certificado. Un alcance mal redactado es la causa más común de proyectos que se alargan o de certificados que no le sirven al cliente.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nCuestiones internas y externas -> Partes interesadas y requisitos -> Interfaces y dependencias -> Alcance documentado\n```\n\nLa cláusula 4 de ISO 27001 pide cuatro cosas, en este orden lógico:\n\n| Apartado | Pregunta que responde | Salida habitual |\n|---|---|---|\n| 4.1 | ¿Qué nos afecta por dentro y por fuera? | Análisis de contexto (DAFO, PESTEL) |\n| 4.2 | ¿Quién espera algo de nosotros y qué? | Tabla de partes interesadas y requisitos |\n| 4.3 | ¿Qué queda dentro del SGSI? | Declaración de alcance |\n| 4.4 | ¿Existe y funciona el sistema? | El propio SGSI |\n\nUn alcance útil nombra: **servicios o procesos**, **sedes**, **unidades organizativas**, **tecnología** que los soporta y **qué queda fuera y con qué interfaz**.\n\n```text\nDECLARACIÓN DE ALCANCE - Nubia Software S.L. (ficticia)   v1.2  2026-02-03\nEl SGSI cubre los sistemas de información que soportan el diseño,\ndesarrollo, operación y soporte de la plataforma SaaS 'Nubia Nóminas',\nprestados desde la sede de Zaragoza y en teletrabajo, sobre\ninfraestructura en un proveedor de nube pública (región UE).\nInterfaces y dependencias:\n - Proveedor de nube: responsabilidad compartida (contrato C-2025-014)\n - Asesoría laboral externa: acceso de solo lectura (fuera del alcance)\nFuera del alcance: área comercial y tienda física de Huesca.\nSegún Declaración de Aplicabilidad v1.2.\n```\n\n> [!warning] Error típico: recortar el alcance hasta dejar fuera lo que el cliente necesita ver cubierto. El certificado solo vale para lo que dice el alcance, y el cliente lo va a leer.",
+ "deep": [
+  "El alcance aparece impreso en el certificado junto con la versión de la SoA. Un cliente con experiencia pide el certificado y lee esa frase: si tu servicio no está nombrado, para él no estás certificado.",
+  "Dejar algo 'fuera del alcance' no elimina su riesgo: lo convierte en una interfaz. Si el departamento excluido administra el directorio activo que usa el área incluida, tienes que tratarlo como un proveedor interno con requisitos y acuerdos.",
+  "En la nube el alcance incluye lo que tú configuras y operas, no el centro de datos del proveedor. Se documenta el modelo de responsabilidad compartida y se apoya en las certificaciones del proveedor como evidencia de la parte que no controlas.",
+  "La edición 2022 pide decidir cuáles de los requisitos de las partes interesadas se abordarán a través del SGSI. No basta con listar partes interesadas: hay que mostrar qué requisito de cada una entra en el sistema (contratos, leyes, acuerdos de nivel de servicio).",
+  "El alcance condiciona el tiempo de auditoría: las entidades de certificación lo calculan sobre todo a partir del número de personas que trabajan dentro del alcance y de su complejidad. Un alcance inflado encarece el proyecto cada año.",
+  "Un auditor comprueba la coherencia cruzada: que el inventario de activos, el análisis de riesgos y la SoA cubran exactamente lo declarado en el alcance. Un servidor que aparece en el inventario pero pertenece a un área excluida es un hallazgo fácil.",
+  "El contexto no es un documento que se escribe una vez: una adquisición, un cliente del sector público o el paso a teletrabajo cambian el contexto y obligan a revisar alcance y riesgos. La revisión por la dirección debe tratar esos cambios."
+ ],
+ "res": ["incibe"],
+ "predict": "Una consultora de 200 personas quiere certificar solo su departamento de desarrollo (25 personas), que usa el correo, el directorio y la red corporativos gestionados por TI, que queda fuera. ¿Es un alcance válido? ¿Qué tendría que añadir para que lo sea?",
+ "do": [
+  "Inventa una empresa (o reutiliza la de la sesión anterior) y haz un análisis de contexto con 5 cuestiones internas y 5 externas que afecten a la seguridad, hasta que cada una sea específica de esa empresa y no una frase genérica.",
+  "Construye una tabla de partes interesadas con al menos 8 filas (clientes, empleados, regulador, proveedores, socios…) y columnas: requisito concreto, origen (contrato, ley, expectativa) y si se aborda en el SGSI, hasta que no quede ninguna celda vacía.",
+  "Dibuja un diagrama sencillo con lo que queda dentro y fuera del alcance y marca cada flujo de información que cruza la frontera, hasta identificar al menos 4 interfaces o dependencias.",
+  "Redacta la declaración de alcance en un máximo de 120 palabras nombrando servicios, sedes, unidades, tecnología, exclusiones e interfaces, hasta que una persona ajena pueda decir si un activo concreto está dentro o fuera.",
+  "Pon a prueba tu alcance con 6 casos: el portátil de un comercial, el proveedor de nube, la copia de seguridad externa, un becario de desarrollo, el router de la sede excluida y el móvil personal del director. Corrige el texto hasta que los seis tengan respuesta clara.",
+  "Escribe una nota de media página justificando cada exclusión y qué control o acuerdo cubre su interfaz, como si se la entregaras al auditor de la fase 1."
+ ],
+ "check": [
+  "Tu declaración de alcance cabe en 120 palabras y nombra servicios, ubicaciones, tecnología, exclusiones e interfaces.",
+  "Los 6 casos de prueba tienen una respuesta 'dentro' o 'fuera' sin ambigüedad a partir del texto.",
+  "Cada exclusión tiene una justificación y un control o acuerdo que gestiona su interfaz.",
+  "Tu tabla de partes interesadas tiene al menos 8 filas con un requisito verificable en cada una."
+ ],
+ "explain": "Explica por qué un alcance muy pequeño puede ser a la vez más barato de certificar y peor negocio, y cómo decidirías el alcance mínimo que sigue teniendo valor para los clientes.",
+ "cards": [
+  ["¿Qué tres cosas debe considerar la organización al fijar el alcance según la cláusula 4.3?", "Las cuestiones internas y externas, los requisitos de las partes interesadas y las interfaces y dependencias con otras organizaciones."],
+  ["¿Qué ocurre con el riesgo de un área que se deja fuera del alcance?", "No desaparece: pasa a ser una interfaz que hay que gestionar como un proveedor, con requisitos y acuerdos."],
+  ["¿Dónde ve un cliente el alcance de tu SGSI?", "En el propio certificado, que reproduce la declaración de alcance y cita la versión de la declaración de aplicabilidad."],
+  ["¿Cómo se trata la infraestructura de un proveedor de nube en el alcance?", "Se incluye lo que la organización configura y opera, y se documenta la responsabilidad compartida con el proveedor."],
+  ["¿Qué novedad introduce la edición 2022 en la cláusula 4.2?", "Exige determinar cuáles de los requisitos de las partes interesadas se abordarán a través del sistema de gestión."],
+  ["¿Qué coherencia cruzada revisa un auditor respecto al alcance?", "Que inventario de activos, análisis de riesgos y declaración de aplicabilidad cubran exactamente lo declarado, sin huecos ni sobrantes."],
+  ["¿Qué factor pesa más en el tiempo de auditoría de certificación?", "El número de personas que trabajan dentro del alcance, ajustado por la complejidad de procesos, sedes y tecnología."],
+  ["¿Cuándo hay que revisar el contexto y el alcance del SGSI?", "Cuando cambian negocio, tecnología, sedes o requisitos legales, y como mínimo en cada revisión por la dirección."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

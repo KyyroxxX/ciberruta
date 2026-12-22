@@ -1,0 +1,45 @@
+{
+ "t": "Subida de archivos insegura",
+ "why": "Un formulario de subida mal hecho puede acabar ejecutando código en el servidor. Es un clásico de las auditorías y entenderlo te enseña de golpe validación, cabeceras y configuración del servidor web.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nSubir archivo -> Validacion debil -> Se guarda en ruta accesible\nPeticion al archivo -> El servidor lo ejecuta -> Control\n```\n\n| Filtro débil | Cómo se evade |\n|---|---|\n| Extensión por lista negra | `.phtml`, `.php5`, mayúsculas, doble extensión |\n| Content-Type del cliente | Se cambia a `image/png` en el proxy |\n| Solo mirar la extensión | No comprueba el contenido real |\n| Nombre sin sanear | `../` para escribir fuera de la carpeta |\n| Carpeta de subida ejecutable | El servidor interpreta lo que hay dentro |\n\nPetición de subida interceptada en el laboratorio:\n\n```http\nPOST /subir HTTP/1.1\nContent-Type: multipart/form-data; boundary=x\n\n--x\nContent-Disposition: form-data; name=\"f\"; filename=\"foto.php\"\nContent-Type: image/png\n\n<?php echo 'lab'; ?>\n--x--\n```\n\n- El `Content-Type: image/png` lo pone el cliente: no es prueba de nada.\n- Si tras subirlo pides `/uploads/foto.php` y se ejecuta, el fallo está en la validación y en que la carpeta interpreta código.\n\n> [!warning] Error típico: validar solo la extensión con una lista negra. Siempre se escapa algo; lo correcto es lista blanca de extensiones, comprobar el contenido y, sobre todo, servir las subidas desde una carpeta que no ejecute código.",
+ "deep": [
+  "La defensa más eficaz no es la validación del nombre sino dónde y cómo se sirve el archivo: una carpeta de subidas sin permisos de ejecución, o servida desde otro dominio o almacenamiento de objetos, hace que subir un script no logre ejecución aunque el filtro falle.",
+  "Comprobar el tipo real (magic bytes) es mejor que fiarse de la extensión o del Content-Type, pero no es infalible: existen ficheros políglota válidos a la vez como imagen y como script. Por eso se combina con la carpeta no ejecutable y el renombrado del archivo.",
+  "El nombre del archivo es otra fuente de ataque: secuencias `../` permiten escribir fuera de la carpeta prevista (path traversal al guardar), y nombres con caracteres especiales pueden provocar sobrescrituras. Renombrar a un identificador propio del servidor elimina el problema.",
+  "La doble extensión (`foto.php.png`) y extensiones alternativas (`.phtml`, `.phar`) explotan configuraciones del servidor web que ejecutan por coincidencia parcial. El fallo suele estar tanto en la app como en la configuración de Apache o Nginx.",
+  "Incluso sin ejecución, una subida insegura permite XSS almacenado si se sirve un SVG o un HTML con script, o un ataque de denegación con archivos enormes. El impacto no se limita a la ejecución de código.",
+  "En ATT&CK se asocia a la implantación de un web shell (T1505.003), una de las vías de persistencia más comunes tras comprometer una aplicación. Detectar web shells recién creados en carpetas de subida es un control habitual del equipo defensivo.",
+  "Detección: aparición de archivos con extensión ejecutable en rutas de subida, peticiones a esos archivos poco después de subirlos, y vigilancia de integridad de ficheros (FIM) sobre esas carpetas. Un antivirus del lado servidor sobre lo subido añade una capa más."
+ ],
+ "res": ["portswigger", "owasp-wstg"],
+ "predict": "Si el servidor guarda los archivos subidos en una carpeta que no interpreta código (los sirve como descarga), ¿crees que subir un script lograría ejecución? ¿Qué otro daño podrías causar aún con una subida insegura?",
+ "do": [
+  "Usa un laboratorio de file upload de Web Security Academy o DVWA, hasta tener un formulario de subida que puedas interceptar con el proxy.",
+  "Sube primero un archivo legítimo y observa dónde se guarda y con qué nombre y URL, hasta saber la ruta de acceso a lo subido.",
+  "Prueba a saltarte el filtro cambiando el `Content-Type` en el proxy, usando doble extensión y extensiones alternativas, hasta conseguir subir un archivo que no debería aceptarse.",
+  "Si la carpeta ejecuta código, pide el archivo subido y comprueba la ejecución inofensiva (que imprima un texto), hasta confirmar el impacto sin hacer nada dañino.",
+  "Prueba un nombre con `../` para intentar escribir fuera de la carpeta, hasta determinar si el nombre se sanea.",
+  "Aplica las correcciones en tu laboratorio: lista blanca de extensiones, comprobación de magic bytes, renombrado y carpeta sin ejecución, y repite tus ataques hasta que todos fallen.",
+  "Entrega un hallazgo con la prueba, el filtro que falló, el impacto, las correcciones en capas y qué detectaría el ataque (archivo ejecutable nuevo en la carpeta de subidas)."
+ ],
+ "check": [
+  "Has subido un archivo que el filtro debía rechazar y sabes qué validación falló.",
+  "Has probado al menos dos técnicas de evasión distintas (Content-Type, doble extensión, etc.).",
+  "Tras aplicar las correcciones en capas, tus payloads anteriores ya no funcionan.",
+  "Puedes explicar un impacto de subida insegura que no sea ejecución de código."
+ ],
+ "explain": "Explica por qué servir las subidas desde una carpeta que no ejecuta código es más robusto que cualquier validación del nombre o la extensión, y qué otras capas añadirías aun así.",
+ "cards": [
+  ["¿Cuál es la defensa más eficaz en una subida de archivos?", "Servir las subidas desde una carpeta o almacenamiento que no ejecuta código, de modo que un script subido no corra."],
+  ["¿Por qué no basta validar la extensión por lista negra?", "Porque siempre se evade con extensiones alternativas, dobles o mayúsculas; hay que usar lista blanca y comprobar el contenido."],
+  ["¿Por qué el Content-Type de la petición no prueba el tipo de archivo?", "Porque lo fija el cliente y se cambia libremente en el proxy, así que un script puede anunciarse como imagen."],
+  ["¿Qué riesgo añade un nombre de archivo sin sanear?", "Secuencias ../ permiten escribir fuera de la carpeta prevista o sobrescribir ficheros existentes."],
+  ["¿Qué daño causa una subida insegura aunque no haya ejecución?", "XSS almacenado sirviendo un SVG o HTML con script, o denegación de servicio con archivos muy grandes."],
+  ["¿Qué son los magic bytes y para qué sirven?", "Los primeros bytes que identifican el tipo real de un archivo; comprobarlos es más fiable que la extensión."],
+  ["¿Con qué técnica de ATT&CK se asocia la subida insegura?", "Con la implantación de un web shell como vía de persistencia tras comprometer la aplicación."],
+  ["¿Cómo detecta el defensor una subida maliciosa?", "Por la aparición de archivos ejecutables en carpetas de subida y peticiones a esos archivos poco después de crearse."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

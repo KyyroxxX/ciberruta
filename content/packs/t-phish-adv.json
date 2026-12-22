@@ -1,0 +1,45 @@
+{
+ "t": "Phishing avanzado: adjuntos, macros y HTML smuggling",
+ "why": "El adjunto malicioso sigue siendo una de las puertas de entrada más usadas. Saber analizarlo sin ejecutarlo te permite dar un veredicto y extraer indicadores en minutos.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nCorreo -> Adjunto o enlace -> Usuario abre -> Código se ejecuta -> Descarga carga útil -> C2\nAnálisis: Aislar -> Hash -> Estático (sin abrir) -> Dinámico (sandbox) -> IOC y veredicto\n```\n\n| Formato | Cómo ejecuta | Qué mirar |\n|---|---|---|\n| `.docm`, `.xlsm`, `.doc` | Macro VBA (`AutoOpen`, `Document_Open`) | `olevba`: `Shell`, `CreateObject`, URL, cadenas ofuscadas |\n| `.html`, `.htm` | JavaScript que reconstruye un fichero en el navegador (HTML smuggling) | Blob grande en base64, `atob`, descarga automática |\n| `.iso`, `.img`, `.zip` con contraseña | Contenedor que esconde el contenido al filtro | Dentro: `.lnk`, `.exe`, `.dll`, `.js` |\n| `.lnk` | Acceso directo que lanza un comando | Destino y argumentos (`cmd`, `powershell`, `mshta`) |\n| `.pdf` | Enlace o botón hacia una web | URL incrustadas |\n\n- Mark of the Web: Windows marca lo descargado con el flujo `Zone.Identifier` (`ZoneId=3` = Internet) y Office bloquea por defecto las macros de esos ficheros.\n- En el endpoint: Office lanzando `cmd.exe`, `powershell.exe`, `wscript.exe` o `mshta.exe` (Sysmon Event ID 1).\n\n```text\n$ olevba factura_lab.docm\n+----------+--------------------+---------------------------------------------+\n|Type      |Keyword             |Description                                  |\n+----------+--------------------+---------------------------------------------+\n|AutoExec  |AutoOpen            |Runs when the Word document is opened        |\n|Suspicious|Shell               |May run an executable file or a system       |\n|          |                    |command                                      |\n|Suspicious|CreateObject        |May create an OLE object                     |\n|IOC       |http://descargas.eje|URL                                          |\n|          |mplo.test/a.ps1     |                                             |\n+----------+--------------------+---------------------------------------------+\n```\n\n> [!warning] Error típico: abrir el adjunto en tu equipo de trabajo 'solo para ver qué es'. Se analiza siempre en una máquina virtual aislada, sin red o con red simulada, y con una instantánea previa.",
+ "deep": [
+  "Desde que Office bloquea las macros de ficheros con Mark of the Web, los atacantes migraron a contenedores (ISO, IMG, ZIP con contraseña), accesos directos LNK y otros formatos. La pregunta útil ya no es si tiene macro, sino qué cadena de formatos llega hasta la ejecución.",
+  "HTML smuggling (ATT&CK T1027.006) no descarga nada desde la red: el fichero malicioso va codificado dentro del HTML y el JavaScript lo reconstruye en el navegador. El proxy y el gateway de correo solo ven un HTML; hay que detectar en el endpoint el fichero creado por el navegador sin descarga asociada.",
+  "Un ZIP con contraseña cuya clave va en el cuerpo del correo impide que el filtro inspeccione el contenido. Esa combinación ya es en sí una señal fuerte: un remitente legítimo rara vez manda la contraseña en el mismo mensaje.",
+  "La detección más estable de adjuntos maliciosos es la relación padre-hijo: `winword.exe` o `excel.exe` creando `powershell.exe`, `cmd.exe`, `wscript.exe`, `mshta.exe`, `regsvr32.exe` o `rundll32.exe`. Las reglas de reducción de la superficie de ataque de Microsoft Defender bloquean justo ese comportamiento.",
+  "El mapeo habitual es T1566.001 (Spearphishing Attachment), T1204.002 (User Execution: Malicious File) y T1059 (.001 PowerShell, .005 Visual Basic) para la ejecución. Si el documento carga una plantilla remota en vez de llevar la macro dentro, es T1221 (Template Injection).",
+  "El análisis estático tiene límites: macros con el código fuente VBA eliminado (VBA stomping), cadenas partidas y descifradas en tiempo de ejecución, o macros de Excel 4.0 en hojas ocultas. Cuando olevba no enseña nada claro pero hay ejecución automática, pasa a análisis dinámico.",
+  "Subir un adjunto real a un servicio público lo hace visible para terceros, incluido el atacante, y puede filtrar datos de la organización si el documento era legítimo. Primero busca el hash; solo se sube el fichero si la política lo permite."
+ ],
+ "res": ["vt", "cyberdefenders"],
+ "predict": "Un usuario recibe un HTML adjunto de 2 MB. Al abrirlo, el navegador 'descarga' un ZIP sin que el proxy registre ninguna descarga. ¿De dónde ha salido el ZIP? Escribe tu hipótesis antes de seguir.",
+ "do": [
+  "Prepara una máquina virtual de análisis aislada (sin carpetas compartidas, red desactivada o solo interna), instala oletools con `pip install oletools` y haz una instantánea, hasta poder restaurarla en un clic.",
+  "Crea tu propio documento de prueba inofensivo: un `.docm` con una macro `AutoOpen` que solo muestre un `MsgBox` y, en una segunda versión, que llame a `Shell \"calc.exe\"`. Hecho cuando tengas los dos ficheros y sus hashes SHA-256.",
+  "Analiza ambos sin abrirlos con `oleid fichero.docm` y `olevba fichero.docm`, hasta localizar el disparador automático, la llamada sospechosa y poder explicar cada fila de la tabla de resultados.",
+  "Ofusca tu macro a mano (parte la cadena `calc.exe` en trozos concatenados o usa `Chr()`) y vuelve a pasar olevba, hasta comprobar qué deja de ver el análisis estático y qué sigue viendo.",
+  "Con Sysmon instalado en la máquina virtual, abre el documento habilitando macros y busca el Event ID 1 donde `ParentImage` es `WINWORD.EXE` e `Image` es `calc.exe`, hasta tener la evidencia de la relación padre-hijo.",
+  "Comprueba Mark of the Web: descarga tu documento desde un servidor web propio de otra máquina virtual y ejecuta `Get-Content .\\fichero.docm -Stream Zone.Identifier`, hasta ver el `ZoneId` y observar cómo cambia el comportamiento de Office al abrirlo.",
+  "Redacta el análisis de phishing de un caso inventado con tu documento como adjunto: cabeceras sintéticas, hash, hallazgos estáticos, comportamiento observado, IOC, técnicas ATT&CK, veredicto y acciones de contención. Terminado cuando otra persona pueda repetir tu análisis."
+ ],
+ "check": [
+  "Identificas con olevba el disparador automático y la llamada sospechosa de tu documento de prueba.",
+  "Muestras el evento de Sysmon con Office como proceso padre de otro ejecutable.",
+  "Explicas qué es Mark of the Web y cómo lo esquiva un contenedor ISO o un HTML smuggling.",
+  "Tu informe lista hash, IOC y al menos 3 técnicas ATT&CK correctamente asignadas."
+ ],
+ "explain": "Explica por qué el HTML smuggling y los contenedores ISO o ZIP con contraseña consiguen pasar filtros que sí paran un documento con macro, y en qué punto de la cadena puede detectarlos el defensor.",
+ "cards": [
+  ["¿Qué es Mark of the Web?", "Una marca que Windows pone a ficheros descargados y que hace que Office bloquee sus macros."],
+  ["¿Por qué el HTML smuggling no aparece como descarga en el proxy?", "Porque el fichero viaja codificado dentro del HTML y se reconstruye en el propio navegador."],
+  ["¿Qué relación padre-hijo delata un documento malicioso?", "Una aplicación de Office creando procesos como powershell.exe, cmd.exe, wscript.exe o mshta.exe."],
+  ["¿Por qué se envían adjuntos en ZIP con la contraseña en el correo?", "Para que el filtro de correo no pueda abrir el archivo ni analizar su contenido real."],
+  ["¿Qué busca olevba en un documento de Office?", "Macros con ejecución automática, llamadas sospechosas, cadenas ofuscadas e indicadores como URL o rutas."],
+  ["¿Cuándo pasas de análisis estático a dinámico en un adjunto?", "Cuando hay ejecución automática pero el código está ofuscado y no revela claramente qué hace."],
+  ["¿Qué riesgo tiene subir un adjunto real a un servicio público?", "Queda visible para terceros, alerta al atacante y puede exponer información interna de la organización."],
+  ["¿Por qué los atacantes pasaron de macros a ISO y LNK?", "Porque Office empezó a bloquear por defecto las macros en ficheros procedentes de Internet."]
+ ],
+ "tpl": "05-analisis-de-phishing"
+}

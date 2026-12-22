@@ -1,0 +1,45 @@
+{
+ "t": "Threat intelligence: feeds, TLP y confianza de la fuente",
+ "why": "A diario decidirás si una IP, un dominio o un hash es malo fiándote de fuentes externas. Saber cuánto vale cada fuente y con quién puedes compartirla evita bloqueos erróneos y filtraciones.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nRequisitos -> Recogida -> Procesado -> Análisis -> Difusión -> Feedback\n```\n\n| TLP 2.0 | Con quién se puede compartir |\n|---|---|\n| TLP:RED | Solo los destinatarios concretos, nadie más |\n| TLP:AMBER+STRICT | Solo dentro de tu organización |\n| TLP:AMBER | Tu organización y sus clientes, si lo necesitan |\n| TLP:GREEN | Tu comunidad o sector, no públicamente |\n| TLP:CLEAR | Sin restricción |\n\n- Niveles de inteligencia: **estratégica** (dirección), **operacional** (campañas, TTP) y **táctica** (IoC: IP, dominios, hashes).\n- Código Admiralty: fiabilidad de la fuente de **A** a **F** y credibilidad del dato de **1** a **6**. `B2` = fuente normalmente fiable, dato probablemente cierto.\n- Formatos y plataformas: STIX (formato), TAXII (transporte), MISP (plataforma abierta).\n\n```text\nIoC: 203.0.113.77\n  AbuseIPDB   confianza de abuso 92 %, 148 reportes, último hace 3 h, categoría: SSH brute force\n  VirusTotal  4/90 motores, sin ficheros relacionados\n  Tipo de red hosting / VPS\n  En nuestros logs: 37 fallos SSH contra bastion01, 0 éxitos\nValoración: B2 · vigencia corta (IP de VPS, puede cambiar de dueño)\nDecisión: bloqueo temporal 30 días + nota en el ticket · TLP:GREEN\n```\n\n> [!warning] Error típico: tratar «0 detecciones en VirusTotal» como «limpio». Solo significa que nadie lo ha marcado todavía; un dominio registrado ayer no tiene reputación, ni buena ni mala.",
+ "deep": [
+  "Un IoC sin contexto no es inteligencia: necesita fecha de observación, qué hacía, fuente y confianza. Una IP maliciosa hace un año puede ser hoy un cliente legítimo del mismo proveedor de hosting.",
+  "La Pirámide del Dolor ordena los indicadores por lo que le cuesta al atacante cambiarlos: hashes e IP (trivial), dominios, artefactos, herramientas y TTP (muy costoso). Detectar por TTP dura; bloquear hashes caduca en horas.",
+  "Bloquear una IP compartida (CDN, hosting compartido, salida de VPN comercial, nodo NAT de operadora) puede tumbar servicios legítimos. Antes de bloquear, mira qué más hay en esa IP y si alguien de tu organización la usa.",
+  "Subir un fichero a VirusTotal lo hace accesible a terceros con cuenta de pago: si es un documento interno, lo has filtrado; si es malware dirigido, avisas al atacante. Lo correcto es buscar primero por hash.",
+  "Los feeds abiertos tienen falsos positivos y solapamiento alto entre sí. Un SOC serio mide cada feed: cuántas alertas útiles genera, cuántas falsas y con cuánta antelación respecto a otras fuentes.",
+  "TLP regula la difusión, no la sensibilidad técnica ni la clasificación legal. Si recibes algo TLP:AMBER y quieres pasarlo a un proveedor, pregunta al origen; romper el TLP te deja fuera de los grupos de intercambio.",
+  "La inteligencia tiene sesgos: los informes públicos sobrerrepresentan lo que ven los fabricantes que los publican. Que un grupo no aparezca en informes sobre tu sector no significa que no te ataque."
+ ],
+ "res": ["abuseipdb", "vt", "pop"],
+ "predict": "Un hash tiene 0 de 70 detecciones en VirusTotal y un dominio tiene 3 de 90. ¿Cuál bloquearías sin mirar nada más? Decide y anota qué te falta para estar seguro.",
+ "do": [
+  "Elige 3 fuentes públicas de inteligencia (por ejemplo AbuseIPDB, VirusTotal y un feed abierto de tu elección) y define 5 criterios de evaluación: actualización, contexto que aporta, transparencia del método, falsos positivos y facilidad de consulta.",
+  "Puntúa cada fuente de 1 a 5 en cada criterio en una tabla y justifica cada nota con una observación concreta, hasta tener 15 celdas justificadas.",
+  "Consulta en AbuseIPDB y en VirusTotal 3 direcciones de los rangos de documentación (192.0.2.1, 198.51.100.1, 203.0.113.1) y una IP de un servicio público muy conocido de DNS; anota qué devuelve cada fuente y por qué «sin datos» no es «limpio».",
+  "Para 5 indicadores sintéticos que inventes (con contexto: de dónde salen, cuándo, qué hacían), asigna un código Admiralty a cada uno y una vigencia en días, justificando ambas cosas.",
+  "Coloca esos 5 indicadores en la Pirámide del Dolor y escribe, para el más bajo, qué TTP detectarías en su lugar.",
+  "Etiqueta con TLP tres piezas de información ficticias (un informe de incidente propio, un IoC recibido de un CERT, una nota de prensa) y explica con quién podrías compartir cada una.",
+  "Escribe una ficha de enriquecimiento reutilizable de media página: qué fuentes consulto, en qué orden, qué anoto y con qué criterios decido bloquear, vigilar o descartar."
+ ],
+ "check": [
+  "Tu tabla de 3 fuentes tiene criterios explícitos y una nota justificada en cada celda.",
+  "Puedes recitar los 5 niveles de TLP 2.0 y decir con quién se comparte cada uno.",
+  "Cada indicador sintético tiene código Admiralty, fecha y vigencia.",
+  "Tu ficha de enriquecimiento dice explícitamente cuándo NO subir un fichero a un servicio público."
+ ],
+ "explain": "Explica por qué bloquear por hash o por IP es una defensa frágil y qué ganas al detectar por TTP, usando la Pirámide del Dolor.",
+ "cards": [
+  ["¿Qué permite TLP:AMBER+STRICT?", "Compartir la información únicamente dentro de tu propia organización, sin clientes ni proveedores."],
+  ["¿Qué significa un código Admiralty B2?", "Fuente normalmente fiable y dato probablemente cierto, aunque no esté confirmado por otra vía independiente."],
+  ["¿Qué diferencia hay entre STIX y TAXII?", "STIX es el formato para describir la inteligencia; TAXII es el protocolo para transportarla e intercambiarla."],
+  ["¿Por qué caduca rápido una IP como indicador?", "Porque el atacante la cambia sin coste y puede pasar después a un cliente legítimo."],
+  ["¿Qué significa 0 detecciones en VirusTotal?", "Que ningún motor lo ha marcado todavía, no que el fichero o dominio sea seguro."],
+  ["¿Por qué no subir un documento interno a VirusTotal?", "Porque queda accesible a terceros con cuenta de pago y filtras su contenido sin querer."],
+  ["¿Qué hay en la cima de la Pirámide del Dolor?", "Las TTP del atacante, que son lo más costoso de cambiar para él y lo más duradero."],
+  ["¿Qué tres niveles de inteligencia de amenazas existen?", "Estratégica para dirección, operacional sobre campañas y táctica con indicadores técnicos concretos de compromiso."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

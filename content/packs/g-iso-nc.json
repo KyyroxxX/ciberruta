@@ -1,0 +1,45 @@
+{
+ "t": "No conformidades y acciones correctivas",
+ "why": "Una no conformidad mal redactada no se puede cerrar y una acción correctiva que solo tapa el síntoma hace que el mismo fallo reaparezca en la siguiente auditoría. Redactar y cerrar bien es trabajo diario en GRC.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nDetección -> Corrección inmediata -> Análisis de causa raíz -> Acción correctiva -> Verificación de eficacia -> Cierre\n```\n\nUna no conformidad (NC) es el **incumplimiento de un requisito**: de la norma, de tus propias políticas, de una ley o de un contrato. La cláusula 10.2 exige reaccionar, analizar causas, actuar, revisar la eficacia y conservar registro.\n\n| Concepto | Qué es | Ejemplo |\n|---|---|---|\n| Corrección | Arregla el caso concreto | Desactivar las 3 cuentas |\n| Causa raíz | Por qué pudo ocurrir | RR. HH. no avisa a TI de las bajas |\n| Acción correctiva | Elimina la causa | Aviso automático desde el sistema de nóminas |\n| Eficacia | Prueba de que no se repite | Muestra de bajas 3 meses después |\n\nToda NC bien escrita tiene tres partes: **requisito**, **evidencia** y **desviación**.\n\n```text\nNC-2026-004  Menor   Detectada: 2026-04-08 (auditoría interna AI-2026-01)\nRequisito:  A.5.18 Derechos de acceso; PR-03 'Altas y bajas' ap. 4.2:\n            las cuentas se desactivan el día de la baja.\nEvidencia:  Muestra de 10 bajas (ene-mar 2026). 3 cuentas seguían\n            activas: jgarrido (14 días), mnoval (9), ptena (22).\nDesviación: No se cumple el plazo de desactivación definido.\nCorrección: Cuentas desactivadas el 2026-04-08 (ticket T-1182).\nCausa raíz: El aviso de baja depende de un correo manual de RR. HH.\nAcción:     Integrar aviso automático. Resp.: Jefe TI. Fecha: 2026-05-30.\nEficacia:   Revisar todas las bajas de junio-agosto. Criterio: 0 retrasos.\n```\n\n> [!warning] Error típico: poner como causa raíz 'error humano' y como acción 'recordar el procedimiento'. Eso no elimina la causa y el auditor lo rechazará.",
+ "deep": [
+  "La distinción entre NC mayor y menor no está definida en ISO 27001 sino en las reglas de las entidades de certificación: mayor es la que pone en duda la capacidad del sistema para lograr sus resultados (ausencia o fallo total de un requisito); menor es un fallo puntual que no compromete el sistema.",
+  "Varias NC menores sobre el mismo requisito, o una menor que no se corrige de una auditoría a la siguiente, pueden elevarse a mayor. Por eso importa verificar la eficacia y no solo cerrar el ticket.",
+  "La norma pide evaluar si existen o podrían existir no conformidades similares. Si fallan las bajas en TI, hay que mirar también las bajas de proveedores y los accesos físicos; esa extensión del análisis es lo que distingue una acción correctiva de un parche.",
+  "Técnicas habituales de causa raíz: los 5 porqués y el diagrama de Ishikawa. La señal de que has llegado a la causa es que apunta a un proceso, un diseño o una ausencia de control, no a una persona.",
+  "Un incidente de seguridad no es automáticamente una NC: lo es si revela que un requisito no se cumplía. Tratar todo incidente como NC satura el registro; no tratar ninguno oculta fallos del sistema.",
+  "Una observación u oportunidad de mejora no exige acción correctiva formal, pero ignorarla año tras año suele terminar en NC. Conviene registrar la decisión tomada, aunque sea 'no se actúa' con su motivo.",
+  "En una auditoría de certificación, una NC mayor impide emitir el certificado hasta que se demuestre su cierre; para las menores suele bastar un plan de acciones aceptado, cuya eficacia se revisa en la siguiente auditoría. Los plazos concretos los fija cada entidad."
+ ],
+ "res": [],
+ "predict": "En una auditoría se descubre que un técnico no hizo la revisión trimestral de accesos porque estaba de baja médica. ¿Cuál dirías que es la causa raíz? Escríbela antes de seguir y comprueba luego si apunta a una persona o a un proceso.",
+ "do": [
+  "Inventa 3 situaciones de incumplimiento en una empresa ficticia (por ejemplo: copias sin prueba de restauración, parches críticos fuera de plazo, proveedor sin cláusulas de seguridad) y anota para cada una qué requisito concreto se incumple, hasta poder citar la política o el control.",
+  "Redacta las 3 no conformidades con requisito, evidencia y desviación, usando datos sintéticos con cantidades, fechas y muestras, hasta que alguien ajeno pueda verificarlas sin preguntarte nada.",
+  "Clasifica cada una como mayor o menor y justifica en una línea, hasta que tu criterio distinga fallo puntual de fallo del sistema.",
+  "Aplica los 5 porqués a cada una por escrito, hasta que la causa final sea un fallo de proceso, de diseño o de recursos y no 'descuido' ni 'falta de formación' sin más.",
+  "Para cada NC define corrección, acción correctiva con responsable y fecha, y si puede haber casos similares en otras áreas, hasta que corrección y acción correctiva sean claramente distintas.",
+  "Define cómo y cuándo verificarás la eficacia de cada acción (qué muestra, qué periodo, qué resultado esperas), hasta que el criterio de cierre sea medible.",
+  "Reúne las 3 fichas en un informe breve y añade un párrafo sobre cuál de las tres tiene más riesgo de reaparecer y por qué."
+ ],
+ "check": [
+  "Tus 3 NC tienen requisito citado, evidencia con datos y desviación en frases separadas.",
+  "Ninguna causa raíz señala a una persona ni usa 'error humano' como explicación final.",
+  "En las 3 fichas la corrección y la acción correctiva son acciones diferentes.",
+  "Cada verificación de eficacia tiene fecha, muestra y un resultado numérico esperado."
+ ],
+ "explain": "Explica con un ejemplo propio la diferencia entre corrección y acción correctiva, y por qué cerrar una no conformidad sin verificar la eficacia es peor que dejarla abierta.",
+ "cards": [
+  ["¿Qué tres partes debe tener la redacción de una no conformidad?", "El requisito incumplido, la evidencia objetiva que lo demuestra y la descripción clara de la desviación observada."],
+  ["¿Qué diferencia una corrección de una acción correctiva?", "La corrección arregla el caso detectado; la acción correctiva elimina la causa para que no vuelva a ocurrir."],
+  ["¿Dónde se define la diferencia entre no conformidad mayor y menor?", "En las reglas de las entidades de certificación, no en ISO 27001, que solo habla de no conformidad."],
+  ["¿Por qué 'error humano' no sirve como causa raíz?", "Porque no explica qué permitió el error; la causa real suele ser un proceso manual, sin control ni comprobación."],
+  ["¿Qué exige la cláusula 10.2 además de corregir el fallo?", "Analizar causas, buscar casos similares, implantar acciones, revisar su eficacia y conservar información documentada del proceso."],
+  ["¿Cuándo puede una no conformidad menor convertirse en mayor?", "Cuando se repite sin corregirse entre auditorías o se acumulan varias menores sobre el mismo requisito del sistema."],
+  ["¿Es todo incidente de seguridad una no conformidad?", "No: solo lo es cuando el incidente revela que un requisito de la norma o de la organización no se cumplía."],
+  ["¿Cómo se demuestra la eficacia de una acción correctiva?", "Con una comprobación posterior, sobre una muestra y un periodo definidos, que muestre que el fallo no se repite."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

@@ -1,0 +1,45 @@
+{
+ "t": "Inclusión de archivos y path traversal",
+ "why": "Leer ficheros del servidor que no deberías (configuraciones, claves, código) es un hallazgo muy frecuente y de alto impacto. Te enseña cómo las apps manejan rutas y por qué nunca hay que fiarse de ellas.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nParametro de ruta -> Sin validar -> Sales de la carpeta\n../../etc/passwd -> Lees un archivo del sistema\n```\n\n| Concepto | Qué es |\n|---|---|\n| Path traversal | Salir de la carpeta prevista con `../` |\n| LFI | Incluir y a veces ejecutar un archivo local |\n| RFI | Incluir uno remoto (si la config lo permite) |\n| Null byte | Truco antiguo `%00` para cortar la extensión |\n| Filtros | Lista negra de `../`, se evade codificando |\n\nParámetro que elige una plantilla y su abuso:\n\n```http\n# Uso normal\nGET /ver?page=inicio.html\n\n# Path traversal\nGET /ver?page=../../../../etc/passwd\n\n# Evasion de un filtro que borra '../'\nGET /ver?page=....//....//etc/passwd\nGET /ver?page=%2e%2e%2f%2e%2e%2fetc%2fpasswd\n```\n\n- Señal: metes una ruta y el contenido del archivo aparece en la respuesta.\n- En Windows se prueba con `..\\\\` y rutas como `C:\\\\Windows\\\\win.ini`.\n\n> [!warning] Error típico: filtrar `../` una sola vez con un reemplazo simple. `....//` se convierte en `../` tras el reemplazo, y la codificación URL o doble lo evade. La validación debe normalizar la ruta y confirmar que queda dentro de la carpeta permitida.",
+ "deep": [
+  "La corrección robusta no es filtrar `../` sino construir la ruta final, normalizarla (canonical path) y comprobar que sigue dentro del directorio base permitido. Mejor aún: no aceptar rutas del usuario, sino un identificador que se traduce a un archivo de una lista controlada.",
+  "La diferencia entre path traversal y LFI es el destino: traversal lee cualquier archivo; LFI implica que el archivo incluido se procesa o ejecuta (típico en `include` de PHP), lo que puede escalar a ejecución de código si se logra controlar el contenido de un archivo incluible.",
+  "Técnicas clásicas de escalada de LFI a ejecución en laboratorio: envenenar un log que luego se incluye, o abusar de wrappers de PHP como `php://filter` para leer el código fuente. Son material de práctica controlada, no cadenas listas contra terceros.",
+  "El truco del null byte (`%00`) cortaba la extensión forzada por la app; dejó de funcionar en versiones modernas del lenguaje, pero aparece en sistemas antiguos y en retos. Saber por qué funcionaba ayuda a entender el manejo de cadenas en C.",
+  "La codificación es el gran evasor: URL-encoding (`%2e%2e%2f`), doble codificación y variantes de barra. El filtro debe decodificar completamente antes de validar, o validar sobre la ruta ya resuelta, nunca sobre la cadena cruda.",
+  "En ATT&CK se relaciona con el acceso a ficheros y la recolección de credenciales en el host. El impacto típico es leer configuraciones con contraseñas de base de datos, claves o el propio código fuente, que alimenta ataques posteriores.",
+  "Detección: parámetros con `../`, `..\\\\`, secuencias codificadas o nombres de ficheros sensibles del sistema; en los logs del servidor web aparecen peticiones con rutas raras y respuestas 200 a ficheros fuera del árbol público. Una regla que marque `etc/passwd` o `win.ini` en parámetros es sencilla y efectiva."
+ ],
+ "res": ["portswigger", "payloads"],
+ "predict": "Si una aplicación elimina la cadena `../` del parámetro antes de usarlo, ¿por qué crees que `....//` consigue burlar ese filtro? Escríbelo pensando en qué queda tras el reemplazo.",
+ "do": [
+  "Usa un laboratorio de path traversal de Web Security Academy o DVWA (File Inclusion), hasta tener un parámetro que seleccione un archivo.",
+  "Confirma el traversal leyendo un archivo conocido fuera de la carpeta (en Linux de laboratorio, un fichero de solo lectura; en Windows, `win.ini`), hasta ver su contenido en la respuesta.",
+  "Prueba evasiones de filtros: `....//`, codificación URL y doble codificación, hasta saltarte un filtro que elimine `../`.",
+  "En un laboratorio de LFI que lo permita, practica la escalada controlada (por ejemplo leer el código fuente con un wrapper de PHP) solo en tu entorno, hasta comprender por qué LFI puede llegar a ejecución.",
+  "Reproduce el ataque mirando los logs del servidor del laboratorio, hasta localizar la línea con la ruta sospechosa.",
+  "Implementa la corrección: traducir un identificador a una ruta de una lista blanca, o normalizar y comprobar que la ruta final queda dentro del directorio base, hasta que tus payloads dejen de leer nada fuera.",
+  "Entrega un hallazgo con la prueba, el filtro evadido, el impacto (qué archivo sensible se lee), la corrección y una regla de detección basada en los parámetros."
+ ],
+ "check": [
+  "Has leído un archivo fuera de la carpeta prevista y has evadido al menos un filtro.",
+  "Puedes explicar la diferencia entre path traversal y LFI con un ejemplo propio.",
+  "Tu corrección por lista blanca o normalización impide salir del directorio base.",
+  "Has localizado en el log la huella de tu ataque y tienes una regla que lo marcaría."
+ ],
+ "explain": "Explica por qué filtrar la cadena `../` es una mala defensa y por qué normalizar la ruta y comprobar que queda dentro del directorio base (o usar una lista blanca de archivos) es la forma correcta de cerrar el path traversal.",
+ "cards": [
+  ["¿Qué es el path traversal?", "Salir de la carpeta prevista usando secuencias como ../ para leer archivos del servidor fuera del árbol público."],
+  ["¿En qué se diferencia el LFI del path traversal?", "El traversal solo lee el archivo; el LFI lo incluye o procesa, lo que puede escalar a ejecución de código."],
+  ["¿Por qué `....//` evade un filtro que borra `../`?", "Porque tras eliminar el ../ interior queda de nuevo la secuencia ../, de modo que el reemplazo simple no la elimina."],
+  ["¿Cuál es la corrección robusta del path traversal?", "Normalizar la ruta final y comprobar que queda dentro del directorio base, o traducir un identificador desde una lista blanca."],
+  ["¿Por qué la codificación URL burla muchos filtros?", "Porque el filtro valida la cadena cruda; hay que decodificar del todo antes de validar o validar la ruta ya resuelta."],
+  ["¿Qué era el truco del null byte en LFI?", "Un %00 que cortaba la extensión forzada por la aplicación; dejó de funcionar en versiones modernas del lenguaje."],
+  ["¿Qué impacto típico tiene un path traversal exitoso?", "Leer configuraciones con credenciales, claves o el código fuente, que alimentan ataques posteriores."],
+  ["¿Cómo detecta un defensor un intento de traversal?", "Por parámetros con ../, secuencias codificadas o nombres como etc/passwd o win.ini en las peticiones del log."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

@@ -1,0 +1,45 @@
+{
+ "t": "Gestión de incidentes desde gobierno: roles y comunicación",
+ "why": "En un incidente grave el problema rara vez es técnico: es no saber quién puede decidir apagar un sistema, quién habla con clientes y a quién hay que notificar por ley y en qué plazo.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nDetección -> Clasificar gravedad -> Activar roles -> Contener -> Notificar -> Recuperar -> Lecciones aprendidas\nEquipo técnico -> Responsable del incidente -> Comité de crisis -> Dirección\n```\n\n| Rol | Decide | No decide |\n|---|---|---|\n| Responsable del incidente | Coordina, prioriza, escala | Parar el negocio |\n| Líder técnico | Contención y análisis | Comunicación externa |\n| Comité de crisis (dirección) | Parar servicios, gasto extraordinario, mensaje público | Detalle técnico |\n| Legal y DPO | Si hay brecha notificable y a quién | Contención |\n| Comunicación | Qué se dice, a quién y cuándo | Si se notifica al regulador |\n\n- RGPD: notificar a la autoridad de control en un máximo de 72 horas desde que se conoce la brecha, salvo riesgo improbable.\n- NIS2 (entidades en su ámbito): alerta temprana en 24 horas, notificación en 72 y informe final al mes.\n\nEjemplo: matriz de escalado de Norvia Logística (ficticia).\n\n```text\nNivel  Criterio                                        Avisar en   A quién                        Quién decide\nP1     Parada de proceso crítico o brecha de datos     30 min      Comité de crisis, DPO, legal   Dirección general\nP2     Servidor comprometido sin parada                2 h         CISO, Dir. Sistemas            CISO\nP3     Equipo de usuario con malware contenido         1 día       Responsable de seguridad       Líder técnico\n\nP1 · Decisiones reservadas a dirección: aislar la red de almacén, comunicar a clientes,\n     contratar respuesta externa, cualquier contacto con el atacante.\nCanal alternativo: grupo de mensajería fuera del correo corporativo + lista telefónica impresa.\nRegistro: bitácora con hora, hecho, decisión y quién la toma, desde el minuto uno.\n```\n\n> [!warning] Error típico: decidir estas cosas durante el incidente. Con el correo caído y sin saber quién manda, las primeras horas se pierden en llamadas.",
+ "deep": [
+  "El plazo de 72 horas del RGPD cuenta desde que el responsable tiene constancia de la brecha, no desde que termina la investigación; se puede notificar por fases. Si además hay alto riesgo para los afectados, hay que comunicárselo a ellos. Un encargado de tratamiento debe avisar al responsable sin dilación indebida.",
+  "En España los CSIRT de referencia son INCIBE-CERT para ciudadanos y empresas privadas y CCN-CERT para el sector público; la autoridad de protección de datos es la AEPD. Tener sus canales de notificación localizados antes del incidente forma parte del plan.",
+  "No todo incidente de seguridad es una brecha de datos personales, y la decisión de si es notificable la toman legal y el DPO con los hechos que aporta el equipo técnico. Hay que documentar también las brechas que se decide no notificar y el razonamiento.",
+  "Los atacantes leen el correo y el chat de la víctima cuando controlan el entorno. Por eso el plan define un canal fuera de banda, y por eso no se debe discutir la estrategia de respuesta en los sistemas comprometidos.",
+  "La decisión sobre pagar un rescate no es técnica: implica a dirección, legal, aseguradora y a veces a las fuerzas de seguridad, y puede tener límites legales si el destinatario está sancionado. Las autoridades desaconsejan pagar y pagar no garantiza recuperar los datos.",
+  "La bitácora de decisiones tiene valor legal y de aprendizaje: reguladores, aseguradoras y auditores preguntarán qué se sabía en cada momento y por qué se decidió así. Reconstruirla después es poco fiable.",
+  "El simulacro de mesa (tabletop) con dirección es la forma barata de probar el gobierno del incidente. Los hallazgos típicos son siempre los mismos: nadie sabe quién autoriza apagar, la lista de contactos está desactualizada y no hay mensaje preparado para clientes."
+ ],
+ "res": ["incibe", "aepd", "enisa"],
+ "predict": "A las 3 de la madrugada el técnico de guardia ve que se están cifrando servidores. ¿Puede él solo decidir desconectar toda la red del almacén, que para la expedición? Anota quién crees que debe decidirlo y qué necesita tener por escrito.",
+ "do": [
+  "Define tres o cuatro niveles de gravedad con criterios objetivos (procesos parados, datos afectados, alcance), hasta que dos personas clasifiquen igual un mismo caso.",
+  "Escribe la matriz de escalado: para cada nivel, a quién se avisa, en cuánto tiempo, por qué canal y quién tiene la autoridad de decisión, hasta que no haya ningún nivel sin decisor.",
+  "Lista las diez decisiones más difíciles de un incidente grave (aislar red, parar producción, avisar a clientes, llamar a respuesta externa, notificar al regulador, etc.) y asigna cada una a un rol con suplente, hasta que ninguna dependa de una sola persona localizable.",
+  "Prepara el árbol de notificaciones externas de tu empresa ficticia: autoridad de protección de datos, CSIRT de referencia, aseguradora, clientes con cláusula contractual y afectados, con el plazo y el responsable de cada una.",
+  "Redacta dos plantillas de comunicación de no más de diez líneas: aviso inicial a clientes y mensaje interno a la plantilla, hasta que digan qué se sabe, qué no y cuándo habrá más información, sin especular.",
+  "Haz un simulacro de mesa en solitario o con otra persona: escribe un escenario de ransomware con cinco novedades horarias y anota en una bitácora cada decisión con hora y decisor, hasta detectar al menos tres huecos en tu plan.",
+  "Redacta un informe breve del simulacro con la cronología, las decisiones, los huecos detectados y las correcciones al plan."
+ ],
+ "check": [
+  "Cada nivel de gravedad tiene criterio, plazo de aviso, destinatarios y decisor.",
+  "Las diez decisiones difíciles tienen titular y suplente.",
+  "El árbol de notificaciones incluye plazo y responsable para cada destinatario.",
+  "El informe del simulacro recoge al menos tres huecos y su corrección."
+ ],
+ "explain": "Explica por qué la decisión de aislar un sistema crítico o de notificar una brecha no debe recaer en el equipo técnico, y qué papel tiene ese equipo en ambas decisiones.",
+ "cards": [
+  ["¿Qué plazo fija el RGPD para notificar una brecha a la autoridad?", "Setenta y dos horas como máximo desde que el responsable tiene constancia de la brecha."],
+  ["¿Quién decide si una brecha es notificable?", "Legal y el DPO, con los hechos que aporta el equipo técnico sobre datos y alcance."],
+  ["¿Qué plazos escalonados establece NIS2?", "Alerta temprana en veinticuatro horas, notificación en setenta y dos e informe final al mes."],
+  ["¿Por qué hace falta un canal fuera de banda?", "Porque el atacante puede leer el correo y chat corporativos o estos pueden estar caídos."],
+  ["¿Qué decisiones se reservan al comité de crisis?", "Parar servicios críticos, gasto extraordinario, mensaje público y cualquier contacto con el atacante."],
+  ["¿Para qué sirve la bitácora de decisiones?", "Para demostrar después qué se sabía en cada momento y justificar cada decisión tomada."],
+  ["¿Cuándo hay que comunicar la brecha a los afectados?", "Cuando sea probable un alto riesgo para sus derechos y libertades, sin dilación indebida."],
+  ["¿Qué suele revelar un simulacro de mesa con dirección?", "Que no está claro quién autoriza apagar y que contactos y mensajes no están preparados."]
+ ],
+ "tpl": "02-informe-de-incidente"
+}

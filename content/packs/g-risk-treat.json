@@ -1,0 +1,45 @@
+{
+ "t": "Tratar el riesgo: mitigar, transferir, aceptar o evitar",
+ "why": "Un análisis que no termina en decisiones firmadas es un ejercicio académico. El tratamiento convierte la lista de riesgos en un plan con dueño, fecha y dinero.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nRiesgo evaluado -> ¿Supera el criterio? -> Elegir opción -> Plan de tratamiento -> Riesgo residual -> Aceptación firmada\n```\n\n| Opción | Qué haces | Cuándo encaja | Ejemplo |\n|---|---|---|---|\n| Mitigar (reducir) | Aplicas controles | Coste del control menor que el riesgo reducido | MFA en la VPN |\n| Transferir (compartir) | Otro asume parte de la pérdida | Impacto económico alto y asegurable | Ciberseguro, cláusula contractual |\n| Evitar | Dejas de hacer la actividad | Ningún control lo deja en nivel aceptable | Cerrar el FTP público |\n| Aceptar (retener) | Lo asumes de forma consciente | Está dentro del criterio o tratar cuesta más | Web estática sin WAF |\n\n- Tras cualquier opción queda riesgo residual, y alguien con autoridad lo acepta por escrito.\n- Aceptar tiene fecha de caducidad y condiciones de revisión.\n\nEjemplo: registro de aceptación de Norvia Logística (ficticia).\n\n```text\nACEPTACIÓN DE RIESGO  AR-007\nRiesgo         R-031 · El lector de etiquetas de muelle usa un SO sin soporte;\n               un malware podría detener la línea 2 hasta 8 horas.\nNivel          Residual MEDIO (P2 × I3) · Criterio de aceptación: <= MEDIO\nPor qué no se trata   Sustitución: 42 000 €. El fabricante no ofrece actualización.\nCompensaciones VLAN aislada 10.20.50.0/24, sin salida a internet, USB bloqueado\nAcepta         Dir. Operaciones (dueño del riesgo) · Visto: CISO\nVálida hasta   12 meses desde la firma, o antes si cambia la red de planta\nRevisión       Trimestral en comité de seguridad\n```\n\n> [!warning] Error típico: «aceptar» riesgos por omisión. Un riesgo que nadie ha firmado no está aceptado, está ignorado, y en un incidente esa diferencia la paga quien debía decidir.",
+ "deep": [
+  "Transferir no transfiere la responsabilidad: un seguro cubre parte de la pérdida económica y un contrato reparte costes, pero la obligación legal ante clientes, afectados y regulador sigue siendo de la organización. Por eso ISO 27005 habla de compartir el riesgo.",
+  "Los ciberseguros tienen exclusiones, sublímites y franquicias, y suelen exigir controles mínimos (MFA, copias, EDR) declarados en un cuestionario. Declarar un control que no opera puede dejar sin cobertura el siniestro; el cuestionario lo debe revisar quien conoce la realidad técnica.",
+  "La autoridad para aceptar depende del nivel: un riesgo medio puede aceptarlo un director de área, uno alto el comité y uno muy alto solo dirección general. Esa tabla de delegación forma parte del criterio de riesgo y se define antes de que haga falta.",
+  "En ISO 27001 el plan de tratamiento se enlaza con la declaración de aplicabilidad (SoA): la lista de controles del Anexo A con su justificación de inclusión o exclusión y su estado de implantación. Es de los primeros documentos que pide un auditor.",
+  "Un control compensatorio reduce el riesgo cuando el control ideal no es viable, como aislar en red un equipo que no se puede parchear. Debe documentarse como temporal y revisarse; los compensatorios eternos son deuda de seguridad.",
+  "El tratamiento puede crear riesgos nuevos: externalizar las copias introduce un riesgo de proveedor y un agente de seguridad con privilegios altos amplía la superficie de ataque. El residual se recalcula después de tratar, no se da por supuesto.",
+  "Las aceptaciones caducadas son un indicador útil para dirección: cuántas hay, de qué nivel y cuántas se renuevan sin cambios. Una aceptación renovada tres veces es una decisión de no invertir y debe presentarse como tal."
+ ],
+ "res": [],
+ "predict": "Una empresa contrata un ciberseguro que cubre ransomware. ¿Ha dejado de ser suyo ese riesgo? Responde sí o no y qué parte del riesgo crees que queda dentro.",
+ "do": [
+  "Escribe tu criterio de tratamiento en una tabla: qué niveles de riesgo se pueden aceptar, quién tiene autoridad para aceptar cada nivel y por cuánto tiempo, hasta que cualquier riesgo tenga un firmante definido.",
+  "Para cada uno de tus diez riesgos, elige una opción de tratamiento y justifícala en una línea con coste aproximado frente a reducción esperada, hasta que ninguna justificación sea «porque es lo habitual».",
+  "Para los riesgos que mitigas, define el control, el responsable, la fecha y el riesgo residual esperado, hasta tener un plan de tratamiento con al menos seis acciones.",
+  "Para cada riesgo que aceptas, rellena un registro de aceptación como el del ejemplo con motivo, compensaciones, firmante y caducidad, hasta que ninguna aceptación sea indefinida.",
+  "Busca un riesgo que puedas evitar eliminando la actividad y otro que puedas compartir por contrato o seguro, y escribe qué parte del riesgo seguiría siendo tuya, hasta poder nombrar el residual de ambos.",
+  "Revisa si alguno de tus tratamientos introduce un riesgo nuevo y añádelo al registro, hasta haber identificado al menos uno.",
+  "Redacta el plan de tratamiento en una página, ordenado por prioridad, con una fila resumen de riesgos aceptados para llevar a comité."
+ ],
+ "check": [
+  "Los diez riesgos tienen opción de tratamiento, justificación y riesgo residual.",
+  "Cada aceptación tiene firmante con autoridad suficiente y fecha de caducidad.",
+  "El plan incluye al menos seis acciones con responsable y fecha.",
+  "Has añadido al registro al menos un riesgo generado por un tratamiento."
+ ],
+ "explain": "Explica qué diferencia hay entre aceptar un riesgo y no hacer nada con él, y qué tendría que existir por escrito para demostrar lo primero.",
+ "cards": [
+  ["¿Cuáles son las cuatro opciones de tratamiento del riesgo?", "Mitigar con controles, transferir o compartir, evitar la actividad y aceptar de forma consciente."],
+  ["¿Qué sigue siendo tuyo tras contratar un ciberseguro?", "La responsabilidad legal y operativa; el seguro solo cubre parte de la pérdida económica."],
+  ["¿Qué debe tener toda aceptación de riesgo?", "Firmante con autoridad, motivo, controles compensatorios, fecha de caducidad y condiciones de revisión."],
+  ["¿Cuándo tiene sentido evitar un riesgo?", "Cuando ningún control lo deja en nivel aceptable y la actividad puede eliminarse o sustituirse."],
+  ["¿Qué es un control compensatorio?", "Una medida alternativa y temporal que reduce el riesgo cuando el control ideal no es viable."],
+  ["¿Qué es la declaración de aplicabilidad (SoA)?", "La lista de controles con la justificación de incluirlos o excluirlos y su estado de implantación."],
+  ["¿Quién acepta un riesgo residual alto?", "Quien tenga autoridad según la tabla de delegación, normalmente el comité o dirección, nunca seguridad sola."],
+  ["¿Por qué se recalcula el riesgo tras tratarlo?", "Porque el control puede no ser eficaz o introducir riesgos nuevos, como dependencia de un proveedor."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

@@ -1,0 +1,45 @@
+{
+ "t": "Automatizar respuesta con Lambda y EventBridge",
+ "why": "Un minero de criptomonedas o una credencial robada actúan en minutos, no en lo que tarda alguien en leer un ticket. Automatizar la contención de los casos inequívocos es lo que distingue a un equipo cloud maduro, y hacerlo mal tumba producción.",
+ "min": 75,
+ "kind": "proyecto",
+ "lesson": "```flow\nHallazgo de GuardDuty -> Bus de EventBridge -> Regla con patrón -> Función Lambda -> Aislar + etiquetar + snapshot -> Aviso al analista\n```\n\n| Pieza | Comando | Detalle |\n|---|---|---|\n| Regla | `aws events put-rule --event-pattern file://patron.json` | Filtra por `source`, `detail-type`, `detail` |\n| Destino | `aws events put-targets` | La función Lambda |\n| Permiso | `aws lambda add-permission` | `--principal events.amazonaws.com` |\n| Prueba del patrón | `aws events test-event-pattern` | Devuelve `true` o `false` |\n| Prueba de la función | `aws lambda invoke --payload file://evento.json` | Sin esperar a un hallazgo real |\n\nPatrón: solo hallazgos de severidad alta sobre instancias.\n\n```\n{\n  \"source\": [\"aws.guardduty\"],\n  \"detail-type\": [\"GuardDuty Finding\"],\n  \"detail\": {\n    \"severity\": [{ \"numeric\": [\">=\", 7] }],\n    \"resource\": { \"resourceType\": [\"Instance\"] }\n  }\n}\n```\n\nNúcleo de la función (Python, boto3):\n\n```\nimport os, boto3\nec2 = boto3.client(\"ec2\")\nSG_CUARENTENA = os.environ[\"SG_CUARENTENA\"]\n\ndef handler(event, context):\n    iid = event[\"detail\"][\"resource\"][\"instanceDetails\"][\"instanceId\"]\n    ec2.create_tags(Resources=[iid], Tags=[\n        {\"Key\": \"ir-estado\", \"Value\": \"aislada\"},\n        {\"Key\": \"ir-hallazgo\", \"Value\": event[\"detail\"][\"id\"]}])\n    ec2.modify_instance_attribute(InstanceId=iid, Groups=[SG_CUARENTENA])\n    return {\"instancia\": iid, \"accion\": \"aislada\"}\n```\n\n> [!warning] Error típico: terminar la instancia como «respuesta». Destruyes la memoria y la evidencia, y si pertenece a un grupo de autoescalado nace otra igual de vulnerable.",
+ "deep": [
+  "Cambiar el security group no corta las conexiones ya establecidas que tienen seguimiento: siguen vivas hasta que expiran. Un aislamiento serio lo tiene en cuenta, por ejemplo pasando antes por un grupo que deje las conexiones sin seguimiento o añadiendo un bloqueo en la NACL de la subred.",
+  "Antes de aislar hay que separar la instancia de lo que la repone o le manda tráfico: sacarla del grupo de autoescalado y del balanceador y activar la protección contra terminación. Si no, la automatización de la plataforma deshace o destruye lo que acabas de preservar.",
+  "EventBridge entrega al menos una vez y un hallazgo se actualiza varias veces: la función se ejecutará repetida. Tiene que ser idempotente, por ejemplo comprobando la etiqueta `ir-estado` antes de actuar, y tener una cola de mensajes fallidos para no perder eventos.",
+  "El rol de la función es un objetivo: quien pueda modificar su código o invocarla puede aislar cualquier máquina. Dale solo las acciones necesarias (`ec2:ModifyInstanceAttribute`, `ec2:CreateTags`, `ec2:CreateSnapshot`, `ec2:DescribeInstances`), restringe con condiciones por etiqueta y vigila `UpdateFunctionCode`.",
+  "Los falsos positivos son el riesgo de negocio. Lo habitual es un modo de solo simulación controlado por variable de entorno, una etiqueta de exclusión para sistemas críticos y, para acciones destructivas, un paso de aprobación humana con Step Functions.",
+  "El orden de la respuesta importa para la evidencia: etiquetar y registrar, capturar memoria si se puede, snapshot de los volúmenes y después aislar la red. Parar la instancia pierde la memoria y los discos efímeros.",
+  "La automatización se evalúa con métricas: tiempo desde el hallazgo hasta la contención, porcentaje de ejecuciones correctas y número de reversiones por falso positivo. Sin registro de cada acción y un procedimiento de vuelta atrás, no pasará una revisión de cambios."
+ ],
+ "res": ["aws-gd", "aws-free"],
+ "predict": "Tu función aísla correctamente una instancia que estaba minando criptomonedas, pero diez minutos después el tráfico hacia el pool de minería continúa. Da dos explicaciones técnicas distintas de por qué puede ocurrir antes de seguir.",
+ "do": [
+  "Escribe el diseño en media página antes de tocar nada: qué hallazgos disparan la respuesta, qué acciones se hacen y en qué orden, qué no se automatiza, cómo se revierte y a quién se avisa. No sigas hasta tener definida la vuelta atrás.",
+  "En tu cuenta de pruebas crea un security group `sg-cuarentena` sin reglas de entrada y quítale la regla de salida por defecto con `aws ec2 revoke-security-group-egress`, hasta que `describe-security-groups` muestre ambas listas vacías.",
+  "Crea el rol de ejecución con las acciones mínimas y la función con el código de la lección (Lambda y EventBridge tienen una capa gratuita amplia que este ejercicio no agota). Añade una variable `SIMULAR=true` que haga que la función solo registre lo que haría.",
+  "Guarda un evento sintético de GuardDuty en `evento.json` con el identificador de una instancia inventada y valida el patrón con `aws events test-event-pattern --event-pattern file://patron.json --event file://evento.json` hasta obtener `true`; cambia la severidad a 3 y comprueba que devuelve `false`.",
+  "Invoca la función con `aws lambda invoke --function-name aislar-instancia --cli-binary-format raw-in-base64-out --payload file://evento.json salida.json` en modo simulación y revisa el registro en CloudWatch Logs. Añade control de errores hasta que una instancia inexistente produzca un mensaje claro y no una excepción sin tratar.",
+  "Opcional, puede generar un pequeño coste: lanza una instancia elegible para la capa gratuita, pon su identificador en el evento, desactiva la simulación e invoca. Verifica con `describe-instances` que tiene las etiquetas y solo el grupo de cuarentena, ejecuta la función otra vez para probar que es idempotente y termina la instancia.",
+  "Crea la regla y el destino para dejar el flujo completo, y redacta el documento del proyecto: diagrama, patrón, política del rol, pruebas realizadas, límites conocidos (conexiones con seguimiento, autoescalado) y procedimiento de reversión. Borra la regla y la función si no las mantienes."
+ ],
+ "check": [
+  "`test-event-pattern` devuelve `true` con severidad 8 y `false` con severidad 3 o con un recurso que no es una instancia.",
+  "La política del rol no contiene `ec2:*` ni `Resource: *` sin una condición que lo acote.",
+  "Ejecutar la función dos veces con el mismo evento no falla ni duplica acciones.",
+  "Tu documento explica cómo deshacer el aislamiento en menos de cinco pasos."
+ ],
+ "explain": "Explica qué decisiones de diseño hacen que una respuesta automática sea segura de desplegar en producción, qué puede salir mal al aislar una instancia mediante un cambio de security group y por qué terminar la instancia casi nunca es la acción correcta.",
+ "cards": [
+  ["¿Qué tres claves usa un patrón de EventBridge para filtrar hallazgos?", "`source`, `detail-type` y `detail`, donde se filtran campos como severidad o tipo de recurso."],
+  ["¿Por qué debe ser idempotente la función de respuesta?", "Porque EventBridge entrega al menos una vez y un mismo hallazgo se publica varias veces al actualizarse."],
+  ["¿Por qué cambiar el security group puede no cortar una conexión activa?", "Porque las conexiones establecidas con seguimiento se mantienen hasta expirar aunque la regla ya no exista."],
+  ["¿Qué hay que hacer con el grupo de autoescalado antes de aislar?", "Separar la instancia del grupo para que no la sustituya ni la termine al marcarla como no saludable."],
+  ["¿Por qué no terminar la instancia comprometida?", "Se pierden la memoria y los discos efímeros, y con ellos la evidencia necesaria para investigar."],
+  ["¿Qué permiso necesita EventBridge para ejecutar la función?", "Una política de recurso en la función que permita `lambda:InvokeFunction` al principal `events.amazonaws.com`."],
+  ["¿Para qué sirve un modo de simulación en la automatización?", "Para ver qué acciones tomaría con eventos reales antes de permitirle modificar recursos de producción."],
+  ["¿Qué riesgo introduce el rol de la función de respuesta?", "Quien controle la función o su código puede aislar o modificar instancias con esos permisos."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

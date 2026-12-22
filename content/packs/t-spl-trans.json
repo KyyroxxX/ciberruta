@@ -1,0 +1,45 @@
+{
+ "t": "SPL: transaction y correlación de sesiones",
+ "why": "Una investigación no va de eventos sueltos, sino de sesiones: cuándo entró, qué hizo y cuándo salió. Reconstruir sesiones te da duración, secuencia y, sobre todo, las que empezaron y nunca terminaron.",
+ "min": 75,
+ "kind": "practicar",
+ "lesson": "```flow\nEventos sueltos -> Clave común -> transaction -> Sesión con duration -> Sesiones raras\n```\n\n| Opción | Efecto |\n|---|---|\n| `maxspan=12h` | Duración máxima total de la sesión |\n| `maxpause=15m` | Hueco máximo entre dos eventos seguidos |\n| `startswith=` / `endswith=` | Condición que abre y cierra la sesión |\n| `keepevicted=true` | Conserva las sesiones incompletas |\n| `duration`, `eventcount` | Campos que crea: segundos y número de eventos |\n| `closed_txn` | 1 si se cerró por una condición; 0 si quedó abierta |\n\n```spl\nindex=vpn (action=connect OR action=disconnect)\n| transaction user src_ip startswith=eval(action==\"connect\") endswith=eval(action==\"disconnect\") maxspan=12h keepevicted=true\n| eval minutos=round(duration/60,1)\n| table _time user src_ip minutos eventcount closed_txn\n```\n\n```\n_time                user       src_ip         minutos  eventcount  closed_txn\n2025-03-11 08:02:11  ana.ruiz   198.51.100.9   471.3    2           1\n2025-03-11 03:14:50  j.mora     203.0.113.45   0.0      1           0\n```\n\nLa segunda fila es la interesante: conexión a las 03:14 desde una IP externa y sin cierre registrado.\n\nLa alternativa rápida cuando hay un identificador de sesión:\n\n```spl\nindex=vpn | stats min(_time) AS inicio max(_time) AS fin count BY session_id user\n| eval duration=fin-inicio\n```\n\n> [!warning] Error típico: usar `transaction` sin `maxspan` ni `maxpause`. Une eventos de días distintos en una sola \"sesión\" y consume memoria hasta descartar datos.",
+ "deep": [
+  "`transaction` tiene límites de memoria (transacciones y eventos abiertos a la vez) y, al superarlos, expulsa sesiones sin dar error. Con `keepevicted=true` y `closed_txn=0` al menos puedes ver cuáles quedaron a medias.",
+  "Con varios campos (`transaction user src_ip`) la unión no es un AND estricto: los eventos se enlazan de forma transitiva. Uno con solo `user` y otro con solo `src_ip` pueden acabar juntos a través de un tercero que tenga ambos.",
+  "En Windows, la pareja natural es 4624 (inicio) con 4634 o 4647 (cierre), unidos por el Logon ID y el equipo. El Logon ID solo es único en ese host y hasta su reinicio: sin el host en la clave mezclas sesiones de máquinas distintas.",
+  "Muchos cierres no se registran nunca (corte de red, portátil suspendido, proceso matado). Una sesión sin fin no es sospechosa por sí sola; lo es combinada con hora, origen o duración anómalos.",
+  "`transaction` espera los eventos en orden temporal descendente, que es como los devuelve una búsqueda normal. Si antes ordenas de otra forma o usas comandos que reordenan, las condiciones de inicio y fin dejan de casar.",
+  "No se distribuye: todo el trabajo recae en el search head. Regla profesional: si existe un ID de sesión, usa `stats`; reserva `transaction` para cuando necesitas `startswith`/`endswith` o `maxpause` porque no hay ID.",
+  "Por defecto una transacción admite como máximo 1.000 eventos (`maxevents`); una sesión larga y ruidosa se parte en varias. Es otra fuente habitual de duraciones que \"no cuadran\"."
+ ],
+ "res": ["splunk-courses", "splunk-dl"],
+ "predict": "Tienes 20 conexiones VPN y solo 17 desconexiones. Sin opciones adicionales, ¿cuántas sesiones crees que devuelve `transaction` con `startswith` y `endswith`? ¿Qué pasa con las 3 que no cierran?",
+ "do": [
+  "Genera en tu laboratorio un log VPN sintético de 40 eventos (`user`, `src_ip`, `action=connect|disconnect`, `session_id`) para 6 usuarios, dejando 3 conexiones sin su desconexión y una a las 03:00 desde 203.0.113.45, hasta que `stats count BY action` muestre el desajuste.",
+  "Agrupa con `transaction user src_ip startswith=... endswith=... maxspan=12h` y cuenta las sesiones resultantes; anota cuántas faltan respecto a las conexiones.",
+  "Añade `keepevicted=true` y filtra `closed_txn=0`, hasta recuperar exactamente las 3 sesiones sin cierre.",
+  "Resuelve lo mismo con `stats min(_time) max(_time) count BY session_id user src_ip` y compara las duraciones con las de `transaction`; deben coincidir en las sesiones completas.",
+  "Prueba `maxpause`: añade a un usuario actividad con un hueco de 2 horas y comprueba cómo `maxpause=30m` la divide en dos sesiones; anota cuándo te interesa cada comportamiento.",
+  "Escribe una búsqueda que devuelva solo sesiones sospechosas: abiertas fuera de 07:00-20:00, o desde una IP que no sea 10.x, o con duración superior a 10 horas, hasta que señale la de las 03:00.",
+  "Redacta un write-up breve: qué sesión investigarías primero, por qué, y qué otros logs pedirías para confirmar o descartar el acceso."
+ ],
+ "check": [
+  "Sabes decir cuántas sesiones completas e incompletas hay en tus datos y lo demuestras con dos métodos.",
+  "Las duraciones de `transaction` y de `stats` coinciden en las sesiones cerradas.",
+  "Tu búsqueda final señala la sesión de las 03:00 desde la IP externa.",
+  "El write-up nombra al menos dos fuentes adicionales para contrastar."
+ ],
+ "explain": "Explica cuándo elegirías `transaction` y cuándo `stats` para reconstruir sesiones, y por qué una sesión sin evento de cierre no basta por sí sola para escalar.",
+ "cards": [
+  ["¿Qué campos crea `transaction` en cada sesión?", "`duration` con los segundos entre primer y último evento, y `eventcount` con el número de eventos."],
+  ["¿Qué diferencia hay entre `maxspan` y `maxpause`?", "`maxspan` limita la duración total de la sesión; `maxpause` limita el hueco entre dos eventos consecutivos."],
+  ["¿Para qué sirve `keepevicted=true`?", "Conserva las transacciones incompletas o expulsadas, que se identifican después con el campo `closed_txn=0`."],
+  ["¿Cuándo es mejor `stats` que `transaction`?", "Cuando existe un identificador de sesión fiable: es más rápido, se distribuye y no expulsa datos."],
+  ["¿Qué eventos de Windows marcan inicio y fin de una sesión?", "El 4624 abre la sesión y el 4634 o el 4647 la cierran, unidos por Logon ID."],
+  ["¿Por qué incluir el host junto al Logon ID como clave?", "El Logon ID solo es único dentro de un equipo y hasta su siguiente reinicio."],
+  ["¿Qué riesgo tiene `transaction` sin `maxspan` ni `maxpause`?", "Une eventos muy separados en una sesión falsa y agota memoria hasta descartar transacciones."],
+  ["¿Es sospechosa una sesión sin evento de cierre?", "No por sí sola: muchos cierres no se registran; importa combinada con hora, origen o duración."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

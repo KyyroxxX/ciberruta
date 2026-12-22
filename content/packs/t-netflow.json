@@ -1,0 +1,45 @@
+{
+ "t": "NetFlow y Zeek: visibilidad de red sin capturar todo",
+ "why": "Guardar todo el tráfico es inviable. Los flujos y los logs de Zeek te dan meses de historia de quién habló con quién, que es lo que necesitas para acotar un incidente.",
+ "min": 75,
+ "kind": "practicar",
+ "lesson": "```flow\nTráfico -> Router o sonda -> Registro de flujo -> Colector -> Consultas\nTráfico -> Zeek -> conn.log, dns.log, http.log, ssl.log -> SIEM\n```\n\n| Fuente | Qué guarda | Responde a | No responde a |\n|---|---|---|---|\n| Flujo (NetFlow, IPFIX) | IP, puertos, protocolo, bytes, paquetes, inicio y fin, flags TCP | ¿Quién habló con quién, cuánto y cuándo? | ¿Qué se dijeron? |\n| Zeek | Lo anterior más metadatos de protocolo | ¿Qué dominio, URL, certificado o fichero? | Contenido completo |\n| pcap | Todo el paquete | ¿Qué bytes exactos viajaron? | Nada, pero ocupa muchísimo |\n\n- `conn.log`: `ts`, `uid`, `id.orig_h`, `id.orig_p`, `id.resp_h`, `id.resp_p`, `proto`, `service`, `duration`, `orig_bytes`, `resp_bytes`, `conn_state`.\n- `conn_state`: `SF` conexión normal y cerrada, `S0` intento sin respuesta, `REJ` rechazada.\n- El `uid` enlaza la misma conexión entre `conn.log`, `dns.log`, `http.log` y `ssl.log`.\n\n```text\n$ zeek -r captura.pcap\n$ cat conn.log | zeek-cut id.orig_h id.resp_h id.resp_p proto duration orig_bytes resp_bytes conn_state | sort -k6 -nr | head -3\n10.1.4.23   203.0.113.90   443   tcp   1842.31   734003211   48211   SF\n10.1.4.23   10.1.4.1       53    udp   0.02      74          158     SF\n10.1.7.50   10.1.4.23      445   tcp   0.00      0           0       S0\n```\n\nPrimera línea: 734 MB enviados y 48 KB recibidos en media hora hacia una IP externa: proporción de subida anómala. Tercera: intento al 445 sin respuesta.\n\n> [!warning] Error típico: sacar conclusiones de volumen con NetFlow muestreado. Con muestreo 1 de cada 1000 paquetes, las conexiones cortas y pequeñas, como un beacon, pueden no aparecer nunca.",
+ "deep": [
+  "NetFlow clásico es unidireccional: una conversación son dos flujos, uno por sentido, que hay que emparejar. Zeek registra la conexión completa con `orig` (quien inicia) y `resp`. Confundir los sentidos lleva a acusar de exfiltración a quien solo estaba descargando.",
+  "Los exportadores cortan los flujos largos con temporizadores de actividad e inactividad: una transferencia de dos horas aparece como muchos registros. Hay que sumarlos por 5-tupla antes de aplicar umbrales de bytes o de duración.",
+  "IPFIX es el estándar del IETF derivado de NetFlow v9 y permite campos adicionales definidos por plantilla. En cloud el equivalente son los flow logs de la red virtual (por ejemplo, VPC Flow Logs en AWS), que además indican si el tráfico fue aceptado o rechazado.",
+  "El campo `history` de `conn.log` resume los flags vistos en cada sentido (mayúsculas el originador, minúsculas el que responde). Muchas conexiones `S0` desde un mismo origen a muchos destinos o puertos es la firma de un escaneo (ATT&CK T1046, Network Service Discovery).",
+  "Con flujos detectas lo que el cifrado no esconde: movimiento lateral (un puesto de usuario abriendo 445, 3389 o 5985 contra muchos equipos), exfiltración por volumen y proporción, beaconing por periodicidad y servicios en puertos no habituales.",
+  "Zeek identifica el protocolo por contenido, no por puerto: un SSH en el 443 aparecerá con `service` ssh. Comparar `service` con el puerto esperado es una búsqueda de hunting sencilla y muy productiva (T1571, Non-Standard Port).",
+  "La visibilidad depende de dónde se exporta: flujos solo en el router de salida no ven el tráfico entre equipos de la misma VLAN. Pregunta de entrevista frecuente: qué elegirías con presupuesto limitado. Respuesta razonable: flujos o Zeek en todas partes y pcap solo en puntos críticos y con poca retención."
+ ],
+ "res": ["wireshark", "cyberdefenders"],
+ "predict": "Sospechas que un equipo exfiltró datos hace 40 días. Solo conservas flujos, no pcap. Escribe qué 3 cosas podrás demostrar y qué 2 no podrás demostrar antes de seguir.",
+ "do": [
+  "Instala Zeek en una máquina virtual Linux de tu laboratorio (paquete oficial o contenedor Docker) y comprueba con `zeek --version` que funciona.",
+  "Genera un pcap propio de 10 minutos con tcpdump mientras navegas, haces consultas DNS, descargas un fichero grande y subes otro a un servidor tuyo (`python3 -m http.server` o `scp` entre dos máquinas virtuales). Procésalo con `zeek -r captura.pcap` hasta obtener conn.log, dns.log, http.log y ssl.log.",
+  "Con `zeek-cut` saca las 10 conexiones con más bytes enviados por el originador y las 10 de mayor duración, hasta identificar tu subida de fichero solo con conn.log.",
+  "Sigue una conexión entre logs: toma el `uid` de una línea de conn.log y búscalo con grep en http.log o ssl.log, hasta poder decir el dominio o la URL de esa conexión.",
+  "En tu laboratorio, lanza `nmap -sS` contra otra máquina virtual tuya mientras capturas, procesa el pcap y cuenta las conexiones por `conn_state`, hasta ver el escaneo como una ráfaga de S0 y REJ desde un mismo origen.",
+  "Abre el mismo pcap en Wireshark y responde a tres preguntas dos veces, una con Zeek y otra con el pcap: quién envió más datos, a qué dominio y qué contenido exacto se envió. Anota cuáles solo puede responder el pcap.",
+  "Escribe el write-up del laboratorio con una tabla 'pregunta de investigación / flujo / Zeek / pcap' de al menos 8 preguntas y tu recomendación de qué fuente desplegar y con qué retención. Terminado cuando justifique cada casilla."
+ ],
+ "check": [
+  "Identificas tu subida de fichero y tu escaneo usando solo conn.log.",
+  "Enlazas una conexión de conn.log con su entrada en http.log o ssl.log mediante el uid.",
+  "Clasificas 8 preguntas de investigación según las responda un flujo, Zeek o solo un pcap.",
+  "Explicas qué distorsiona el muestreo y los temporizadores en los datos de flujo."
+ ],
+ "explain": "Explica qué pregunta responde un flujo frente a un pcap, por qué la mayoría de organizaciones guarda meses de lo primero y días de lo segundo, y qué investigación quedaría imposible con cada elección.",
+ "cards": [
+  ["¿Qué responde un registro de flujo y qué no?", "Quién habló con quién, cuándo y cuánto; no dice nada del contenido de la conversación."],
+  ["¿Qué añade Zeek respecto a NetFlow?", "Metadatos de protocolo como dominios consultados, URL, certificados y ficheros, enlazados por un identificador común."],
+  ["¿Para qué sirve el campo uid en los logs de Zeek?", "Identifica una conexión y permite seguirla entre conn.log, dns.log, http.log y ssl.log."],
+  ["¿Qué significa conn_state S0 en conn.log?", "Que se vio un intento de conexión sin ninguna respuesta, algo típico de escaneos y puertos filtrados."],
+  ["¿Por qué el muestreo de NetFlow perjudica la detección de beaconing?", "Porque las conexiones cortas y pequeñas pueden no ser muestreadas y desaparecen de los datos."],
+  ["¿Qué hay que hacer antes de aplicar umbrales de bytes a flujos largos?", "Sumar los registros parciales de la misma 5-tupla, porque el exportador los corta por temporizador."],
+  ["¿Cómo delata Zeek un protocolo en un puerto no habitual?", "Identifica el servicio por contenido, así que el campo service no coincide con el puerto esperado."],
+  ["¿Qué patrón de flujos sugiere movimiento lateral?", "Un puesto de usuario abriendo conexiones a puertos de administración de muchos equipos internos."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

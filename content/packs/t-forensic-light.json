@@ -1,0 +1,45 @@
+{
+ "t": "Forense ligero en Windows: Prefetch, Amcache e historial",
+ "why": "Cuando no hay Sysmon ni EDR, o los logs ya han rotado, estos artefactos del propio Windows permiten demostrar qué se ejecutó, cuándo y quién lo hizo.",
+ "min": 75,
+ "kind": "practicar",
+ "lesson": "```flow\nPrograma se ejecuta -> Windows deja artefactos -> Recoges copia -> Parseas -> Línea de tiempo\n```\n\n| Artefacto | Ubicación | Qué prueba |\n|---|---|---|\n| Prefetch | `C:\\Windows\\Prefetch\\NOMBRE.EXE-HASH.pf` | Ejecución, nº de veces, últimas 8 fechas |\n| Amcache | `C:\\Windows\\AppCompat\\Programs\\Amcache.hve` | Presencia del binario, ruta y SHA-1 |\n| Shimcache | Colmena SYSTEM (`AppCompatCache`) | Que el fichero existió en esa ruta |\n| UserAssist | `NTUSER.DAT` de cada usuario | Programas lanzados desde la interfaz gráfica |\n| BAM | Colmena SYSTEM (`Services\\bam`) | Última ejecución por usuario (SID) |\n| Historial del navegador | `...\\User Data\\Default\\History` (SQLite) | URL visitadas y descargas |\n| Historial de PowerShell | `...\\PSReadLine\\ConsoleHost_history.txt` | Comandos tecleados |\n\n- Herramientas gratuitas: las de Eric Zimmerman (PECmd, AmcacheParser, AppCompatCacheParser, Timeline Explorer).\n- Trabaja siempre sobre una copia y calcula su hash antes de analizar.\n\n```text\n> PECmd.exe -f C:\\Casos\\lab01\\Prefetch\\WUC.EXE-3F2A91C4.pf\n\nExecutable name: WUC.EXE\nRun count: 3\nLast run: 2025-02-18 10:42:03\nOther run times: 2025-02-18 10:41:09, 2025-02-17 22:15:44\nFiles referenced: 41\n  \\VOLUME{...}\\USERS\\PUBLIC\\WUC.EXE\n  \\VOLUME{...}\\WINDOWS\\SYSTEM32\\WININET.DLL\n  \\VOLUME{...}\\USERS\\L.ORTEGA\\APPDATA\\LOCAL\\TEMP\\CFG.DAT\n```\n\nSe ejecutó 3 veces desde `C:\\Users\\Public`, la primera la noche anterior a la alerta, cargó la librería de acceso a Internet y leyó un fichero en el Temp de l.ortega.\n\n> [!warning] Error típico: decir «se ejecutó» porque aparece en Shimcache o en Amcache. En Windows 10 y 11 esos dos prueban que el fichero existió o fue catalogado, no que se ejecutara; la ejecución la prueban Prefetch, UserAssist o BAM.",
+ "deep": [
+  "Prefetch está activado en las ediciones de escritorio pero desactivado por defecto en Windows Server: en un servidor comprometido probablemente no exista y hay que apoyarse en Amcache, Shimcache y los logs.",
+  "El hash del nombre del .pf se calcula a partir de la ruta del ejecutable: el mismo programa lanzado desde dos carpetas genera dos ficheros distintos. Dos `SVCHOST.EXE-*.pf` de más pueden delatar una copia en una ruta falsa.",
+  "Shimcache solo se escribe en el registro al apagar o reiniciar: lo ocurrido desde el último arranque está en memoria. Si apagas el equipo de forma brusca o analizas la colmena en vivo, puedes no ver las entradas más recientes.",
+  "Amcache guarda el SHA-1 del binario aunque ya haya sido borrado, lo que permite buscarlo en fuentes de inteligencia. En ficheros muy grandes el hash se calcula solo sobre el primer tramo, así que puede no coincidir con el hash completo.",
+  "UserAssist codifica los nombres en ROT13 y solo cubre lo lanzado desde el Explorador (doble clic, menú Inicio); lo ejecutado desde una consola o por un servicio no aparece. Atribuye la ejecución a un usuario concreto porque vive en su NTUSER.DAT.",
+  "Los atacantes borran Prefetch e historiales (T1070.004) o desactivan el historial de PSReadLine; la ausencia total de ficheros .pf recientes en un equipo en uso es en sí misma un indicio. Ningún artefacto vale solo: se corroboran entre sí.",
+  "Las colmenas del registro y Amcache están bloqueadas con el sistema en marcha; copiarlas exige herramientas de adquisición que lean el disco en bruto o usen copias sombra. Copiar y pegar desde el Explorador falla o altera fechas de acceso."
+ ],
+ "res": ["win-eval", "sans-cheat", "cyberdefenders"],
+ "predict": "Un fichero malicioso aparece en Amcache con su SHA-1 pero no hay Prefetch con su nombre. ¿Puedes afirmar que se ejecutó? ¿Qué más mirarías?",
+ "do": [
+  "Haz una tabla con 8 artefactos (Prefetch, Amcache, Shimcache, UserAssist, BAM, historial del navegador, historial de PowerShell y accesos directos recientes) con ubicación, qué prueba, qué NO prueba y con qué herramienta se lee.",
+  "En tu VM Windows 10 u 11, ejecuta un programa portable que no hayas abierto antes (por ejemplo una utilidad de Sysinternals copiada a `C:\\Users\\Public`) tres veces, con unos minutos entre ejecuciones.",
+  "Copia la carpeta Prefetch a una carpeta de caso, calcula el SHA-256 de los ficheros con `Get-FileHash` y analiza el .pf de tu programa con PECmd (`PECmd.exe -f <fichero.pf>`), hasta comprobar que el contador y las fechas coinciden con lo que hiciste.",
+  "Procesa toda la carpeta a CSV con `PECmd.exe -d <carpeta> --csv <salida>` y ábrelo en Timeline Explorer; ordena por última ejecución y localiza qué más corrió en el mismo minuto.",
+  "Lee tu historial de PowerShell con `Get-Content (Get-PSReadLineOption).HistorySavePath` y localiza la base de datos History de tu navegador; ábrela (cerrando antes el navegador) con un visor de SQLite y encuentra una descarga de prueba.",
+  "Borra el ejecutable de prueba y comprueba qué artefactos siguen demostrando que existió y se ejecutó; anota cuáles sobreviven al borrado.",
+  "Escribe un write-up de una página: qué ejecutaste, qué artefacto lo demuestra con qué dato exacto, una mini línea de tiempo de 6-8 eventos y qué habrías perdido en un Windows Server sin Prefetch."
+ ],
+ "check": [
+  "El contador y las fechas de PECmd coinciden con tus 3 ejecuciones.",
+  "Tu tabla distingue claramente qué artefactos prueban ejecución y cuáles solo presencia.",
+  "Has trabajado sobre copias con hash calculado, no sobre los originales.",
+  "Tu línea de tiempo cita el artefacto de origen de cada evento."
+ ],
+ "explain": "Explica la diferencia entre probar que un fichero existió en un equipo y probar que se ejecutó, y qué artefactos usarías para cada cosa.",
+ "cards": [
+  ["¿Qué información da un fichero Prefetch?", "Nombre del ejecutable, número de ejecuciones, hasta ocho fechas recientes y los ficheros que cargó."],
+  ["¿Por qué puede faltar Prefetch en un servidor?", "Porque en Windows Server viene desactivado por defecto, a diferencia de las ediciones de escritorio."],
+  ["¿Qué prueba Amcache en Windows 10 y 11?", "Que el binario estuvo presente, con su ruta y su SHA-1, pero no necesariamente su ejecución."],
+  ["¿Cuándo se escribe Shimcache en el registro?", "Al apagar o reiniciar el sistema; hasta entonces las entradas recientes solo están en memoria."],
+  ["¿Qué limitación tiene UserAssist?", "Solo registra programas lanzados desde la interfaz gráfica, no desde consola ni por servicios."],
+  ["¿Qué indican dos Prefetch del mismo ejecutable con distinto hash?", "Que se lanzó desde dos rutas distintas, lo que puede delatar una copia falsa."],
+  ["¿Dónde queda el historial de comandos de PowerShell?", "En ConsoleHost_history.txt, dentro de la carpeta PSReadLine del perfil de cada usuario."],
+  ["¿Por qué trabajar sobre una copia con hash calculado?", "Para no alterar la evidencia original y poder demostrar que el análisis no la modificó."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

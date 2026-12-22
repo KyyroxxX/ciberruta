@@ -1,0 +1,45 @@
+{
+ "t": "Resumen ejecutivo para no técnicos",
+ "why": "Quien decide el dinero, los plazos y si se avisa a clientes no va a leer tu análisis técnico: va a leer seis líneas. Si esas líneas no dicen qué pasó, cuánto afecta y qué necesitas, tu trabajo técnico no produce ninguna decisión.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nConclusión primero -> Impacto en el negocio -> Estado actual -> Qué se ha hecho -> Qué se necesita\n```\n\n| Línea | Responde a |\n|---|---|\n| 1. Qué ha pasado | ¿Es grave? |\n| 2. Impacto | ¿Qué hemos perdido o parado? |\n| 3. Estado | ¿Sigue ocurriendo? |\n| 4. Acciones hechas | ¿Qué habéis hecho? |\n| 5. Riesgo pendiente | ¿Qué puede pasar aún? |\n| 6. Decisión que se pide | ¿Qué necesitas y para cuándo? |\n\nVersión técnica (lo que no debe leer un directivo):\n\n```\nDetectado beaconing HTTPS desde WS-0114 a 203.0.113.45 tras ejecución de macro (T1204.002).\nMovimiento lateral vía SMB a SRV-FS01 con la cuenta j.mora, volcado de LSASS detectado por EDR.\n```\n\nVersión ejecutiva:\n\n```\n1. El martes 11 un atacante tomó el control del ordenador de un empleado de finanzas mediante un correo fraudulento.\n2. Accedió durante 25 minutos a un servidor con facturas de clientes; no hay indicios de copia de datos, pero aún no podemos descartarlo.\n3. El acceso está cortado desde las 10:12 del mismo día. La operativa no se ha interrumpido.\n4. Hemos aislado los dos equipos, cambiado las contraseñas afectadas y revisado el resto de la red.\n5. Queda por confirmar si salió información; lo sabremos el jueves 13.\n6. Necesitamos su aprobación antes del jueves para contratar un análisis forense externo y decidir si procede notificar.\n```\n\n> [!warning] Error típico: resumir cronológicamente. El directivo quiere la conclusión en la primera línea, no al final de la historia.",
+ "deep": [
+  "La técnica se llama BLUF (bottom line up front): la conclusión y la petición van arriba. Si el lector solo lee la primera frase, debe llevarse lo esencial; pruébalo tapando todo lo demás.",
+  "El impacto se expresa en unidades de negocio: horas de servicio parado, número de clientes o empleados afectados, datos expuestos, obligaciones legales o contractuales que se activan. \"Tres servidores\" no le dice nada a un director financiero.",
+  "\"No hay evidencia de exfiltración\" no significa \"no hubo exfiltración\". Di qué has revisado y qué no: \"en los registros del proxy y del servidor no aparece salida de datos; no disponemos de registros anteriores al día 9\".",
+  "Declara lo que no sabes y cuándo lo sabrás. Un resumen que suena seguro y luego se corrige cuesta mucha más credibilidad que uno que marca sus incógnitas con fecha.",
+  "No atribuyas ni especules por escrito (\"un grupo ruso\", \"fue culpa de un empleado\"). Esos documentos pueden acabar ante un regulador, una aseguradora o un juez; limítate a hechos y a su nivel de confianza.",
+  "Las cifras del resumen deben coincidir exactamente con las del informe técnico y la línea de tiempo. Una discrepancia entre \"25 minutos\" y \"casi una hora\" es lo primero que detecta un auditor.",
+  "Termina siempre con una petición concreta, un responsable y una fecha. Si no necesitas ninguna decisión, dilo expresamente (\"no se requiere ninguna acción por su parte\"): también es información."
+ ],
+ "res": [],
+ "predict": "Un director tiene 30 segundos para leer tu correo sobre un incidente. ¿Qué tres datos crees que busca primero? Escríbelos y compáralos después con la estructura de la lección.",
+ "do": [
+  "Toma un informe técnico tuyo de una sesión anterior (o la línea de tiempo del tema anterior) y subraya todo lo que un no técnico no entendería: siglas, nombres de herramientas, Event ID, IP, técnicas.",
+  "Responde por escrito, en una frase cada una, a las seis preguntas de la tabla usando solo datos que estén en tu informe técnico; si falta alguno (por ejemplo, el impacto), anótalo como incógnita con fecha de resolución.",
+  "Redacta el resumen en 6 líneas, sin ninguna sigla ni término técnico, hasta que quepa en la pantalla de un móvil sin desplazarte.",
+  "Haz la prueba de la primera línea: tápalo todo menos la primera frase y comprueba que por sí sola dice qué pasó y cómo de grave es; reescríbela hasta que lo consiga.",
+  "Pásale el resumen a alguien no técnico (o léelo en voz alta como si lo fueras) y pídele que te diga qué ha pasado, si sigue ocurriendo y qué se le pide; corrige cada punto que no sepa responder.",
+  "Escribe una segunda versión del mismo incidente para un público distinto (el responsable legal o de protección de datos), cambiando qué impacto destacas y qué decisión pides.",
+  "Guarda las dos versiones junto al texto técnico original en una nota y añade tres reglas personales que hayas extraído del ejercicio."
+ ],
+ "check": [
+  "Tu resumen tiene 6 líneas, cero siglas y cabe en una pantalla de móvil.",
+  "La primera línea, leída sola, transmite qué pasó y su gravedad.",
+  "Incluye al menos una incógnita con fecha y una petición con plazo.",
+  "Todas las cifras coinciden con las del informe técnico."
+ ],
+ "explain": "Explica por qué \"no hay evidencia de que salieran datos\" es una frase peligrosa en un resumen ejecutivo y cómo la reescribirías para que sea honesta y útil.",
+ "cards": [
+  ["¿Qué va en la primera línea de un resumen ejecutivo?", "La conclusión: qué ha pasado y cómo de grave es, antes de cualquier detalle o cronología."],
+  ["¿Qué significa escribir en formato BLUF?", "Poner la conclusión y la petición al principio, de modo que baste leer la primera frase."],
+  ["¿En qué unidades se expresa el impacto para dirección?", "En términos de negocio: tiempo parado, personas o clientes afectados, datos expuestos y obligaciones legales."],
+  ["¿Cómo se comunica lo que aún no se sabe?", "Declarándolo expresamente como incógnita e indicando la fecha en que se espera tener respuesta."],
+  ["¿Por qué evitar \"no hay evidencia de exfiltración\" a secas?", "Porque se lee como \"no ocurrió\"; hay que decir qué se revisó y qué no."],
+  ["¿Con qué debe terminar siempre un resumen ejecutivo?", "Con una petición concreta, con responsable y fecha, o indicando que no se requiere acción."],
+  ["¿Por qué no atribuir el ataque por escrito?", "Porque el documento puede llegar a reguladores o jueces y una especulación compromete a la empresa."],
+  ["¿Qué comprueba primero un auditor en el resumen?", "Que las cifras coincidan exactamente con las del informe técnico y la línea de tiempo."]
+ ],
+ "tpl": "02-informe-de-incidente"
+}

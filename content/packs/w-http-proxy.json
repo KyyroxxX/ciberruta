@@ -1,0 +1,45 @@
+{
+ "t": "Interceptar y modificar tráfico con un proxy (Burp o ZAP)",
+ "why": "Todo el pentesting web se hace mirando y tocando peticiones HTTP: sin proxy solo ves lo que el navegador quiere enseñarte. Es la herramienta que abrirás cada día.",
+ "min": 45,
+ "kind": "practicar",
+ "lesson": "```flow\nNavegador -> Proxy local -> Servidor\nHistorial -> Repeater -> Comparar respuestas\n```\n\n| Pieza | Para qué sirve |\n|---|---|\n| Listener `127.0.0.1:8080` | Donde el navegador entrega el tráfico |\n| Certificado CA del proxy | Permite leer HTTPS en tu navegador de pruebas |\n| Scope (alcance) | Limita lo que se registra y se toca al objetivo autorizado |\n| HTTP history | Todo lo que ha pasado, aunque no lo interceptaras |\n| Repeater (Burp) / Requester (ZAP) | Reenviar una petición cambiando un dato cada vez |\n| Intercept | Parar una petición en vuelo antes de que salga |\n\nPetición de login capturada en el laboratorio y su respuesta:\n\n```http\nPOST /login HTTP/1.1\nHost: lab.ejemplo.test\nContent-Type: application/x-www-form-urlencoded\nCookie: session=4f1c9a02\n\nusername=ana&password=Prueba123&role=user\n\nHTTP/1.1 302 Found\nSet-Cookie: session=9b2e77d1; HttpOnly; Secure; SameSite=Lax\nLocation: /cuenta\n```\n\n- El campo `role` lo envía el cliente: el servidor no debería fiarse de él.\n- La sesión cambia tras el login (`4f1c…` pasa a `9b2e…`): eso es correcto.\n- Un `302` hacia `/cuenta` indica éxito; un `200` con el formulario otra vez suele ser fallo.\n- Cambia un solo dato por reenvío y anota qué cambió en código, longitud y cuerpo.\n\n> [!warning] Error típico: trabajar con Intercept siempre encendido y sin scope definido; se te cuelga el navegador y acabas registrando (o tocando) tráfico de sitios que no son tu objetivo.",
+ "deep": [
+  "El proxy funciona como un intermediario TLS consentido: genera al vuelo un certificado para cada dominio firmado por su propia CA. Por eso esa CA solo debe instalarse en un perfil de navegador dedicado a pruebas, nunca en el de uso personal.",
+  "Las aplicaciones móviles o clientes con certificate pinning rechazan el certificado del proxy; que no veas tráfico no significa que no lo haya. En un encargo real eso se documenta como limitación de la prueba o se pide una compilación sin pinning.",
+  "Las validaciones de JavaScript, los campos `hidden`, los `disabled` y los desplegables no son controles de seguridad: en el proxy todo es texto editable. La pregunta profesional es siempre qué vuelve a comprobar el servidor.",
+  "Al editar el cuerpo a mano, `Content-Length` debe recalcularse (Repeater lo hace por ti). Las discrepancias entre `Content-Length` y `Transfer-Encoding` son la base de toda una familia de fallos (request smuggling).",
+  "Desde defensa, el tráfico de pruebas manuales se reconoce por patrones: misma sesión repitiendo la misma ruta con variaciones mínimas, parámetros que la interfaz nunca envía y ráfagas de códigos 4xx y 5xx desde una sola IP.",
+  "En un encargo se acuerda con el cliente una IP de origen y a veces una cabecera identificativa para que el SOC distinga la auditoría de un ataque real; el historial del proxy guardado es además tu evidencia con marca de tiempo.",
+  "Pregunta de entrevista habitual: diferencia entre interceptar y reenviar. Interceptar bloquea el flujo del navegador; Repeater trabaja sobre una copia y permite comparar respuestas con calma, que es donde se encuentran los fallos."
+ ],
+ "res": ["portswigger", "owasp-wstg"],
+ "predict": "Si en la petición de login cambias `role=user` por `role=admin` antes de enviarla, ¿qué crees que hará una aplicación bien hecha y qué hará una mal hecha? ¿En qué parte de la respuesta notarías la diferencia?",
+ "do": [
+  "Levanta una aplicación vulnerable a propósito en tu equipo (por ejemplo OWASP Juice Shop con `docker run --rm -p 3000:3000 bkimminich/juice-shop`) o abre un laboratorio de Web Security Academy, hasta que cargue en el navegador.",
+  "Instala Burp Suite Community u OWASP ZAP, usa su navegador integrado o configura un perfil dedicado con el proxy en `127.0.0.1:8080`, hasta que veas peticiones de tu laboratorio en el historial sin avisos de certificado.",
+  "Define el scope solo con la dirección de tu laboratorio y activa el filtro del historial para mostrar solo lo que está en scope, hasta que no aparezca ninguna petición de otros dominios.",
+  "Regístrate e inicia sesión en el laboratorio con Intercept encendido, detén la petición de login y léela campo a campo, hasta que puedas decir qué hace cada cabecera y cada parámetro del cuerpo.",
+  "Envía esa petición a Repeater y reenvíala cinco veces cambiando un único dato cada vez (contraseña errónea, usuario inexistente, un parámetro eliminado, un parámetro añadido, el método), hasta tener una tabla con código, longitud y diferencia observada.",
+  "Busca en el historial una petición que el navegador hace sin que tú la veas en pantalla (una llamada a una API en JSON) y modifica un valor en Repeater, hasta que la respuesta cambie de forma que puedas explicar.",
+  "Escribe un write-up de una página: cómo montaste el entorno, la petición original, las cinco variaciones con su resultado y qué confía la aplicación al cliente que no debería."
+ ],
+ "check": [
+  "Ves tráfico HTTPS de tu laboratorio en el historial sin errores de certificado y sin tráfico de terceros.",
+  "Tienes una tabla con al menos cinco reenvíos y, para cada uno, código de estado, longitud de la respuesta y qué cambió.",
+  "Puedes explicar de memoria qué hacen `Host`, `Cookie`, `Content-Type`, `Set-Cookie` y `Location` en tu captura.",
+  "Tu write-up permite a otra persona repetir la prueba sin preguntarte nada."
+ ],
+ "explain": "Explica por qué un control implementado solo en el navegador (un campo oculto, una validación en JavaScript, un botón deshabilitado) no protege nada, usando como ejemplo una petición concreta que hayas modificado hoy.",
+ "cards": [
+  ["¿Por qué hay que instalar la CA del proxy en el navegador de pruebas?", "Porque el proxy firma certificados al vuelo y sin su CA el navegador rechaza las conexiones HTTPS interceptadas."],
+  ["¿Qué diferencia hay entre Intercept y Repeater?", "Intercept detiene la petición real en vuelo; Repeater reenvía copias modificadas sin bloquear el navegador ni la sesión."],
+  ["¿Para qué sirve definir el scope antes de empezar?", "Para registrar y modificar solo el objetivo autorizado y no tocar por accidente tráfico de otros sitios."],
+  ["¿Qué te dice que la cookie de sesión cambie justo después del login?", "Que la aplicación regenera el identificador al autenticar, lo que dificulta los ataques de fijación de sesión."],
+  ["¿Por qué un campo `hidden` no es un control de seguridad?", "Porque viaja en la petición como cualquier otro parámetro y se puede editar libremente desde el proxy."],
+  ["¿Qué tres cosas comparas entre dos respuestas al cambiar un parámetro?", "El código de estado, la longitud del cuerpo y las diferencias de contenido o de cabeceras entre ambas."],
+  ["¿Qué ocurre con una app que usa certificate pinning al pasarla por el proxy?", "Rechaza el certificado del proxy y no se conecta, así que no verás su tráfico sin desactivar el pinning."],
+  ["¿Cómo reconoce un defensor las pruebas manuales en sus logs?", "Por una misma sesión repitiendo una ruta con pequeñas variaciones y muchos errores 4xx o 5xx seguidos."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

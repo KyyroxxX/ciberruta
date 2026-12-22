@@ -1,0 +1,45 @@
+{
+ "t": "Fallos de autenticación y gestión de sesiones",
+ "why": "Si el login o la sesión fallan, da igual lo bien hecho que esté el resto: se entra directo. Es de lo primero que se audita y de lo que más preguntan en entrevistas de seguridad web.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nLogin -> Credenciales -> Sesion emitida -> Cookie en cada peticion\nFallos -> Fuerza bruta, enumeracion, sesion debil, logout ineficaz\n```\n\n| Debilidad | Cómo se nota |\n|---|---|\n| Sin límite de intentos | Puedes probar miles de contraseñas |\n| Enumeración de usuarios | \"Usuario no existe\" frente a \"contraseña incorrecta\" |\n| Sesión no se regenera | El id de sesión es el mismo antes y después del login |\n| Cookie sin flags | Falta `HttpOnly`, `Secure` o `SameSite` |\n| Logout débil | La cookie sigue valiendo tras cerrar sesión |\n| Recuperación insegura | Token de reset predecible o sin caducar |\n\nDos respuestas que no deberían diferenciarse:\n\n```http\n# Usuario inexistente\nHTTP/1.1 200 OK\n{\"error\":\"El usuario no existe\"}\n\n# Usuario correcto, contrasena mal\nHTTP/1.1 200 OK\n{\"error\":\"Contrasena incorrecta\"}\n```\n\n- La diferencia de mensaje (o de tiempo de respuesta) permite enumerar usuarios válidos.\n- Corrección: mismo mensaje y tiempo para ambos casos, más límite de intentos.\n\n> [!warning] Error típico: medir la fuerza bruta solo por el mensaje y olvidar el tiempo de respuesta; un login que tarda más cuando el usuario existe filtra la cuenta aunque el texto sea idéntico.",
+ "deep": [
+  "La sesión debe regenerarse al autenticar: si el id es el mismo antes y después del login, un atacante que fijó esa cookie en la víctima (session fixation) hereda su sesión. La corrección es emitir un id nuevo justo tras validar las credenciales.",
+  "Los tres flags de cookie cumplen funciones distintas: `HttpOnly` la oculta a JavaScript (XSS), `Secure` impide enviarla por HTTP plano, y `SameSite` limita su envío en peticiones de otros sitios (CSRF). Faltar cualquiera abre un vector concreto.",
+  "La enumeración de usuarios no siempre está en el login: registro, recuperación de contraseña y reenvío de verificación suelen filtrar lo mismo con mensajes distintos. Se audita el flujo completo, no solo la pantalla de entrada.",
+  "El límite de intentos por cuenta se evade con password spraying: una sola contraseña común contra muchos usuarios no dispara el bloqueo por cuenta. Por eso se vigila también el ritmo por IP y el total de fallos en la plataforma. En ATT&CK es Brute Force (T1110) con su subtécnica Password Spraying.",
+  "El token de recuperación de contraseña debe ser largo, aleatorio, de un solo uso y caducar pronto; si se puede adivinar o reutilizar, equivale a saltarse el login. Es un fallo de A07 muy frecuente y de alto impacto.",
+  "El MFA bien implementado frena la mayoría de la fuerza bruta, pero se degrada con fallos propios: códigos sin límite de intentos, posibilidad de omitir el segundo factor manipulando la petición, o recuperación que no exige el segundo factor.",
+  "Detección en defensa: muchos 401 o 200 con error de login desde una IP (fuerza bruta), un mismo intento de contraseña repartido entre muchas cuentas (spraying), y logins correctos desde ubicaciones imposibles. Event IDs de Windows como 4625 (fallo) y 4624 (éxito) o sus equivalentes de aplicación alimentan estas alertas."
+ ],
+ "res": ["portswigger"],
+ "predict": "Si capturas la cookie de sesión antes de iniciar sesión y compruebas que es exactamente la misma después de autenticarte, ¿qué ataque concreto se vuelve posible y por qué?",
+ "do": [
+  "Monta un login vulnerable (DVWA, Juice Shop o un laboratorio de autenticación de Web Security Academy), hasta tener un formulario que puedas capturar con el proxy.",
+  "Comprueba la enumeración de usuarios comparando mensajes y tiempos de respuesta entre un usuario que existe y uno que no, en login, registro y recuperación, hasta decidir si se filtra la existencia de cuentas.",
+  "Mide la cookie de sesión antes y después del login, hasta determinar si se regenera, y revisa sus flags `HttpOnly`, `Secure` y `SameSite`.",
+  "Usa el Intruder de Burp (o un script propio con una lista corta tuya) para probar un diccionario pequeño contra una cuenta de prueba que tú creaste, hasta saber si hay límite de intentos; no lo hagas nunca fuera de tu laboratorio.",
+  "Prueba el flujo de recuperación de contraseña y examina el token (longitud, aleatoriedad, caducidad, un solo uso), hasta valorar si sería adivinable o reutilizable.",
+  "Cierra sesión y reutiliza la cookie anterior, hasta comprobar si el logout invalida de verdad la sesión en el servidor.",
+  "Escribe un hallazgo por cada debilidad encontrada con prueba, impacto, corrección concreta (regeneración de sesión, flags, mismo mensaje y tiempo, límites, token seguro) y qué evento lo detectaría."
+ ],
+ "check": [
+  "Has determinado si la aplicación permite enumerar usuarios y por qué canal (mensaje o tiempo).",
+  "Sabes si la sesión se regenera al login y qué flags le faltan a la cookie.",
+  "Has comprobado el comportamiento del logout y de la recuperación de contraseña.",
+  "Cada debilidad de tu informe tiene corrección y fuente de detección concretas."
+ ],
+ "explain": "Explica por qué un límite de intentos por cuenta no frena el password spraying y qué señales debería vigilar el defensor para detectarlo pese al límite.",
+ "cards": [
+  ["¿Por qué la sesión debe regenerarse al iniciar sesión?", "Para que un id de sesión fijado por un atacante antes del login no quede asociado a la cuenta autenticada."],
+  ["¿Qué protege cada flag de cookie: HttpOnly, Secure y SameSite?", "HttpOnly la oculta a JavaScript, Secure evita enviarla por HTTP plano y SameSite limita su envío entre sitios distintos."],
+  ["¿Cómo se enumera a los usuarios válidos de una aplicación?", "Comparando mensajes o tiempos de respuesta distintos entre cuentas que existen y cuentas que no, en login o recuperación."],
+  ["¿Qué es el password spraying y por qué evade el bloqueo por cuenta?", "Probar una contraseña común contra muchos usuarios; al no insistir en una cuenta, no dispara su límite de intentos."],
+  ["¿Qué requisitos debe cumplir un token de recuperación de contraseña?", "Ser largo, aleatorio, de un solo uso y caducar pronto, para que no se pueda adivinar ni reutilizar."],
+  ["¿Cuándo es ineficaz un cierre de sesión?", "Cuando la cookie anterior sigue siendo válida en el servidor, de modo que se puede reutilizar tras el logout."],
+  ["¿Cómo detecta el defensor un ataque de fuerza bruta?", "Por muchos fallos de login desde una IP, o una contraseña repetida entre muchas cuentas, y logins desde ubicaciones imposibles."],
+  ["¿Por qué igualar el tiempo de respuesta en el login?", "Porque una diferencia de tiempo entre usuario existente e inexistente permite enumerar cuentas aunque el mensaje sea igual."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

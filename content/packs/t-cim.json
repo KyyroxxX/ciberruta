@@ -1,0 +1,45 @@
+{
+ "t": "Normalización de datos: CIM y campos comunes",
+ "why": "Cada producto llama distinto a lo mismo: `TargetUserName`, `acct`, `userPrincipalName`. Si no normalizas, cada detección hay que escribirla una vez por fuente y siempre queda alguna sin cubrir.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nLog de origen -> Extracción de campos -> Alias y campos calculados -> Eventtype y tag -> Modelo de datos\n```\n\n| Concepto | Windows 4625 | sshd (Linux) | VPN sintética | Campo CIM |\n|---|---|---|---|---|\n| Quién | `TargetUserName` | `user` | `usuario` | `user` |\n| Desde dónde | `IpAddress` | `rhost` | `ip_cliente` | `src` |\n| Hacia dónde | `Computer` | `host` | `gw` | `dest` |\n| Resultado | Event ID | texto del mensaje | `estado` | `action` (`success` / `failure`) |\n\nNormalización de la VPN en `props.conf`, `eventtypes.conf` y `tags.conf`:\n\n```ini\n# props.conf\n[vpn_sint]\nFIELDALIAS-cim_user = usuario AS user\nFIELDALIAS-cim_src  = ip_cliente AS src\nEVAL-action = case(estado==\"OK\", \"success\", estado==\"DENEGADO\", \"failure\")\nEVAL-app = \"vpn\"\n\n# eventtypes.conf\n[vpn_autenticacion]\nsearch = sourcetype=vpn_sint (estado=OK OR estado=DENEGADO)\n\n# tags.conf\n[eventtype=vpn_autenticacion]\nauthentication = enabled\n```\n\nCon eso, una sola búsqueda cubre las tres fuentes:\n\n```spl\ntag=authentication action=failure\n| stats count dc(user) AS usuarios BY src sourcetype\n```\n\n> [!warning] Error típico: renombrar el campo pero no normalizar sus valores. `action=\"Failed\"` no es `action=\"failure\"`, y la detección que filtra por `failure` no verá esa fuente.",
+ "deep": [
+  "En el CIM de Splunk la IP de origen se llama `src` (puede ser IP o nombre) y existen además `src_ip` y `dest_ip`. Muchas reglas fallan por asumir `src_ip` cuando la fuente solo rellena `src`; revisa qué campo usa cada detección.",
+  "Las operaciones en tiempo de búsqueda siguen un orden fijo: extracciones, alias, campos calculados, lookups, eventtypes y tags. Un `EVAL-` no puede usar un campo que venga de un lookup, y los `EVAL-` de una misma stanza no se ven entre sí.",
+  "`user` y `src_user` no son lo mismo: `src_user` es quien inicia la acción y `user` el afectado. En un cambio de contraseña hecho por un administrador, confundirlos invierte quién es la víctima y quién el actor.",
+  "Cada SIEM tiene su esquema: Elastic usa ECS (`source.ip`, `user.name`, `event.outcome`), Sentinel usa ASIM y existe el estándar abierto OCSF. La idea es idéntica; en entrevista te pedirán el concepto, no el nombre exacto de un campo.",
+  "Los add-ons oficiales de cada tecnología ya traen esta normalización hecha. En producción se instalan y se validan, no se reinventan; escribir la tuya solo tiene sentido para fuentes propias sin add-on.",
+  "Normalizar bien también es no inventar: si la fuente no informa del origen, deja `src` vacío. Rellenarlo con el propio host produce correlaciones falsas difíciles de rastrear.",
+  "Un cambio de formato tras actualizar un producto rompe las extracciones y, con ellas, los campos CIM. Las detecciones siguen \"funcionando\" con cero resultados; por eso se monitoriza el volumen por sourcetype dentro de cada modelo."
+ ],
+ "res": ["splunk-dl", "splunk-courses"],
+ "predict": "Tienes tres fuentes de autenticación con nombres de campo distintos y una detección de fuerza bruta. Sin normalizar, ¿cuántas versiones de la regla necesitas? Y si mañana llega una cuarta fuente, ¿qué habría que tocar en cada enfoque?",
+ "do": [
+  "Crea en tu laboratorio tres fuentes sintéticas de autenticación con formatos distintos (una tipo Windows con `TargetUserName`/`IpAddress`, una tipo sshd con `rhost`, y una VPN con `usuario`/`ip_cliente`/`estado`), 50 eventos cada una, hasta que `stats count BY sourcetype` muestre las tres.",
+  "Rellena una tabla de mapeo: para cada fuente, qué campo original corresponde a `user`, `src`, `dest`, `action` y `app`, y qué valores originales corresponden a `success` y `failure`.",
+  "Implementa el mapeo de la VPN con alias y campos calculados (desde la interfaz, en Settings > Fields, o en `props.conf`), hasta que `sourcetype=vpn_sint | table user src action` salga relleno.",
+  "Haz lo mismo con las otras dos fuentes, hasta que `action` solo tome los valores `success` y `failure` en las tres.",
+  "Crea un eventtype por fuente y asígnales el tag `authentication`, hasta que `tag=authentication | stats count BY sourcetype` devuelva las tres.",
+  "Escribe una única detección de fuerza bruta sobre `tag=authentication action=failure` y comprueba que se dispara con datos de cada fuente por separado.",
+  "Documenta en una nota el mapeo final, un valor que te costó normalizar y cómo detectarías que una fuente ha dejado de cumplir el esquema."
+ ],
+ "check": [
+  "`tag=authentication | stats count BY sourcetype action` muestra tus tres fuentes con solo dos valores de `action`.",
+  "Una sola consulta detecta fuerza bruta en cualquiera de las tres fuentes.",
+  "Tu tabla de mapeo incluye nombres de campo y también valores.",
+  "Sabes explicar por qué un `EVAL-` no puede usar un campo de lookup."
+ ],
+ "explain": "Explica a un compañero por qué normalizar valores es tan importante como normalizar nombres de campo, con un ejemplo en el que una detección se queda ciega.",
+ "cards": [
+  ["¿Qué problema resuelve un modelo de datos común como CIM?", "Permite escribir una sola detección que funcione sobre fuentes con nombres de campo distintos."],
+  ["¿Cómo se llama en CIM el campo del origen de una conexión?", "`src`, que admite IP o nombre de equipo; existe además `src_ip` solo para la dirección."],
+  ["¿Qué valores normalizados toma `action` en autenticación?", "Principalmente `success` y `failure`, con independencia del texto que use cada producto en su log."],
+  ["¿Qué hace que un evento entre en un modelo de datos?", "Los tags que exige el modelo, asignados normalmente a través de un eventtype que selecciona esos eventos."],
+  ["¿Qué diferencia hay entre `user` y `src_user`?", "`src_user` es quien inicia la acción y `user` la cuenta afectada o que se autentica."],
+  ["¿Por qué un `EVAL-` no puede usar un campo de lookup?", "Los campos calculados se evalúan antes que los lookups en el orden de tiempo de búsqueda."],
+  ["¿Qué esquema equivalente usa Elastic?", "Elastic Common Schema, con campos como `source.ip`, `user.name` y `event.outcome` para el resultado."],
+  ["¿Qué pasa si un producto cambia su formato de log?", "Las extracciones fallan, los campos quedan vacíos y las detecciones devuelven cero resultados sin avisar."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

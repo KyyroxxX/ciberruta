@@ -1,0 +1,45 @@
+{
+ "t": "Confidencialidad, integridad, disponibilidad y tipos de controles",
+ "why": "La tríada CIA es el idioma común para valorar el impacto de un incidente, y los tipos de control te dicen qué falló: no se evitó, no se vio o no se pudo recuperar.",
+ "min": 45,
+ "kind": "aprender",
+ "lesson": "```flow\nActivo -> Amenaza -> Propiedad afectada (C, I, D) -> Control que la protege\n```\n\n| Propiedad | Se rompe cuando… | Ejemplo de ataque |\n|---|---|---|\n| Confidencialidad | Alguien lee lo que no debe | Exfiltración, infostealer |\n| Integridad | Algo se modifica sin permiso | Cambiar un IBAN en una factura |\n| Disponibilidad | No puedes usarlo cuando lo necesitas | Ransomware, DDoS |\n\n| Por función | Qué hace | Ejemplos |\n|---|---|---|\n| Preventivo | Evita que ocurra | MFA, firewall, cifrado, parches |\n| Detectivo | Avisa de que ocurre | SIEM, EDR en modo alerta, IDS, revisión de logs |\n| Correctivo | Repara después | Restaurar backup, reimagen, parche de urgencia |\n\n- Por naturaleza: **técnico** (firewall), **administrativo** (política, formación) o **físico** (cerradura, CCTV).\n- Otros tipos: disuasorio (cartel de videovigilancia) y compensatorio (suple a otro que no se puede aplicar).\n\n```text\nIncidente: ransomware en SRV-FICH-02 (datos de nóminas)\n  C: ALTO   -> hay evidencia de subida de 14 GB a 203.0.113.80 antes del cifrado\n  I: MEDIO  -> ficheros cifrados, sin modificaciones silenciosas\n  D: ALTO   -> servicio de nóminas parado 9 h\nControl que falló: preventivo (sin MFA en la VPN)\nControl que funcionó: correctivo (backup de anoche restaurado)\nControl ausente: detectivo (nadie vio la subida de datos)\n```\n\n> [!warning] Error típico: creer que cada control tiene un único tipo. Un EDR es detectivo cuando alerta y preventivo cuando bloquea; clasifica por lo que hace en ese caso concreto.",
+ "deep": [
+  "El SOC es, por definición, un control detectivo y correctivo: existe porque se asume que los preventivos fallarán. Esto es la base de la defensa en profundidad y una idea que conviene decir en entrevistas.",
+  "Las tres propiedades chocan entre sí: cifrarlo todo y exigir MFA en cada paso mejora la confidencialidad y puede dañar la disponibilidad. Decidir el equilibrio es trabajo de gestión de riesgos, no del analista.",
+  "La integridad es la más difícil de detectar: un dato cambiado sigue «funcionando». Se vigila con hashes, firmas, monitorización de integridad de ficheros (FIM) y registros de cambios.",
+  "Algunos marcos amplían la tríada: el ENS añade autenticidad y trazabilidad como dimensiones propias. La trazabilidad es, literalmente, que existan los logs con los que trabaja el SOC.",
+  "El no repudio (que alguien no pueda negar una acción) depende de la integridad de los logs: si un administrador puede borrarlos, la evidencia pierde valor. Por eso se envían a un sistema que el administrado no controla.",
+  "Un control compensatorio debe documentarse: «no podemos parchear este servidor, así que lo aislamos en una VLAN y monitorizamos sus conexiones». Los auditores lo aceptan si cubre el mismo riesgo.",
+  "Un backup solo es control correctivo si se ha probado la restauración y si el atacante no puede borrarlo; copias en línea accesibles con las mismas credenciales de dominio caen con el resto."
+ ],
+ "res": [],
+ "predict": "Un atacante cambia el número de cuenta bancaria en 3 facturas de un proveedor y nadie lo nota durante un mes. ¿Qué propiedad se ha roto y qué tipo de control habría avisado?",
+ "do": [
+  "Clasifica 12 controles (MFA, backup, EDR, SIEM, firewall, formación, cifrado de disco, CCTV, política de contraseñas, parcheo, DLP, plan de continuidad) por función y por naturaleza, hasta tener una tabla de 12 filas y 2 columnas rellenas.",
+  "Marca los controles que cambian de función según cómo se configuren (EDR, DLP, IDS/IPS) y escribe en una línea cuándo es cada cosa.",
+  "Escribe 6 incidentes ficticios de una línea y valora el impacto en C, I y D como alto, medio o bajo, justificando cada valoración con un dato.",
+  "Para uno de esos incidentes, identifica qué control preventivo falló, cuál detectivo habría avisado y cuál correctivo lo arreglaría, hasta tener los tres con nombre concreto.",
+  "Elige un activo de tu laboratorio (una VM con una carpeta compartida) y lista 2 controles de cada función que podrías aplicarle gratis; aplica al menos uno y comprueba que funciona.",
+  "Inventa una situación en la que un control no puede aplicarse y diseña un control compensatorio; explica por qué cubre el mismo riesgo.",
+  "Escribe una nota de media página que explique la tríada y los tipos de control a alguien no técnico usando un solo ejemplo de principio a fin."
+ ],
+ "check": [
+  "Clasificas los 12 controles sin dudar y sabes justificar los 3 ambiguos.",
+  "Cada valoración de impacto C, I, D se apoya en un hecho del incidente, no en una sensación.",
+  "Puedes dar un ejemplo de control técnico, uno administrativo y uno físico para la misma amenaza.",
+  "Tu control compensatorio nombra el riesgo que cubre y cómo se verificaría."
+ ],
+ "explain": "Explica por qué una organización con muy buenos controles preventivos sigue necesitando un SOC, usando los tres tipos de control.",
+ "cards": [
+  ["¿Qué propiedad rompe un ransomware que solo cifra?", "Sobre todo la disponibilidad, porque los datos existen pero no se pueden usar cuando hacen falta."],
+  ["¿Qué propiedad se rompe al alterar un importe sin permiso?", "La integridad, porque el dato sigue disponible y secreto, pero ya no es correcto ni fiable."],
+  ["¿Qué tipo de control es un SIEM con alertas?", "Detectivo: no impide el ataque, pero avisa de que está ocurriendo para poder responder."],
+  ["¿Qué es un control compensatorio?", "Uno alternativo que cubre el mismo riesgo cuando el control previsto no se puede aplicar."],
+  ["¿Cuándo es preventivo un EDR y cuándo detectivo?", "Preventivo cuando bloquea la ejecución; detectivo cuando solo registra y genera una alerta para el analista."],
+  ["¿Qué dos dimensiones añade el ENS a la tríada CIA?", "Autenticidad y trazabilidad, es decir, saber quién hizo cada cosa y poder demostrarlo después."],
+  ["¿Cuándo deja un backup de ser un control fiable?", "Cuando nunca se ha probado restaurarlo o el atacante puede borrarlo con las mismas credenciales."],
+  ["¿Por qué el SOC existe aunque haya controles preventivos?", "Porque se asume que alguno fallará y hace falta detectar y corregir a tiempo."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

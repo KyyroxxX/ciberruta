@@ -1,0 +1,45 @@
+{
+ "t": "Escalada de privilegios en Linux",
+ "why": "Entrar como usuario normal rara vez basta: el impacto real está en root. Saber escalar, y cómo se detecta cada vía, es el corazón del pentest interno.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nEnumerar -> SUID/capabilities -> sudo mal puesto -> cron/servicios -> root\n```\n\nEscalar es encadenar una mala configuración con un privilegio. Las vías más comunes son pocas y conviene conocerlas todas.\n\n| Vía | Cómo se detecta al enumerar |\n|---|---|\n| SUID peligroso | `find / -perm -4000` + GTFOBins |\n| sudo permisivo | `sudo -l` muestra NOPASSWD o binario abusable |\n| Capabilities | `getcap -r /` (cap_setuid) |\n| Cron de root sobre script escribible | `cat /etc/crontab` |\n| PATH/relativo en script root | revisar scripts |\n\n- GTFOBins indica cómo abusar de cada binario según el contexto (sudo, SUID).\n- Un cron de root que ejecuta un script que tú puedes editar = root.\n- Kernel exploits son el último recurso: pueden colgar la máquina.\n\n```bash\n$ sudo -l\nUser ana may run: (root) NOPASSWD: /usr/bin/find\n# GTFOBins (find, contexto sudo):\n$ sudo find . -exec /bin/sh \\; -quit        # shell como root\n# id -> uid=0(root)\n```\n\n> [!warning] Error típico: ir directo a exploits de kernel. Son inestables y pueden tumbar el sistema. Agota primero SUID, sudo, cron y capabilities, que son estables y silenciosos.",
+ "deep": [
+  "GTFOBins no es magia: documenta que, por ejemplo, 'find' puede ejecutar comandos; si está como sudo NOPASSWD o con SUID, esa ejecución hereda root.",
+  "sudo con un editor (vi, less) escala porque desde dentro del programa puedes abrir una shell; por eso una regla sudo debe limitar el binario exacto y sus argumentos.",
+  "Las capabilities (cap_setuid+ep en un binario) escalan sin bit SUID visible; muchos juniors solo miran SUID y se pierden esta vía: enumera también con getcap.",
+  "El abuso de cron depende de permisos de escritura sobre el script o su directorio; si root ejecuta /opt/backup.sh y tú puedes editarlo, metes tu comando y esperas.",
+  "LD_PRELOAD y variables de entorno preservadas por sudo (env_keep) permiten inyectar una librería maliciosa; es una vía fina que distingue a un pentester experimentado.",
+  "Los exploits de kernel (p. ej. por una versión vulnerable) escalan pero son el último recurso por su inestabilidad; en un cliente real pueden provocar una caída reportable.",
+  "Defensa y detección: auditd registra ejecuciones sospechosas, y un binario SUID lanzando /bin/sh o un cambio de uid a 0 son patrones que un EDR marca; la corrección es quitar SUID innecesarios y acotar sudoers."
+ ],
+ "res": ["gtfobins", "hacktricks"],
+ "predict": "`sudo -l` te dice que puedes ejecutar `find` como root sin contraseña. ¿Crees que eso basta para ser root? ¿Dónde confirmarías cómo abusarlo?",
+ "do": [
+  "En tu VM, enumera de nuevo SUID, capabilities, sudo -l y cron, hasta tener la lista de posibles vías.",
+  "Escala por la vía SUID: localiza un binario SUID abusable y consigue root consultando GTFOBins, hasta ver uid=0.",
+  "Escala por la vía sudo: con una regla NOPASSWD sobre un binario abusable, obtén shell de root, hasta confirmarlo.",
+  "Escala por la vía cron: identifica un cron de root sobre un script que puedas editar, inyecta un comando y espera la ejecución, hasta lograr la elevación.",
+  "Documenta para cada vía qué mala configuración la permitió, hasta tener las tres explicadas.",
+  "Para cada vía, escribe la corrección concreta (quitar SUID, acotar sudoers, permisos del script de cron).",
+  "Escribe un write-up con las tres escaladas: enumeración, abuso, evidencia de root y remediación."
+ ],
+ "check": [
+  "Escalé a root por tres vías distintas (SUID, sudo y cron)",
+  "Para cada vía identifico la mala configuración que la permitió",
+  "Incluyo la corrección concreta de cada una",
+  "Mi write-up muestra evidencia de uid=0 en cada caso"
+ ],
+ "explain": "Explica por qué un binario como `find` con sudo NOPASSWD permite ser root y cómo lo corregirías sin romper su uso legítimo.",
+ "cards": [
+  ["¿Qué buscas primero al escalar en Linux?", "Configuraciones abusables: SUID peligrosos, sudo permisivo, capabilities y cron de root sobre scripts escribibles."],
+  ["¿Para qué sirve GTFOBins en la escalada?", "Indica cómo abusar de cada binario según el contexto (sudo o SUID) para ejecutar comandos como root."],
+  ["¿Por qué sudo sobre un editor como vi escala?", "Desde el editor puedes abrir una shell que hereda los privilegios de root."],
+  ["¿Qué vía de escalada se salta quien solo mira SUID?", "Las capabilities, como cap_setuid, que elevan sin el bit SUID visible; hay que usar getcap."],
+  ["¿Cómo escala un cron de root mal configurado?", "Si root ejecuta un script que tú puedes editar, insertas tu comando y se ejecuta como root."],
+  ["¿Por qué los exploits de kernel son el último recurso?", "Son inestables y pueden tumbar el sistema; primero se agotan las vías estables de configuración."],
+  ["¿Qué es LD_PRELOAD como vía de escalada?", "Inyectar una librería maliciosa aprovechando variables de entorno preservadas por sudo."],
+  ["¿Cuál es la corrección de un SUID peligroso?", "Quitar el bit SUID de los binarios que no lo necesiten y acotar las reglas de sudoers."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

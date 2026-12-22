@@ -1,0 +1,45 @@
+{
+ "t": "Primera respuesta ante ransomware",
+ "why": "En un ransomware los primeros 30 minutos deciden si se pierden 5 equipos o 500. Como analista de guardia, lo que hagas y lo que no hagas tiene consecuencias directas.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nAlerta -> Confirmar -> Aislar de la red -> Escalar -> Proteger copias -> Acotar alcance -> Preservar evidencias\n```\n\n| Haz | No hagas |\n|---|---|\n| Aislar el equipo de la red (EDR, switch, cable) | Apagarlo: pierdes la memoria y quizá claves |\n| Escalar ya según el plan de incidentes | Investigar tú solo durante una hora |\n| Comprobar que las copias están a salvo y desconectadas | Restaurar encima sin saber cómo entraron |\n| Guardar nota de rescate, extensión y un fichero cifrado | Borrar, limpiar o reinstalar de inmediato |\n| Buscar la misma actividad en otros equipos | Contactar con el atacante o pagar por tu cuenta |\n| Comunicar por un canal alternativo | Usar el correo corporativo si puede estar comprometido |\n\n- Señales previas al cifrado: borrado de copias de sombra, parada de servicios de backup y bases de datos, herramientas de administración remota nuevas.\n- Sysmon Event ID 1 y Security 4688 (creación de procesos); Sysmon Event ID 11 (creación masiva de ficheros).\n\n```text\n03:12:44 SRV-FICHEROS  EventID=1  User=EJEMPLO\\svc_backup  ParentImage=C:\\Windows\\System32\\cmd.exe\n         CommandLine: vssadmin.exe delete shadows /all /quiet\n03:12:51 SRV-FICHEROS  EventID=1  CommandLine: wbadmin delete catalog -quiet\n03:12:58 SRV-FICHEROS  EventID=1  CommandLine: bcdedit /set {default} recoveryenabled no\n03:13:20 SRV-FICHEROS  EventID=11 TargetFilename=D:\\Contabilidad\\2026\\cierre.xlsx.lck4\n03:13:20 SRV-FICHEROS  EventID=11 TargetFilename=D:\\Contabilidad\\2026\\LEEME_RECUPERAR.txt\n```\n\nEn 40 segundos: elimina copias de sombra, borra el catálogo de backup, desactiva la recuperación y empieza a cifrar.\n\n> [!warning] Error típico: creer que el ataque empieza con el cifrado. El cifrado es el último paso; el atacante suele llevar días dentro y con privilegios altos, así que contener un solo equipo no basta.",
+ "deep": [
+  "El cifrado es la fase final de una intrusión que normalmente incluye acceso inicial, robo de credenciales, movimiento lateral y exfiltración. Si el atacante desplegó el ransomware a muchos equipos a la vez, probablemente tiene privilegios de administrador de dominio: hay que tratarlo como compromiso del dominio entero.",
+  "En ATT&CK: T1486 (Data Encrypted for Impact), T1490 (Inhibit System Recovery) para el borrado de copias de sombra y catálogos, y T1489 (Service Stop) para parar bases de datos y backups antes de cifrar. Detectar T1490 da un margen de segundos o minutos, pero es de las alertas con menos falsos positivos.",
+  "La doble extorsión cambia el problema: aunque restaures desde copias, los datos ya han salido y amenazan con publicarlos. Hay que investigar la exfiltración previa y valorar la notificación de brecha de datos personales (72 horas a la autoridad según el RGPD, cuando proceda).",
+  "Aislar sin apagar conserva la memoria RAM, donde puede haber claves, procesos y conexiones del atacante. Excepción práctica: si un equipo está cifrando activamente un recurso compartido crítico y no se puede aislar de otro modo, cortar pesa más que preservar. Decide y documenta por qué.",
+  "Las copias de seguridad son objetivo prioritario: los atacantes buscan la consola de backup y borran o cifran los repositorios. Las copias que salvan son las desconectadas o inmutables, y solo valen si se ha probado restaurarlas. Restaurar sin cerrar la vía de entrada lleva a un segundo cifrado.",
+  "La decisión de pagar no es del analista ni del SOC: corresponde a la dirección con asesoría legal, y pagar no garantiza recuperar los datos ni que no se publiquen. Tu trabajo es dar hechos: qué está afectado, qué copias hay y cuánto tardaría la recuperación.",
+  "Antes de reconstruir hay que recoger evidencias: memoria e imagen de al menos un equipo representativo, logs del controlador de dominio, del EDR, de la VPN y del firewall. Sin eso no sabrás la causa raíz y no podrás asegurar que el atacante ya no tiene acceso."
+ ],
+ "res": ["mitre", "atomic"],
+ "predict": "Son las 03:15 y ves que un servidor de ficheros está renombrando documentos con una extensión rara. Tienes acceso para apagarlo en remoto. ¿Lo apagas? Decide sí o no y qué harías en su lugar.",
+ "do": [
+  "Escribe dos listas para los primeros 30 minutos: 8 cosas que haces, en orden y con el minuto aproximado, y 6 cosas que no haces, cada una con su motivo. Hecho cuando cada elemento tenga una justificación de una línea.",
+  "En una máquina virtual Windows de tu laboratorio con Sysmon y una instantánea previa, crea una carpeta con 200 ficheros de prueba y ejecuta un script propio de PowerShell que los renombre añadiendo una extensión inventada y deje una nota de texto. Localiza en Sysmon los Event ID 11 hasta ver la ráfaga.",
+  "En esa misma máquina virtual, crea una copia de sombra de prueba y ejecuta `vssadmin list shadows`. Después, solo en esa máquina de laboratorio, ejecuta `vssadmin delete shadows /all /quiet` y encuentra el Event ID 1 con la línea de comando completa, el usuario y el proceso padre.",
+  "Escribe una regla Sigma o una búsqueda SPL que detecte la ejecución de `vssadmin.exe` con `delete shadows`, `wbadmin` con `delete catalog` y `bcdedit` con `recoveryenabled no`, y pruébala contra tus eventos hasta que salte con los tres.",
+  "Practica el aislamiento: desconecta el adaptador de red de la máquina virtual sin apagarla y comprueba que sigue encendida y con los procesos en memoria. Anota 3 formas de aislar un equipo real (EDR, puerto del switch, VLAN de cuarentena) y cuándo usarías cada una.",
+  "Simula sobre papel la determinación del alcance: escribe las 5 búsquedas que harías en el SIEM (misma extensión, misma nota, mismo proceso, misma cuenta, mismas conexiones) para saber cuántos equipos están afectados.",
+  "Redacta el informe de primera respuesta de este caso de laboratorio: hora de detección, qué se observó, acciones tomadas con su hora, estado de las copias, alcance conocido, decisiones pendientes y a quién se escaló. Terminado cuando el siguiente turno pueda continuar solo con tu informe."
+ ],
+ "check": [
+  "Tus listas de 'hacer' y 'no hacer' incluyen aislar sin apagar, proteger copias y no negociar por tu cuenta, cada una con su motivo.",
+  "Tu detección salta con los tres comandos de inhibición de la recuperación en tus propios logs.",
+  "Explicas por qué restaurar sin conocer la vía de entrada es un riesgo.",
+  "Tu informe tiene una línea de tiempo con horas y decisiones pendientes claras."
+ ],
+ "explain": "Explica por qué el cifrado es el final de la intrusión y no el principio, y qué cambia en tu respuesta saber que el atacante lleva días dentro con privilegios altos.",
+ "cards": [
+  ["¿Por qué se aísla un equipo cifrado en vez de apagarlo?", "Para frenar la propagación conservando la memoria, donde puede haber claves y rastros del atacante."],
+  ["¿Qué hace el comando vssadmin delete shadows /all /quiet?", "Elimina todas las copias de sombra del equipo para impedir la recuperación local de ficheros."],
+  ["¿Qué técnica de ATT&CK describe borrar copias y desactivar la recuperación?", "T1490, Inhibit System Recovery, que suele ejecutarse segundos antes de comenzar el cifrado masivo."],
+  ["¿Qué implica que el ransomware se despliegue en muchos equipos a la vez?", "Que el atacante tiene privilegios altos, probablemente de dominio, y hay que tratarlo como compromiso total."],
+  ["¿Qué es la doble extorsión?", "Cifrar los datos y además robarlos antes, amenazando con publicarlos si no se paga el rescate."],
+  ["¿Qué copias de seguridad sobreviven a un ransomware bien ejecutado?", "Las desconectadas o inmutables, siempre que se haya probado antes que se pueden restaurar."],
+  ["¿Quién decide si se paga un rescate?", "La dirección con asesoría legal, nunca el analista; el SOC solo aporta hechos y alcance."],
+  ["¿Por qué no se restaura de inmediato desde las copias?", "Porque sin cerrar la vía de entrada el atacante sigue dentro y puede volver a cifrar."]
+ ],
+ "tpl": "02-informe-de-incidente"
+}

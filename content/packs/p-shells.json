@@ -1,0 +1,45 @@
+{
+ "t": "Shells directas, inversas y cómo estabilizarlas",
+ "why": "Conseguir ejecución de comandos no basta: necesitas una shell usable y estable. Es el paso que separa 'ejecuté un comando' de 'controlo el sistema'.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nEjecución de comandos -> Shell inversa -> Estabilizar (PTY) -> Terminal completa\n```\n\nUna **reverse shell** hace que la víctima conecte hacia tu listener; una **bind shell** abre un puerto en la víctima al que tú conectas. La reverse suele atravesar mejor los firewalls de salida.\n\n| Elemento | Detalle |\n|---|---|\n| Listener | `nc -lvnp 4444` en tu Kali |\n| Reverse (bash) | la víctima conecta a tu IP:puerto |\n| Problema inicial | sin Ctrl+C, sin autocompletado, sin historial |\n| Estabilizar | PTY con python + `stty` |\n\n- Elige puertos de salida comunes (443, 80): muchos firewalls los permiten.\n- Una shell cruda muere si pulsas Ctrl+C; hay que convertirla en PTY.\n- Comprueba qué intérpretes hay en la víctima (bash, python, nc).\n\n```bash\n# En Kali (listener)\n$ nc -lvnp 4444\n# En la víctima (laboratorio): se conecta de vuelta a tu IP\n# tras recibir la shell, estabilizar:\n$ python3 -c 'import pty;pty.spawn(\"/bin/bash\")'\n$ export TERM=xterm\n# Ctrl+Z -> en Kali:  stty raw -echo; fg   -> Enter\n```\n\n> [!warning] Error típico: trabajar con la shell cruda y pulsar Ctrl+C: la mata y pierdes el acceso. Estabiliza a PTY antes de hacer nada que pueda colgarse.",
+ "deep": [
+  "Una shell cruda no tiene terminal de control (TTY), por eso fallan sudo con contraseña, los editores y Ctrl+C; el truco de pty.spawn + stty raw le da una pseudo-terminal real.",
+  "Elegir el puerto de salida con criterio es media batalla: un firewall egress suele dejar salir 443, así que una reverse a tu listener en 443 pasa donde un 4444 no.",
+  "Hay reverse shells en muchos lenguajes (bash, python, perl, php, powershell) porque no sabes qué habrá en la víctima; por eso conviene conocer varias one-liners.",
+  "La reverse shell deja una conexión saliente que el defensor ve: una IP interna conectando a una externa en un puerto raro es la firma clásica de C2 (ATT&CK T1059 ejecución, TA0011 C2).",
+  "Las bind shells fallan cuando hay firewall de entrada o NAT, por eso casi siempre se prefiere reverse; conocer la diferencia es pregunta típica de entrevista.",
+  "socat da shells totalmente interactivas (TTY completo) de una sola vez, más cómodas que netcat, pero no siempre está instalado en la víctima.",
+  "Del lado defensa, EDR y Sysmon detectan procesos hijo anómalos (bash lanzando una conexión de red, Sysmon ID 1 y 3 encadenados); así se caza una reverse shell."
+ ],
+ "res": ["payloads"],
+ "predict": "Si tu firewall de salida solo permite el tráfico por 80 y 443, ¿en qué puerto pondrías tu listener para que la reverse shell conecte?",
+ "do": [
+  "Monta un listener con `nc -lvnp 4444` en Kali y confirma que queda a la escucha.",
+  "Desde tu VM víctima (laboratorio), lanza una reverse shell en bash hacia tu Kali y recíbela, hasta tener prompt de la víctima.",
+  "Estabiliza la shell a PTY con el truco de python + stty raw, hasta que funcionen Ctrl+C, las flechas y el autocompletado.",
+  "Prueba al menos dos one-liners de reverse shell en lenguajes distintos (bash y python o php), hasta que ambas conecten.",
+  "Repite la reverse usando el puerto 443 en el listener y comprueba que conecta igual, hasta validarlo.",
+  "Con Sysmon o auditd en la víctima, localiza los eventos que dejó tu shell (proceso + conexión de red), hasta identificarlos.",
+  "Escribe un write-up: cómo conseguiste la shell, cómo la estabilizaste y qué eventos la delatarían."
+ ],
+ "check": [
+  "Mi reverse shell funciona y la estabilicé a PTY (Ctrl+C no la mata)",
+  "Conseguí shell con al menos dos lenguajes distintos",
+  "Validé la conexión usando el puerto 443",
+  "Identifiqué los eventos que delatan la shell en la víctima"
+ ],
+ "explain": "Explica por qué una reverse shell suele atravesar firewalls mejor que una bind shell y cómo detecta un defensor esa conexión saliente.",
+ "cards": [
+  ["Diferencia entre reverse shell y bind shell", "En la reverse la víctima conecta hacia ti; en la bind la víctima abre un puerto al que tú conectas."],
+  ["¿Por qué una reverse shell atraviesa mejor los firewalls?", "Porque usa una conexión saliente, que los firewalls de salida suelen permitir más que las entrantes."],
+  ["¿Por qué muere una shell cruda al pulsar Ctrl+C?", "Porque no tiene terminal de control (TTY); hay que convertirla en PTY para que funcione."],
+  ["¿Cómo estabilizas una shell a PTY?", "Lanzando pty.spawn de python y ajustando el terminal con stty raw -echo desde tu máquina."],
+  ["¿Por qué usar el puerto 443 para el listener?", "Muchos firewalls de salida permiten 443, así que la reverse shell pasa donde otros puertos se bloquean."],
+  ["¿Por qué conocer reverse shells en varios lenguajes?", "No sabes qué intérpretes tendrá la víctima, así que necesitas alternativas según lo disponible."],
+  ["¿Cómo detecta un defensor una reverse shell?", "Ve una conexión saliente a un puerto raro y un proceso hijo anómalo lanzando red (Sysmon ID 1 y 3)."],
+  ["¿Qué ventaja da socat frente a netcat?", "Puede dar una shell totalmente interactiva con TTY completo de una sola vez."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

@@ -1,0 +1,45 @@
+{
+ "t": "XSS reflejado, almacenado y DOM",
+ "why": "El XSS permite ejecutar código en el navegador de otros usuarios: robar sesiones, hacer acciones en su nombre o modificar lo que ven. Saber los tres tipos y su corrección es básico en cualquier auditoría web.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nEntrada -> Sale en la página sin escapar -> Script ejecuta\nReflejado -> Almacenado -> DOM (todo en el navegador)\n```\n\n| Tipo | Dónde está el fallo |\n|---|---|\n| Reflejado | La entrada vuelve en la misma respuesta HTTP |\n| Almacenado | Se guarda en el servidor y se sirve a otros |\n| DOM | JavaScript del cliente escribe la entrada en la página |\n| Contexto | HTML, atributo, URL o JavaScript: cada uno escapa distinto |\n\nMismo dato en contexto seguro frente a inseguro:\n\n```html\n<!-- Vulnerable: la entrada se imprime tal cual -->\n<p>Hola <?= $_GET['nombre'] ?></p>\n<!-- entrada: <script>alert(document.domain)</script>  -> ejecuta -->\n\n<!-- Corregido: se escapa segun el contexto HTML -->\n<p>Hola <?= htmlspecialchars($_GET['nombre'], ENT_QUOTES) ?></p>\n```\n\n- Prueba de detección inofensiva: inyecta `<b>xss</b>` y mira si sale en negrita (se interpreta) o como texto.\n- DOM XSS: busca `innerHTML`, `document.write` o `location` leyendo datos de la URL.\n\n> [!warning] Error típico: usar `alert(1)` como prueba y escapar solo para HTML olvidando el contexto. Dentro de un atributo o de un bloque `<script>` las reglas de escape son distintas y el filtro de HTML no basta.",
+ "deep": [
+  "El escape depende del contexto de salida: HTML, atributo, URL y JavaScript necesitan codificaciones diferentes. Escapar para HTML pero insertar dentro de un `onclick` o de una cadena JavaScript deja el fallo abierto. La corrección es codificar en la salida según el contexto exacto.",
+  "El DOM XSS no pasa necesariamente por el servidor: la fuente (source) es algo controlable como `location.hash` y el sumidero (sink) es `innerHTML` o `eval`. Por eso no se detecta mirando solo respuestas HTTP; hay que leer el JavaScript del cliente.",
+  "Una Content Security Policy bien hecha mitiga el impacto aunque exista el fallo: prohibir `inline` scripts y usar nonces impide que un `<script>` inyectado se ejecute. Es defensa en profundidad, no sustituto de escapar la salida.",
+  "La cookie de sesión con `HttpOnly` no puede leerse desde JavaScript, así que el robo clásico de cookie por XSS deja de funcionar; pero el atacante sigue pudiendo actuar en nombre de la víctima haciendo peticiones desde su navegador.",
+  "El XSS almacenado es el más grave porque afecta a todo el que visite la página, incluidos administradores; en ATT&CK se relaciona con Drive-by Compromise. El reflejado requiere engañar a la víctima para que abra un enlace preparado.",
+  "Detección: un WAF o los logs de aplicación muestran parámetros con `<script`, `onerror=`, `javascript:` o eventos; para el almacenado, revisar el contenido guardado antes de servirlo. Una regla que marque etiquetas HTML en campos que deberían ser texto plano detecta muchos intentos.",
+  "Los frameworks modernos (React, Angular, Vue) escapan por defecto al renderizar, lo que reduce mucho el XSS clásico; reaparece cuando se usan escotillas como `dangerouslySetInnerHTML` o `v-html`. En entrevista preguntan justamente por esas excepciones."
+ ],
+ "res": ["portswigger", "payloads"],
+ "predict": "Si una tienda escapa correctamente el nombre que muestra en la página pero ese mismo nombre lo mete dentro de un atributo `value=\"...\"`, ¿crees que sigue siendo explotable? ¿Qué carácter necesitarías?",
+ "do": [
+  "Monta DVWA o usa los laboratorios de XSS de Web Security Academy, hasta tener un campo reflejado, uno almacenado y uno basado en DOM que puedas probar.",
+  "Detecta cada caso con una prueba inofensiva (`<b>xss</b>` o un texto único) y observa si se interpreta como HTML, hasta saber en qué contexto sale tu entrada.",
+  "Consigue ejecución visible y sin daño (`document.domain` en un diálogo) en el reflejado y en el almacenado, hasta comprender por qué uno afecta solo a quien abre tu enlace y el otro a todos.",
+  "Resuelve un laboratorio de DOM XSS localizando la fuente en la URL y el sumidero en el JavaScript, hasta poder nombrar la línea de código responsable.",
+  "Corrige tú el fragmento vulnerable escapando según el contexto y añade una cabecera `Content-Security-Policy` restrictiva, hasta que la misma entrada deje de ejecutarse.",
+  "Comprueba el efecto de `HttpOnly` marcando y desmarcando el flag en la cookie, hasta poder explicar qué ya no puede hacer el atacante con la cookie protegida.",
+  "Entrega un hallazgo con los tres tipos: contexto de salida, prueba usada, impacto, corrección por contexto y la CSP propuesta, más qué patrón lo detectaría en los logs."
+ ],
+ "check": [
+  "Has logrado ejecución controlada en XSS reflejado, almacenado y DOM en laboratorio.",
+  "Puedes nombrar el contexto de salida (HTML, atributo, JS o URL) de cada caso y el escape que le corresponde.",
+  "Tu corrección resiste la entrada que antes ejecutaba y tu CSP bloquea scripts inline.",
+  "Sabes explicar qué cambia para el atacante cuando la cookie tiene HttpOnly."
+ ],
+ "explain": "Explica la diferencia entre XSS reflejado, almacenado y DOM en función de dónde vive el dato y a quién afecta, y por qué la corcción correcta depende del contexto de salida y no de una lista de etiquetas prohibidas.",
+ "cards": [
+  ["¿Qué distingue al XSS almacenado del reflejado?", "El almacenado se guarda en el servidor y afecta a todos los visitantes; el reflejado requiere engañar a la víctima con un enlace."],
+  ["¿Qué caracteriza al DOM XSS?", "El fallo está en el JavaScript del cliente, que lleva datos de una fuente como la URL a un sumidero como innerHTML."],
+  ["¿Por qué el escape depende del contexto de salida?", "Porque HTML, atributo, URL y JavaScript usan codificaciones distintas; escapar para uno no protege en otro."],
+  ["¿Qué hace una Content Security Policy frente al XSS?", "Mitiga el impacto impidiendo que se ejecuten scripts inline inyectados, como defensa en profundidad además de escapar."],
+  ["¿Qué impide el flag HttpOnly en una cookie?", "Que JavaScript lea la cookie, de modo que un XSS ya no puede robarla, aunque aún pueda actuar en nombre de la víctima."],
+  ["¿Qué es una fuente y un sumidero en DOM XSS?", "La fuente es el dato controlable que entra, como location.hash; el sumidero es la función que lo ejecuta, como innerHTML."],
+  ["¿Cómo detecta un defensor intentos de XSS?", "Buscando en parámetros y en contenido guardado etiquetas o eventos como script, onerror o javascript: donde debería haber texto."],
+  ["¿Cuándo reaparece el XSS en frameworks que escapan por defecto?", "Al usar escotillas como dangerouslySetInnerHTML en React o v-html en Vue, que insertan HTML sin escapar."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

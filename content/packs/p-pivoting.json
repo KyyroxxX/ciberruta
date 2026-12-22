@@ -1,0 +1,45 @@
+{
+ "t": "Pivoting y túneles: llegar a redes internas",
+ "why": "Tras comprometer una máquina, lo valioso suele estar en una red interna que no ves directamente. Pivotar a través del host comprometido es lo que demuestra el impacto real.",
+ "min": 75,
+ "kind": "practicar",
+ "lesson": "```flow\nHost comprometido -> Descubrir red interna -> Túnel/pivote -> Alcanzar segunda red\n```\n\nEl host que has tomado tiene una pata en una red que tú no alcanzas. El **pivoting** usa ese host como puente para llegar a la red interna.\n\n| Técnica | Qué hace |\n|---|---|\n| Port forwarding SSH (`-L`) | Expone un puerto remoto en local |\n| Reverse forward SSH (`-R`) | Expone tu puerto en el remoto |\n| Dynamic (`-D`) + proxychains | SOCKS para todo el tráfico |\n| chisel | Túnel cuando no hay SSH |\n\n- Primero confirma la segunda red: rutas, ARP, interfaces del host pivote.\n- proxychains enruta herramientas (nmap, etc.) por el SOCKS del pivote.\n- El pivote concentra todo tu tráfico: es ruidoso y muy visible.\n\n```bash\n# Túnel SOCKS dinámico a través del host comprometido (laboratorio)\n$ ssh -D 1080 usuario@10.10.10.6\n# /etc/proxychains.conf -> socks5 127.0.0.1 1080\n$ proxychains nmap -sT -Pn 10.20.20.10   # escanea la red interna\n```\n\n> [!warning] Error típico: lanzar un escaneo SYN (`-sS`) a través de proxychains. SOCKS solo tunela TCP completo; usa `-sT` o fallará silenciosamente dando todo como cerrado.",
+ "deep": [
+  "proxychains funciona porque intercepta las llamadas de red de la herramienta y las redirige al SOCKS; por eso solo tunela TCP y protocolos que completan conexión, no ICMP ni SYN scans.",
+  "El SSH dynamic forwarding (-D) monta un proxy SOCKS sin instalar nada en la víctima si ya hay cliente SSH; es la vía más limpia cuando dispones de credenciales.",
+  "chisel y ligolo-ng resuelven el caso sin SSH: crean el túnel sobre HTTP/websocket, útil cuando solo sale tráfico web del host comprometido.",
+  "El doble pivote (pivotar a través de dos hosts encadenados) aparece en redes muy segmentadas; encadenar túneles es donde fallan los juniors por no entender qué puerto vive en qué máquina.",
+  "El port forwarding local (-L) expone un servicio concreto (p. ej. el RDP interno) en tu Kali; el dynamic (-D) te da acceso a toda la red, más potente pero más ruidoso.",
+  "En ATT&CK esto es Internal Proxy (T1090.001) y, cuando reusas credenciales para saltar, Lateral Movement; nombrarlo así da rigor al informe.",
+  "Detección y defensa: un host interno que de repente genera conexiones a muchas IPs de otro segmento es la firma del pivoting; la segmentación de red y las reglas de firewall este-oeste lo contienen."
+ ],
+ "res": [],
+ "predict": "Vas a escanear una red interna a través de un túnel SOCKS con proxychains. ¿Qué tipo de escaneo de nmap usarás, -sS o -sT, y por qué?",
+ "do": [
+  "Monta en tu laboratorio dos redes: una VM 'pivote' con dos interfaces (una en la red a la que llegas, otra en la red interna) y una VM 'objetivo' solo en la interna.",
+  "Compromete o accede al pivote y descubre la segunda red mirando sus interfaces y rutas, hasta identificar el rango interno.",
+  "Monta un port forwarding local (`ssh -L`) para exponer un servicio concreto del objetivo en tu Kali, hasta poder conectarte a él.",
+  "Monta un túnel SOCKS dinámico (`ssh -D`) y configura proxychains, hasta enrutar tráfico por el pivote.",
+  "Escanea la VM objetivo a través del túnel con `proxychains nmap -sT -Pn`, hasta ver sus puertos desde la red externa.",
+  "Alcanza un servicio del objetivo (web o SSH) atravesando el pivote, hasta demostrar que llegas a la segunda red.",
+  "Escribe un write-up con el diagrama de las dos redes, el túnel montado y cómo se detectaría y contendría este pivoting."
+ ],
+ "check": [
+  "Descubrí la segunda red desde el host pivote (interfaces y rutas)",
+  "Monté tanto un forward local como un túnel SOCKS dinámico",
+  "Escaneé el objetivo interno con -sT a través de proxychains",
+  "Mi write-up incluye el diagrama y la detección/contención del pivoting"
+ ],
+ "explain": "Explica qué es pivotar y por qué un túnel SOCKS dinámico te da más alcance que un simple reenvío de un puerto.",
+ "cards": [
+  ["¿Qué es el pivoting en un pentest?", "Usar un host ya comprometido como puente para alcanzar una red interna que no ves directamente."],
+  ["¿Qué hace el SSH dynamic forwarding (-D)?", "Monta un proxy SOCKS que enruta tu tráfico hacia toda la red interna a través del pivote."],
+  ["¿Por qué usar -sT y no -sS con proxychains?", "SOCKS solo tunela conexiones TCP completas; el SYN scan no las completa y fallaría."],
+  ["Diferencia entre forward local (-L) y dinámico (-D)", "El local expone un servicio concreto; el dinámico da acceso a toda la red interna."],
+  ["¿Para qué sirve chisel o ligolo-ng?", "Crear túneles sobre HTTP/websocket cuando no hay SSH disponible en el host comprometido."],
+  ["¿Cómo descubres la segunda red desde el pivote?", "Mirando sus interfaces, rutas y tabla ARP para identificar el rango interno al que llega."],
+  ["¿Qué técnica de ATT&CK describe un túnel interno?", "Internal Proxy (T1090.001), asociado al movimiento lateral."],
+  ["¿Cómo se detecta y contiene el pivoting?", "Un host conectando a muchas IPs de otro segmento lo delata; la segmentación y el firewall este-oeste lo frenan."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

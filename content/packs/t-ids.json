@@ -1,0 +1,45 @@
+{
+ "t": "IDS/IPS y reglas Snort/Suricata",
+ "why": "Muchas alertas que llegan al SOC salen de una regla de IDS. Si sabes leerla, sabes qué vio exactamente el sensor y si la alerta merece tu tiempo.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nTráfico -> Decodificación -> Motor de reglas -> Alerta (IDS)\nTráfico en línea -> Motor de reglas -> Bloqueo (IPS)\n```\n\n| Parte de la regla | Ejemplo | Significado |\n|---|---|---|\n| Acción | `alert`, `drop`, `pass` | Qué hacer si coincide |\n| Protocolo | `tcp`, `udp`, `http`, `dns`, `tls` | Dónde busca |\n| Origen -> destino | `$HOME_NET any -> $EXTERNAL_NET any` | Dirección del tráfico |\n| `flow` | `established,to_server` | Sesión establecida y sentido |\n| Buffer y `content` | `http.user_agent; content:\"curl/\";` | Cadena buscada y en qué campo |\n| `sid` y `rev` | `sid:1000001; rev:1;` | Identificador y versión |\n\n```text\nalert http $HOME_NET any -> $EXTERNAL_NET any (msg:\"LAB User-Agent de curl saliente\"; flow:established,to_server; http.user_agent; content:\"curl/\"; startswith; classtype:policy-violation; sid:1000001; rev:1;)\n\nalert dns $HOME_NET any -> any any (msg:\"LAB consulta a dominio de pruebas\"; dns.query; content:\"malo.ejemplo.test\"; nocase; endswith; sid:1000002; rev:1;)\n```\n\n```text\n$ suricata -r captura.pcap -S local.rules -l salida/\n$ jq -c 'select(.event_type==\"alert\") | [.timestamp, .src_ip, .dest_ip, .alert.signature_id, .alert.signature]' salida/eve.json\n[\"2026-12-22T09:14:02.118+0100\",\"10.1.4.23\",\"203.0.113.80\",1000001,\"LAB User-Agent de curl saliente\"]\n```\n\n- Los `sid` de reglas propias empiezan en 1000000 para no chocar con los conjuntos públicos.\n- `-S` carga solo ese fichero de reglas; `eve.json` es el log estructurado de salida.\n\n> [!warning] Error típico: leer solo el `msg` y dar el ataque por confirmado. Una alerta dice que el tráfico coincidió con la regla, no que el ataque funcionara: abre la regla y mira la respuesta del servidor.",
+ "deep": [
+  "Un IDS escucha una copia del tráfico (TAP o puerto SPAN) y solo avisa; un IPS va en línea y puede descartar paquetes. En línea, un falso positivo corta servicio real, por eso lo normal es desplegar reglas nuevas en modo alerta y pasarlas a bloqueo tras un periodo de observación.",
+  "La detección por firmas no ve dentro de TLS. Sin descifrado, las reglas con `content` sobre HTTP son ciegas para HTTPS y solo quedan las de `tls.sni`, DNS, fingerprints y anomalías de protocolo. Pregunta siempre dónde está el sensor respecto al punto de descifrado.",
+  "La ubicación del sensor determina lo que ve: en el perímetro no hay tráfico este-oeste entre equipos internos, y si está antes del NAT verá IP internas reales mientras que después solo verá la IP pública compartida.",
+  "Evasiones clásicas: fragmentación y segmentos TCP solapados, codificación (URL encoding, mayúsculas), puertos no estándar y cifrado. Suricata las contrarresta reensamblando flujos y normalizando buffers como `http.uri`, y detectando el protocolo por contenido y no por puerto.",
+  "`flow:established` hace que la regla solo evalúe sesiones con handshake completo. Sin él, un atacante puede disparar miles de alertas con paquetes sueltos falsificados para tapar su actividad real o agotar al analista.",
+  "Para controlar el ruido existen `threshold` (por ejemplo `threshold: type limit, track by_src, count 1, seconds 60;`) y la supresión por `sid` e IP. Suprimir es una decisión de riesgo: documenta por qué y revísala, porque un atacante puede esconderse en lo que has silenciado.",
+  "Buenas reglas buscan lo que al atacante le cuesta cambiar (estructura de la petición, comportamiento del protocolo) y no una cadena trivial. Una firma sobre un User-Agent por defecto cae en la parte baja de la Pyramid of Pain: sirve hoy y deja de servir mañana."
+ ],
+ "res": ["wireshark", "cyberdefenders"],
+ "predict": "Una regla busca `content:\"cmd.exe\"` en `http.uri` y salta con un código de respuesta 404. Antes de seguir: ¿hubo compromiso, intento fallido o no se puede saber? ¿Qué mirarías para decidir?",
+ "do": [
+  "Lee las dos reglas de la lección y una tercera que escribas tú con `tls.sni`, y explica por escrito cada opción (acción, protocolo, sentido, buffer, content, sid), hasta no dejar ninguna palabra clave sin entender.",
+  "Instala Suricata en una máquina virtual Linux de tu laboratorio y valida la configuración con `suricata -T -c /etc/suricata/suricata.yaml`, hasta que termine sin errores.",
+  "Genera tráfico propio y captúralo: `tcpdump -i any -w captura.pcap` mientras ejecutas `curl http://example.com` y una consulta `dig malo.ejemplo.test`. Hecho cuando el pcap contenga la petición HTTP y la consulta DNS.",
+  "Guarda las dos reglas en `local.rules`, ejecuta `suricata -r captura.pcap -S local.rules -l salida/` y filtra `salida/eve.json` con jq, hasta ver una alerta de cada sid.",
+  "Rompe tu propia detección: repite el curl con `-A \"Mozilla/5.0\"` y comprueba que la regla del User-Agent ya no salta. Anota qué característica más estable podrías buscar en su lugar.",
+  "Añade a una regla `threshold: type limit, track by_src, count 1, seconds 60;`, repite el curl 10 veces seguidas y cuenta las alertas antes y después, hasta entender qué reduce y qué información pierdes.",
+  "Documenta una de tus reglas: qué detecta, qué no detecta, cómo se evade, falsos positivos esperables y los 3 pasos que seguiría un analista al recibir la alerta. Terminada cuando incluya la regla completa y la prueba que la valida."
+ ],
+ "check": [
+  "Explicas cada opción de 3 reglas de Suricata sin consultar documentación.",
+  "Tus dos reglas generan alerta sobre tu propio pcap y lo demuestras con la salida de eve.json.",
+  "Describes una forma de evadir tu regla y una mejora que la hace más robusta.",
+  "Distingues IDS de IPS y dices qué riesgo operativo añade el modo en línea."
+ ],
+ "explain": "Explica por qué una alerta de IDS no equivale a un incidente y qué tres comprobaciones haces para pasar de 'la regla coincidió' a 'el ataque tuvo éxito' o 'fue un intento fallido'.",
+ "cards": [
+  ["¿Qué diferencia operativa hay entre un IDS y un IPS?", "El IDS observa una copia del tráfico y alerta; el IPS va en línea y puede bloquearlo."],
+  ["¿Para qué sirve `flow:established,to_server` en una regla?", "Limita la regla a sesiones TCP con handshake completo y al tráfico que va del cliente al servidor."],
+  ["¿Por qué los sid de reglas propias empiezan en 1000000?", "Para no colisionar con los identificadores reservados a los conjuntos de reglas públicos y comerciales."],
+  ["¿Qué significa que salte una regla de IDS?", "Que el tráfico coincidió con el patrón, no que el ataque haya tenido éxito en el destino."],
+  ["¿Qué limita a las firmas de contenido frente a HTTPS?", "Sin descifrado no ven el contenido; solo quedan SNI, DNS, fingerprints y anomalías de protocolo."],
+  ["¿Qué hace la opción `threshold` con `type limit`?", "Reduce el ruido generando como máximo un número de alertas por origen en la ventana indicada."],
+  ["¿Qué riesgo tiene poner en modo bloqueo una regla recién escrita?", "Un falso positivo descartaría tráfico legítimo y provocaría una caída de servicio en producción."],
+  ["¿Por qué importa dónde está colocado el sensor?", "Determina qué tráfico ve: en el perímetro no observa el movimiento lateral entre equipos internos."]
+ ],
+ "tpl": "09-documentar-deteccion"
+}

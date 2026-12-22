@@ -1,0 +1,45 @@
+{
+ "t": "SSRF: hacer que el servidor pida por ti",
+ "why": "El SSRF convierte al servidor en tu proxy hacia la red interna y los metadatos de la nube: es de las vías más directas a datos críticos en entornos cloud. Muy valorado y muy preguntado en entrevistas.",
+ "min": 75,
+ "kind": "practicar",
+ "lesson": "```flow\nApp pide una URL que tu controlas -> Apuntas a un destino interno\nServidor hace la peticion -> Te devuelve o filtra la respuesta\n```\n\n| Objetivo | Qué se busca |\n|---|---|\n| Servicios internos | Paneles, bases de datos sin salida a internet |\n| Metadatos de nube | Endpoint de metadatos de la instancia |\n| Puertos locales | `127.0.0.1` y puertos no expuestos |\n| SSRF ciega | No ves la respuesta, confirmas por interacción externa |\n| Esquemas alternativos | `file://`, `gopher://` según el cliente |\n\nParámetro que acepta una URL y cómo cambia el destino:\n\n```http\n# Uso legitimo\nPOST /cargar-imagen\nurl=https://cdn.ejemplo.test/foto.png\n\n# Abuso SSRF: se apunta a un recurso interno\nPOST /cargar-imagen\nurl=http://10.0.0.15:8080/admin\n# El servidor, no tu, alcanza ese destino\n```\n\n- Señal: el servidor trae contenido de una URL que tú eliges.\n- Para SSRF ciega se usa un servicio de interacción fuera de banda que registre la petición del servidor.\n\n> [!warning] Error típico: filtrar solo con una lista negra de `localhost` y `127.0.0.1`. Se evade con `0`, `127.1`, notación decimal, IPv6, redirecciones y nombres DNS que resuelven a direcciones internas.",
+ "deep": [
+  "La corrección robusta es una lista blanca de destinos permitidos (dominios o rangos concretos) y resolver la URL antes de usarla para comprobar que la IP final no es privada ni de enlace local. Las listas negras de cadenas se evaden casi siempre.",
+  "El DNS rebinding evade validaciones que comprueban la IP en el momento de validar pero vuelven a resolver al conectar: el nombre apunta primero a una IP pública y luego a una interna. Validar y conectar deben usar la misma resolución.",
+  "En entornos cloud el objetivo típico es el servicio de metadatos de la instancia, que puede entregar credenciales temporales. La mitigación moderna exige una versión del servicio de metadatos que requiere un token obtenido con una petición previa (IMDSv2), lo que rompe el SSRF simple.",
+  "La SSRF ciega no devuelve la respuesta al atacante; se confirma con una herramienta de interacción fuera de banda (out-of-band) que registre la petición DNS o HTTP del servidor. Saber distinguir ciega de no ciega cambia toda la estrategia.",
+  "Según el cliente HTTP del servidor, esquemas como `file://` permiten leer ficheros locales y `gopher://` fabricar peticiones a otros protocolos (por ejemplo a bases de datos internas). El abanico de impacto depende de qué soporta esa librería.",
+  "En ATT&CK se asocia a movimiento hacia servicios internos y acceso a recursos cloud; es la base de brechas sonadas por robo de credenciales de metadatos. Entra en A10 del OWASP Top 10 2021 como categoría propia.",
+  "Detección en defensa: peticiones salientes del servidor hacia IP privadas, al endpoint de metadatos o a puertos internos inusuales; segmentar la red y bloquear el acceso del servidor web a los metadatos y a rangos internos limita el daño aunque exista el fallo."
+ ],
+ "res": ["portswigger"],
+ "predict": "Si una función de 'cargar imagen desde URL' solo rechaza las URL que contienen la palabra `localhost`, ¿se te ocurren al menos dos formas de apuntar igualmente a la propia máquina del servidor?",
+ "do": [
+  "Usa un laboratorio de SSRF de Web Security Academy o monta un servicio propio con un parámetro que descargue una URL, hasta tener un punto donde el servidor pida por ti.",
+  "Confirma el SSRF apuntando la URL a `http://127.0.0.1` o a un servicio interno del laboratorio, hasta obtener una respuesta que un usuario externo no debería ver.",
+  "Prueba evasiones de una lista negra ingenua (`127.1`, `0`, notación decimal, IPv6, un nombre que resuelva a IP interna), hasta saltarte al menos un filtro básico.",
+  "Monta en tu laboratorio un pequeño servidor que registre peticiones entrantes y provoca una SSRF ciega hacia él, hasta ver en tus logs la petición hecha por el servidor vulnerable.",
+  "Simula un entorno interno con Docker (dos contenedores en la misma red, uno sin salida) y alcanza el segundo a través del primero, hasta describir qué red interna acabas de mapear.",
+  "Implementa la corrección en tu servicio: lista blanca de dominios y verificación de que la IP resuelta no es privada ni de enlace local, hasta que tus payloads anteriores dejen de funcionar.",
+  "Entrega un hallazgo con la prueba, el alcance interno logrado, el impacto en un escenario cloud (sin ejecutarlo contra nada real), la corrección por lista blanca y qué tráfico saliente lo detectaría."
+ ],
+ "check": [
+  "Has confirmado una SSRF no ciega y una ciega (esta con tu propio registrador de peticiones).",
+  "Has evadido al menos una lista negra ingenua y sabes explicar la técnica.",
+  "Tu corrección por lista blanca y validación de IP bloquea tus payloads anteriores.",
+  "Puedes describir qué peticiones salientes del servidor delatarían el ataque."
+ ],
+ "explain": "Explica por qué una lista negra de `localhost` y `127.0.0.1` es insuficiente contra el SSRF y por qué una lista blanca con validación de la IP resuelta, más la protección del servicio de metadatos, es la defensa correcta.",
+ "cards": [
+  ["¿Qué es el SSRF?", "Lograr que el servidor haga una petición a una URL que controla el atacante, típicamente hacia recursos internos."],
+  ["¿Por qué el SSRF es tan grave en entornos cloud?", "Porque permite alcanzar el servicio de metadatos de la instancia, que puede entregar credenciales temporales."],
+  ["¿Por qué una lista negra de localhost es insuficiente?", "Porque se evade con notaciones como 127.1 o decimal, IPv6, redirecciones y nombres DNS que resuelven a IP internas."],
+  ["¿Cuál es la corrección robusta del SSRF?", "Una lista blanca de destinos y validar que la IP resuelta no sea privada ni de enlace local, usando la misma resolución al conectar."],
+  ["¿Qué es una SSRF ciega y cómo se confirma?", "Aquella en la que no se ve la respuesta; se confirma con un servicio fuera de banda que registre la petición del servidor."],
+  ["¿Qué es el DNS rebinding en el contexto del SSRF?", "Un nombre que resuelve primero a una IP pública al validar y a una interna al conectar, evadiendo la comprobación."],
+  ["¿Cómo mitiga IMDSv2 el robo de credenciales por SSRF?", "Exigiendo un token obtenido con una petición previa, lo que un SSRF simple de una sola petición no puede realizar."],
+  ["¿Cómo detecta un defensor un SSRF?", "Por peticiones salientes del servidor hacia IP privadas, al endpoint de metadatos o a puertos internos inusuales."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

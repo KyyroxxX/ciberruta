@@ -1,0 +1,45 @@
+{
+ "t": "CloudWatch Logs y alarmas de seguridad",
+ "why": "Tener los registros no sirve si nadie se entera a tiempo. Convertir un evento de CloudTrail en una alarma que avisa en minutos es la detección más básica y más exigida en cualquier auditoría de AWS.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nCloudTrail -> Grupo de logs -> Filtro de métrica -> Métrica -> Alarma -> Tema SNS -> Correo\n```\n\n| Pieza | Comando | Clave |\n|---|---|---|\n| Filtro de métrica | `aws logs put-metric-filter` | Patrón JSON entre llaves |\n| Alarma | `aws cloudwatch put-metric-alarm` | Umbral, periodo, estadística |\n| Notificación | `aws sns subscribe` | Hay que confirmar la suscripción |\n| Búsqueda puntual | `aws logs filter-log-events` | Mismo lenguaje de patrones |\n| Prueba | `aws cloudwatch set-alarm-state` | Fuerza el estado `ALARM` |\n\nAlarma por uso del usuario raíz (patrón recomendado por el benchmark de CIS):\n\n```\n$ aws logs put-metric-filter \\\n    --log-group-name lab-cloudtrail \\\n    --filter-name uso-raiz \\\n    --filter-pattern '{ $.userIdentity.type = \"Root\" && $.userIdentity.invokedBy NOT EXISTS && $.eventType != \"AwsServiceEvent\" }' \\\n    --metric-transformations metricName=UsoRaiz,metricNamespace=Seguridad/CloudTrail,metricValue=1\n\n$ aws cloudwatch put-metric-alarm \\\n    --alarm-name uso-usuario-raiz \\\n    --namespace Seguridad/CloudTrail --metric-name UsoRaiz \\\n    --statistic Sum --period 300 --evaluation-periods 1 \\\n    --threshold 1 --comparison-operator GreaterThanOrEqualToThreshold \\\n    --treat-missing-data notBreaching \\\n    --alarm-actions arn:aws:sns:eu-west-1:111122223333:alertas-seguridad\n```\n\nLa misma búsqueda en Logs Insights:\n\n```\nfields @timestamp, eventName, sourceIPAddress, userAgent\n| filter userIdentity.type = \"Root\" and eventName = \"ConsoleLogin\"\n| sort @timestamp desc\n| limit 20\n```\n\n> [!warning] Error típico: crear la alarma y no confirmar la suscripción de SNS. La alarma cambia de estado correctamente y nadie recibe nunca el aviso.",
+ "deep": [
+  "Un filtro de métrica solo cuenta los eventos que llegan después de crearlo: no es retroactivo. Para mirar hacia atrás se usa Logs Insights o `filter-log-events`; y si el trail no envía a ese grupo de logs, el filtro nunca verá nada.",
+  "Sin `--treat-missing-data notBreaching`, una métrica que casi nunca recibe datos deja la alarma en `INSUFFICIENT_DATA` de forma permanente. En detecciones de eventos raros es el ajuste que más se olvida y el que más confunde al revisar el panel.",
+  "El inicio de sesión en la consola se registra en la región del punto de acceso usado, no necesariamente en la tuya. Si el trail y la alarma cubren una sola región, puedes no ver el login del usuario raíz: usa un trail multirregión.",
+  "La alarma avisa de que algo pasó, no de qué: el correo de SNS no trae la IP ni el evento. Para enriquecer la alerta se usa una regla de EventBridge sobre el evento de CloudTrail, que entrega el JSON completo al destino.",
+  "Un atacante con permisos puede cegarte con `DeleteAlarms`, `DisableAlarmActions`, `DeleteMetricFilter`, `DeleteLogGroup` o reduciendo la retención con `PutRetentionPolicy`. Son eventos de CloudTrail que merecen su propia detección, en línea con ATT&CK T1562.",
+  "Los grupos de logs no caducan por defecto y la ingesta y el almacenamiento se pagan por volumen: fija una retención acorde con tus requisitos de investigación y cumplimiento. Lo que necesite conservarse años suele archivarse en S3.",
+  "El conjunto de alarmas que piden los benchmarks incluye, además del usuario raíz, llamadas no autorizadas, inicio de sesión en consola sin MFA, y cambios en IAM, CloudTrail, security groups, NACL, tablas de rutas y claves de KMS. En entrevistas se espera que cites varias."
+ ],
+ "res": ["aws-ct", "aws-free"],
+ "predict": "Creas el filtro y la alarma a las 12:00. El usuario raíz había iniciado sesión a las 11:30 y vuelve a hacerlo a las 12:10. ¿Cuántas veces salta la alarma? ¿Qué información concreta te llega en el correo y cuál tienes que ir a buscar?",
+ "do": [
+  "En tu cuenta de pruebas configura tu trail para que envíe los eventos a un grupo de CloudWatch Logs llamado `lab-cloudtrail` y fíjale 7 días de retención con `aws logs put-retention-policy`. La capa gratuita cubre un volumen pequeño de ingesta y algunas alarmas; un trail de laboratorio cabe, pero revisa la facturación.",
+  "Crea un tema de SNS, suscribe tu correo con `aws sns subscribe --protocol email` y confirma el enlace que recibes, hasta que `aws sns list-subscriptions-by-topic` muestre un ARN real y no `PendingConfirmation`.",
+  "Crea el filtro de métrica y la alarma de la lección. Antes de generar eventos, comprueba el patrón contra datos reales con `aws logs filter-log-events --log-group-name lab-cloudtrail --filter-pattern '<patrón>'`.",
+  "Prueba la notificación sin tocar la cuenta raíz: `aws cloudwatch set-alarm-state --alarm-name uso-usuario-raiz --state-value ALARM --state-reason prueba`, hasta recibir el correo.",
+  "Prueba de extremo a extremo: inicia sesión en la consola con el usuario raíz de tu propia cuenta de pruebas (con MFA) y cierra sesión. Mide cuántos minutos pasan hasta el correo y localiza el evento con la consulta de Logs Insights de la lección.",
+  "Añade una segunda detección para llamadas no autorizadas con el patrón `{ ($.errorCode = \"*UnauthorizedOperation\") || ($.errorCode = \"AccessDenied*\") }` y elige un umbral razonable. Provoca varios errores con un usuario sin permisos hasta que salte, y ajusta el umbral para que una sola equivocación no lo dispare.",
+  "Documenta las dos detecciones: objetivo, patrón, umbral y por qué, tiempo medido hasta el aviso, falsos positivos y qué mirar al recibirla. Borra alarmas, filtros y el tema si no vas a mantenerlos."
+ ],
+ "check": [
+  "La alarma pasa a `ALARM` tanto con la prueba manual como con el inicio de sesión real, y recibes el correo en ambos casos.",
+  "Has medido el retraso entre el evento y el aviso y sabes explicar de dónde viene.",
+  "La alarma no se queda en `INSUFFICIENT_DATA` cuando no hay eventos.",
+  "La segunda detección no salta con un único error aislado pero sí con una ráfaga."
+ ],
+ "explain": "Explica todas las piezas que deben funcionar para que un inicio de sesión del usuario raíz acabe en un aviso en tu correo, en qué puntos puede romperse la cadena sin que nadie lo note y cómo comprobarías cada uno.",
+ "cards": [
+  ["¿Qué hace un filtro de métrica en CloudWatch Logs?", "Cuenta los eventos de un grupo de logs que cumplen un patrón y publica ese recuento como métrica."],
+  ["¿Es retroactivo un filtro de métrica?", "No, solo evalúa los eventos que llegan al grupo de logs después de haberlo creado."],
+  ["¿Para qué sirve `--treat-missing-data notBreaching`?", "Para que la ausencia de datos cuente como normal y la alarma no quede en datos insuficientes."],
+  ["¿Qué estados puede tener una alarma de CloudWatch?", "Tres: `OK`, `ALARM` e `INSUFFICIENT_DATA`, según los datos de la métrica y el umbral."],
+  ["¿Por qué puede no llegar el correo aunque la alarma salte?", "Porque la suscripción de SNS no se confirmó o la alarma no tiene acciones configuradas."],
+  ["¿Cómo se prueba una alarma sin provocar el evento real?", "Forzando su estado con `set-alarm-state`, lo que dispara las acciones de notificación asociadas."],
+  ["¿Qué limitación tiene el aviso de una alarma?", "Solo indica que se superó el umbral; no incluye el evento, la IP ni la identidad."],
+  ["¿Qué acciones de un atacante anulan esta detección?", "Borrar el filtro, la alarma o el grupo de logs, o desactivar las acciones de la alarma."]
+ ],
+ "tpl": "09-documentar-deteccion"
+}

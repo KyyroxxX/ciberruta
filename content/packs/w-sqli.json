@@ -1,0 +1,45 @@
+{
+ "t": "Inyección SQL: de la detección a la extracción",
+ "why": "La SQLi sigue dando acceso a bases de datos enteras y, a veces, al servidor. Saber detectarla, explotarla en laboratorio y, sobre todo, corregirla te hace útil tanto en red team como en revisión de código.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nEntrada sin sanear -> Rompe la consulta -> Comportamiento anómalo\nConfirmar -> UNION o booleana o ciega temporal -> Extraer\n```\n\n| Tipo | Cómo se ve |\n|---|---|\n| Basada en error | La base de datos devuelve su mensaje de error |\n| UNION | Añades columnas y lees otras tablas en la misma respuesta |\n| Booleana ciega | La página cambia según verdadero o falso |\n| Temporal ciega | La respuesta tarda si la condición es cierta |\n| De segundo orden | Se guarda ahora y se ejecuta en otra consulta después |\n\nCómo nace el fallo (código vulnerable frente a corregido):\n\n```php\n// Vulnerable: concatena la entrada del usuario\n$q = \"SELECT * FROM users WHERE name = '\" . $_GET['u'] . \"'\";\n\n// Corregido: consulta parametrizada, el dato nunca es código\n$stmt = $pdo->prepare('SELECT * FROM users WHERE name = ?');\n$stmt->execute([$_GET['u']]);\n```\n\n- Señal de detección: una comilla simple provoca un error; `' OR '1'='1` cambia el resultado.\n- Número de columnas con `ORDER BY n` hasta que falla, o `UNION SELECT NULL,NULL,...`.\n\n> [!warning] Error típico: creer que escapar comillas o filtrar la palabra `SELECT` arregla la SQLi; se evade con comentarios, mayúsculas y codificación. Lo único que corrige de verdad son las consultas parametrizadas.",
+ "deep": [
+  "La causa raíz es mezclar datos y código en una misma cadena. Las consultas parametrizadas (prepared statements) separan ambos en el protocolo del motor, así que ningún valor del usuario puede cambiar la estructura de la consulta. Es la corrección, no un parche.",
+  "Las listas negras de palabras clave fracasan: `SeLeCt`, `/**/`, `%53ELECT`, o funciones alternativas las evaden. El principio profesional es validar por lista blanca el formato esperado y parametrizar siempre, nunca filtrar lo prohibido.",
+  "La inyección de segundo orden engaña a quien solo prueba reflejo inmediato: el dato malicioso se almacena saneado para mostrarlo pero se concatena sin sanear en otra consulta posterior. Por eso se rastrea dónde se vuelve a usar cada dato guardado.",
+  "La SQLi ciega temporal usa funciones de espera del motor (`SLEEP()` en MySQL, `pg_sleep()` en PostgreSQL, `WAITFOR DELAY` en SQL Server). La sintaxis cambia por motor: identificar el motor antes de explotar es parte del trabajo.",
+  "En ATT&CK se asocia a Exploit Public-Facing Application (T1190). Según el motor y los permisos del usuario de base de datos puede derivar en lectura de ficheros, escritura o ejecución de comandos; de ahí la importancia del privilegio mínimo en esa cuenta.",
+  "Detección en defensa: errores de SQL en los logs de aplicación, picos de latencia que delatan inyección temporal, y en el WAF patrones como `UNION SELECT` o comillas con `OR`. Una regla Sigma sobre logs de aplicación que busque errores de sintaxis SQL repetidos desde una IP es muy efectiva.",
+  "Defensa en profundidad además de parametrizar: cuenta de base de datos con privilegio mínimo (solo lo que la app necesita), mensajes de error genéricos hacia el cliente, y un WAF como capa adicional que no sustituye a la corrección en el código."
+ ],
+ "res": ["portswigger", "payloads"],
+ "predict": "Si en un campo de búsqueda escribes una sola comilla y la página devuelve un error de base de datos, ¿qué dos cosas te está confirmando eso sobre cómo se construye la consulta por dentro?",
+ "do": [
+  "Monta DVWA o usa los laboratorios de SQL injection de Web Security Academy, hasta tener un punto de entrada que puedas probar con el proxy.",
+  "Detecta la inyección con pruebas mínimas (`'`, `' OR '1'='1' -- `, un valor numérico seguido de `AND 1=1` y `AND 1=2`), hasta confirmar que la respuesta cambia de forma controlada.",
+  "Averigua el número de columnas con `ORDER BY` creciente y luego extrae la versión y el nombre de la base de datos con `UNION SELECT`, hasta leer un dato que no deberías ver.",
+  "Resuelve un laboratorio de inyección ciega booleana y otro de ciega temporal, y explica por escrito la consulta que crees que ejecuta el servidor en cada caso, hasta que coincida con el resultado observado.",
+  "Reescribe tú mismo el fragmento de código vulnerable usando consultas parametrizadas en el lenguaje que prefieras, hasta que compile y la misma entrada deje de inyectar.",
+  "Activa los logs de la aplicación o del contenedor y reproduce tus ataques, hasta localizar en el log la huella de la inyección (error de sintaxis o latencia anómala).",
+  "Escribe un hallazgo reproducible: entrada usada, petición y respuesta, tipo de SQLi, impacto, la corrección parametrizada y una regla o consulta de detección basada en tus logs."
+ ],
+ "check": [
+  "Has confirmado al menos tres tipos distintos de SQLi (por ejemplo UNION, booleana y temporal) en laboratorio.",
+  "Tu versión corregida del código resiste la misma entrada que antes inyectaba.",
+  "Puedes señalar en un log la evidencia de uno de tus ataques.",
+  "Tu hallazgo escrito permite reproducir, corregir y detectar sin más explicaciones."
+ ],
+ "explain": "Explica por qué escapar comillas o prohibir palabras clave no corrige la SQLi y por qué las consultas parametrizadas sí lo hacen, en términos de qué viaja como dato y qué viaja como código.",
+ "cards": [
+  ["¿Qué es la causa raíz de la inyección SQL?", "Mezclar datos del usuario con código SQL en la misma cadena, de forma que el dato puede alterar la consulta."],
+  ["¿Por qué las consultas parametrizadas corrigen la SQLi?", "Porque separan el código de los datos en el motor, así ningún valor del usuario cambia la estructura de la consulta."],
+  ["¿Qué prueba mínima sugiere que hay inyección SQL?", "Una comilla simple que provoca un error o cambia la respuesta de forma coherente con romper la consulta."],
+  ["¿En qué se diferencian la SQLi booleana y la temporal?", "La booleana cambia el contenido según verdadero o falso; la temporal cambia el tiempo de respuesta con funciones de espera."],
+  ["¿Qué es una inyección SQL de segundo orden?", "Un dato que se guarda saneado y luego se concatena sin sanear en otra consulta ejecutada más tarde."],
+  ["¿Por qué filtrar la palabra SELECT no basta?", "Porque se evade con mayúsculas, comentarios o codificación; solo parametrizar y validar por lista blanca es fiable."],
+  ["¿Cómo detecta un defensor intentos de SQLi en los logs?", "Por errores de sintaxis SQL repetidos, picos de latencia anómalos y patrones como UNION SELECT desde una misma IP."],
+  ["¿Por qué dar privilegio mínimo a la cuenta de base de datos?", "Para que una inyección no pueda leer ni escribir más allá de lo que la aplicación necesita de verdad."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

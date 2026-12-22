@@ -1,0 +1,45 @@
+{
+ "t": "Kerberoasting en tu laboratorio y cómo se detecta",
+ "why": "Es una de las técnicas más usadas para escalar privilegios en Active Directory y cualquier usuario del dominio puede lanzarla. Reproducirla en tu lab y cazarla en los logs es justo lo que hace un analista de detección.",
+ "min": 75,
+ "kind": "proyecto",
+ "lesson": "```flow\nUsuario cualquiera -> Lista cuentas con SPN -> Pide ticket TGS -> Ticket cifrado con clave del servicio -> Descifrado offline -> Contraseña de servicio\nPetición TGS -> Evento 4769 en DC -> Detección\n```\n\n| Campo del 4769 | Qué mirar |\n|---|---|\n| Account Name | Quién pide el ticket (un usuario normal) |\n| Service Name | Cuenta de servicio; ignora las que acaban en `$` y krbtgt |\n| Ticket Encryption Type | `0x17` = RC4 (sospechoso); `0x12` = AES256 (lo normal) |\n| Client Address | Equipo de origen de la petición |\n| Failure Code | `0x0` = ticket emitido |\n\nPreparar la cuenta vulnerable en tu lab y comprobar qué SPN existen:\n\n```powershell\nsetspn -S http/web01.lab.ejemplo.test svc_web\nsetspn -Q */*\n```\n\nConsulta de detección en Splunk (los nombres de campo dependen de tu add-on):\n\n```spl\nindex=wineventlog EventCode=4769 Ticket_Encryption_Type=0x17\n  Service_Name!=\"*$\" Service_Name!=\"krbtgt\"\n| bin _time span=5m\n| stats dc(Service_Name) AS servicios values(Service_Name) AS lista BY _time Account_Name Client_Address\n| where servicios >= 3\n```\n\n```text\n_time             Account_Name  Client_Address   servicios  lista\n2026-03-04 10:15  ana.ruiz      ::ffff:10.10.10.20   4      svc_web svc_sql svc_backup svc_print\n```\n\n- Técnica ATT&CK: T1558.003 (Steal or Forge Kerberos Tickets: Kerberoasting).\n- No hace falta ser administrador ni tocar el servidor del servicio.\n- El descifrado ocurre fuera de la red: no deja más eventos.\n\n> [!warning] Error típico: alertar con cualquier 4769. En un dominio hay miles al día; la señal es RC4 más muchos servicios distintos pedidos por la misma cuenta en poco tiempo.",
+ "deep": [
+  "Un atacante cuidadoso pide tickets AES y despacio, uno cada varias horas, para esquivar el filtro de RC4 y el umbral por volumen. Por eso la detección más fiable es un señuelo: una cuenta con SPN que nadie usa, donde un solo 4769 ya es alerta.",
+  "El tipo de cifrado del ticket depende del atributo msDS-SupportedEncryptionTypes de la cuenta de servicio y de la configuración del dominio. Si desactivas RC4 en las cuentas, cualquier 0x17 pasa a ser anómalo de verdad.",
+  "La corrección real no es la alerta: son cuentas de servicio gestionadas (gMSA), con claves largas y aleatorias que rota el dominio, o contraseñas de más de 25 caracteres. Y que ninguna cuenta con SPN sea administradora del dominio.",
+  "No lo confundas con AS-REP Roasting (T1558.004): ese ataca cuentas sin preautenticación Kerberos, se ve en el 4768 y no necesita credenciales válidas. En entrevistas preguntan la diferencia.",
+  "Falsos positivos habituales: escáneres de vulnerabilidades, herramientas de inventario y aplicaciones antiguas que solo hablan RC4. Antes de fijar el umbral, mide cuántos servicios distintos pide un usuario normal en tu entorno.",
+  "El 4769 se genera en el DC que atiende la petición. Si tu SIEM no recoge los eventos de todos los controladores de dominio, tienes un punto ciego aunque la regla sea perfecta.",
+  "Qué viene después en un caso real: inicio de sesión con la cuenta de servicio desde un equipo donde nunca se usa (4624 con tipo de inicio inusual). Correlacionar ambos eventos sube mucho la confianza de la alerta."
+ ],
+ "res": ["mitre", "win-events", "sigma"],
+ "predict": "Antes de lanzarlo: si en tu dominio hay tres cuentas de servicio con SPN, ¿cuántos eventos 4769 con cifrado RC4 esperas ver en el DC y a nombre de qué cuenta saldrán, la del atacante o la del servicio? Escribe el número y el campo donde aparecerá cada nombre.",
+ "do": [
+  "En tu dominio de laboratorio crea tres cuentas de servicio (svc_web, svc_sql, svc_backup) con contraseñas débiles de diccionario y asígnales un SPN con `setspn -S`, hasta que `setspn -Q */*` las liste a las tres.",
+  "Comprueba que el DC audita las operaciones de tickets de servicio Kerberos: accede desde el cliente a un recurso compartido y busca el 4769 resultante. No sigas hasta ver ese evento con su tipo de cifrado.",
+  "Mide la línea base: usa el cliente con normalidad durante 15 minutos y cuenta cuántos 4769 se generan, con qué tipos de cifrado y hacia qué servicios, hasta tener una tabla de tres columnas con lo normal.",
+  "Desde el cliente, con un usuario sin privilegios, reproduce la técnica en tu lab con una herramienta pública (por ejemplo Rubeus o el script GetUserSPNs de Impacket), hasta obtener los tres tickets en formato de hash. Anota la hora exacta.",
+  "Localiza los 4769 de tu prueba en el DC y escribe la consulta que los separa de la línea base del paso 3, hasta que devuelva tu prueba y cero resultados sobre la actividad normal.",
+  "Aplica la corrección: cambia una cuenta a contraseña aleatoria de más de 25 caracteres con solo AES y crea una cuenta señuelo con SPN. Repite la prueba hasta comprobar qué cambia en el tipo de cifrado y que el señuelo genera su propio 4769.",
+  "Escribe la ficha de detección: técnica ATT&CK, fuente de datos, consulta, umbral y por qué ese, falsos positivos conocidos, cómo la evadiría un atacante y qué haría el analista que la recibe. Una página."
+ ],
+ "check": [
+  "Tu consulta devuelve la prueba (cuenta de origen, equipo y los tres servicios) y ningún resultado sobre los 15 minutos de actividad normal.",
+  "Sabes señalar en un 4769 concreto quién pidió el ticket, para qué servicio, desde qué IP y con qué cifrado.",
+  "La cuenta señuelo genera un evento identificable cuando repites la prueba.",
+  "Tu ficha nombra al menos dos formas de evasión y dos falsos positivos."
+ ],
+ "explain": "Explica por qué Kerberoasting funciona sin privilegios y sin tocar el servidor atacado, qué parte del ataque es invisible para el defensor y por qué una cuenta señuelo detecta mejor que un umbral de volumen.",
+ "cards": [
+  ["¿Por qué cualquier usuario del dominio puede hacer Kerberoasting?", "Porque el DC entrega tickets de servicio a cualquier usuario autenticado sin comprobar si tiene permiso para usarlo."],
+  ["¿Con qué clave va cifrado el ticket de servicio que se intenta romper?", "Con una clave derivada de la contraseña de la cuenta de servicio que tiene asociado el SPN solicitado."],
+  ["¿Qué significa el valor 0x17 en el tipo de cifrado de un 4769?", "Que el ticket usa RC4, más rápido de atacar offline y poco habitual en dominios modernos con AES."],
+  ["¿Qué nombres de servicio conviene excluir de la detección?", "Los que terminan en signo de dólar, que son cuentas de equipo, y la cuenta krbtgt del propio dominio."],
+  ["¿Por qué el descifrado del ticket no genera ningún evento?", "Porque se hace offline en la máquina del atacante, sin enviar ya ninguna petición al controlador de dominio."],
+  ["¿Qué es una cuenta señuelo con SPN y por qué detecta tan bien?", "Una cuenta que ningún sistema usa; cualquier petición de ticket hacia ella es sospechosa sin necesidad de umbrales."],
+  ["¿Cuál es la mitigación más eficaz contra Kerberoasting?", "Usar cuentas de servicio gestionadas o contraseñas muy largas y aleatorias, y quitarles privilegios de administración del dominio."],
+  ["¿En qué se diferencia AS-REP Roasting de Kerberoasting?", "Ataca cuentas sin preautenticación, se ve en el evento 4768 y no requiere tener credenciales válidas del dominio."]
+ ],
+ "tpl": "09-documentar-deteccion"
+}

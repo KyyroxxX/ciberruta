@@ -1,0 +1,45 @@
+{
+ "t": "Políticas, normas y procedimientos que se cumplen",
+ "why": "Las políticas son la base legal y práctica para exigir un comportamiento. Si nadie las lee o no se pueden cumplir, solo sirven para culpar a alguien después del incidente.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nPolítica -> Norma -> Procedimiento -> Registro\nRedactar -> Consultar a afectados -> Aprobar -> Comunicar -> Medir -> Revisar\n```\n\n| Documento | Responde a | Aprueba | Cambia | Ejemplo |\n|---|---|---|---|---|\n| Política | Qué y por qué | Dirección | Poco | Todo acceso remoto exige autenticación fuerte |\n| Norma (estándar) | Cuánto, medible | CISO o comité | A veces | Frase de paso de 14 caracteres o más y MFA |\n| Procedimiento | Cómo, paso a paso | Responsable de área | A menudo | Alta de usuario en el directorio |\n| Guía | Recomendación | Autor | Libre | Cómo elegir una frase de paso |\n\n- Toda norma indica alcance, responsable, cómo se verifica y cómo pedir una excepción.\n- «Debe» obliga; «debería» recomienda. No los mezcles.\n\nEjemplo: extracto de la norma de contraseñas de Norvia Logística (ficticia).\n\n```text\nNOR-03 Contraseñas y autenticación · v2.1 · Propietario: CISO · Revisión: anual\nAlcance: todas las cuentas de empleados y proveedores en sistemas de Norvia.\n\n3.1 Las contraseñas DEBEN tener 14 caracteres o más. No se exigen símbolos.\n3.2 El sistema DEBE rechazar contraseñas presentes en listas de filtradas.\n3.3 Las contraseñas NO caducan por calendario; se cambian ante sospecha de compromiso.\n3.4 El acceso remoto y las cuentas de administración DEBEN usar MFA.\n3.5 Cada persona DEBERÍA usar el gestor de contraseñas corporativo.\n\nVerificación: exportación trimestral de la política del directorio (responsable: Sistemas).\nExcepciones: formulario EXC-01, aprobadas por el CISO, máximo 6 meses.\n```\n\n> [!warning] Error típico: copiar una plantilla de 40 páginas. Una política que exige lo que la organización no puede cumplir se convierte en un incumplimiento documentado.",
+ "deep": [
+  "Las directrices de identidad digital del NIST (SP 800-63B) desaconsejan la caducidad periódica y las reglas de composición obligatorias, y recomiendan longitud, comparación con listas de contraseñas filtradas y cambio solo ante indicios de compromiso. Muchas políticas heredadas siguen exigiendo lo contrario.",
+  "Una política es exigible a un empleado si se le ha comunicado y puede demostrarse: acuse de recibo, formación registrada o aceptación al iniciar sesión. Sin esa prueba, aplicar una medida disciplinaria por incumplirla es difícil de sostener.",
+  "Si una norma no se puede verificar técnicamente, se cumplirá de forma desigual. Regla de redacción: junto a cada requisito, escribe de dónde saldrá la evidencia; si no sale de ningún sitio, el requisito es una guía.",
+  "El proceso de excepciones es lo que mantiene viva una política. Sin él, la gente incumple en silencio; con él, las excepciones quedan registradas, caducan y muestran qué requisitos no encajan con la realidad y hay que reescribir.",
+  "La política de seguridad de alto nivel la aprueba dirección porque compromete recursos y fija prioridades; ISO 27001 lo exige expresamente como muestra de liderazgo. Una política firmada solo por el responsable de TI indica un problema de gobierno.",
+  "Las políticas se pisan entre sí con el tiempo: la de teletrabajo permite lo que la de dispositivos prohíbe. Un índice documental con propietario, versión y fecha de revisión de cada documento evita contradicciones y documentos huérfanos.",
+  "Un atacante lee tus procedimientos igual que tus empleados si se filtran: el procedimiento de restablecimiento de contraseñas por teléfono es justo lo que estudia quien prepara un ataque de ingeniería social al soporte técnico. Los procedimientos de verificación de identidad merecen revisión adversaria."
+ ],
+ "res": ["incibe"],
+ "predict": "¿Qué protege mejor: obligar a cambiar la contraseña cada 60 días con mayúsculas y símbolos, o una frase larga que no caduca más MFA? Elige y anota qué hacen los usuarios en la práctica con la primera opción.",
+ "do": [
+  "Clasifica diez frases sueltas (por ejemplo «los portátiles deben ir cifrados», «para pedir acceso abre un ticket en la cola X») en política, norma, procedimiento o guía, hasta que puedas justificar cada una por su nivel de detalle.",
+  "Escribe una política de contraseñas y autenticación de una página con alcance, requisitos numerados, verificación, excepciones, propietario y fecha de revisión, hasta que cada requisito use «debe» o «debería» de forma deliberada.",
+  "Añade junto a cada requisito la fuente de evidencia que demostraría su cumplimiento, y degrada a recomendación los que no tengan ninguna, hasta que todo «debe» sea verificable.",
+  "Dale la página a alguien no técnico y pídele que te diga qué tiene que hacer distinto mañana; reescribe lo que no entienda, hasta que lo explique sin tu ayuda.",
+  "Implanta tus requisitos en un laboratorio: en una máquina Windows revisa `net accounts` y la directiva de contraseñas local, o en Linux `/etc/security/pwquality.conf`, hasta que la configuración coincida con lo que has escrito y tengas la captura como evidencia.",
+  "Diseña el formulario de excepción con solicitante, motivo, riesgo, compensación, aprobador y caducidad, y rellena un caso ficticio, hasta que la excepción no pueda quedar abierta indefinidamente.",
+  "Redacta el procedimiento de restablecimiento de contraseña por soporte en seis pasos, incluyendo cómo se verifica la identidad, y anota cómo lo intentaría engañar un atacante."
+ ],
+ "check": [
+  "La política cabe en una página y cada requisito obligatorio tiene fuente de evidencia.",
+  "Una persona no técnica ha sabido explicar qué debe hacer tras leerla.",
+  "La configuración del laboratorio coincide con los requisitos y tienes evidencia.",
+  "El procedimiento de restablecimiento incluye una verificación de identidad que no depende de datos públicos."
+ ],
+ "explain": "Explica la diferencia entre política, norma y procedimiento con un mismo ejemplo llevado por los tres niveles, y di cuál de los tres cambiaría si la empresa cambia de proveedor de MFA.",
+ "cards": [
+  ["¿Qué diferencia una política de una norma?", "La política fija qué se exige y por qué; la norma concreta cuánto, de forma medible."],
+  ["¿Qué documento describe el paso a paso?", "El procedimiento, que detalla quién hace qué y en qué orden para cumplir la norma."],
+  ["¿Qué recomienda NIST sobre la caducidad de contraseñas?", "No forzar cambios periódicos; cambiar solo ante indicios de compromiso y priorizar la longitud."],
+  ["¿Qué hace exigible una política a un empleado?", "Que se le haya comunicado y exista prueba, como acuse de recibo o formación registrada."],
+  ["¿Para qué sirve un proceso de excepciones?", "Para registrar y caducar los incumplimientos justificados en lugar de que ocurran en silencio."],
+  ["¿Qué diferencia «debe» de «debería» en una norma?", "«Debe» es obligatorio y verificable; «debería» es una recomendación que admite alternativas justificadas."],
+  ["¿Por qué aprueba dirección la política de seguridad?", "Porque compromete recursos y prioridades de toda la organización y demuestra liderazgo ante auditoría."],
+  ["¿Qué pasa con un requisito que no se puede verificar?", "Se cumple de forma desigual; debe tener fuente de evidencia o rebajarse a guía."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

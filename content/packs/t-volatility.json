@@ -1,0 +1,45 @@
+{
+ "t": "Forense de memoria: introducción a Volatility",
+ "why": "Mucho malware actual vive solo en memoria y no deja archivo en disco. La imagen de RAM muestra procesos, líneas de comando, conexiones y código inyectado tal como estaban en el momento de la captura, aunque el atacante haya borrado todo lo demás.",
+ "min": 75,
+ "kind": "practicar",
+ "lesson": "```flow\nCapturar RAM -> Hash de la imagen -> windows.info -> Procesos y árbol -> Líneas de comando -> Conexiones -> Código inyectado -> Cronología\n```\n\n| Plugin de Volatility 3 | Responde a |\n|---|---|\n| `windows.info` | ¿Qué sistema y versión es? ¿Se lee bien la imagen? |\n| `windows.pslist` / `windows.pstree` | Procesos activos y quién lanzó a quién |\n| `windows.psscan` | Procesos ocultos o ya terminados |\n| `windows.cmdline` | Con qué argumentos se lanzó cada proceso |\n| `windows.netscan` | Conexiones y puertos, con su proceso |\n| `windows.malfind` | Regiones de memoria ejecutables y escribibles sin archivo detrás |\n| `windows.dlllist` | Librerías cargadas por un proceso |\n\nSalida recortada de un análisis:\n\n```text\n$ sha256sum memoria.raw > memoria.raw.sha256\n$ vol -f memoria.raw windows.pslist | grep -iE \"winword|powershell|rundll32\"\n2456   1180   WINWORD.EXE      2026-03-04 10:14:51\n3312   2456   powershell.exe   2026-03-04 10:15:03\n3980   3312   rundll32.exe     2026-03-04 10:15:09\n\n$ vol -f memoria.raw windows.cmdline --pid 3312\n3312   powershell.exe   powershell.exe -nop -w hidden -enc SQBFAFgA...\n\n$ vol -f memoria.raw windows.netscan | grep 3980\nTCPv4  10.0.0.15  49822  203.0.113.50  443  ESTABLISHED  3980  rundll32.exe\n```\n\n- Columnas: PID, PPID (proceso padre), nombre y hora de creación.\n- Word que lanza PowerShell que lanza rundll32 con salida a Internet: cadena típica de documento malicioso.\n- La memoria de tu propia máquina virtual se vuelca con `VBoxManage debugvm \"WS01\" dumpvmcore --filename ws01.elf`.\n\n> [!warning] Error típico: apagar o reiniciar el equipo antes de capturar la memoria. Todo lo que ves en esta lección desaparece con el apagado.",
+ "deep": [
+  "`pslist` recorre la lista enlazada de procesos del kernel; `psscan` barre la memoria buscando las estructuras. Un proceso que sale en psscan y no en pslist está terminado o desenlazado a propósito: compáralos siempre.",
+  "`malfind` da falsos positivos con todo lo que genera código al vuelo: navegadores, .NET, antivirus. Un resultado solo es interesante si además empieza por una cabecera de ejecutable (MZ) o contiene código coherente, y si el proceso no debería hacerlo.",
+  "Volatility 3 necesita la tabla de símbolos exacta del kernel analizado y la descarga automáticamente. En un equipo de análisis sin Internet, que es lo recomendable, hay que llevar los símbolos preparados de antemano.",
+  "Una captura en un sistema en marcha no es una foto instantánea: la memoria cambia mientras se copia (smear) y algunas estructuras salen incoherentes. Si un plugin falla o da basura, no siempre es manipulación.",
+  "Hay memoria fuera de la RAM viva: el archivo de hibernación, el de paginación y los volcados de fallo guardan fragmentos antiguos. En una máquina virtual, la instantánea incluye la memoria y es la captura más limpia posible.",
+  "La inyección de código en procesos legítimos es T1055 en ATT&CK. La pista habitual es un proceso del sistema con conexiones que no le corresponden, o con hijos que nunca tiene, como `svchost.exe` lanzando un intérprete de comandos.",
+  "Pregunta de entrevista: diferencias entre Volatility 2 y 3. La versión 2 usa perfiles por sistema operativo y Python 2; la 3 usa símbolos, Python 3 y plugins con prefijo de sistema (`windows.`, `linux.`)."
+ ],
+ "res": ["cyberdefenders", "virtualbox", "mitre"],
+ "predict": "Antes de analizar: si un proceso aparece en `windows.psscan` pero no en `windows.pslist`, ¿qué dos explicaciones posibles hay? ¿Cuál es inocente y cuál no, y qué dato mirarías para distinguirlas?",
+ "do": [
+  "Instala Volatility 3 en un entorno virtual de Python (`pip install volatility3`) y consigue una imagen de práctica pública de un reto de memoria de CyberDefenders, o vuelca la RAM de una máquina virtual tuya. Calcula su SHA256 y termina cuando `vol -f imagen windows.info` muestre la versión del sistema.",
+  "Ejecuta `windows.pslist` y `windows.pstree` guardando la salida en archivos de texto. Marca todo proceso cuyo padre no sea el habitual, cuyo nombre imite a uno del sistema o cuya ruta sea de usuario, hasta tener una lista corta de sospechosos con su PID.",
+  "Ejecuta `windows.psscan` y compara sus PID con los de pslist, hasta poder explicar cada diferencia (terminado, con hora de salida, o sin explicación).",
+  "Saca con `windows.cmdline` los argumentos de tus sospechosos y de todos los intérpretes (cmd, powershell, wscript, rundll32). Si hay algo codificado en Base64, decodifícalo sin ejecutarlo, hasta entender qué pretendía.",
+  "Ejecuta `windows.netscan` y cruza cada conexión externa con su proceso, hasta poder decir qué proceso habla con qué IP y puerto y si eso es coherente con su función.",
+  "Ejecuta `windows.malfind` sobre los PID sospechosos y revisa las regiones: protección de memoria y primeros bytes. Clasifica cada resultado como probable inyección o probable falso positivo y escribe por qué.",
+  "Redacta el informe de análisis: hash de la imagen, sistema, cronología ordenada por hora de creación de procesos, cadena de ejecución, indicadores extraídos (IP, rutas, líneas de comando) y lo que no has podido determinar solo con la memoria."
+ ],
+ "check": [
+  "Tienes el hash de la imagen anotado antes del análisis y coincide al terminar.",
+  "Identificas al menos una cadena padre-hijo anómala con PID, PPID y hora de cada proceso.",
+  "Cada conexión externa de tu informe está asociada a un proceso concreto.",
+  "Tu informe separa lo demostrado por la memoria de lo que solo es hipótesis."
+ ],
+ "explain": "Explica qué información puede darte una imagen de memoria que no obtendrías del disco ni de los logs, por qué hay que capturarla antes de apagar el equipo y por qué un resultado de `malfind` no basta por sí solo para afirmar que hay malware.",
+ "cards": [
+  ["¿Qué diferencia hay entre windows.pslist y windows.psscan?", "pslist sigue la lista de procesos del kernel y psscan busca sus estructuras por toda la memoria."],
+  ["¿Qué sugiere un proceso visible en psscan pero no en pslist?", "Que ya terminó o que fue desenlazado de la lista para ocultarlo; hay que mirar su hora de salida."],
+  ["¿Qué busca el plugin windows.malfind?", "Regiones de memoria con permisos de escritura y ejecución que no corresponden a ningún archivo del disco."],
+  ["¿Por qué malfind genera falsos positivos?", "Porque navegadores, .NET y antivirus también generan código en memoria con esos mismos permisos de forma legítima."],
+  ["¿Por qué calcular el hash de la imagen antes de analizarla?", "Para demostrar después que la evidencia no se ha modificado durante el análisis ni en su custodia."],
+  ["¿Qué plugin relaciona conexiones de red con procesos?", "windows.netscan, que lista direcciones, puertos y estado junto al identificador y nombre del proceso propietario."],
+  ["¿Qué necesita Volatility 3 para interpretar una imagen de Windows?", "La tabla de símbolos exacta de ese kernel, que descarga automáticamente si tiene conexión a Internet."],
+  ["¿Por qué una cadena Word, PowerShell y rundll32 es sospechosa?", "Porque un procesador de textos no necesita lanzar intérpretes ni cargadores con conexiones salientes a Internet."]
+ ],
+ "tpl": "02-informe-de-incidente"
+}

@@ -1,0 +1,45 @@
+{
+ "t": "Comunicación durante un incidente en curso",
+ "why": "En un incidente activo, la mitad de los errores graves son de comunicación: dos personas haciendo lo mismo, un directivo que se entera por terceros o un mensaje alarmista en el canal equivocado. Comunicar bien acelera la contención.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nDetección -> Aviso inicial -> Actualizaciones a hora fija -> Aviso de contención -> Cierre\n```\n\n| Elemento de cada actualización | Ejemplo |\n|---|---|\n| Número, hora y zona | Actualización 3, 11:30 CET |\n| Estado | En curso / Contenido / Resuelto |\n| Qué sabemos (hechos) | 2 equipos afectados, acceso cortado |\n| Qué no sabemos | Si se copiaron datos |\n| Qué estamos haciendo y quién | Revisión de proxy (L. Vega) |\n| Qué necesitamos | Aprobación para reiniciar SRV-FS01 |\n| Próxima actualización | 12:30 CET, o antes si hay cambios |\n\n```\nINC-0457 · Actualización 3 · 11 mar 11:30 CET · Severidad ALTA · Estado: CONTENIDO · TLP:AMBER\n\nSabemos: un equipo de finanzas (WS-0114) fue comprometido por un correo fraudulento a las 09:31.\nDesde él se accedió al servidor SRV-FS01. Ambos están aislados desde las 10:12.\nNo sabemos: si se copió información del servidor. En análisis; resultado previsto 16:00.\nEn curso: revisión de registros de salida (L. Vega); búsqueda del mismo correo en otros buzones (A. Ruiz).\nNecesitamos: que Sistemas confirme antes de las 12:00 si SRV-FS01 puede seguir aislado hoy.\nCorrección: en la actualización 2 indicamos 3 equipos afectados; son 2.\nPróxima actualización: 12:30 CET. Responsable del incidente: M. Soler.\n```\n\nUn solo canal oficial, una sola persona que publica y siempre el mismo formato.\n\n> [!warning] Error típico: callar hasta \"tener algo seguro\". El silencio se llena con rumores; publica a la hora prometida aunque sea para decir que no hay novedades.",
+ "deep": [
+  "Si el correo o el chat corporativo pueden estar comprometidos, el atacante lee tus actualizaciones. Los planes de respuesta definen un canal alternativo fuera de banda (otra plataforma, teléfono) acordado antes del incidente, no durante.",
+  "Las etiquetas TLP indican hasta dónde se puede compartir: TLP:RED solo los destinatarios, TLP:AMBER la organización y quien necesite saberlo, TLP:GREEN la comunidad, TLP:CLEAR sin restricción. Etiquetar evita reenvíos indebidos.",
+  "Los roles se separan: quien dirige el incidente decide, quien comunica redacta y publica, y alguien registra decisiones y horas. Si el mejor técnico también contesta a dirección, deja de investigar.",
+  "\"Brecha de datos\" tiene significado legal. No escribas \"brecha\" o \"robo de datos\" si solo tienes un acceso no autorizado sin confirmar: usa \"incidente de seguridad\" y describe los hechos; la calificación la hacen legal y protección de datos.",
+  "Cada audiencia necesita un mensaje distinto: técnico al equipo de respuesta, de impacto y decisiones a dirección, de instrucciones concretas a los empleados (\"no abras el correo con asunto X\"). Hacia fuera solo habla el portavoz designado.",
+  "Las correcciones se hacen explícitas, como en el ejemplo. Cambiar un dato sin avisar hace que cada lector trabaje con una cifra distinta y que nadie se fíe de la siguiente actualización.",
+  "Todo lo escrito durante el incidente es registro: alimenta la línea de tiempo y el post-mortem, y puede ser solicitado por auditores o en un proceso judicial. Escribe cada mensaje como si fuera a leerlo un tercero."
+ ],
+ "res": ["incibe"],
+ "predict": "Son las 11:30, prometiste una actualización a esa hora y no tienes ninguna novedad desde las 10:30. ¿Qué haces: esperar a tener algo, o publicar? Si publicas, ¿qué pones?",
+ "do": [
+  "Usa como escenario el incidente simulado de tu línea de tiempo (o invéntalo con datos sintéticos) y define en cinco líneas quién es quién: responsable del incidente, quien comunica, equipo técnico, dirección y resto de empleados.",
+  "Escribe el aviso inicial (minuto 15 del incidente): qué se ha detectado, qué se está haciendo, qué deben hacer o no hacer los destinatarios y cuándo llega la siguiente actualización; máximo 8 líneas.",
+  "Escribe la actualización intermedia con la plantilla de la lección, incluyendo al menos un \"no sabemos\" con hora prevista de respuesta y una corrección explícita de un dato anterior.",
+  "Escribe la actualización de \"sin novedades\" para la hora comprometida, hasta que aporte algo útil sin tener datos nuevos (qué se ha descartado, qué sigue en curso, próxima hora).",
+  "Escribe el aviso de contención y cierre provisional: qué se ha hecho, qué riesgo queda, qué cambia para los usuarios y cuándo habrá informe final.",
+  "Adapta la actualización intermedia a dos audiencias más: dirección (3 líneas, impacto y decisión) y todos los empleados (instrucción concreta, sin detalles sensibles); asigna a cada versión su etiqueta TLP.",
+  "Revisa los seis textos buscando especulación, atribución, adjetivos alarmistas y horas sin zona; corrígelos y guarda el conjunto como tu plantilla de comunicación de incidentes."
+ ],
+ "check": [
+  "Tus actualizaciones siguen todas la misma estructura y llevan número, hora con zona y estado.",
+  "Cada una separa lo que se sabe de lo que no se sabe y anuncia la siguiente.",
+  "La versión para empleados contiene una instrucción accionable y ningún detalle sensible.",
+  "No queda ninguna especulación ni atribución en los textos finales."
+ ],
+ "explain": "Explica por qué publicar una actualización \"sin novedades\" a la hora prometida es mejor que esperar, y qué debe contener para no ser ruido.",
+ "cards": [
+  ["¿Qué apartados fijos lleva una actualización de incidente?", "Estado, qué sabemos, qué no sabemos, qué se hace, qué se necesita y próxima actualización."],
+  ["¿Qué hacer si a la hora prometida no hay novedades?", "Publicar igualmente, indicando qué se ha descartado, qué sigue en curso y la próxima hora."],
+  ["¿Por qué definir un canal alternativo fuera de banda?", "Porque si el correo o el chat están comprometidos, el atacante puede leer las comunicaciones."],
+  ["¿Qué indica la etiqueta TLP:AMBER?", "Que la información se comparte solo dentro de la organización y con quien necesite conocerla."],
+  ["¿Por qué separar quien dirige de quien comunica?", "Para que el equipo técnico siga investigando sin interrupciones y los mensajes sean coherentes."],
+  ["¿Por qué evitar la palabra \"brecha\" antes de confirmarla?", "Porque tiene significado legal; se describen los hechos y la calificación la hace el área legal."],
+  ["¿Cómo se corrige un dato erróneo ya publicado?", "De forma explícita en la siguiente actualización, citando el dato anterior y el valor correcto."],
+  ["¿Quién comunica hacia el exterior durante un incidente?", "Únicamente el portavoz designado por la organización, nunca los analistas por iniciativa propia."]
+ ],
+ "tpl": "02-informe-de-incidente"
+}

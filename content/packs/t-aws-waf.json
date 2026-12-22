@@ -1,0 +1,45 @@
+{
+ "t": "WAF y Shield: protección de aplicaciones",
+ "why": "El WAF es la primera línea delante de una aplicación web y la herramienta con la que se frena un ataque mientras desarrollo arregla el fallo. Saber qué reglas activar, en qué modo y cómo leer sus registros evita tanto las brechas como los bloqueos a clientes legítimos.",
+ "min": 75,
+ "kind": "aprender",
+ "lesson": "```flow\nCliente -> CloudFront o ALB -> Web ACL -> Reglas por prioridad -> Allow, Block o Count -> Aplicación\n```\n\n| Grupo de reglas gestionado | Qué cubre | Cuándo activarlo |\n|---|---|---|\n| `AWSManagedRulesCommonRuleSet` | Ataques web genéricos, en línea con OWASP | Siempre, como base |\n| `AWSManagedRulesKnownBadInputsRuleSet` | Patrones de explotación conocidos | Siempre |\n| `AWSManagedRulesSQLiRuleSet` | Inyección SQL | Si hay base de datos SQL detrás |\n| `AWSManagedRulesAmazonIpReputationList` | IP con mala reputación | Casi siempre, poco ruido |\n| `AWSManagedRulesAnonymousIpList` | VPN, proxies, Tor | Según el negocio |\n\n- Acciones de una regla: `Allow`, `Block`, `Count`, `CAPTCHA` y `Challenge`.\n- Una web ACL es `REGIONAL` (ALB, API Gateway) o `CLOUDFRONT`, que se gestiona desde `us-east-1`.\n- Shield Standard es automático y sin coste frente a DDoS de red y transporte; Shield Advanced es de pago.\n\nRegistro de una petición bloqueada, reducido:\n\n```\n{\n  \"timestamp\": 1773456000000,\n  \"action\": \"BLOCK\",\n  \"terminatingRuleId\": \"AWS-AWSManagedRulesSQLiRuleSet\",\n  \"terminatingRuleType\": \"MANAGED_RULE_GROUP\",\n  \"httpRequest\": {\n    \"clientIp\": \"203.0.113.88\",\n    \"country\": \"NL\",\n    \"httpMethod\": \"GET\",\n    \"uri\": \"/productos\",\n    \"args\": \"id=10%27%20OR%20%271%27%3D%271\"\n  }\n}\n```\n\n> [!warning] Error típico: activar un grupo gestionado directamente en `Block` en producción. Primero va en `Count`, se revisan los registros unos días y después se bloquea.",
+ "deep": [
+  "El WAF inspecciona solo los primeros kilobytes del cuerpo de la petición, con un límite que depende del tipo de recurso y es en parte configurable. Lo que queda más allá no se analiza: hay que decidir qué hacer con cuerpos sobredimensionados, porque rellenar con datos inútiles es una evasión clásica.",
+  "El conjunto común incluye una regla de restricción de tamaño del cuerpo que bloquea subidas de archivos y formularios grandes legítimos. Es el falso positivo más habitual: se resuelve poniendo esa regla concreta en `Count` y acotando con una sentencia de ámbito, no desactivando el grupo.",
+  "Si el origen es alcanzable directamente, el WAF se rodea sin más. Hay que restringir el balanceador para que solo acepte tráfico de la CDN, mediante la lista de prefijos gestionada de CloudFront en el security group y una cabecera secreta verificada en el origen.",
+  "Las reglas basadas en tasa cuentan peticiones por IP en una ventana deslizante y reaccionan con cierto retraso: frenan fuerza bruta y scraping, no una ráfaga corta. Detrás de un proxy hay que configurar la IP reenviada, sabiendo que la cabecera `X-Forwarded-For` la puede falsificar el cliente.",
+  "Cada regla consume unidades de capacidad (WCU) y una web ACL tiene un máximo; los grupos de Bot Control y de prevención de toma de cuentas tienen coste adicional por petición. El diseño del WAF es también una decisión de presupuesto.",
+  "Las etiquetas que añaden los grupos gestionados permiten escribir reglas propias más finas: por ejemplo, bloquear solo si una regla de inyección coincidió y además la ruta es de administración. Es la forma profesional de reducir falsos positivos sin perder cobertura.",
+  "Un WAF es un control compensatorio, no una corrección: mitiga la explotación (ATT&CK T1190) mientras se arregla el código. En PCI DSS es una de las formas aceptadas de proteger aplicaciones web expuestas, pero un informe de pentest seguirá reportando la vulnerabilidad de fondo."
+ ],
+ "res": ["owasp-top10", "portswigger"],
+ "predict": "Activas el conjunto de reglas común en modo `Block` delante de una aplicación que permite subir facturas en PDF de varios megabytes. ¿Qué crees que les pasará a los usuarios al subir un archivo y cómo lo arreglarías sin quitar la protección al resto de la aplicación?",
+ "do": [
+  "Monta un laboratorio local sin coste: con Docker, levanta una aplicación web deliberadamente vulnerable (por ejemplo OWASP Juice Shop o DVWA) y delante un proxy inverso con ModSecurity y el OWASP Core Rule Set usando su imagen oficial, hasta que la aplicación responda a través del puerto del WAF.",
+  "Pon el motor en modo solo detección y lanza desde tu equipo diez peticiones a tu propio laboratorio: cinco normales y cinco con cadenas de prueba de inyección SQL y de XSS en un parámetro. Comprueba que todas llegan a la aplicación y que las cinco maliciosas quedan en el registro de auditoría.",
+  "Lee el registro de auditoría de dos peticiones detectadas y anota el identificador de la regla que coincidió, el mensaje, el dato que coincidió y la puntuación de anomalía, hasta poder explicar por qué se supera el umbral.",
+  "Cambia a modo bloqueo, repite las diez peticiones y verifica que las maliciosas reciben un 403 y las normales siguen funcionando. Sube después un archivo o un formulario grande legítimo y apunta si se bloquea.",
+  "Provoca y resuelve un falso positivo: encuentra una petición legítima que el WAF bloquee (un texto con comillas o palabras reservadas de SQL en un campo de comentarios suele bastar) y escribe una exclusión acotada a ese parámetro y esa ruta, hasta que pase sin desactivar la regla globalmente.",
+  "Traduce lo aprendido a AWS WAF sin desplegarlo (una web ACL se cobra por mes, por regla y por petición; Shield Advanced tiene una cuota mensual alta con compromiso anual y no debe activarse en un laboratorio): escribe qué grupos gestionados activarías para una tienda en línea con inicio de sesión y API, en qué orden y con qué acción inicial.",
+  "Redacta una nota de una página con tu propuesta: grupos elegidos y por qué, plan de paso de `Count` a `Block`, la regla basada en tasa para el inicio de sesión, cómo impedirías que alguien alcance el origen sin pasar por el WAF y qué registros revisarías cada semana."
+ ],
+ "check": [
+  "En modo bloqueo, las cinco peticiones maliciosas reciben 403 y las cinco normales reciben la respuesta habitual.",
+  "Has identificado en el registro la regla exacta que bloqueó cada petición y sabes explicar su puntuación.",
+  "Tu exclusión del falso positivo afecta a un solo parámetro de una ruta y la regla sigue activa en el resto.",
+  "Tu propuesta para AWS WAF justifica cada grupo gestionado e incluye una fase inicial en `Count`."
+ ],
+ "explain": "Explica qué reglas gestionadas activarías delante de una aplicación web con inicio de sesión y por qué, cómo evitarías bloquear a usuarios legítimos al desplegarlas, y de qué formas un atacante puede hacer que el WAF no llegue a inspeccionar su petición.",
+ "cards": [
+  ["¿Qué hace la acción `Count` en una regla de AWS WAF?", "Registra que la petición coincide con la regla pero la deja continuar hacia las reglas siguientes."],
+  ["¿Por qué desplegar primero un grupo gestionado en `Count`?", "Para medir los falsos positivos con tráfico real antes de que empiece a bloquear a usuarios legítimos."],
+  ["¿Contra qué protege Shield Standard?", "Contra ataques DDoS comunes de capas de red y transporte, de forma automática y sin coste adicional."],
+  ["¿Qué campo del registro indica qué regla detuvo la petición?", "`terminatingRuleId`, acompañado del tipo de regla y de la acción final aplicada a la petición."],
+  ["¿Cómo se evita que rodeen el WAF yendo directos al origen?", "Restringiendo el origen para que solo acepte tráfico de la CDN o del recurso protegido."],
+  ["¿Qué limita una regla basada en tasa?", "El número de peticiones por IP en una ventana de tiempo, útil contra fuerza bruta y scraping."],
+  ["¿Por qué el tamaño del cuerpo es una vía de evasión?", "Porque el WAF solo inspecciona los primeros kilobytes y lo que queda después no se analiza."],
+  ["¿Por qué un WAF no sustituye a corregir el código?", "Porque es un control compensatorio que puede evadirse; la vulnerabilidad sigue existiendo detrás."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

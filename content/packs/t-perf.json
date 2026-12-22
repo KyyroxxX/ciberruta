@@ -1,0 +1,45 @@
+{
+ "t": "Rendimiento: escribir búsquedas eficientes",
+ "why": "En plena investigación, una búsqueda de 8 minutos frente a una de 10 segundos es la diferencia entre contener a tiempo o no. Y una detección lenta ocupa un hueco del planificador que otra regla necesita.",
+ "min": 75,
+ "kind": "practicar",
+ "lesson": "```flow\nRango de tiempo -> index y sourcetype -> Términos indexados -> fields -> Comandos distribuibles -> stats\n```\n\n| Regla | Por qué |\n|---|---|\n| Acota el tiempo | Splunk descarta buckets enteros sin abrirlos |\n| Indica `index` y `sourcetype` | Reduce dónde buscar antes de leer nada |\n| Filtra antes de la primera barra | Usa el índice en vez de leer y descartar |\n| Evita comodín inicial (`*admin`) | No puede usar el índice de términos |\n| `fields` pronto | Menos campos que extraer y transportar |\n| `stats` mejor que `join` o `transaction` | Se reparte entre los indexers |\n\nLenta:\n\n```spl\nindex=* *203.0.113.45*\n| search sourcetype=fw_trafico\n| stats count BY dest_port\n```\n\nRápida:\n\n```spl\nindex=fw sourcetype=fw_trafico TERM(203.0.113.45) earliest=-4h\n| fields dest_port\n| stats count BY dest_port\n```\n\nEl Job Inspector lo confirma:\n\n```\n                 lenta        rápida\nscanCount        18.450.112   2.310\neventCount       2.310        2.310\ntiempo total     214 s        1,8 s\n```\n\nMismo resultado; la lenta leyó 18 millones de eventos para quedarse con 2.310.\n\n> [!warning] Error típico: buscar amplio y filtrar después con `| search` o `| where`. Lo que va tras la barra se aplica a eventos que ya has pagado por leer.",
+ "deep": [
+  "La métrica clave del Job Inspector es la relación entre `scanCount` (eventos leídos del disco) y `eventCount` (los que casan). Si lees mil veces más de lo que devuelves, el filtro inicial no está usando el índice.",
+  "`TERM()` exige que el valor esté delimitado por separadores mayores (espacios, comas, comillas). En un log `src=203.0.113.45` el signo igual es separador menor y el término indexado es `src=203.0.113.45`: ahí hay que escribir `TERM(src=203.0.113.45)`.",
+  "`campo!=valor` y `NOT campo=valor` no son equivalentes: el primero exige que el campo exista; el segundo devuelve también los eventos sin ese campo. Además de afectar al rendimiento, cambia el resultado de una detección.",
+  "Los comandos de streaming distribuible (`eval`, `fields`, `rex`, `where`) se ejecutan en los indexers siempre que vayan antes del primer comando que obliga a centralizar. Un `sort` o un `dedup` tempranos traen todo al search head.",
+  "El modo de búsqueda importa: en modo Verbose Splunk extrae todos los campos de todos los eventos; en Fast solo los necesarios. Una búsqueda programada no necesita descubrir campos; indícalos tú con `fields`.",
+  "Cuando ni la mejor búsqueda cruda llega, se cambia de estrategia: `tstats` sobre modelos acelerados, índices de resumen que guardan agregados cada hora, o aceleración de informes. Precalcular es la optimización definitiva.",
+  "`sort` limita por defecto a 10.000 resultados (se evita con `sort 0`), y `stats BY` con un campo de cardinalidad altísima puede agotar memoria. Los límites silenciosos son también un problema de exactitud, no solo de velocidad."
+ ],
+ "res": ["splunk-dl", "botsv1"],
+ "predict": "Dos búsquedas devuelven los mismos 2.000 eventos: una empieza por `index=* *error*` y la otra por `index=app sourcetype=web error`. ¿Cuál lee más eventos del disco y en qué orden de magnitud crees que se diferencian?",
+ "do": [
+  "Carga en tu Splunk de laboratorio un volumen apreciable (el dataset BOTS v1 o al menos un millón de eventos sintéticos generados con `makeresults` y `collect`), hasta que una búsqueda amplia tarde más de 20 segundos.",
+  "Escribe a propósito una búsqueda mala (`index=*`, comodín inicial, filtro tras la barra, sin `fields`) que responda a una pregunta concreta, y apunta del Job Inspector su duración, `scanCount` y `eventCount`.",
+  "Aplica las mejoras de una en una y mide tras cada cambio: primero rango de tiempo, luego `index` y `sourcetype`, luego mover el filtro antes de la barra, luego quitar el comodín inicial, luego `fields`.",
+  "Prueba `TERM()` con una IP de tus datos en dos sourcetypes: uno donde la IP va entre espacios y otro donde va como `clave=valor`, hasta entender en cuál funciona tal cual y en cuál hay que incluir la clave.",
+  "Compara los modos Fast, Smart y Verbose sobre la misma búsqueda sin comando transformador y anota los tres tiempos.",
+  "Sustituye un `join` o un `transaction` de una consulta tuya anterior por `stats` y mide la diferencia; si puedes, reescríbela además con `tstats`.",
+  "Escribe un write-up con la tabla de mediciones (cambio aplicado, duración, `scanCount`) y tu lista de comprobación personal de 6 puntos para revisar cualquier búsqueda antes de programarla."
+ ],
+ "check": [
+  "Tienes una tabla con al menos 5 mediciones, una por cada mejora aplicada.",
+  "Tu versión final devuelve el mismo resultado que la inicial con un `scanCount` mucho menor.",
+  "Sabes explicar con tus datos cuándo `TERM()` necesita incluir la clave.",
+  "Tu lista de comprobación tiene 6 puntos ordenados por impacto."
+ ],
+ "explain": "Explica qué significa que `scanCount` sea mil veces mayor que `eventCount` y qué tres cambios probarías, por orden, para corregirlo.",
+ "cards": [
+  ["¿Cuál es el filtro que más acelera una búsqueda en Splunk?", "El rango de tiempo, porque permite descartar buckets completos sin llegar a abrirlos."],
+  ["¿Qué compara la relación entre `scanCount` y `eventCount`?", "Los eventos leídos del disco frente a los que realmente casan con la búsqueda."],
+  ["¿Por qué es lento un comodín al inicio de un término?", "Porque impide usar el índice de términos y obliga a leer los eventos para compararlos."],
+  ["¿Por qué filtrar antes de la primera barra y no después?", "El filtro inicial usa el índice; lo posterior se aplica sobre eventos ya leídos del disco."],
+  ["¿Qué hace `TERM()` en una búsqueda?", "Busca el valor como un único término indexado, sin dividirlo por sus separadores menores."],
+  ["¿En qué se diferencian `campo!=x` y `NOT campo=x`?", "El primero exige que el campo exista; el segundo incluye también eventos sin ese campo."],
+  ["¿Por qué `fields` al principio mejora el rendimiento?", "Reduce los campos que se extraen y transportan desde los indexers hasta el search head."],
+  ["¿Qué alternativa hay cuando la búsqueda cruda no llega?", "Precalcular: `tstats` sobre modelos acelerados, índices de resumen o aceleración de informes programados."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

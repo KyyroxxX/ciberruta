@@ -1,0 +1,45 @@
+{
+ "t": "NIST CSF, ISO 27001 y ENS: qué son y en qué te afectan como analista",
+ "why": "Los logs que tienes, lo que debes documentar y los plazos que te exigen salen de estos marcos. Entenderlos te explica el porqué de medio trabajo del SOC y te prepara para auditorías.",
+ "min": 60,
+ "kind": "aprender",
+ "lesson": "```flow\nMarco o norma -> Requisito -> Control implantado -> Evidencia (log, ticket, informe) -> Auditoría\n```\n\n| Marco | Qué es | Obligatorio | Se certifica |\n|---|---|---|---|\n| NIST CSF 2.0 | Marco voluntario para organizar la ciberseguridad | No | No |\n| ISO/IEC 27001:2022 | Norma internacional de un SGSI | Por contrato o mercado | Sí, por entidad acreditada |\n| ENS (RD 311/2022) | Norma española para el sector público y sus proveedores | Sí, por ley | Sí (categorías media y alta) |\n\n- **NIST CSF 2.0**, 6 funciones: Gobernar, Identificar, Proteger, Detectar, Responder, Recuperar.\n- **ISO 27001**: cláusulas 4-10 (el sistema de gestión) y Anexo A con 93 controles en 4 temas: organizativos, de personas, físicos y tecnológicos.\n- **ENS**: categorías BÁSICA, MEDIA y ALTA según el impacto en 5 dimensiones: confidencialidad, integridad, disponibilidad, autenticidad y trazabilidad.\n\n```text\nTarea del SOC                        NIST CSF    ISO 27001:2022      ENS (Anexo II)\nCentralizar y conservar logs         Detectar    A.8.15 Registro     op.exp.8 Registro de la actividad\nMonitorizar y generar alertas        Detectar    A.8.16 Monitoriz.   op.mon Monitorización\nGestionar un incidente               Responder   A.5.24 - A.5.26     op.exp.7 Gestión de incidentes\nPreservar evidencias                 Responder   A.5.28              op.exp.9 Registro de incidentes\nLecciones aprendidas                 Identificar A.5.27              op.exp.7\n```\n\n> [!warning] Error típico: pensar que «estar certificado» es «estar seguro». La certificación demuestra que existe un sistema de gestión y que se cumple; no que los controles sean suficientes contra un atacante concreto.",
+ "deep": [
+  "ISO 27001 no obliga a aplicar los 93 controles: obliga a analizar riesgos y justificar en la Declaración de Aplicabilidad (SoA) cuáles aplicas y cuáles excluyes. En auditoría, el SoA es el documento que manda.",
+  "Para un auditor, lo que no deja evidencia no ha ocurrido. Un ticket bien cerrado, con horas, acciones y responsable, es la evidencia de que el control de gestión de incidentes funciona; por eso se insiste tanto en documentar.",
+  "ISO 27002 no se certifica: es la guía que explica cómo implantar cada control del Anexo A. Confundir 27001 (requisitos) con 27002 (guía) es un fallo clásico de entrevista.",
+  "En el ENS, la categoría del sistema la marca la dimensión con mayor nivel: basta con que la disponibilidad sea ALTA para que el sistema sea de categoría ALTA y suban las medidas exigidas.",
+  "El ENS alcanza también a las empresas privadas que prestan servicios o proveen soluciones al sector público, así que un SOC gestionado con clientes de la Administración trabaja bajo ENS aunque sea privado.",
+  "Los marcos dicen qué debe existir, no cómo detectarlo: para el cómo técnico se usan MITRE ATT&CK y los CIS Controls. Un buen analista traduce entre ambos mundos: «esta regla cubre T1078 y da evidencia de A.8.16».",
+  "Los periodos de retención de logs salen de aquí y de la normativa sectorial: cuando alguien pregunta por qué se guardan tantos meses, la respuesta es un requisito concreto, no una costumbre."
+ ],
+ "res": ["nist-csf", "ens", "cis-controls"],
+ "predict": "Una empresa tiene ISO 27001 certificada y sufre un ransomware. ¿Significa eso que la certificación estaba mal concedida? Responde sí o no y por qué.",
+ "do": [
+  "Resume cada marco en 5 líneas exactas: qué es, quién lo publica, a quién aplica, cómo se estructura y si se certifica; hasta que los tres resúmenes tengan la misma estructura.",
+  "Haz una tabla con 8 tareas reales de un SOC (triage, retención de logs, escalado, informe, relevo, lecciones aprendidas, gestión de reglas, preservación de evidencias) y asigna a cada una su función de NIST CSF 2.0.",
+  "En el portal del ENS y en el sitio de NIST CSF, localiza los apartados de registro de actividad, monitorización y gestión de incidentes, y anota con tus palabras qué pide cada uno.",
+  "Categoriza según ENS un sistema ficticio (la sede electrónica de un ayuntamiento inventado): valora las 5 dimensiones como bajo, medio o alto con una justificación y deduce la categoría del sistema.",
+  "Coge un ticket de incidente ficticio tuyo y marca qué partes servirían de evidencia en una auditoría y qué falta (horas, responsable, acciones, cierre).",
+  "Escribe 5 preguntas que te haría un auditor sobre el SOC y la evidencia que le enseñarías para cada una.",
+  "Redacta una nota de una página: «En qué me afecta cada marco en mi día a día como analista», con 2 consecuencias prácticas por marco."
+ ],
+ "check": [
+  "Puedes nombrar las 6 funciones de NIST CSF 2.0 y las 5 dimensiones del ENS sin mirar.",
+  "Sabes explicar la diferencia entre ISO 27001 e ISO 27002 en una frase.",
+  "Tu categorización ENS aplica la regla del nivel máximo entre dimensiones.",
+  "Cada una de tus 5 preguntas de auditor tiene una evidencia concreta asociada."
+ ],
+ "explain": "Explica a un compañero nuevo por qué documentar bien un ticket es parte del cumplimiento normativo y no solo una manía del jefe de turno.",
+ "cards": [
+  ["¿Cuáles son las 6 funciones de NIST CSF 2.0?", "Gobernar, Identificar, Proteger, Detectar, Responder y Recuperar; Gobernar se añadió en la versión 2.0."],
+  ["¿Qué es la Declaración de Aplicabilidad de ISO 27001?", "El documento que lista qué controles del Anexo A se aplican o excluyen y por qué."],
+  ["¿Cuántos controles tiene el Anexo A de ISO 27001:2022?", "Noventa y tres controles, agrupados en cuatro temas: organizativos, de personas, físicos y tecnológicos."],
+  ["¿Qué diferencia hay entre ISO 27001 e ISO 27002?", "La 27001 fija requisitos certificables; la 27002 es una guía para implantar los controles."],
+  ["¿Qué cinco dimensiones valora el ENS?", "Confidencialidad, integridad, disponibilidad, autenticidad y trazabilidad, cada una con nivel bajo, medio o alto."],
+  ["¿Cómo se decide la categoría de un sistema en el ENS?", "La marca la dimensión con el nivel más alto: una sola en alto lo hace ALTA."],
+  ["¿A quién obliga el ENS además del sector público?", "A las empresas privadas que le prestan servicios o le proveen soluciones tecnológicas."],
+  ["¿Qué demuestra realmente una certificación ISO 27001?", "Que existe un sistema de gestión que funciona, no que la organización sea invulnerable."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

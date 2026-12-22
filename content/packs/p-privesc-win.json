@@ -1,0 +1,45 @@
+{
+ "t": "Escalada de privilegios en Windows",
+ "why": "En entornos corporativos la mayoría de servidores son Windows. Escalar de usuario a SYSTEM, y saber cómo se detecta, es imprescindible para el pentest interno.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nEnumerar -> Servicios mal configurados -> Permisos y tokens -> Registro/tareas -> SYSTEM\n```\n\nEn Windows el objetivo es **NT AUTHORITY\\SYSTEM**. Las vías clásicas giran en torno a servicios, permisos y privilegios de token mal asignados.\n\n| Vía | Señal al enumerar |\n|---|---|\n| Unquoted service path | ruta con espacios sin comillas |\n| Permisos débiles en servicio | puedes cambiar su binario |\n| Binario de servicio escribible | lo reemplazas |\n| AlwaysInstallElevated | clave de registro a 1 |\n| Privilegios de token | SeImpersonate (familia Potato) |\n\n- `whoami /priv` revela privilegios como SeImpersonate o SeBackup.\n- Un servicio con ruta sin comillas y espacios puede ejecutar tu binario.\n- Tras cambiar un servicio, se reinicia para que corra como SYSTEM.\n\n```text\nC:\\> whoami /priv\nSeImpersonatePrivilege   Enabled\nC:\\> sc qc servicio_vuln\nBINARY_PATH_NAME : C:\\Program Files\\App Vuln\\service.exe\n# ruta con espacio sin comillas -> C:\\Program.exe se ejecutaría primero\n```\n\n> [!warning] Error típico: reemplazar el binario de un servicio sin comprobar que puedes reiniciarlo. Si no tienes permiso para reiniciar ni la máquina se reinicia, tu cambio no se ejecuta.",
+ "deep": [
+  "El unquoted service path explota cómo Windows parsea rutas con espacios: ante C:\\Program Files\\App Vuln\\x.exe prueba C:\\Program.exe primero; si puedes escribir ahí y reiniciar el servicio, corre como SYSTEM.",
+  "SeImpersonatePrivilege (típico en cuentas de servicio IIS/MSSQL) habilita la familia de ataques Potato, que suplanta un token de SYSTEM; es de las vías más frecuentes en pentest real.",
+  "AlwaysInstallElevated a 1 en HKLM y HKCU deja instalar un MSI como SYSTEM; es raro pero un hallazgo de libro cuando aparece.",
+  "Permisos débiles sobre un servicio (SERVICE_CHANGE_CONFIG) permiten cambiar su binPath al tuyo con sc config; distinto de poder sobrescribir el .exe en disco.",
+  "Las credenciales en texto hay que buscarlas: unattend.xml, GPP cpassword, el registro (Winlogon autologon) y ficheros de config suelen filtrar contraseñas reutilizables.",
+  "Herramientas como winPEAS automatizan la enumeración, pero en entrevistas piden las comprobaciones a mano (whoami /priv, sc qc, accesschk) para demostrar criterio.",
+  "Detección: cambiar el binPath de un servicio, instalar un MSI o suplantar un token deja eventos en el registro de Windows y en Sysmon (creación de proceso con padre anómalo); la corrección es parchear permisos de servicio, poner comillas y quitar privilegios innecesarios."
+ ],
+ "res": ["lolbas", "hacktricks"],
+ "predict": "Ves `SeImpersonatePrivilege` habilitado en tu sesión de servicio. ¿Crees que eso ayuda a llegar a SYSTEM? ¿A qué familia de técnica te suena?",
+ "do": [
+  "En tu VM Windows de laboratorio, ejecuta `whoami /priv` y anota qué privilegios tienes, hasta identificar los relevantes para escalar.",
+  "Enumera los servicios con `sc qc` y busca uno con ruta sin comillas y espacios o permisos débiles, hasta localizar un candidato.",
+  "Explota un servicio mal configurado: reemplaza o reconfigura su binario, reinícialo y comprueba que corres como SYSTEM.",
+  "Comprueba la clave AlwaysInstallElevated en el registro (HKLM y HKCU) y explica qué permitiría si estuviera a 1.",
+  "Busca credenciales en texto en ubicaciones típicas (ficheros de config, registro) y anota si encuentras alguna reutilizable.",
+  "Para cada vía, escribe la mala configuración que la permitió y su corrección (comillas, permisos, privilegios).",
+  "Escribe un write-up con la escalada lograda: enumeración, abuso, evidencia de SYSTEM y remediación."
+ ],
+ "check": [
+  "Identifiqué privilegios y servicios abusables con comandos nativos",
+  "Escalé a SYSTEM explotando un servicio mal configurado",
+  "Expliqué qué implica AlwaysInstallElevated a 1",
+  "Mi write-up incluye la corrección de cada vía encontrada"
+ ],
+ "explain": "Explica cómo un servicio con ruta sin comillas y espacios puede llevar a SYSTEM y qué dos condiciones necesitas para que funcione.",
+ "cards": [
+  ["¿Cuál es el objetivo de la escalada en Windows?", "Conseguir NT AUTHORITY\\SYSTEM, la cuenta con privilegios totales sobre el sistema."],
+  ["¿Qué es un unquoted service path?", "Una ruta de servicio con espacios sin comillas que puede ejecutar un binario tuyo colocado antes."],
+  ["¿Para qué sirve `whoami /priv`?", "Lista los privilegios de tu token, como SeImpersonate o SeBackup, que abren vías de escalada."],
+  ["¿Qué permite SeImpersonatePrivilege?", "Suplantar un token de SYSTEM mediante la familia de ataques Potato."],
+  ["¿Qué implica AlwaysInstallElevated a 1?", "Que cualquier usuario puede instalar un paquete MSI con privilegios de SYSTEM."],
+  ["¿Dónde buscas credenciales en texto en Windows?", "En unattend.xml, GPP, el registro de autologon y ficheros de configuración."],
+  ["Diferencia entre cambiar binPath y sobrescribir el .exe", "binPath se reconfigura con permiso sobre el servicio; sobrescribir requiere permiso de escritura en el fichero."],
+  ["¿Cómo se detecta la escalada por servicio?", "Por eventos de cambio de configuración de servicio y creación de procesos con padre anómalo en Sysmon."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

@@ -1,0 +1,45 @@
+{
+ "t": "Construir una línea de tiempo del incidente",
+ "why": "La línea de tiempo es la columna vertebral de cualquier informe de incidente: de ella salen el alcance, la causa y las métricas. Si está mal ordenada o mezcla hechos con suposiciones, todo lo que se decida a partir de ella estará mal.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nRecoger eventos -> Pasar todo a UTC -> Ordenar -> Etiquetar fase -> Marcar huecos -> Narrar\n```\n\n| Columna | Contenido |\n|---|---|\n| Hora (UTC) | Formato ISO 8601: `2025-03-11T02:14:07Z` |\n| Fuente | De dónde sale: Security, Sysmon, proxy, EDR, VPN |\n| Equipo y cuenta | Quién y dónde |\n| Qué ocurrió | Un hecho, descrito sin adjetivos |\n| Evidencia | Event ID, identificador de alerta, hash, consulta |\n| Tipo | Hecho o inferencia, y confianza |\n\n```\nHora (UTC)            Fuente     Equipo    Qué ocurrió                                         Evidencia          Tipo\n2025-03-11T02:14:07Z  Correo     -         j.mora recibe correo con adjunto factura.xlsm       ID mensaje 8841    Hecho\n2025-03-11T08:31:52Z  Sysmon 1   WS-0114   EXCEL.EXE lanza powershell.exe con -enc             Sysmon ID 1        Hecho\n2025-03-11T08:31:58Z  Sysmon 3   WS-0114   powershell.exe conecta a 203.0.113.45:443           Sysmon ID 3        Hecho\n2025-03-11T08:32Z (~) -          WS-0114   Posible descarga de segunda fase                    Sin log de proxy   Inferencia (media)\n2025-03-11T08:47:10Z  Security   SRV-FS01  Inicio de red de j.mora desde WS-0114               4624 tipo 3        Hecho\n2025-03-11T09:05:33Z  EDR        SRV-FS01  Alerta por volcado de credenciales                  Alerta EDR-2207    Hecho\n2025-03-11T09:12:00Z  SOC        WS-0114   Equipo aislado por el analista de turno             Ticket INC-0457    Hecho\n```\n\nMétricas que salen solas: primera actividad maliciosa 08:31, detección 09:05, contención 09:12.\n\n> [!warning] Error típico: mezclar horas locales y UTC de distintas fuentes. Una hora de desfase convierte la causa en consecuencia y arruina la secuencia.",
+ "deep": [
+  "Cada fuente tiene su propia idea del tiempo: hora del suceso, hora de envío u hora de recepción, en UTC o en local. Antes de ordenar, valida cada fuente con un evento conocido (por ejemplo, tu propio inicio de sesión) y anota el desfase.",
+  "La primera evidencia que encuentras no es el inicio del incidente, solo el límite de lo que has mirado. Escribe \"primera actividad observada\" y sigue buscando hacia atrás hasta agotar la retención de los logs.",
+  "Los huecos son información: un tramo sin eventos puede ser inactividad, una fuente que no registra, un log rotado o un log borrado (Security 1102 indica borrado del registro). Márcalos en la línea de tiempo en vez de saltarlos.",
+  "Las marcas de tiempo de ficheros se pueden manipular (T1070.006, timestomping). En NTFS se contrastan las de `$STANDARD_INFORMATION` con las de `$FILE_NAME` y con otras fuentes, como registros de ejecución o del sistema de ficheros.",
+  "Separa siempre hecho de inferencia y da nivel de confianza. Una línea de tiempo puede acabar ante dirección, auditoría o un juzgado; una suposición presentada como hecho invalida la credibilidad del resto.",
+  "De la línea de tiempo se obtienen las métricas que piden dirección y auditoría: tiempo hasta la detección, tiempo hasta la contención y tiempo de permanencia del atacante. Sin horas fiables, esas cifras son inventadas.",
+  "En forense se generan super-líneas de tiempo automáticas con herramientas como Plaso (log2timeline), que fusionan cientos de fuentes de un disco. El trabajo del analista sigue siendo el mismo: filtrar, ordenar y distinguir lo relevante."
+ ],
+ "res": ["mitre", "win-events"],
+ "predict": "Tienes un log de proxy en hora local de Madrid y un log de Windows en UTC. El proxy marca una descarga a las 09:32 y Windows un proceso nuevo a las 08:03 de un día de invierno. ¿Qué ocurrió antes? ¿Y si fuera verano?",
+ "do": [
+  "Genera en tu laboratorio un incidente simulado con al menos 15 eventos reales: en una VM Windows con Sysmon, abre un documento, lanza PowerShell, haz una conexión saliente a otra VM tuya, crea un usuario local (4720), añádelo a un grupo (4732), inicia sesión en una segunda VM y borra un fichero; apunta en papel la hora real de cada acción.",
+  "Exporta los eventos de al menos tres fuentes (Security, Sysmon y una más: PowerShell, cortafuegos o tu SIEM) a una hoja de cálculo, hasta tener como mínimo 15 filas candidatas.",
+  "Convierte todas las horas a UTC en formato ISO 8601 y comprueba el resultado contra las horas que apuntaste en papel; documenta cualquier desfase entre fuentes.",
+  "Ordena y rellena las columnas (fuente, equipo, cuenta, qué ocurrió, evidencia, hecho o inferencia), hasta que cada fila se pueda verificar con el Event ID o la consulta indicada.",
+  "Añade a cada fila la táctica de MITRE ATT&CK que le corresponde y marca explícitamente al menos dos huecos: qué no sabes y qué fuente te lo diría.",
+  "Calcula tres métricas a partir de tus horas: primera actividad observada, tiempo hasta la detección y tiempo hasta la contención (decide tú en qué momento habrías detectado y contenido).",
+  "Escribe debajo de la tabla una narración de 8-10 líneas que cuente el incidente en orden, sin añadir nada que no esté en la tabla, y distinguiendo lo confirmado de lo probable."
+ ],
+ "check": [
+  "Tu línea de tiempo tiene al menos 15 filas, todas en UTC y en orden.",
+  "Cada fila cita una evidencia comprobable y está marcada como hecho o inferencia.",
+  "Hay al menos dos huecos señalados con la fuente que los resolvería.",
+  "La narración no contiene ninguna afirmación que no aparezca en la tabla."
+ ],
+ "explain": "Explica por qué \"primera actividad observada\" y \"inicio del incidente\" no son lo mismo, y qué consecuencias tiene confundirlos en un informe.",
+ "cards": [
+  ["¿En qué zona horaria se construye una línea de tiempo?", "En UTC y con formato ISO 8601, convirtiendo antes todas las fuentes que usen hora local."],
+  ["¿Qué columnas mínimas necesita cada fila?", "Hora, fuente, equipo y cuenta, qué ocurrió, evidencia que lo respalda y si es hecho o inferencia."],
+  ["¿Por qué separar hechos de inferencias?", "Porque una suposición presentada como hecho destruye la credibilidad del informe ante dirección o auditoría."],
+  ["¿Qué significa un tramo sin eventos en la línea de tiempo?", "Puede ser inactividad, falta de registro o borrado de logs; hay que marcarlo, no saltarlo."],
+  ["¿Qué evento indica que se borró el registro Security?", "El 1102, que registra el borrado del registro de auditoría y la cuenta que lo hizo."],
+  ["¿Qué métricas salen de una línea de tiempo fiable?", "Tiempo hasta la detección, tiempo hasta la contención y tiempo de permanencia del atacante."],
+  ["¿Por qué decir \"primera actividad observada\"?", "Porque solo conoces el límite de lo investigado; el inicio real puede ser anterior."],
+  ["¿Qué es el timestomping y cómo se contrasta?", "La manipulación de fechas de ficheros; se compara con otros atributos y con fuentes independientes."]
+ ],
+ "tpl": "02-informe-de-incidente"
+}

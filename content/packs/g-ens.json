@@ -1,0 +1,45 @@
+{
+ "t": "Esquema Nacional de Seguridad: categorías y medidas",
+ "why": "Si trabajas para una administración pública española o para un proveedor suyo, el ENS es obligatorio. Categorizar bien el sistema determina qué medidas tienes que implantar y cómo se acredita la conformidad.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nIdentificar información y servicios -> Valorar 5 dimensiones -> Categoría del sistema -> Declaración de aplicabilidad -> Implantar medidas -> Auditoría o autoevaluación\n```\n\nEl ENS vigente es el **Real Decreto 311/2022**. Se valora el impacto de un incidente en cinco dimensiones, cada una en nivel BAJO, MEDIO o ALTO:\n\n| Dimensión | Pregunta |\n|---|---|\n| Confidencialidad [C] | ¿Qué pasa si lo lee quien no debe? |\n| Integridad [I] | ¿Y si se altera? |\n| Trazabilidad [T] | ¿Y si no sé quién hizo qué? |\n| Autenticidad [A] | ¿Y si el origen es falso? |\n| Disponibilidad [D] | ¿Y si deja de funcionar? |\n\n- **Categoría** del sistema (BÁSICA, MEDIA o ALTA) = el nivel más alto de cualquier dimensión.\n- Medidas del Anexo II en tres grupos: marco organizativo (`org`), marco operacional (`op`) y medidas de protección (`mp`).\n\n```text\nCATEGORIZACIÓN - Sede electrónica, Ayuntamiento de Villarén (ficticio)\nActivo esencial            C      I      T      A      D\nInformación: padrón       MEDIO  MEDIO  MEDIO  MEDIO   -\nServicio: registro elect.   -      -    MEDIO  MEDIO  MEDIO\nServicio: cita previa       -      -    BAJO   BAJO   BAJO\nSistema (máximos)         MEDIO  MEDIO  MEDIO  MEDIO  MEDIO\nCATEGORÍA: MEDIA\nAprobado: Resp. de la Información y Resp. del Servicio, 2026-02-10\nAplican, entre otras: org.1, op.pl.1, op.exp.7, op.exp.8, mp.per.3\n```\n\n> [!warning] Error típico: subir todo a ALTO 'por si acaso'. Una categoría inflada multiplica medidas y coste; la valoración debe justificarse por el perjuicio real.",
+ "deep": [
+  "El ENS obliga al sector público y también a las entidades privadas que le prestan servicios o soluciones. En la práctica lo exigen los pliegos de contratación: sin la conformidad en la categoría requerida no puedes licitar.",
+  "Quien valora no es el técnico: el responsable de la información valora la información y el responsable del servicio valora los servicios. El responsable de la seguridad determina las medidas y el responsable del sistema las implanta. Deben ser figuras diferenciadas.",
+  "La conformidad se acredita de forma distinta según la categoría: en BÁSICA basta una autoevaluación con declaración de conformidad; en MEDIA y ALTA hace falta una auditoría por una entidad de certificación acreditada, que da lugar a la certificación de conformidad. La auditoría se repite de forma periódica, al menos cada dos años.",
+  "Cada medida del Anexo II indica a qué dimensiones afecta y qué se exige en cada nivel o categoría, con refuerzos adicionales (R1, R2…) al subir. Por eso un sistema puede tener categoría MEDIA y aplicar una medida concreta en nivel BAJO si la dimensión que la gobierna es baja.",
+  "El real decreto de 2022 introdujo los perfiles de cumplimiento específicos: conjuntos de medidas adaptados a un tipo de entidad o tecnología (por ejemplo entidades locales o servicios en la nube), validados por el CCN.",
+  "Las guías CCN-STIC de la serie 800 desarrollan cómo implantar y auditar cada medida. El CCN también ofrece herramientas de apoyo como PILAR para el análisis de riesgos e INES para informar del estado de la seguridad.",
+  "A diferencia de ISO 27001, el ENS es prescriptivo: fijada la categoría, las medidas aplican salvo justificación, y se pueden sustituir por medidas compensatorias documentadas si protegen igual o mejor. El análisis de riesgos sigue siendo obligatorio."
+ ],
+ "res": ["ens", "incibe"],
+ "predict": "Un sistema tiene Confidencialidad BAJA, Integridad BAJA, Trazabilidad BAJA, Autenticidad BAJA y Disponibilidad ALTA. ¿Cuál es su categoría? ¿Tendrá que aplicar las medidas de confidencialidad en nivel alto? Responde antes de seguir.",
+ "do": [
+  "Inventa un sistema de una administración ficticia (por ejemplo la gestión de multas de un ayuntamiento) y lista 2 tipos de información y 3 servicios que maneja, hasta que cada uno tenga un responsable con cargo.",
+  "Valora cada información y servicio en las cinco dimensiones con nivel BAJO, MEDIO o ALTO y una frase que justifique el perjuicio, hasta que ninguna valoración carezca de motivo.",
+  "Calcula el nivel del sistema en cada dimensión y su categoría, y comprueba el resultado con la regla del máximo, hasta poder explicar qué dimensión arrastra la categoría.",
+  "Abre el portal oficial del ENS (recurso recomendado), localiza el Anexo II del real decreto y anota 12 medidas que apliquen a tu sistema repartidas entre org, op y mp, con su código tal como figura en el texto.",
+  "Para 5 de esas medidas, escribe cómo las implantarías en tu sistema y qué evidencia enseñarías al auditor, hasta que cada evidencia sea un registro concreto.",
+  "Decide cómo se acredita la conformidad de tu sistema (autoevaluación o auditoría de certificación) y por qué, citando la categoría.",
+  "Redacta una nota de una página con la tabla de categorización, las 12 medidas y la vía de conformidad, como si fuera para el responsable de seguridad."
+ ],
+ "check": [
+  "Tu tabla valora las cinco dimensiones para al menos 5 activos esenciales, con justificación.",
+  "La categoría coincide con el nivel máximo de tu tabla y sabes qué dimensión la determina.",
+  "Tienes 12 medidas con su código oficial, de los tres grupos, copiadas del texto y no de memoria.",
+  "Has indicado la vía de conformidad correcta para tu categoría."
+ ],
+ "explain": "Explica por qué el ENS añade trazabilidad y autenticidad a la tríada clásica de confidencialidad, integridad y disponibilidad, pensando en lo que hace una administración pública.",
+ "cards": [
+  ["¿Qué cinco dimensiones de seguridad valora el ENS?", "Confidencialidad, integridad, trazabilidad, autenticidad y disponibilidad, cada una en nivel bajo, medio o alto."],
+  ["¿Cómo se obtiene la categoría de un sistema en el ENS?", "Es el nivel más alto alcanzado en cualquiera de las cinco dimensiones: básica, media o alta."],
+  ["¿En qué tres grupos se organizan las medidas del Anexo II?", "Marco organizativo, marco operacional y medidas de protección, identificados con los prefijos org, op y mp."],
+  ["¿Quién valora la información y los servicios en el ENS?", "El responsable de la información y el responsable del servicio, no el personal técnico ni el responsable de seguridad."],
+  ["¿Cómo acredita la conformidad un sistema de categoría básica?", "Con una autoevaluación documentada que da lugar a una declaración de conformidad, sin auditoría externa obligatoria."],
+  ["¿Cómo acreditan la conformidad los sistemas de categoría media y alta?", "Con una auditoría formal de una entidad de certificación acreditada, que emite la certificación de conformidad."],
+  ["¿A quién obliga el ENS además de al sector público?", "A las entidades privadas que prestan servicios o proveen soluciones a las administraciones, normalmente vía contrato."],
+  ["¿Qué es un perfil de cumplimiento específico?", "Un conjunto de medidas adaptado a un tipo de entidad o tecnología concreta, validado por el Centro Criptológico Nacional."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

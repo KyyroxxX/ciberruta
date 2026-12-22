@@ -1,0 +1,45 @@
+{
+ "t": "Logs de DNS: qué enseñan sobre el malware",
+ "why": "Casi todo malware necesita resolver un nombre antes de conectarse. El DNS es barato de recoger, difícil de evitar y a menudo la primera pista de un equipo infectado.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nEquipo infectado -> Consulta DNS -> Resolver interno -> Respuesta (IP o NXDOMAIN) -> Conexión al C2\n```\n\n| Señal | Cómo se ve | Qué sugiere | ATT&CK |\n|---|---|---|---|\n| Nombres aleatorios y muchos NXDOMAIN | `xkqjzvbnwp.example` sin respuesta | DGA | T1568.002 |\n| Subdominios muy largos, muchos distintos | 50+ caracteres antes del dominio | Túnel o exfiltración | T1071.004, T1048 |\n| Muchas consultas TXT o NULL | Tipo inusual en puestos de usuario | Túnel DNS | T1071.004 |\n| Intervalo regular | Misma consulta cada 60 s | Beaconing | T1071 |\n| Dominio recién registrado o raro | Solo lo consulta un equipo | C2 o phishing | — |\n\n- Campos mínimos: hora, IP cliente, nombre consultado, tipo (A, AAAA, TXT, MX…), código de respuesta.\n- Fuentes: Sysmon **22** (`QueryName`, `QueryStatus`, `QueryResults`, `Image`), logs del servidor DNS, Zeek `dns.log`.\n\n```text\nhora      cliente     tipo  consulta                                                        rcode\n10:00:01  10.20.4.57  A     intranet.ejemplo.test                                           NOERROR\n10:00:14  10.20.4.57  A     qzxkvbnwpl.example                                              NXDOMAIN\n10:00:14  10.20.4.57  A     ptrwmhsdkq.example                                              NXDOMAIN\n10:00:15  10.20.4.57  A     lkjhgfdsaz.example                                              NXDOMAIN\n10:03:40  10.20.8.12  TXT   4a6f686e2d446f652d313233342d6e6f6d696e6173.d1.tunel.example      NOERROR\n10:03:41  10.20.8.12  TXT   2d323032352d636f6e666964656e6369616c2d2d2d.d2.tunel.example      NOERROR\n```\n\n10.20.4.57 prueba dominios aleatorios que no existen (DGA buscando su C2). 10.20.8.12 envía datos codificados en hexadecimal dentro de los subdominios.\n\n> [!warning] Error típico: mirar solo los logs del resolver público o del firewall. Ahí todas las consultas parecen venir del servidor DNS interno; para saber qué equipo preguntó necesitas los logs del resolver interno o Sysmon 22.",
+ "deep": [
+  "Sysmon 22 aporta lo que ningún log de red tiene: el proceso (`Image`) que hizo la consulta. Que powershell.exe o rundll32.exe resuelvan un dominio raro vale mucho más que saber solo qué equipo fue.",
+  "Límites del protocolo que usa la detección de túneles: cada etiqueta admite hasta 63 caracteres y el nombre completo unos 253. Nombres cercanos a esos límites, con alta entropía y muchos subdominios únicos por dominio padre, casi nunca son legítimos.",
+  "La métrica más robusta contra túneles y exfiltración es contar subdominios distintos por dominio registrado y por cliente. Un servicio normal repite unos pocos nombres; un túnel genera miles de únicos.",
+  "Los CDN, antivirus y servicios de telemetría generan nombres largos y de apariencia aleatoria de forma legítima. Sin una lista de exclusión de dominios conocidos, cualquier regla de entropía se llena de falsos positivos.",
+  "DNS sobre HTTPS (DoH) saca las consultas del resolver corporativo y las mete en tráfico HTTPS hacia un proveedor público: el SOC deja de verlas. Se controla fijando el resolver por política y bloqueando los puntos DoH conocidos.",
+  "El sinkholing redirige los dominios maliciosos conocidos a una IP controlada por el defensor: las consultas a esos dominios identifican al instante qué equipos internos están infectados, aunque el C2 ya no exista.",
+  "El DNS pasivo (histórico de qué dominios resolvieron a qué IP) permite pivotar: de un dominio malicioso a su IP y de ahí a otros dominios del mismo atacante. Es el pivote de infraestructura más usado en inteligencia de amenazas."
+ ],
+ "res": ["sysmon", "wireshark", "mitre"],
+ "predict": "¿Qué te parece más sospechoso: 500 consultas al mismo dominio en una hora o 500 consultas a 500 subdominios distintos del mismo dominio? Decide y explica por qué.",
+ "do": [
+  "Crea un fichero CSV sintético de 150 consultas DNS (hora, IP cliente 10.x, tipo, nombre, código de respuesta) con dominios `.example` y `.test`, mezclando tráfico normal con 4 comportamientos plantados: DGA, túnel por TXT, beaconing cada 60 segundos y un dominio consultado por un solo equipo.",
+  "Marca a mano las líneas sospechosas y anota el motivo de cada una, antes de usar ninguna herramienta.",
+  "Con PowerShell (`Import-Csv`, `Group-Object`) o con awk, calcula por cliente: número de NXDOMAIN, longitud máxima del nombre y subdominios distintos por dominio padre, hasta que los números señalen los mismos equipos que marcaste.",
+  "Detecta el beaconing calculando la diferencia en segundos entre consultas consecutivas del mismo cliente al mismo nombre y buscando intervalos casi constantes.",
+  "En tu VM Windows con Sysmon y la regla DnsQuery activa, ejecuta `Resolve-DnsName ejemplo.test` y `nslookup prueba.example` y localiza los eventos 22; compara qué proceso aparece en `Image` en cada caso.",
+  "Captura con Wireshark tus propias consultas DNS con el filtro `dns` y localiza una respuesta NXDOMAIN (`dns.flags.rcode == 3`) y una consulta TXT (`dns.qry.type == 16`).",
+  "Escribe tres detecciones documentadas (DGA por tasa de NXDOMAIN, túnel por subdominios únicos, beaconing por regularidad) con umbral, ventana, exclusiones necesarias y un falso positivo real cada una."
+ ],
+ "check": [
+  "Tus cálculos identifican los 4 comportamientos plantados y los equipos responsables.",
+  "Encuentras tus eventos Sysmon 22 y sabes qué proceso hizo cada consulta.",
+  "Localizas en Wireshark un NXDOMAIN y una consulta TXT con sus filtros.",
+  "Cada detección incluye una exclusión para dominios legítimos ruidosos."
+ ],
+ "explain": "Explica cómo distinguirías un túnel DNS de un CDN legítimo con nombres largos, y por qué necesitas los logs del resolver interno y no solo los del firewall.",
+ "cards": [
+  ["¿Qué patrón DNS delata un algoritmo de generación de dominios?", "Muchas consultas a nombres aleatorios que terminan en NXDOMAIN, desde un mismo equipo y en ráfaga."],
+  ["¿Qué señal distingue mejor un túnel DNS?", "Muchísimos subdominios distintos y largos bajo un mismo dominio, a menudo con consultas de tipo TXT."],
+  ["¿Qué aporta Sysmon 22 frente a los logs del servidor DNS?", "El proceso que hizo la consulta, en el campo Image, además del nombre y la respuesta."],
+  ["¿Por qué no bastan los logs del firewall para DNS?", "Porque muestran al resolver interno como origen de todo y ocultan qué equipo preguntó realmente."],
+  ["¿Qué problema crea DNS sobre HTTPS para el SOC?", "Las consultas viajan cifradas a un proveedor externo y no pasan por el resolver corporativo."],
+  ["¿Cuál es la longitud máxima de una etiqueta DNS?", "Sesenta y tres caracteres por etiqueta, y unos doscientos cincuenta y tres para el nombre completo."],
+  ["¿Qué es un sinkhole de DNS?", "Redirigir dominios maliciosos a una IP propia para identificar qué equipos internos los consultan."],
+  ["¿Por qué las reglas de entropía dan falsos positivos?", "Porque CDN, antivirus y telemetría legítima también generan nombres largos de apariencia aleatoria."]
+ ],
+ "tpl": "09-documentar-deteccion"
+}

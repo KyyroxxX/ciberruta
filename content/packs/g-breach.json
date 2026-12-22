@@ -1,0 +1,45 @@
+{
+ "t": "Notificar una brecha: plazos, contenido y a quién",
+ "why": "Cuando un incidente afecta a datos personales, el reloj legal corre en paralelo a la respuesta técnica. El analista que sabe qué datos recoger desde el primer minuto hace posible una notificación correcta y a tiempo.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nIncidente detectado -> ¿Afecta a datos personales? -> Valorar riesgo para las personas -> Notificar a la autoridad -> ¿Alto riesgo? -> Comunicar a los afectados\nCualquier brecha -> Registro interno\n```\n\nUna **brecha de datos personales** es toda violación de seguridad que cause destrucción, pérdida, alteración, comunicación o acceso no autorizados. Puede ser de confidencialidad, integridad o disponibilidad.\n\n| Obligación | Cuándo | A quién |\n|---|---|---|\n| Notificar (art. 33) | Sin dilación indebida y, de ser posible, en 72 horas desde que se tiene constancia; salvo riesgo improbable | Autoridad de control (AEPD) |\n| Comunicar (art. 34) | Sin dilación indebida, si hay alto riesgo | Personas afectadas |\n| Documentar | Siempre | Registro interno |\n| Avisar al responsable | Sin dilación indebida | Lo hace el encargado |\n\n```text\nBORRADOR DE NOTIFICACIÓN - Academia Lumen (ficticia)\nConstancia:      2026-09-14 10:40 (aviso del proveedor de alojamiento)\nNaturaleza:      Confidencialidad. Acceso no autorizado a copia de la\n                 base de datos de alumnos expuesta sin autenticación\nDatos afectados: Nombre, correo, teléfono, DNI. Sin datos bancarios\nAfectados:       Aprox. 3.200 alumnos; aprox. 3.200 registros\nConsecuencias:   Suplantación de identidad, phishing dirigido\nMedidas:         Copia retirada 11:05; credenciales rotadas; revisión\n                 de registros de acceso (IP 203.0.113.45, 6 descargas)\nContacto DPD:    dpd@academialumen.example\nComunicación a afectados: SÍ, prevista 2026-09-15\nInformación pendiente: periodo exacto de exposición (fase posterior)\n```\n\n> [!warning] Error típico: esperar a terminar la investigación para notificar. El plazo corre desde que hay constancia; se notifica con lo que se sabe y se completa por fases.",
+ "deep": [
+  "El contenido mínimo de la notificación: naturaleza de la brecha con categorías y número aproximado de interesados y de registros, contacto del delegado de protección de datos, posibles consecuencias y medidas adoptadas o propuestas. Si se supera el plazo, hay que explicar los motivos de la dilación.",
+  "El reloj empieza cuando el responsable tiene constancia, es decir, una certeza razonable de que la brecha ha ocurrido. Un periodo breve de investigación para confirmarlo es admisible; alargarlo para ganar tiempo no. Anota en el registro del incidente la hora exacta de constancia y quién lo decidió.",
+  "No hay que comunicar a los afectados si los datos eran ininteligibles para terceros (por ejemplo cifrado sólido con la clave no comprometida), si medidas posteriores eliminan el alto riesgo o si supone un esfuerzo desproporcionado, en cuyo caso se hace una comunicación pública.",
+  "Un ransomware sin exfiltración también es una brecha: de disponibilidad y quizá de integridad. Y que no haya pruebas de exfiltración no significa que no la hubo; sin registros que lo descarten, la valoración debe asumir el peor caso razonable.",
+  "Una misma incidencia puede activar varias obligaciones con destinatarios y plazos distintos: protección de datos ante la AEPD, NIS2 o ENS ante el CSIRT o autoridad que corresponda, DORA ante el supervisor financiero y cláusulas contractuales con clientes. Ten la matriz preparada antes del incidente.",
+  "La AEPD ofrece en su sede electrónica el formulario de notificación y herramientas de ayuda para decidir si hay que notificar y si hay que comunicar a los afectados. Úsalas como apoyo, pero la decisión y su justificación son del responsable.",
+  "La comunicación a los afectados debe usar lenguaje claro y decir qué ha pasado, qué datos, qué riesgos y qué pueden hacer (cambiar contraseñas, vigilar movimientos, desconfiar de mensajes). Un comunicado vago genera más desconfianza y no cumple el objetivo."
+ ],
+ "res": ["aepd", "incibe"],
+ "predict": "Un empleado pierde un portátil con datos de 500 clientes. El disco estaba cifrado con una clave robusta y el equipo apagado. ¿Hay brecha? ¿Hay que notificar a la autoridad? ¿Y a los clientes? Responde las tres antes de seguir.",
+ "do": [
+  "Inventa una brecha en una empresa ficticia con una cronología de 8 eventos con fecha y hora (acceso inicial, detección, contención, aviso interno…), hasta poder señalar el momento exacto de constancia.",
+  "Clasifica la brecha (confidencialidad, integridad, disponibilidad), lista las categorías de datos y estima el número de afectados y de registros, explicando cómo obtendrías esas cifras de los sistemas.",
+  "Valora el riesgo para las personas con cuatro factores (tipo de datos, volumen, facilidad de identificación, gravedad de las consecuencias) y decide por escrito si procede notificar a la autoridad y comunicar a los afectados.",
+  "Redacta la notificación a la autoridad con todos los campos del contenido mínimo, marcando qué información queda pendiente para una fase posterior, hasta que no falte ninguno.",
+  "Redacta la comunicación a los afectados en un máximo de 150 palabras, en lenguaje llano y con 3 recomendaciones concretas, hasta que la entienda alguien sin conocimientos técnicos.",
+  "Construye una matriz de notificaciones para tu empresa ficticia: quién avisa a quién (autoridad de protección de datos, CSIRT, clientes, aseguradora, dirección), por qué canal y con qué plazo interno.",
+  "Escribe la entrada del registro interno de brechas: hechos, efectos, medidas y justificación de las decisiones tomadas."
+ ],
+ "check": [
+  "Tu cronología identifica la hora de constancia y la hora límite que te marcas para notificar.",
+  "La notificación contiene naturaleza, categorías y número aproximado de afectados y registros, contacto, consecuencias y medidas.",
+  "La comunicación a afectados no supera 150 palabras e incluye 3 acciones que la persona puede hacer.",
+  "Has justificado por escrito la decisión de notificar y la de comunicar, a favor o en contra."
+ ],
+ "explain": "Explica por qué el cifrado puede eximir de comunicar una brecha a los afectados pero no necesariamente de registrarla o de notificarla, y qué tendrías que poder demostrar para apoyarte en esa excepción.",
+ "cards": [
+  ["¿En qué plazo se notifica una brecha a la autoridad de control?", "Sin dilación indebida y, de ser posible, en un máximo de 72 horas desde que se tiene constancia."],
+  ["¿Cuándo no es obligatorio notificar una brecha a la autoridad?", "Cuando sea improbable que constituya un riesgo para los derechos y libertades de las personas, y debe justificarse."],
+  ["¿Cuándo hay que comunicar la brecha a las personas afectadas?", "Cuando sea probable que entrañe un alto riesgo para sus derechos y libertades, y sin dilación indebida."],
+  ["¿Qué debe hacer el encargado si sufre una brecha?", "Notificarla sin dilación indebida al responsable, que es quien decide y realiza la notificación ante la autoridad."],
+  ["¿Qué brechas hay que documentar internamente?", "Todas, se notifiquen o no, incluyendo los hechos, sus efectos y las medidas correctivas que se adoptaron."],
+  ["¿Qué pasa si no se dispone de toda la información en plazo?", "Se notifica con lo conocido y el resto se facilita por fases, de manera gradual y sin más dilación."],
+  ["¿Es una brecha un ransomware sin robo de datos?", "Sí, de disponibilidad y posiblemente de integridad, y la falta de pruebas de exfiltración no descarta que ocurriera."],
+  ["¿Cuándo empieza a contar el plazo de notificación?", "Cuando el responsable tiene constancia, es decir, una certeza razonable de que la brecha de datos ha ocurrido."]
+ ],
+ "tpl": "02-informe-de-incidente"
+}

@@ -1,0 +1,45 @@
+{
+ "t": "Beaconing: detectar comunicación periódica de malware (C2)",
+ "why": "Un implante tiene que llamar a casa para recibir órdenes. Esa regularidad es de lo poco que el atacante no puede eliminar del todo, y se ve incluso en tráfico cifrado.",
+ "min": 75,
+ "kind": "practicar",
+ "lesson": "```flow\nImplante -> Espera (sleep + jitter) -> Petición al C2 -> ¿Hay tarea? -> Ejecuta -> Espera\nLogs -> Agrupar origen-destino -> Calcular intervalos -> Medir regularidad -> Filtrar legítimos\n```\n\n| Concepto | Significado |\n|---|---|\n| Intervalo (sleep) | Tiempo entre llamadas: 60 s, 5 min, varias horas |\n| Jitter | Variación aleatoria del intervalo, en porcentaje |\n| Delta | Diferencia entre dos conexiones consecutivas |\n| Coeficiente de variación | Desviación típica / media de los deltas; cerca de 0 = muy regular |\n| Tamaño constante | Peticiones de bytes casi idénticos cuando no hay tarea |\n| Prevalencia | Cuántos equipos hablan con ese destino; 1 o 2 es sospechoso |\n\n```text\nhora      src        destino         bytes_out  delta\n09:00:03  10.1.4.23  203.0.113.50    312        -\n09:01:04  10.1.4.23  203.0.113.50    312        61\n09:02:02  10.1.4.23  203.0.113.50    312        58\n09:03:05  10.1.4.23  203.0.113.50    312        63\n09:04:04  10.1.4.23  203.0.113.50    1840       59\n09:05:03  10.1.4.23  203.0.113.50    312        59\n```\n\n```spl\nindex=proxy\n| sort 0 src_ip dest _time\n| streamstats current=f last(_time) as previo by src_ip dest\n| eval delta=_time-previo\n| stats count avg(delta) as media stdev(delta) as desv by src_ip dest\n| eval cv=desv/media\n| where count > 50 AND cv < 0.2\n```\n\nIntervalo medio de 60 s con variación mínima y tamaño fijo; la petición de 1840 bytes es probablemente la respuesta a una tarea.\n\n> [!warning] Error típico: llamar C2 a todo lo periódico. Actualizaciones, telemetría, NTP, antivirus y aplicaciones de sincronización también laten con regularidad: sin filtrar por prevalencia y reputación, te ahogas en falsos positivos.",
+ "deep": [
+  "Con jitter alto (50 % o más) la desviación típica se dispara y el coeficiente de variación deja de servir. Resisten mejor las medidas robustas (mediana y dispersión respecto a la mediana), mirar la distribución de los deltas y combinar con tamaño de paquete constante y duración de la actividad.",
+  "Los implantes con sleep de horas o días generan muy pocos eventos: necesitas ventanas de análisis de una semana o más y retención suficiente. Una detección sobre la última hora solo caza a los operadores impacientes o mal configurados.",
+  "El C2 sobre servicios legítimos (almacenamiento cloud, mensajería, redes sociales; ATT&CK T1102, Web Service) esconde el destino tras dominios con buena reputación y mucha prevalencia. Ahí el pivote ya no es el destino sino el proceso que conecta: un binario desconocido hablando con una API de mensajería.",
+  "La prevalencia es el filtro más rentable: un destino al que llaman 2 000 equipos casi nunca es C2; uno al que llama un solo equipo cada 60 segundos merece una mirada. Combínala con la antigüedad del dominio y con si el usuario estaba activo a esa hora.",
+  "Herramientas como RITA analizan logs de Zeek y puntúan cada par origen-destino por regularidad de intervalos y de tamaños. En entrevista, explicar qué mide esa puntuación vale más que nombrar la herramienta.",
+  "En modo interactivo el operador baja el sleep casi a cero y el patrón pasa de latido a ráfaga. Ver un par origen-destino que cambia de un ritmo regular a actividad intensa es señal de que hay una persona al teclado: es el momento de máxima urgencia.",
+  "Técnicas relacionadas en ATT&CK: T1071 (Application Layer Protocol) para el canal, T1573 (Encrypted Channel), T1029 (Scheduled Transfer) cuando la salida de datos se programa a horas fijas, y T1008 (Fallback Channels) si el implante cambia de destino al bloquear el primero."
+ ],
+ "res": ["wireshark", "mitre"],
+ "predict": "Tienes dos pares origen-destino: A conecta cada 60 s exactos y lo hacen 1 800 equipos; B conecta cada 280-320 s y lo hace un solo equipo. ¿Cuál investigas primero y por qué? Decídelo antes de practicar.",
+ "do": [
+  "Genera con un script un log sintético de 24 horas: 20 equipos con navegación irregular, un servicio de actualización que todos consultan cada 300 s exactos, y un equipo (10.1.4.23) que llama a 203.0.113.50 cada 60 s con un 10 % de jitter. Hecho cuando tengas un CSV con hora, origen, destino y bytes.",
+  "Calcula con Python (pandas o a mano) los deltas entre conexiones consecutivas de cada par origen-destino y su media, desviación típica y coeficiente de variación, hasta obtener una tabla ordenada por regularidad.",
+  "Añade la prevalencia (número de orígenes distintos por destino) y filtra los destinos con más de 5 orígenes, hasta que el beacon inyectado quede el primero y el servicio de actualización desaparezca.",
+  "Sube el jitter de tu beacon al 50 % y repite el análisis. Anota si tu umbral sigue detectándolo y prueba una alternativa (mediana de deltas, tamaño constante de bytes) hasta recuperar la detección.",
+  "En tu laboratorio, simula un beacon inofensivo entre dos máquinas virtuales tuyas con un bucle `while true; do curl -s http://10.0.2.20:8000/ping >/dev/null; sleep 60; done` contra un `python3 -m http.server`, captura 15 minutos con Wireshark y exporta las horas con `tshark -r c.pcap -Y \"tcp.flags.syn==1 && tcp.flags.ack==0\" -T fields -e frame.time_epoch -e ip.dst`.",
+  "Dibuja un histograma de los deltas del beacon y otro de la navegación normal (matplotlib o una hoja de cálculo), hasta ver la diferencia de forma: un pico estrecho frente a una dispersión amplia.",
+  "Documenta la detección: lógica, campos necesarios, ventana, umbrales, lista de exclusiones legítimas, cómo la evade un operador (jitter alto, sleep largo, servicios legítimos) y pasos de investigación de la alerta. Terminada cuando incluya la prueba que la valida."
+ ],
+ "check": [
+  "Tu análisis coloca el beacon inyectado en primera posición tras filtrar por prevalencia.",
+  "Explicas qué le pasa a tu detección al subir el jitter y qué alternativa aplicas.",
+  "Nombras 4 fuentes legítimas de tráfico periódico que hay que excluir.",
+  "Tu documento de detección incluye umbrales, ventana de tiempo y formas de evasión."
+ ],
+ "explain": "Explica por qué la periodicidad es detectable aunque el tráfico vaya cifrado, qué hace un atacante para disimularla y qué coste operativo le supone cada una de esas medidas.",
+ "cards": [
+  ["¿Qué es el jitter en un beacon de C2?", "Una variación aleatoria del intervalo entre llamadas para que no sean exactamente periódicas."],
+  ["¿Qué mide el coeficiente de variación de los deltas?", "La regularidad: desviación típica entre media; cuanto más cerca de cero, más periódico es el tráfico."],
+  ["¿Por qué la prevalencia reduce tantos falsos positivos de beaconing?", "Porque el software legítimo lo usan muchos equipos y un C2 suele verlo solo uno o dos."],
+  ["¿Por qué se detecta el beaconing aunque vaya por HTTPS?", "Porque se basa en metadatos visibles: horas, destino, tamaño y frecuencia de las conexiones cifradas."],
+  ["¿Qué ventana de análisis necesitas para un implante con sleep de 6 horas?", "De varios días o una semana, porque en una hora no se genera ningún patrón observable."],
+  ["¿Qué indica un par origen-destino que pasa de latido regular a ráfaga?", "Que el operador ha pasado a modo interactivo y hay una persona actuando en ese momento."],
+  ["¿Qué tráfico legítimo se confunde con beaconing?", "Actualizaciones, telemetría, antivirus, NTP y aplicaciones de sincronización que conectan a intervalos fijos."],
+  ["¿Cómo se detecta un C2 que usa un servicio cloud legítimo?", "Pivotando al proceso que origina la conexión, ya que el destino tiene buena reputación y prevalencia."]
+ ],
+ "tpl": "09-documentar-deteccion"
+}

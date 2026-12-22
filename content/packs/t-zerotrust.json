@@ -1,0 +1,45 @@
+{
+ "t": "Zero Trust: principios y efecto en la detección",
+ "why": "Si la red interna deja de ser «zona segura», tu monitorización se mueve del perímetro a la identidad, el dispositivo y cada acceso. Es hacia donde van todos los SOC.",
+ "min": 60,
+ "kind": "aprender",
+ "lesson": "```flow\nUsuario + dispositivo -> PEP (punto de aplicación) -> PDP (motor de políticas) -> Decisión -> Recurso\nSeñales (identidad, postura, riesgo) -> PDP\n```\n\n| Principio | Qué implica | Qué log genera |\n|---|---|---|\n| Verificar siempre | Autenticar y autorizar cada acceso | Sign-in logs del IdP con resultado de la política |\n| Mínimo privilegio | Acceso justo, por tiempo limitado | Elevaciones y concesiones de rol |\n| Asumir la brecha | Segmentar y vigilar el tráfico interno | Flujos este-oeste denegados |\n| Evaluar el dispositivo | Postura: parcheado, cifrado, gestionado | Estado de cumplimiento del equipo |\n\n- Referencia: **NIST SP 800-207**. El PDP decide; el PEP aplica la decisión delante del recurso.\n- La confianza no es permanente: se reevalúa durante la sesión si cambia el riesgo.\n\n```json\n{\n  \"time\": \"2025-06-03T07:42:11Z\",\n  \"user\": \"a.navarro@ejemplo.test\",\n  \"app\": \"ERP-Finanzas\",\n  \"src_ip\": \"198.51.100.61\",\n  \"device\": {\"id\": \"desconocido\", \"managed\": false, \"compliant\": false},\n  \"auth\": {\"mfa\": \"satisfecho por token previo\"},\n  \"risk\": \"alto\",\n  \"policy\": \"Finanzas-solo-equipos-gestionados\",\n  \"result\": \"bloqueado\"\n}\n```\n\nEl MFA figura como satisfecho, pero el dispositivo no está gestionado: es el patrón de una cookie de sesión robada reutilizada desde otro equipo.\n\n> [!warning] Error típico: creer que Zero Trust es un producto que se compra o que significa «no confiar en nadie». Es una arquitectura: se confía, pero tras verificar cada acceso con señales actuales.",
+ "deep": [
+  "Con Zero Trust la fuente de log más valiosa pasa a ser el proveedor de identidad: cada acceso deja un registro con usuario, dispositivo, aplicación, política aplicada y resultado. El firewall perimetral ve cada vez menos.",
+  "Los bloqueos de la política son señal, no ruido: un usuario al que se le deniega el acceso desde un dispositivo no gestionado, justo después de un inicio de sesión correcto en otro sitio, es candidato a credenciales robadas.",
+  "El MFA no cierra el problema: la fatiga de MFA (T1621) bombardea al usuario con notificaciones hasta que acepta, y el phishing con proxy inverso roba la cookie ya autenticada (T1539, T1550.004). Se detecta mirando la sesión, no el login.",
+  "Microsegmentar convierte el movimiento lateral en eventos visibles: en una red plana, un equipo hablando con otro por SMB es normal; con segmentación, es una conexión denegada que se puede alertar.",
+  "Las cuentas de servicio y las identidades de máquina son el punto débil: no hacen MFA, suelen tener privilegios amplios y secretos de larga duración. Una detección útil es su uso desde un origen que no sea su servidor habitual.",
+  "La evaluación continua permite respuestas automáticas proporcionadas: pedir MFA de nuevo, revocar la sesión o aislar el dispositivo. Para el analista, revocar tokens pasa a ser una acción de contención tan básica como aislar un equipo.",
+  "Pregunta de entrevista: «¿sustituye Zero Trust a la VPN?». Respuesta matizada: sustituye el acceso a toda la red por acceso a aplicaciones concretas (ZTNA); la VPN puede convivir, pero deja de ser la que otorga confianza."
+ ],
+ "res": ["mitre"],
+ "predict": "Si mañana tu empresa elimina la VPN y da acceso a cada aplicación a través de un proveedor de identidad, ¿qué log dejará de servirte y cuál será ahora el más importante?",
+ "do": [
+  "Dibuja dos diagramas de la misma empresa ficticia: red de perímetro clásico (firewall, VPN, red interna plana) y Zero Trust (IdP, PEP delante de cada aplicación, segmentos), marcando en cada uno dónde se generan logs.",
+  "Haz una tabla de 6 fuentes de log y puntúa de 1 a 5 su importancia en cada modelo, justificando los 2 mayores cambios.",
+  "Genera 20 eventos sintéticos de inicio de sesión en JSON o CSV (usuario, IP de los rangos de documentación, país, dispositivo gestionado sí/no, MFA, resultado) que escondan 3 anomalías: viaje imposible, dispositivo no gestionado tras un login correcto y ráfaga de MFA denegados.",
+  "Escribe para cada anomalía la lógica de detección en pseudocódigo, SPL o KQL, hasta que aplicada a tus 20 eventos devuelva solo los que tú plantaste.",
+  "En tu laboratorio, segmenta dos VM con el firewall del sistema (por ejemplo, bloquea SMB entrante salvo desde una IP) y comprueba desde la otra VM que la conexión se deniega y queda registrada.",
+  "Para una cuenta de servicio ficticia, define su comportamiento normal (origen, destino, horario) y escribe la detección de uso fuera de ese patrón.",
+  "Redacta una nota de una página: «Cómo cambia mi monitorización si no confío en la red interna», con 3 detecciones que ganan valor y 2 que lo pierden."
+ ],
+ "check": [
+  "Tus dos diagramas muestran dónde se toma la decisión de acceso en cada modelo.",
+  "Tus 3 detecciones encuentran las anomalías plantadas sin falsos positivos en los 20 eventos.",
+  "La conexión bloqueada entre tus VM aparece en el log del firewall con origen, destino y puerto.",
+  "Sabes explicar la diferencia entre PDP y PEP con un ejemplo."
+ ],
+ "explain": "Explica por qué un inicio de sesión con MFA correcto puede seguir siendo un ataque y qué señales de Zero Trust te ayudarían a verlo.",
+ "cards": [
+  ["¿Qué documento de NIST define la arquitectura Zero Trust?", "La publicación NIST SP 800-207, que describe sus principios y sus componentes lógicos principales."],
+  ["¿Qué diferencia hay entre PDP y PEP?", "El PDP decide si se concede el acceso; el PEP aplica esa decisión delante del recurso."],
+  ["¿Qué significa asumir la brecha?", "Diseñar y vigilar como si el atacante ya estuviera dentro, segmentando y registrando el tráfico interno."],
+  ["¿Qué fuente de log gana más peso con Zero Trust?", "El proveedor de identidad, que registra cada acceso con usuario, dispositivo, política y resultado."],
+  ["¿Qué es la fatiga de MFA?", "Enviar notificaciones de aprobación repetidas hasta que el usuario acepta una por cansancio o error."],
+  ["¿Por qué el MFA no evita el robo de cookies de sesión?", "Porque la cookie se emite después del MFA y permite reutilizar la sesión ya autenticada."],
+  ["¿Qué aporta la microsegmentación a la detección?", "Convierte el movimiento lateral en conexiones denegadas visibles, en lugar de tráfico interno normal."],
+  ["¿Por qué son un punto débil las cuentas de servicio?", "No usan MFA, tienen secretos duraderos y suelen acumular más privilegios de los necesarios."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

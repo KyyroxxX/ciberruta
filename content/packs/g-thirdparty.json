@@ -1,0 +1,45 @@
+{
+ "t": "Riesgo de proveedores y cadena de suministro",
+ "why": "Tus datos y tus accesos viven también en los sistemas de tus proveedores. Evaluarlos antes de firmar y vigilarlos después es una de las tareas más demandadas en GRC.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nInventariar proveedores -> Clasificar criticidad -> Evaluar -> Contrato -> Seguimiento -> Baja\nProveedor -> Subproveedor -> Tu dato\n```\n\n| Nivel | Criterio | Evaluación | Revisión |\n|---|---|---|---|\n| Crítico | Trata datos restringidos o su caída para el negocio | Cuestionario completo, evidencias, reunión | Anual |\n| Importante | Acceso a red o datos confidenciales | Cuestionario y certificados | Cada dos años |\n| Básico | Sin acceso a datos ni sistemas | Cláusulas estándar | Al renovar |\n\n- Evidencias habituales: certificado ISO/IEC 27001 (mira el alcance), informe SOC 2 tipo II, certificación ENS, resumen de pentest.\n- Cláusulas clave: notificación de incidentes con plazo, subcontratación, derecho de auditoría, devolución y borrado de datos.\n\nEjemplo: ficha de proveedor de Norvia Logística (ficticia).\n\n```text\nProveedor   P-003 Gestoría Nóminas (nominas.example) · Servicio: SaaS de nóminas\nNivel       CRÍTICO · Datos: nóminas e IBAN de 200 empleados · Acceso: SSO, sin acceso a red\n\nPregunta                                   Respuesta         Evidencia              Valoración\nMFA obligatorio para todos los usuarios    Sí                Captura de política    OK\nCifrado en tránsito y en reposo            Sí                Informe SOC 2 tipo II  OK\nPlazo de notificación de incidentes        «Lo antes posible» Contrato borrador      NO: exigir 24 h\nSubproveedores con acceso al dato          2 (hosting, soporte) Lista               Revisar ubicación\nPrueba de restauración en últimos 12 meses No aporta         -                      PENDIENTE\nBorrado de datos al terminar el contrato   30 días           Cláusula 9             OK\n\nDecisión: aprobar condicionado a plazo de notificación y prueba de restauración (60 días)\n```\n\n> [!warning] Error típico: dar por bueno un «sí» sin evidencia. Un cuestionario autodeclarado mide lo que el proveedor dice, no lo que hace.",
+ "deep": [
+  "Un informe SOC 2 tipo I describe el diseño de los controles en una fecha; el tipo II evalúa si operaron durante un periodo. Lo que se lee de verdad son las excepciones encontradas por el auditor y los controles complementarios que el informe asume que aplica el cliente.",
+  "Un certificado ISO 27001 vale lo que su alcance: puede cubrir solo una oficina o un servicio distinto del que contratas. Pide el alcance del certificado y, si hace falta, la declaración de aplicabilidad.",
+  "El RGPD obliga a que el encargado del tratamiento actúe bajo contrato, solo siguiendo instrucciones, con autorización para subcontratar y ayudando al responsable ante una brecha. El contrato de encargo es obligatorio aunque el proveedor sea pequeño.",
+  "El riesgo de cuartas partes es el de los proveedores de tu proveedor, y el de concentración aparece cuando varios servicios críticos dependen del mismo proveedor de nube o de identidad. Ninguno se ve si solo miras tus contratos directos.",
+  "La cadena de suministro de software es un vector reconocido: actualizaciones legítimas manipuladas, dependencias de código abierto comprometidas o herramientas de gestión remota del proveedor. MITRE ATT&CK lo recoge como Supply Chain Compromise y Trusted Relationship. Un SBOM ayuda a saber qué componentes tienes cuando sale una vulnerabilidad.",
+  "NIS2 incluye expresamente la seguridad de la cadena de suministro entre las medidas exigibles, y DORA impone al sector financiero europeo un registro de proveedores TIC y requisitos contractuales. El resultado práctico es que tus clientes te enviarán cuestionarios a ti.",
+  "El acceso del proveedor es el punto donde el papel se convierte en riesgo técnico: cuentas nominales, MFA, acceso limitado en el tiempo y registrado. La baja del proveedor (revocar cuentas, claves de API y recuperar datos) se olvida con frecuencia."
+ ],
+ "res": ["enisa", "incibe"],
+ "predict": "Tu proveedor de nóminas te envía un certificado ISO 27001 vigente. ¿Es suficiente para aprobarlo como proveedor crítico? Responde y anota qué dos cosas comprobarías en el certificado.",
+ "do": [
+  "Lista doce proveedores de tu empresa ficticia (nube, correo, gestoría, mantenimiento, limpieza, transporte, etc.) con el dato o acceso que tiene cada uno, hasta que ninguno quede sin esa columna.",
+  "Define tres niveles de criticidad con criterios objetivos y clasifica los doce, hasta que puedas justificar cada nivel por el dato tratado o la dependencia del negocio.",
+  "Prepara un cuestionario de quince preguntas para un proveedor crítico que cubra accesos, cifrado, copias, incidentes, subcontratación, personal, continuidad y fin de contrato, hasta que cada pregunta pida una evidencia concreta y no un sí o no.",
+  "Contesta tu propio cuestionario como si fueras un proveedor mediocre y valora las respuestas con aprobado, condicionado o rechazado, hasta tener al menos tres hallazgos con la acción que exigirías.",
+  "Redacta cinco cláusulas contractuales de seguridad (notificación de incidentes con plazo en horas, subcontratación, auditoría, devolución y borrado, niveles de servicio), hasta que cada una sea medible.",
+  "Dibuja el flujo de un dato personal desde tu empresa hasta los subproveedores del proveedor crítico e identifica un riesgo de concentración, hasta tenerlo añadido a tu registro de riesgos.",
+  "Escribe una ficha de evaluación de una página del proveedor crítico con nivel, hallazgos, decisión y condiciones, lista para llevar a comité."
+ ],
+ "check": [
+  "Los doce proveedores están clasificados con un criterio escrito.",
+  "Las quince preguntas piden evidencia y cubren al menos seis áreas distintas.",
+  "La ficha recoge una decisión con condiciones y plazo.",
+  "Has identificado al menos un subproveedor y un riesgo de concentración."
+ ],
+ "explain": "Explica por qué un cuestionario contestado con «sí» a todo no reduce el riesgo, y qué tres evidencias pedirías a un proveedor que va a tratar las nóminas.",
+ "cards": [
+  ["¿Qué diferencia un SOC 2 tipo I de un tipo II?", "El tipo I evalúa el diseño en una fecha; el tipo II la operación durante un periodo."],
+  ["¿Qué hay que mirar primero en un certificado ISO 27001?", "El alcance, porque puede no cubrir el servicio, la sede o el sistema que contratas."],
+  ["¿Qué es el riesgo de cuartas partes?", "El que introducen los subproveedores de tu proveedor, a los que no ves en tus contratos."],
+  ["¿Qué criterios fijan la criticidad de un proveedor?", "El tipo de dato que trata, el acceso que tiene y cuánto depende de él el negocio."],
+  ["¿Qué cláusula de incidentes es exigible?", "Notificación en un plazo concreto en horas, con contenido mínimo y punto de contacto definido."],
+  ["¿Qué exige el RGPD al contratar un encargado de tratamiento?", "Un contrato que limite el tratamiento a tus instrucciones y regule la subcontratación y las brechas."],
+  ["¿Para qué sirve un SBOM?", "Para saber qué componentes incluye un software y localizar rápido los afectados por una vulnerabilidad."],
+  ["¿Qué se olvida al terminar un contrato con un proveedor?", "Revocar cuentas, accesos remotos y claves de API, y obtener prueba del borrado de datos."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

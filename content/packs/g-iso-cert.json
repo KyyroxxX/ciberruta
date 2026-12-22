@@ -1,0 +1,44 @@
+{
+ "t": "El proceso de certificación: fases 1 y 2",
+ "why": "Tarde o temprano te tocará preparar una auditoría de certificación o acompañar al auditor. Saber qué mira en cada fase evita sorpresas y te permite llegar con las evidencias ya ordenadas.",
+ "min": 60,
+ "kind": "aprender",
+ "lesson": "```flow\nElegir entidad acreditada -> Fase 1 documental -> Corregir carencias -> Fase 2 implantación -> Cierre de NC -> Certificado\nCertificado -> Seguimiento año 1 -> Seguimiento año 2 -> Renovación año 3\n```\n\n| Fase | Qué comprueba | Qué te piden |\n|---|---|---|\n| Fase 1 | Que el SGSI está diseñado y listo | Alcance, política, metodología y resultados de riesgos, SoA, auditoría interna, revisión por la dirección |\n| Fase 2 | Que funciona y es eficaz | Registros de operación, entrevistas, muestreo de controles, visitas a sedes |\n| Seguimiento | Que se mantiene | Cambios, NC anteriores, parte de los controles |\n| Renovación | Ciclo completo de nuevo | Evolución de los tres años |\n\n- El certificado dura **tres años**, con auditorías de seguimiento anuales.\n- Lo emite una **entidad de certificación acreditada** (en España acredita ENAC).\n- Antes de la fase 2 debe existir un ciclo completo: riesgos, auditoría interna y revisión por la dirección.\n\n```text\nINFORME FASE 1 - Cooperativa Valdehoyos (ficticia) - 2026-05-14\nAlcance revisado: conforme con actividades y sede declaradas\nÁreas de preocupación (podrían ser NC en fase 2):\n 1. Auditoría interna no cubre los controles A.7 (sede incluida)\n 2. Riesgos sin propietario asignado en 6 de 41 entradas\n 3. Objetivos de seguridad sin indicador medible\nPreparación para fase 2: SÍ, condicionada a resolver 1 y 2\nFecha propuesta fase 2: 2026-07-06 a 2026-07-08 (3 jornadas)\n```\n\n> [!warning] Error típico: presentarse a la fase 2 con el sistema recién escrito y sin registros. Sin unos meses de funcionamiento no hay evidencias de eficacia que auditar.",
+ "deep": [
+  "La acreditación es lo que da valor al certificado: una entidad acreditada ha sido evaluada por el organismo nacional de acreditación conforme a las normas ISO/IEC 17021-1 e ISO/IEC 27006. Un certificado no acreditado puede ser rechazado por clientes y licitaciones.",
+  "La entidad que certifica no puede haberte hecho la consultoría de implantación: sería un conflicto de imparcialidad. Si alguien te ofrece 'implantación y certificado garantizado' en un mismo paquete, desconfía.",
+  "La fase 1 no emite no conformidades en sentido estricto sino áreas de preocupación que, de no resolverse, serán NC en la fase 2. Sirve también para que el auditor planifique la fase 2 y confirme el tiempo de auditoría.",
+  "En la fase 2 el auditor muestrea: no revisa los 93 controles con la misma profundidad. Suele seguir un hilo completo, por ejemplo de un riesgo alto a su control, su evidencia, su indicador y su tratamiento en la revisión por la dirección.",
+  "El auditor no decide la certificación: emite una recomendación que revisa de forma independiente la propia entidad. Por eso el certificado llega semanas después de la auditoría.",
+  "Entre seguimientos debes comunicar a la entidad los cambios relevantes: alcance, sedes, fusiones, incidentes graves. Un uso del certificado o de la marca fuera del alcance certificado puede acabar en suspensión.",
+  "El día de la auditoría lo que más penaliza no es tener hallazgos sino no encontrar las evidencias. Prepara un índice que relacione cada cláusula y control de la SoA con el documento o registro que lo demuestra y su ubicación."
+ ],
+ "res": [],
+ "predict": "¿En cuál de las dos fases crees que el auditor entrevista a técnicos y pide ver registros de los últimos meses, y en cuál se centra en documentos como el alcance y la SoA? ¿Qué pasaría si llegas a la segunda sin auditoría interna hecha?",
+ "do": [
+  "Haz una lista de comprobación de la fase 1 con al menos 12 elementos documentales (alcance, política, metodología de riesgos, resultados, plan de tratamiento, SoA, objetivos, competencias, auditoría interna, revisión por la dirección…), indicando la cláusula de cada uno.",
+  "Haz otra lista para la fase 2 con al menos 12 registros de funcionamiento (revisiones de acceso, pruebas de restauración, formación impartida, incidentes gestionados, evaluación de proveedores…), hasta que cada uno sea un registro con fecha y no un documento de diseño.",
+  "Para una empresa ficticia, dibuja la línea de tiempo desde el inicio del proyecto hasta el certificado y los tres años siguientes, marcando cuándo se hace cada auditoría, hasta que se vea el ciclo completo de tres años.",
+  "Construye un índice de evidencias en una hoja de cálculo: 15 filas con cláusula o control, evidencia, ubicación, responsable y fecha de la última actualización, hasta que puedas localizar cualquiera en menos de un minuto.",
+  "Simula el seguimiento de un hilo: elige un riesgo ficticio alto y escribe qué te pediría el auditor en cada paso (riesgo, control, evidencia, indicador, revisión por la dirección), hasta tener 5 peticiones encadenadas.",
+  "Redacta una nota de una página: 'Qué pide el auditor en fase 1 y en fase 2 y cómo me prepararía', con tus dos listas resumidas y los 3 fallos que más temerías."
+ ],
+ "check": [
+  "Tus dos listas suman al menos 24 elementos y distinguen documentos de diseño de registros de funcionamiento.",
+  "Tu línea de tiempo muestra fase 1, fase 2, dos seguimientos y la renovación.",
+  "Tu índice de evidencias tiene 15 filas completas con ubicación y fecha.",
+  "Puedes explicar sin notas por qué quien te hace la consultoría no puede certificarte."
+ ],
+ "explain": "Explica a un directivo por qué no puede certificarse la empresa el mes que viene aunque ya tenga todos los documentos escritos, y qué debe ocurrir antes de la fase 2.",
+ "cards": [
+  ["¿Qué comprueba la fase 1 de una auditoría de certificación?", "Que el sistema está diseñado y documentado, y que la organización está preparada para afrontar la fase 2."],
+  ["¿Qué comprueba la fase 2?", "Que el sistema está implantado y es eficaz, mediante entrevistas, muestreo de controles y revisión de registros de funcionamiento."],
+  ["¿Cuánto dura el certificado ISO 27001 y cómo se mantiene?", "Dura tres años, con auditorías de seguimiento anuales y una auditoría de renovación al final del ciclo."],
+  ["¿Qué organismo acredita a las entidades de certificación en España?", "ENAC, la Entidad Nacional de Acreditación, que evalúa su competencia e imparcialidad conforme a normas internacionales."],
+  ["¿Por qué la entidad certificadora no puede hacerte la consultoría?", "Porque auditaría su propio trabajo; las normas de acreditación exigen imparcialidad y separan consultoría de certificación."],
+  ["¿Qué debe haberse completado antes de la fase 2?", "Al menos un ciclo con análisis de riesgos, auditoría interna y revisión por la dirección, con registros que lo demuestren."],
+  ["¿Quién toma la decisión de certificar?", "La entidad de certificación tras una revisión independiente; el auditor solo emite una recomendación con su informe."],
+  ["¿Qué son las áreas de preocupación de la fase 1?", "Carencias detectadas que no impiden avanzar, pero que serán no conformidades en la fase 2 si no se resuelven."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

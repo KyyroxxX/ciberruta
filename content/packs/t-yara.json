@@ -1,0 +1,45 @@
+{
+ "t": "YARA: reglas para identificar malware",
+ "why": "YARA es el lenguaje común para describir ficheros maliciosos. Te permite buscar una familia entera en miles de equipos a partir de una sola muestra analizada.",
+ "min": 75,
+ "kind": "practicar",
+ "lesson": "```flow\nMuestra -> Extraer cadenas y bytes característicos -> Escribir regla -> Probar con la muestra -> Probar con ficheros limpios -> Ajustar\n```\n\n| Sección | Contenido | Ejemplo |\n|---|---|---|\n| `meta` | Datos descriptivos, no afectan a la detección | `description`, `author`, `date` |\n| `strings` texto | Cadenas con modificadores | `\"texto\" ascii wide nocase fullword` |\n| `strings` hex | Bytes con comodines y saltos | `{ 4D 5A ?? 00 [2-4] FF }` |\n| `strings` regex | Expresión regular | `/https?:\\/\\/[a-z0-9.-]+\\/gate\\.php/` |\n| `condition` | Lógica booleana que decide | `2 of ($s*)`, `filesize < 2MB`, `uint16(0) == 0x5A4D` |\n\n```yara\nrule LAB_Cargador_Prueba\n{\n    meta:\n        description = \"Fichero de prueba del laboratorio\"\n        author = \"tu_nombre\"\n        date = \"2026-12-22\"\n    strings:\n        $s1 = \"descargas.ejemplo.test\" ascii wide nocase\n        $s2 = \"LAB-MARCADOR-7731\" fullword ascii\n        $s3 = \"upd.dll,Start\" ascii wide\n    condition:\n        uint16(0) == 0x5A4D and filesize < 2MB and 2 of ($s*)\n}\n```\n\n```text\n$ yara -s -r lab.yar muestras/\nLAB_Cargador_Prueba muestras/prueba.exe\n0x1a40:$s1: descargas.ejemplo.test\n0x1a80:$s2: LAB-MARCADOR-7731\n```\n\n- `uint16(0) == 0x5A4D`: el fichero empieza por `MZ`, es decir, es un ejecutable de Windows.\n- `-s` muestra qué cadenas coincidieron y dónde; `-r` recorre subcarpetas.\n\n> [!warning] Error típico: usar cadenas que aparecen en cualquier programa (`kernel32.dll`, `http://`, mensajes de error estándar). La regla acierta con tu muestra y también con medio disco duro.",
+ "deep": [
+  "Una regla se valida en dos direcciones: que detecte todas las muestras de la familia y que no salte en un conjunto grande de ficheros legítimos (una instalación limpia de Windows y de Office como mínimo). Sin la segunda prueba, no sabes si tienes una detección o un generador de falsos positivos.",
+  "Las cadenas son lo primero que cambia un atacante, y un empaquetador las oculta todas: la regla verá solo el código del empaquetador. Por eso se analizan las muestras desempaquetadas o se escanea la memoria del proceso, donde el código ya está descifrado.",
+  "Las reglas más duraderas apuntan a lo que cuesta cambiar: secuencias de código de una rutina propia (cifrado, descifrado de configuración), estructuras de datos o combinaciones poco comunes de importaciones. Con el módulo `pe` puedes usar `pe.imphash()`, `pe.number_of_sections` o `pe.imports()`.",
+  "El rendimiento importa al escanear miles de equipos. Las cadenas muy cortas, las expresiones regulares sin anclar y los saltos amplios en hexadecimal hacen lenta la regla. Pon primero en la condición las comprobaciones baratas (`filesize`, cabecera) para descartar pronto.",
+  "`wide` busca la cadena en UTF-16LE, como la guardan muchos programas de Windows; sin él, una regla solo con `ascii` no verá esas cadenas. `fullword` evita coincidir dentro de palabras más largas y `nocase` ignora mayúsculas. `xor` y `base64` permiten buscar variantes codificadas de forma simple.",
+  "YARA trabaja sobre ficheros y memoria; Sigma, sobre eventos de log; las reglas de Suricata, sobre tráfico. En una entrevista es habitual que te pidan situar cada una y decir cuál usarías para buscar una familia de malware en disco frente a detectar su comportamiento.",
+  "Las reglas públicas son un buen punto de partida pero heredan los falsos positivos de quien las escribió. Antes de desplegar una regla ajena en producción, léela, entiende su condición y pruébala contra tu propio conjunto de ficheros limpios."
+ ],
+ "res": ["vt", "cyberdefenders"],
+ "predict": "Tu regla busca las cadenas `http://`, `cmd.exe` y `kernel32.dll` y exige las tres. ¿Cuántos ficheros legítimos de un Windows limpio crees que la cumplirán: ninguno, unos pocos o cientos? Apuesta antes de probarlo.",
+ "do": [
+  "Instala YARA en una máquina virtual de tu laboratorio (`apt install yara` o el binario oficial) y comprueba `yara --version`. Crea una carpeta `muestras/` y otra `limpios/`.",
+  "Crea ficheros de prueba propios e inofensivos: un texto con el marcador `LAB-MARCADOR-7731`, una copia de un ejecutable benigno al que añadas ese marcador al final con `echo -n` y `cat`, y un tercero sin el marcador. Hecho cuando tengas los tres con nombres claros.",
+  "Escribe una primera regla con una sola cadena y `condition: $s1`, y ejecútala con `yara -s -r lab.yar muestras/` hasta que detecte los dos ficheros marcados y no el tercero.",
+  "Endurece la regla: añade `uint16(0) == 0x5A4D`, un límite de `filesize` y una segunda cadena con `wide`, hasta que solo coincida el ejecutable marcado. Usa `strings -el` para comprobar qué cadenas están en UTF-16.",
+  "Prueba de falsos positivos: escribe la regla 'mala' de la pregunta inicial (`http://`, `cmd.exe`, `kernel32.dll`) y lánzala con `-r` contra `C:\\Windows\\System32` de tu máquina virtual o `/usr/bin`. Cuenta las coincidencias y compáralas con tu apuesta.",
+  "Añade una cadena hexadecimal con comodines tomada de tu fichero de prueba (míralo con `xxd | head`) y una condición con `2 of them`. Modifica un byte del fichero y comprueba qué parte de la regla sigue coincidiendo.",
+  "Documenta la regla final: qué identifica, por qué elegiste cada cadena, contra qué conjunto limpio la probaste y con qué resultado, cómo la evadiría un atacante y sus limitaciones. Terminada cuando incluya la regla completa y la salida de las pruebas."
+ ],
+ "check": [
+  "Tu regla detecta el fichero marcado y no coincide con ninguno de la carpeta de limpios.",
+  "Explicas cada modificador que has usado (ascii, wide, nocase, fullword).",
+  "Has medido los falsos positivos de una regla mala contra un sistema limpio y tienes el número.",
+  "Describes dos formas de evadir tu regla y cómo la harías más robusta."
+ ],
+ "explain": "Explica qué hace que una regla YARA sea buena (ni demasiado amplia ni demasiado frágil), cómo lo compruebas y por qué un empaquetador puede dejarla inútil.",
+ "cards": [
+  ["¿Qué tres secciones tiene una regla YARA?", "La sección meta con datos descriptivos, strings con los patrones y condition con la lógica."],
+  ["¿Qué comprueba uint16(0) == 0x5A4D?", "Que los dos primeros bytes son MZ, la cabecera de un ejecutable de Windows."],
+  ["¿Para qué sirve el modificador wide?", "Busca la cadena codificada en UTF-16LE, como la almacenan muchos programas de Windows."],
+  ["¿Por qué hay que probar una regla contra ficheros limpios?", "Para medir sus falsos positivos; detectar la muestra no demuestra que la regla sea específica."],
+  ["¿Por qué un empaquetador deja inútil una regla basada en cadenas?", "Porque comprime o cifra el contenido y las cadenas originales no aparecen en el fichero en disco."],
+  ["¿Qué significa la condición 2 of ($s*)?", "Que deben aparecer al menos dos de las cadenas cuyo identificador empieza por s."],
+  ["¿Qué hace que una regla YARA sea lenta?", "Cadenas muy cortas, expresiones regulares sin anclar y saltos amplios en patrones hexadecimales."],
+  ["¿Qué diferencia hay entre YARA y Sigma?", "YARA describe contenido de ficheros o memoria; Sigma describe eventos de log de forma genérica."]
+ ],
+ "tpl": "09-documentar-deteccion"
+}

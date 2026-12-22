@@ -1,0 +1,45 @@
+{
+ "t": "Análisis de riesgos paso a paso (ISO 27005 y MAGERIT)",
+ "why": "Es el entregable que piden ISO 27001 y el ENS antes de elegir un solo control. Saber hacerlo de principio a fin es lo que se espera de un analista de riesgos.",
+ "min": 60,
+ "kind": "proyecto",
+ "lesson": "```flow\nContexto -> Identificar -> Analizar -> Evaluar -> Tratar -> Aceptar\nComunicar <-> Seguimiento y revisión\nActivos -> Amenazas -> Salvaguardas -> Impacto -> Riesgo\n```\n\n| Paso | ISO/IEC 27005 | MAGERIT v3 | Qué produces |\n|---|---|---|---|\n| 1 | Establecer contexto | Alcance y criterios | Alcance, escalas, criterio de aceptación |\n| 2 | Identificación | Activos, dependencias y amenazas | Inventario valorado, catálogo de amenazas |\n| 3 | Análisis | Degradación y probabilidad | Impacto y riesgo potencial |\n| 4 | Evaluación | Salvaguardas y su eficacia | Impacto y riesgo residual, prioridad |\n| 5 | Tratamiento | Plan de seguridad | Plan con responsable y fecha |\n\n- MAGERIT: impacto = valor del activo × degradación; riesgo = impacto × probabilidad.\n- Dimensiones: [D] disponibilidad, [I] integridad, [C] confidencialidad, [A] autenticidad, [T] trazabilidad.\n- ISO 27005 no impone fórmula ni escala: pide que el método sea coherente y repetible.\n\nEjemplo: hoja de análisis de Norvia Logística (ficticia), escala 0-10.\n\n```text\nActivo: A-004 Base de datos de pedidos        Valor  [D]=9 [I]=8 [C]=7\nAmenaza: Ataque de cifrado (ransomware)       Dimensión afectada: [D]\n\n                     Degradación  Impacto   Probabilidad      Riesgo\nPotencial (sin salv.)   100 %       9.0     Alta (1/año)      MUY ALTO\nSalvaguardas: copia diaria fuera de línea (eficacia alta sobre impacto)\n              EDR en servidores (eficacia media sobre probabilidad)\nResidual                 40 %       3.6     Media (1/5 años)  MEDIO\n\nCriterio de aceptación: residual <= MEDIO · Decisión: tratar (probar restauración)\n```\n\n> [!warning] Error típico: empezar por las amenazas sin haber fijado alcance y criterios. Sin criterio de aceptación previo, cualquier resultado se puede justificar a posteriori.",
+ "deep": [
+  "ISO 27005 admite dos enfoques de identificación: basado en activos (activo, amenaza, vulnerabilidad) y basado en eventos o escenarios (qué le puede pasar al negocio). El segundo es más rápido y conecta mejor con dirección; el primero es más exhaustivo y es el natural en MAGERIT.",
+  "En MAGERIT las salvaguardas actúan de dos formas distintas: reduciendo la degradación (limitan el daño, como una copia de seguridad) o reduciendo la probabilidad (como el MFA). Anotar sobre qué actúa cada una evita contar dos veces el mismo efecto.",
+  "PILAR es la herramienta asociada a MAGERIT y la habitual en proyectos ENS del sector público. Conviene saber hacer el cálculo a mano en una hoja para entender qué hace la herramienta y poder defender un resultado ante un auditor.",
+  "ISO 27001 exige que el análisis produzca resultados coherentes, válidos y comparables, y que de él salgan el plan de tratamiento y la declaración de aplicabilidad. El auditor comprueba la trazabilidad: de cada control aplicado hacia el riesgo que lo justifica.",
+  "El fallo más común en producción es el análisis de una sola vez: se hace para certificar y no se actualiza. Los disparadores de revisión deben estar escritos: sistema nuevo, cambio de proveedor, incidente relevante, cambio legal y, en todo caso, revisión periódica.",
+  "La granularidad arruina análisis: 400 activos por 40 amenazas dan miles de filas que nadie lee. Se agrupan activos equivalentes (todos los portátiles de oficina) y se analizan por separado solo los que tienen valor o exposición distintos.",
+  "La comunicación y consulta no es un trámite: los valores de los activos los ponen sus dueños en entrevistas, no el analista. Un análisis hecho sin hablar con operaciones describe los miedos de TI, no los del negocio."
+ ],
+ "res": ["ens", "incibe"],
+ "predict": "Si una copia de seguridad fuera de línea funciona perfectamente, ¿reduce la probabilidad de sufrir ransomware, el impacto, o ambos? Decídelo antes de hacer el análisis.",
+ "do": [
+  "Escribe el contexto de tu análisis en media página: alcance (qué entra y qué no), escalas de valor, degradación y probabilidad, y criterio de aceptación, hasta que el criterio esté fijado antes de puntuar nada.",
+  "Elige diez activos de tu inventario, valóralos de 0 a 10 en D, I y C, y dibuja sus dependencias, hasta que cada activo de soporte herede el valor de lo que sostiene.",
+  "Asigna a cada activo entre dos y cuatro amenazas realistas indicando la dimensión afectada, la degradación en porcentaje y la probabilidad, hasta tener entre 20 y 40 pares activo-amenaza.",
+  "Calcula en una hoja de cálculo el impacto y el riesgo potencial de cada par con fórmulas, no a mano, hasta que cambiar un valor de activo recalcule todo el análisis.",
+  "Añade las salvaguardas existentes indicando si actúan sobre degradación o sobre probabilidad y su eficacia, y calcula el riesgo residual, hasta que ninguna salvaguarda reduzca dos veces lo mismo.",
+  "Ordena por riesgo residual, aplica tu criterio de aceptación y marca qué riesgos requieren tratamiento, hasta tener una lista priorizada de no más de diez.",
+  "Redacta un informe ejecutivo de una página con alcance, método, los cinco riesgos principales y las decisiones que pides a dirección."
+ ],
+ "check": [
+  "El criterio de aceptación está escrito y fechado antes que las puntuaciones.",
+  "La hoja recalcula impacto y riesgo al cambiar el valor de un activo.",
+  "Cada salvaguarda indica si reduce degradación o probabilidad y con qué eficacia.",
+  "El informe ejecutivo cabe en una página y termina con decisiones concretas."
+ ],
+ "explain": "Explica la diferencia entre riesgo potencial y riesgo residual en MAGERIT y por qué una salvaguarda puede bajar uno de los dos factores sin tocar el otro.",
+ "cards": [
+  ["¿Cuál es el primer paso de un análisis según ISO 27005?", "Establecer el contexto: alcance, criterios de valoración y criterio de aceptación del riesgo."],
+  ["¿Cómo calcula MAGERIT el impacto?", "Multiplicando el valor del activo en una dimensión por la degradación que causa la amenaza."],
+  ["¿Qué cinco dimensiones valora MAGERIT?", "Disponibilidad, integridad, confidencialidad, autenticidad y trazabilidad, cada una valorada por separado en cada activo."],
+  ["¿Qué diferencia el riesgo potencial del residual?", "El potencial se calcula sin salvaguardas; el residual tiene en cuenta las salvaguardas ya implantadas."],
+  ["¿Sobre qué dos factores puede actuar una salvaguarda?", "Sobre la degradación, limitando el daño, o sobre la probabilidad de que la amenaza se materialice."],
+  ["¿Qué enfoques de identificación admite ISO 27005?", "Uno basado en activos, amenazas y vulnerabilidades, y otro basado en eventos o escenarios de negocio."],
+  ["¿Qué comprueba un auditor en un análisis de riesgos?", "La trazabilidad entre cada control aplicado y el riesgo que lo justifica, con método repetible."],
+  ["¿Por qué se agrupan activos equivalentes?", "Para evitar miles de filas ilegibles; solo se separan los de valor o exposición distintos."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

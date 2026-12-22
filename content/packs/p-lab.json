@@ -1,0 +1,45 @@
+{
+ "t": "Montar un laboratorio de ataque aislado",
+ "why": "Necesitas un sitio donde romper cosas sin riesgo legal ni de que algo se escape a tu red real. El laboratorio es el requisito de todo lo demás.",
+ "min": 45,
+ "kind": "practicar",
+ "lesson": "```flow\nHipervisor -> Red interna aislada -> Kali (atacante) -> Víctima vulnerable -> Snapshots\n```\n\nUn laboratorio de pentest son dos o más máquinas virtuales en una **red que no sale a tu LAN ni a Internet**. En VirtualBox eso es el modo **Red interna** (`intnet`) o **Solo anfitrión**, nunca Puente.\n\n| Elemento | Elección |\n|---|---|\n| Hipervisor | VirtualBox (gratis) |\n| Atacante | Kali Linux |\n| Víctima | VM de VulnHub / Metasploitable |\n| Red | Interna o Host-only |\n| Recuperación | Snapshot limpio |\n\n- Haz un snapshot nada más instalar, antes de romper nada.\n- Si la víctima necesita actualizar, dale NAT temporal y vuelve a aislar.\n- Nunca pongas una máquina vulnerable en modo Puente.\n\n```bash\n# En Kali, comprobar que NO hay salida a Internet\nip a                      # IP del rango interno, p. ej. 10.10.10.5\nping -c1 10.10.10.6       # la víctima responde\nping -c1 8.8.8.8          # debe fallar: sin salida a Internet\n```\n\n> [!warning] Error típico: dejar la máquina vulnerable en red Puente \"un momento\" para descargar algo. Queda expuesta a toda tu LAN y a Internet mientras tanto.",
+ "deep": [
+  "La red interna (intnet) de VirtualBox ni siquiera deja hablar con el host; la host-only sí deja llegar desde tu PC, útil si quieres acceder a una web de la VM desde el navegador del host.",
+  "Metasploitable y las VM de VulnHub son deliberadamente inseguras: si una toca Internet, bots la comprometen en minutos y puede usarse para atacar a terceros desde tu IP.",
+  "Los snapshots te ahorran horas: tras una escalada destructiva vuelves al estado limpio en segundos en vez de reinstalar.",
+  "Asigna RAM y CPU con cabeza: Kali con GUI pide 2-4 GB; si tu equipo es justo, usa Kali sin escritorio o herramientas sueltas.",
+  "Separa redes para practicar pivoting más adelante: una VM con dos interfaces (una interna 'DMZ' y otra 'interna profunda') simula segmentación real.",
+  "En entrevistas valoran que tengas laboratorio propio y sepas explicar cómo lo aíslas; demuestra criterio de seguridad, no solo ganas de 'hackear'.",
+  "Guarda las ISO y las VM en una carpeta separada de tus scripts: el material descargado es dato no confiable y conviene no ejecutar nada desde su directorio."
+ ],
+ "res": ["virtualbox", "vulnhub"],
+ "predict": "Antes de encender las VM: ¿qué modo de red de VirtualBox garantiza que la máquina vulnerable no llegue a Internet ni a tu router?",
+ "do": [
+  "Instala VirtualBox y crea una VM de Kali Linux, hasta que arranque y tengas sesión.",
+  "Descarga una máquina vulnerable (Metasploitable o una fácil de VulnHub) e impórtala, hasta que arranque.",
+  "Configura ambas en Red interna (intnet) con el mismo nombre de red, hasta que compartan rango 10.x.",
+  "Comprueba el aislamiento: desde Kali haz ping a la víctima (responde) y a 8.8.8.8 (debe fallar).",
+  "Haz un snapshot limpio de cada VM y nómbralo 'base', hasta poder restaurarlo.",
+  "Rompe algo a propósito (crea un archivo, para un servicio) y restaura el snapshot para confirmar que vuelve al estado base.",
+  "Escribe una nota de laboratorio con el diagrama de red, los rangos de IP y los pasos para aislar y restaurar."
+ ],
+ "check": [
+  "Desde Kali llego a la víctima pero no a Internet",
+  "Tengo un snapshot 'base' de cada VM y sé restaurarlo",
+  "Ninguna VM vulnerable está en modo Puente",
+  "Mi nota documenta el diagrama de red y los rangos de IP"
+ ],
+ "explain": "Explica a alguien que empieza por qué poner una máquina deliberadamente vulnerable en red Puente es peligroso para él y para terceros.",
+ "cards": [
+  ["¿Qué modo de red aísla la VM del host y de Internet?", "La red interna (intnet) de VirtualBox, que solo conecta las VM entre sí."],
+  ["¿Por qué un snapshot antes de romper nada?", "Para volver al estado limpio en segundos tras una prueba destructiva, sin reinstalar."],
+  ["¿Por qué no poner una VM vulnerable en modo Puente?", "Queda expuesta a tu LAN e Internet y puede ser comprometida y usada contra terceros."],
+  ["¿Qué comando confirma que Kali no tiene salida a Internet?", "Un ping a 8.8.8.8 debe fallar mientras el ping a la víctima interna responde."],
+  ["Diferencia entre red interna y host-only", "La interna solo conecta las VM; la host-only además deja al host acceder a ellas."],
+  ["¿Qué hace la máquina atacante en el laboratorio?", "Es tu Kali Linux, desde donde lanzas el reconocimiento, la enumeración y la explotación."],
+  ["Si la víctima necesita actualizar, ¿cómo lo haces?", "Le das NAT temporal, actualizas y la devuelves a la red interna aislada."],
+  ["¿Dónde guardas las ISO y VM descargadas?", "En una carpeta separada de tus scripts, porque son material descargado no confiable."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

@@ -1,0 +1,45 @@
+{
+ "t": "Redactar un hallazgo web reproducible",
+ "why": "Un hallazgo que el cliente no entiende o no puede reproducir no se arregla, y entonces tu trabajo no ha servido. Saber escribir es lo que separa a un buen pentester de alguien que solo sabe apretar botones.",
+ "min": 60,
+ "kind": "proyecto",
+ "lesson": "```flow\nResumen -> Impacto -> Reproduccion -> Evidencia -> Correccion\nGravedad (CVSS) acompana, no sustituye, la explicacion\n```\n\n| Sección | Qué contiene |\n|---|---|\n| Título | Vulnerabilidad y dónde, en una línea |\n| Gravedad | Puntuación CVSS y su vector |\n| Resumen | Qué es y por qué importa, sin jerga |\n| Reproducción | Pasos numerados, petición y respuesta |\n| Impacto | Qué consigue el atacante en este sistema |\n| Corrección | Qué cambiar, concreto y accionable |\n\nEsqueleto de un hallazgo:\n\n```text\n[ALTA] IDOR en /api/facturas/{id} permite leer facturas ajenas\nCVSS: 7.1 (AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N)\nResumen: un usuario autenticado accede a facturas de otros cambiando el id.\nPasos:\n  1. Inicia sesion como usuario A.\n  2. GET /api/facturas/1043 (propia) -> 200.\n  3. GET /api/facturas/1044 (ajena) -> 200 con datos de otro cliente.\nImpacto: fuga de datos personales de clientes (RGPD).\nCorreccion: verificar en servidor que la factura pertenece al usuario de la sesion.\n```\n\n- Petición y respuesta recortadas a lo relevante, con datos sintéticos.\n- La corrección debe poder aplicarla un desarrollador sin preguntarte.\n\n> [!warning] Error típico: describir la herramienta y el payload pero no el impacto real en ese sistema ni una corrección accionable. El cliente no prioriza por lo listo que fue el ataque, sino por lo que arriesga y lo fácil que es arreglarlo.",
+ "deep": [
+  "CVSS da una puntuación y un vector reproducibles, pero es gravedad técnica, no riesgo de negocio: una vulnerabilidad de puntuación media sobre datos críticos puede importar más que una alta sobre algo irrelevante. El informe explica el contexto, no solo el número.",
+  "El vector CVSS debe ser coherente con la descripción: si dices que requiere sesión, `PR` no puede ser `None`; si no hay interacción de la víctima, `UI:N`. Un vector que contradice el texto resta credibilidad a todo el informe.",
+  "La reproducción es el corazón del hallazgo: pasos numerados, exactos y con la petición y respuesta recortadas. Si el desarrollador no puede reproducirlo, lo marcará como no reproducible y no se corregirá. Datos siempre sintéticos.",
+  "Separar resumen ejecutivo (para quien decide) de detalle técnico (para quien arregla) es estándar profesional: el primero sin jerga y centrado en riesgo; el segundo con todo lo necesario para reproducir y corregir.",
+  "La corrección debe ser concreta y accionable (qué línea o qué control cambiar), no un consejo genérico como validar las entradas. Enlazar la guía aplicable (OWASP, el estándar del cliente) ayuda, pero la acción tiene que estar en el informe.",
+  "Un buen informe incluye también cómo verificar que la corrección funciona (retest), de modo que el cliente pueda confirmar el cierre. El ciclo hallazgo-corrección-reprueba es parte del servicio, no un extra.",
+  "El tono y la privacidad importan: nada de culpabilizar, datos de ejemplo sintéticos, y cuidado con incluir información real sensible en las capturas. En encargos reales el informe se trata como confidencial y se entrega por canales seguros."
+ ],
+ "res": ["cvss"],
+ "predict": "Si tuvieras que explicar uno de tus hallazgos anteriores a un desarrollador que no sabe de seguridad, ¿qué parte crees que es más difícil de transmitir: el fallo, el impacto o la corrección? Apunta por qué.",
+ "do": [
+  "Elige uno de los hallazgos que has conseguido en los temas anteriores de este módulo (SQLi, IDOR, XSS, etc.), hasta tener delante tus notas y capturas de laboratorio.",
+  "Escribe un título de una línea con la vulnerabilidad y su ubicación y un resumen de dos frases sin jerga, hasta que alguien no técnico entienda qué pasa y por qué importa.",
+  "Puntúa la gravedad con la calculadora oficial de CVSS y pega el vector, hasta que el vector sea coherente con tu descripción (privilegios, interacción, impacto).",
+  "Redacta los pasos de reproducción numerados con la petición y la respuesta recortadas a lo relevante y con datos sintéticos, hasta que otra persona pueda reproducirlo sin preguntarte.",
+  "Escribe el impacto en este sistema concreto y una corrección accionable que un desarrollador pueda aplicar, hasta que no quede ningún consejo genérico.",
+  "Añade una sección de verificación: cómo comprobar que, tras la corrección, el ataque ya no funciona, hasta tener un criterio de reprueba claro.",
+  "Entrega el hallazgo completo (title, gravedad, resumen, reproducción, impacto, corrección, reprueba) revisado para que no contenga datos reales ni sensibles."
+ ],
+ "check": [
+  "Tu hallazgo tiene título, resumen sin jerga, vector CVSS coherente, pasos reproducibles, impacto y corrección accionable.",
+  "Otra persona puede reproducir el fallo siguiendo solo tus pasos.",
+  "La corrección es concreta y aplicable sin consultarte.",
+  "Todos los datos del informe son sintéticos y no hay información sensible."
+ ],
+ "explain": "Explica por qué la reproducción y la corrección accionable son las partes que deciden si un hallazgo se arregla, y por qué la puntuación CVSS acompaña pero no sustituye a la explicación del riesgo de negocio.",
+ "cards": [
+  ["¿Cuál es el corazón de un hallazgo y por qué?", "La reproducción: pasos exactos que permiten al desarrollador reproducir el fallo; sin ella, se marca como no reproducible."],
+  ["¿Qué mide CVSS y qué no mide?", "Mide la gravedad técnica con un vector reproducible, pero no el riesgo de negocio, que depende del contexto del dato."],
+  ["¿Por qué el vector CVSS debe ser coherente con el texto?", "Porque un vector que contradice la descripción, como PR:N en algo que exige sesión, resta credibilidad a todo el informe."],
+  ["¿Qué diferencia al resumen ejecutivo del detalle técnico?", "El resumen va sin jerga y centrado en riesgo para quien decide; el detalle lleva todo lo necesario para reproducir y corregir."],
+  ["¿Cómo debe ser la sección de corrección?", "Concreta y accionable: qué control o línea cambiar, no un consejo genérico como validar las entradas."],
+  ["¿Por qué incluir una sección de verificación o reprueba?", "Para que el cliente pueda confirmar que la corrección funciona y cerrar el hallazgo con un criterio claro."],
+  ["¿Por qué usar datos sintéticos en el informe?", "Para no exponer información real sensible en capturas y peticiones, manteniendo la confidencialidad del encargo."],
+  ["¿Por qué el cliente no prioriza por lo ingenioso del ataque?", "Porque prioriza por el riesgo que corre y la facilidad de corregirlo, no por la complejidad técnica de la explotación."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

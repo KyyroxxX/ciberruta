@@ -1,0 +1,44 @@
+{
+ "t": "Auditoría interna: plan, evidencias y hallazgos",
+ "why": "La auditoría interna es obligatoria en ISO 27001 y es la puerta de entrada habitual a GRC: muchas empresas ponen a perfiles junior a auditar procesos. Saber planificar, muestrear y sostener un hallazgo con evidencia es un oficio en sí mismo.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nPrograma anual -> Plan de auditoría -> Reunión de apertura -> Recogida de evidencias -> Hallazgos -> Reunión de cierre -> Informe -> Seguimiento\n```\n\nLa cláusula 9.2 pide un **programa** de auditoría, con criterios y alcance definidos, auditores **objetivos e imparciales** y resultados comunicados a la dirección. La guía de método es ISO 19011.\n\n| Fuente de evidencia | Ejemplo |\n|---|---|\n| Entrevista | Cómo da de alta un usuario el técnico de soporte |\n| Revisión documental | Procedimiento de altas y bajas, versión vigente |\n| Observación | Ver hacer una restauración de copia |\n| Muestreo de registros | 10 bajas del último trimestre frente a cuentas activas |\n| Prueba técnica | Exportar la lista de administradores del dominio |\n\nUn hallazgo se clasifica como **conformidad**, **no conformidad** (mayor o menor), **observación** u **oportunidad de mejora**.\n\n```text\nPLAN DE AUDITORÍA INTERNA AI-2026-01 - Logística Peñalara (ficticia)\nCriterios: ISO/IEC 27001:2022, políticas internas, SoA v2.0\nAlcance:   Operaciones TI y RR. HH. (sede Getafe)\nDía 1 09:00 Apertura | 09:30 Cl. 4-6 con Resp. SGSI\n      11:30 A.5.15-5.18 accesos con Soporte (muestra: 10 altas, 10 bajas)\n      15:00 A.8.13 copias con Sistemas (observar restauración)\nDía 2 09:00 A.6.1-6.5 con RR. HH. | 11:00 A.8.8 vulnerabilidades\n      13:00 Cl. 9-10 | 16:00 Reunión de cierre\nAuditor: M. Soler (Calidad; no participa en los procesos auditados)\n```\n\n> [!warning] Error típico: auditar tu propio trabajo o limitarte a comprobar que existe el documento. Hay que verificar que lo escrito se hace, con una muestra de registros.",
+ "deep": [
+  "Programa y plan no son lo mismo: el programa cubre un periodo (normalmente un año o el ciclo de tres) y decide qué se audita y cuándo según el riesgo; el plan es el horario de una auditoría concreta. Confundirlos es un fallo típico de examen.",
+  "La independencia en una pyme se consigue con auditoría cruzada (cada área audita a otra) o contratando a un auditor externo para la auditoría interna. Lo que no vale es que el responsable del SGSI audite el propio SGSI.",
+  "El muestreo debe poder defenderse: define la población (todas las bajas del trimestre), el tamaño de la muestra y cómo la elegiste. Una muestra escogida por el auditado no es una muestra.",
+  "La evidencia debe ser verificable: quién, qué, cuándo y de dónde salió. 'Soporte dice que revisan los accesos' es un testimonio; un acta fechada de la revisión con los cambios aplicados es una evidencia.",
+  "El programa debe cubrir todas las cláusulas y los controles aplicables a lo largo del ciclo, priorizando procesos críticos y resultados de auditorías previas. La entidad de certificación revisa que la auditoría interna sea completa antes de la fase 2.",
+  "En la reunión de cierre no debe haber sorpresas: cada hallazgo se comenta con el auditado en el momento en que se detecta. Si el auditado aporta evidencia nueva antes del cierre, el hallazgo se reconsidera.",
+  "El auditor interno informa de hechos frente a criterios; no impone la solución. Recomendar cómo arreglarlo compromete su imparcialidad cuando después tenga que verificar el cierre."
+ ],
+ "res": [],
+ "predict": "Vas a auditar el proceso de bajas de usuarios. Soporte te enseña un procedimiento impecable y te asegura que siempre se cumple. ¿Qué pedirías exactamente, y cuántos elementos, para creértelo? Escríbelo antes de continuar.",
+ "do": [
+  "Define una empresa ficticia de 60 personas con 5 procesos (TI, RR. HH., desarrollo, compras, dirección) y redacta un programa anual de auditoría en una tabla, hasta que cada proceso tenga fecha, criterios y auditor que no pertenezca a él.",
+  "Prepara un plan de auditoría de 2 días con horario, cláusulas o controles por franja, interlocutor y muestra prevista, hasta cubrir al menos 3 cláusulas y 6 controles del Anexo A.",
+  "Escribe 10 preguntas de entrevista abiertas (que empiecen por 'cómo', 'qué pasa cuando', 'enséñame') para dos de los procesos, hasta que ninguna pueda responderse con sí o no.",
+  "Genera datos sintéticos en una hoja de cálculo: 30 bajas de empleados con fecha y 30 cuentas con fecha de desactivación, introduciendo tú mismo 4 incoherencias. Diseña la muestra y la prueba hasta encontrar al menos 3 de las 4.",
+  "En una máquina virtual Windows o Linux de tu laboratorio, obtén una evidencia técnica real (lista de usuarios administradores o política de contraseñas) y guárdala con fecha, equipo y comando usado, hasta que otra persona pueda repetirla.",
+  "Redacta el informe de auditoría de una página: alcance, criterios, resumen, 3 hallazgos clasificados con su evidencia y conclusión sobre la eficacia del proceso."
+ ],
+ "check": [
+  "Tu plan de 2 días tiene horario, interlocutor, criterio y muestra en cada franja.",
+  "Las 10 preguntas son abiertas y cada una apunta a una evidencia que pedirías después.",
+  "Has detectado al menos 3 de las 4 incoherencias con una muestra cuyo método puedes explicar.",
+  "Cada hallazgo del informe cita el criterio incumplido y una evidencia identificable."
+ ],
+ "explain": "Explica por qué una auditoría interna que no encuentra nada durante tres años seguidos es una mala señal, y qué miraría un auditor externo para comprobar si esa auditoría interna es fiable.",
+ "cards": [
+  ["¿Qué diferencia hay entre programa y plan de auditoría?", "El programa organiza las auditorías de un periodo según el riesgo; el plan detalla horario y alcance de una auditoría concreta."],
+  ["¿Qué exige la cláusula 9.2 sobre quién audita?", "Que los auditores sean objetivos e imparciales, lo que en la práctica impide auditar el trabajo propio."],
+  ["¿Qué norma da las directrices para auditar sistemas de gestión?", "ISO 19011, que recoge principios, gestión del programa, realización de la auditoría y competencia de los auditores."],
+  ["¿Por qué no vale una muestra elegida por el auditado?", "Porque pierde representatividad: el auditor define población, tamaño y método de selección para poder defender la conclusión."],
+  ["¿Qué diferencia un testimonio de una evidencia de auditoría?", "El testimonio es lo que alguien afirma; la evidencia es un registro verificable con origen, fecha y contenido comprobable."],
+  ["¿Cómo logra una pyme independencia en la auditoría interna?", "Con auditorías cruzadas entre áreas o contratando un auditor externo que no haya implantado el sistema de gestión."],
+  ["¿Qué debe ocurrir antes de la reunión de cierre con cada hallazgo?", "Haberlo comentado con el auditado al detectarlo, para que pueda aportar evidencia y no haya sorpresas."],
+  ["¿Por qué el auditor no debe imponer la solución a un hallazgo?", "Porque compromete su imparcialidad al verificar después el cierre; su papel es contrastar hechos con criterios."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

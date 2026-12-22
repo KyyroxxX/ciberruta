@@ -1,0 +1,45 @@
+{
+ "t": "Resolver máquinas con método y documentarlo",
+ "why": "Resolver máquinas de práctica con método (y no a saltos) es como se entrena el pentest de verdad. El write-up que produces es, además, tu mejor carta de presentación.",
+ "min": 45,
+ "kind": "practicar",
+ "lesson": "```flow\nEnumerar -> Elegir vector -> Explotar -> Escalar -> Documentar\n```\n\nLa diferencia entre resolver y 'adivinar' es el método: enumeras a fondo, eliges la vía con criterio y documentas cada decisión mientras la tomas.\n\n| Fase en la máquina | Qué anotas |\n|---|---|\n| Recon/escaneo | puertos, versiones |\n| Enumeración | servicio por servicio |\n| Foothold | cómo entraste y por qué |\n| Escalada | la mala config que usaste |\n| Limpieza | qué dejaste y qué quitaste |\n\n- Enumera antes de disparar: la mayoría de atascos son recon incompleto.\n- Anota el comando y el resultado en el momento, no de memoria.\n- Un buen write-up explica el 'por qué', no solo el 'qué'.\n\n```text\n# notas-maquina-ejemplo.md\n## Recon\nnmap -sS -sV -p- 10.10.10.6  -> 22,80,445\n## Enum 80\ngobuster dir -> /admin (403), /backup (listado!)\n## Foothold\n/backup/config.bak contiene credenciales SSH -> acceso usuario\n## Privesc\nsudo -l -> tar NOPASSWD -> GTFOBins -> root\n```\n\n> [!warning] Error típico: saltar a explotar sin enumerar del todo. Pierdes horas probando exploits cuando la vía estaba en un directorio o un servicio que no miraste.",
+ "deep": [
+  "El 90% de los atascos en máquinas de práctica son enumeración incompleta, no falta de exploits; cuando te atascas, vuelve a enumerar en vez de buscar un CVE más.",
+  "Documentar mientras resuelves, no al final, evita el 'ya no me acuerdo de cómo entré'; el historial de comandos y las capturas en el momento valen oro.",
+  "Un write-up que explica el razonamiento (por qué descartaste una vía, qué te hizo mirar ese servicio) demuestra criterio y es lo que impresiona en un portfolio, no la solución en sí.",
+  "Las plataformas de práctica son entornos autorizados para esto; aun así, no publiques soluciones de máquinas activas si la plataforma lo prohíbe en sus reglas.",
+  "Timeboxing: fíjate un tiempo por fase para no obsesionarte con una vía; aprender a pedir una pista a tiempo es parte del método, no un fracaso.",
+  "Mapear lo que haces a fases (recon, foothold, privesc) y a técnicas de ATT&CK entrena el vocabulario que usarás en informes y entrevistas.",
+  "Cada técnica que usas tiene su detección: al documentar, añade 'cómo lo habría visto un defensor', y conviertes un CTF en aprendizaje de doble cara."
+ ],
+ "res": ["vulnhub", "thm-free"],
+ "predict": "Llevas 40 minutos atascado sin conseguir entrar en una máquina fácil. ¿Buscas otro exploit o vuelves a enumerar? ¿Por qué?",
+ "do": [
+  "Elige una máquina fácil (VulnHub en local o una sala gratuita de práctica) y escanéala a fondo, hasta tener puertos y versiones.",
+  "Enumera servicio por servicio y anota en un fichero de notas cada comando y su resultado, hasta agotar la enumeración.",
+  "Elige el vector de entrada justificando por qué lo prefieres sobre otros, hasta conseguir el foothold (acceso inicial).",
+  "Escala privilegios documentando la mala configuración que te lo permitió, hasta llegar a root o administrador.",
+  "Marca cada fase con su equivalente en el método de pentest y, si puedes, con una técnica de ATT&CK.",
+  "Para una de las técnicas usadas, anota cómo la habría detectado un defensor, hasta tener la vista de doble cara.",
+  "Escribe el write-up final con cada decisión justificada, apto para tu portfolio (sin datos sensibles ni soluciones prohibidas por la plataforma)."
+ ],
+ "check": [
+  "Mi fichero de notas registra cada comando y resultado del momento",
+  "Justifico por qué elegí el vector de entrada y la vía de escalada",
+  "Mapeo cada fase al método de pentest",
+  "Mi write-up explica el porqué de cada paso y es publicable sin datos sensibles"
+ ],
+ "explain": "Explica por qué, cuando te atascas en una máquina, casi siempre la solución es volver a enumerar y no buscar otro exploit.",
+ "cards": [
+  ["¿Cuál es la causa más común de atascarse en una máquina?", "Enumeración incompleta: la vía suele estar en un servicio o directorio que no se miró a fondo."],
+  ["¿Por qué documentar mientras resuelves y no al final?", "Para no olvidar cómo entraste; el historial de comandos y capturas del momento son irreemplazables."],
+  ["¿Qué hace valioso un write-up en un portfolio?", "Que explica el razonamiento y las decisiones, no solo la solución técnica."],
+  ["¿Qué es el foothold en una máquina?", "El acceso inicial conseguido, el primer punto de entrada antes de escalar privilegios."],
+  ["¿Qué es el timeboxing al resolver máquinas?", "Fijar un tiempo por fase para no obsesionarte y saber cuándo pedir una pista."],
+  ["¿Por qué mapear las fases a ATT&CK?", "Entrena el vocabulario que usarás en informes y entrevistas técnicas."],
+  ["¿Qué añades para convertir un CTF en aprendizaje de doble cara?", "Cómo habría detectado un defensor cada técnica que empleaste."],
+  ["¿Qué cuidado tienes al publicar un write-up?", "No incluir datos sensibles ni soluciones de máquinas activas si la plataforma lo prohíbe."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

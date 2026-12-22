@@ -1,0 +1,45 @@
+{
+ "t": "Montar un dominio Active Directory de laboratorio",
+ "why": "Casi todas las empresas autentican contra Active Directory: sin un dominio propio no puedes generar ni entender los eventos que vas a investigar en un SOC. Es la base de todo tu proyecto de portfolio.",
+ "min": 60,
+ "kind": "proyecto",
+ "lesson": "```flow\nRed interna aislada -> DC con IP fija -> Promocionar a dominio -> OU y usuarios -> GPO enlazada -> Cliente unido\n```\n\n| Pieza | Dato concreto |\n|---|---|\n| DNS | El cliente apunta solo al DC (10.10.10.10); sin DNS no hay dominio |\n| Kerberos | Puerto 88; tolera 5 minutos de desfase de reloj por defecto |\n| LDAP y SMB | 389 y 445; la carpeta SYSVOL reparte las GPO |\n| Base de datos | `C:\\Windows\\NTDS\\ntds.dit` |\n| Eventos del DC | 4768 (TGT), 4769 (ticket de servicio), 4624 (inicio de sesión) |\n\nEn el servidor, con PowerShell como administrador:\n\n```powershell\nInstall-WindowsFeature AD-Domain-Services -IncludeManagementTools\nInstall-ADDSForest -DomainName \"lab.ejemplo.test\" -InstallDns\n# tras el reinicio\nNew-ADOrganizationalUnit -Name \"Empleados\" -Path \"DC=lab,DC=ejemplo,DC=test\"\nNew-ADUser -Name \"Ana Ruiz\" -SamAccountName ana.ruiz `\n  -Path \"OU=Empleados,DC=lab,DC=ejemplo,DC=test\" `\n  -AccountPassword (Read-Host -AsSecureString \"Clave\") -Enabled $true\nNew-GPO -Name \"Auditoria-Lab\" | New-GPLink -Target \"DC=lab,DC=ejemplo,DC=test\"\n```\n\nEn el cliente:\n\n```powershell\nAdd-Computer -DomainName \"lab.ejemplo.test\" -Restart\ngpupdate /force\ngpresult /r\n```\n\n- `Install-ADDSForest` pide la clave de DSRM: apúntala en tu gestor de contraseñas.\n- Usa la red interna de VirtualBox: las máquinas se ven entre sí y no salen a Internet.\n- Haz una instantánea del DC recién promocionado, antes de tocar nada más.\n\n> [!warning] Error típico: dejar en el cliente el DNS que da el NAT o el router. El equipo no encuentra el dominio y el mensaje de error no menciona el DNS.",
+ "deep": [
+  "Que un evento exista en la enciclopedia no significa que tu DC lo registre: la auditoría avanzada se configura por subcategorías. Compruébalo con `auditpol /get /category:*` y no des nada por hecho antes de buscarlo en el SIEM.",
+  "El 4688 no trae la línea de comandos salvo que actives por GPO la opción de incluirla en los eventos de creación de procesos. Sin ella, la mitad de tus detecciones de laboratorio se quedan ciegas.",
+  "Iniciar sesión como administrador del dominio en un puesto de trabajo deja sus credenciales en la memoria de ese equipo. El modelo de niveles (tiering) existe por eso, y practicarlo en tu lab es un punto fuerte en una entrevista.",
+  "Las GPO se aplican en orden Local, Sitio, Dominio y OU: gana la última salvo que haya un enlace forzado (enforced). `gpresult /h informe.html` te dice qué GPO ganó cada ajuste.",
+  "Revertir la instantánea de un DC es inocuo con un único DC, pero en un dominio con varios provoca incoherencias de replicación (USN rollback). En producción un DC se restaura con procedimientos específicos, no con snapshots.",
+  "Preguntas de entrevista que salen de este lab: cuáles son los cinco roles FSMO, qué hay en SYSVOL, en qué se diferencia NTLM de Kerberos y qué evento deja cada uno (4776 frente a 4768 y 4769).",
+  "Las licencias de evaluación caducan. Guarda la construcción del dominio como script: reconstruirlo en media hora demuestra más oficio que una máquina virtual que nadie puede reproducir."
+ ],
+ "res": ["virtualbox", "win-eval", "win-events"],
+ "predict": "Antes de montarlo: si el cliente tiene bien la IP y hace ping al DC, pero su DNS apunta a 10.0.2.3 (el del NAT), ¿conseguirá unirse al dominio? Escribe sí o no y qué registro DNS crees que necesita encontrar.",
+ "do": [
+  "Crea en VirtualBox dos máquinas (Windows Server de evaluación y un Windows cliente) con un único adaptador en la misma red interna. Pon IP fija 10.10.10.10 al servidor y 10.10.10.20 al cliente, hasta que se respondan al ping en ambos sentidos y ninguna tenga salida a Internet.",
+  "Instala el rol y promociona el servidor a controlador del dominio lab.ejemplo.test con los comandos de la lección, hasta que `Get-ADDomain` devuelva el nombre del dominio y `nslookup lab.ejemplo.test` resuelva a 10.10.10.10. Haz una instantánea.",
+  "Crea dos OU (Empleados y Servicios), cinco usuarios con nombres inventados y un grupo Soporte con dos de ellos, hasta que `Get-ADUser -Filter * -SearchBase \"OU=Empleados,DC=lab,DC=ejemplo,DC=test\"` liste exactamente los que esperas.",
+  "Configura el DNS del cliente apuntando al DC y únelo al dominio. Inicia sesión con uno de tus usuarios hasta que `whoami` muestre el formato LAB\\usuario y `echo %LOGONSERVER%` (en cmd) muestre tu DC.",
+  "Crea una GPO que active la auditoría de inicio de sesión, de operaciones de tickets de servicio Kerberos y de creación de procesos con línea de comandos. Enlázala al dominio y ejecuta `gpupdate /force` hasta que `gpresult /r` la muestre aplicada en el cliente.",
+  "Genera rastro y encuéntralo: un inicio de sesión correcto, tres fallidos y un acceso a una carpeta compartida. Localiza en el Visor de eventos del DC un 4624, un 4625, un 4768 y un 4769 tuyos, hasta que puedas señalar usuario, equipo de origen y hora en cada uno.",
+  "Escribe la ficha del laboratorio: diagrama de red con IP, tabla de usuarios y OU, GPO aplicadas, qué auditoría está activa y el script con el que reconstruirías todo. Termina cuando otra persona pudiera repetirlo solo con tu ficha."
+ ],
+ "check": [
+  "El cliente está unido y un usuario del dominio inicia sesión; `echo %LOGONSERVER%` devuelve el nombre de tu DC.",
+  "Encuentras en el DC al menos un 4624, un 4625, un 4768 y un 4769 generados por ti y sabes decir qué acción produjo cada uno.",
+  "`gpresult /r` en el cliente lista tu GPO de auditoría entre las aplicadas.",
+  "Ninguna máquina del laboratorio resuelve ni alcanza direcciones de Internet."
+ ],
+ "explain": "Explica a alguien que no conoce Active Directory qué ocurre, paso a paso, desde que un usuario escribe su contraseña en el cliente hasta que abre una carpeta compartida: qué servicios intervienen, qué puertos y qué eventos quedan en el DC.",
+ "cards": [
+  ["¿Por qué el cliente debe usar el DC como único servidor DNS?", "Porque localiza el dominio mediante registros SRV que solo conoce el DNS interno del propio controlador de dominio."],
+  ["¿Qué diferencia hay entre los eventos 4768 y 4769?", "El 4768 registra la petición del TGT inicial y el 4769 la de un ticket para un servicio concreto."],
+  ["¿Qué pasa si el reloj del cliente se desvía más de cinco minutos del DC?", "Kerberos rechaza la autenticación por desfase horario y el usuario no puede iniciar sesión contra el dominio."],
+  ["¿Qué contiene el archivo ntds.dit y por qué es tan sensible?", "Es la base de datos del directorio e incluye los hashes de contraseña de todas las cuentas del dominio."],
+  ["¿Para qué sirve la contraseña de DSRM que pide la promoción?", "Permite arrancar el controlador en modo de restauración del directorio cuando el servicio de Active Directory no funciona."],
+  ["¿En qué orden se aplican las GPO y cuál gana en caso de conflicto?", "Local, sitio, dominio y OU; prevalece la última aplicada salvo que un enlace superior esté marcado como forzado."],
+  ["¿Por qué usar red interna y no adaptador puente en este laboratorio?", "Porque aísla las máquinas de tu red doméstica y evita que las pruebas ofensivas alcancen equipos que no son tuyos."],
+  ["¿Qué hace falta para que el evento 4688 muestre la línea de comandos?", "Activar por GPO la auditoría de creación de procesos y la opción de incluir la línea de comandos."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

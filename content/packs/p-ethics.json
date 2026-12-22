@@ -1,0 +1,45 @@
+{
+ "t": "Legalidad, alcance y reglas de enfrentamiento",
+ "why": "Sin un alcance firmado y unas reglas claras, un pentest es un delito. Esto es lo que te protege a ti y al cliente.",
+ "min": 45,
+ "kind": "aprender",
+ "lesson": "```flow\nAutorización escrita -> Alcance -> Reglas de enfrentamiento -> Ejecución -> Informe\n```\n\nEn España, acceder o dañar un sistema ajeno sin permiso es delito (arts. 197 bis y 264 del Código Penal). Lo único que convierte tu trabajo en legal es una **autorización por escrito** del titular, firmada **antes** de tocar nada.\n\n| Documento | Qué fija |\n|---|---|\n| Autorización / contrato | Quién autoriza y que es el dueño real |\n| Alcance (scope) | IPs, dominios y apps incluidos y excluidos |\n| ROE | Horarios, técnicas prohibidas, a quién avisar |\n| NDA | Confidencialidad de lo que encuentres |\n\n- Define siempre **qué queda fuera**, no solo qué entra.\n- Prohíbe por defecto DoS, ingeniería social y ataques destructivos salvo pacto expreso.\n- Pacta una vía de contacto de emergencia 24/7.\n\n```text\nAlcance autorizado\n  In:  app.ejemplo.test, 203.0.113.0/24\n  Out: pasarela de pago, dominios de terceros\nVentana: L-V 20:00-06:00 (CET)\nStop inmediato si: caída de servicio o datos reales de clientes\nContacto: SOC cliente, +34 600 000 000\n```\n\n> [!warning] Error típico: dar por autorizado un subdominio o una IP solo porque \"parece del cliente\". Si no está en el alcance firmado, está fuera.",
+ "deep": [
+  "El dueño del sistema y el dueño del dato pueden ser distintos: en cloud o hosting compartido necesitas también permiso del proveedor, no solo del cliente.",
+  "Un programa de bug bounty es una autorización con condiciones: su 'safe harbor' y su scope definen qué puedes probar; salirte de ahí te deja sin cobertura legal.",
+  "El consentimiento informado no cubre daños colaterales: si un escaneo tumba un sistema fuera de ventana, respondes tú; por eso se pacta por escrito la responsabilidad.",
+  "Datos personales que encuentres durante la prueba caen bajo RGPD: no los copies ni los saques del entorno; documenta que existen sin exfiltrarlos.",
+  "En entrevistas preguntan la diferencia entre pentest, red team y auditoría: el pentest busca y demuestra vulnerabilidades en un alcance acotado; el red team simula un adversario real con objetivos y sin avisar al defensor.",
+  "Guarda evidencia mínima y proporcionada: una captura que pruebe el acceso, no un volcado completo de la base de datos. El exceso de evidencia es un riesgo legal y de confidencialidad.",
+  "La 'get out of jail letter' (carta de autorización firmada) la llevas encima en pruebas físicas o de red team por si te para seguridad o la policía."
+ ],
+ "res": ["incibe"],
+ "predict": "Si el cliente te dice de palabra 'prueba también el servidor de correo', ¿puedes hacerlo ya? ¿Qué necesitas antes de tocarlo?",
+ "do": [
+  "Redacta una autorización de una página para un pentest ficticio de app.ejemplo.test: titular, firmante, fechas y sistemas incluidos, hasta que un tercero sepa exactamente qué está permitido.",
+  "Escribe el alcance separando In-scope y Out-of-scope con al menos 3 elementos en cada lista, usando solo rangos 203.0.113.0/24 y dominios .test.",
+  "Define las reglas de enfrentamiento: ventana horaria, 3 técnicas prohibidas y la condición exacta de parada inmediata.",
+  "Añade la vía de contacto de emergencia y qué harás si encuentras datos personales reales, hasta que quede por escrito que no los exfiltrarás.",
+  "Busca y cita los dos artículos del Código Penal español que castigan el acceso y el daño informático, hasta tenerlos identificados por número.",
+  "Monta una tabla de una fila por documento (autorización, alcance, ROE, NDA) indicando qué protege cada uno.",
+  "Reúne todo en una nota de estudio de una página que puedas reutilizar como checklist antes de cualquier prueba."
+ ],
+ "check": [
+  "Mi documento distingue explícitamente qué está dentro y qué fuera del alcance",
+  "Incluyo ventana horaria, condición de parada y contacto de emergencia",
+  "Cito correctamente los artículos del Código Penal sobre delitos informáticos",
+  "Indico qué hago si aparecen datos personales reales durante la prueba"
+ ],
+ "explain": "Explica a un cliente no técnico por qué no puedes empezar a probar su web 'ahora mismo' aunque te lo pida, y qué documento necesitas firmar primero.",
+ "cards": [
+  ["¿Qué convierte en legal un pentest en España?", "Una autorización por escrito del titular del sistema, firmada antes de empezar cualquier prueba."],
+  ["¿Qué son las reglas de enfrentamiento (ROE)?", "El acuerdo que fija horarios, técnicas permitidas y prohibidas, y a quién avisar durante la prueba."],
+  ["¿Por qué defines el out-of-scope explícitamente?", "Para evitar tocar sistemas no autorizados y dejar sin ambigüedad qué queda fuera de la prueba."],
+  ["Si encuentras datos personales reales, ¿qué haces?", "Documentas que existen sin copiarlos ni sacarlos del entorno, por obligación del RGPD."],
+  ["Diferencia entre pentest y red team", "El pentest busca vulnerabilidades en un alcance acotado; el red team simula un adversario real con objetivos concretos."],
+  ["¿Qué es un programa de bug bounty respecto al permiso?", "Una autorización con condiciones cuyo scope y safe harbor definen exactamente qué puedes probar."],
+  ["¿Por qué pactar una condición de parada inmediata?", "Para detener la prueba sin dudas si cae un servicio o aparecen datos reales en riesgo."],
+  ["¿Qué evidencia de un acceso debes guardar?", "La mínima que pruebe la vulnerabilidad, no un volcado completo, por confidencialidad y riesgo legal."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

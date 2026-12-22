@@ -1,0 +1,45 @@
+{
+ "t": "Triage de una alerta de EDR",
+ "why": "Es la tarea más repetida de un analista N1: una alerta de proceso sospechoso y unos minutos para decidir si es benigna, hay que escalar o hay que aislar el equipo.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nAlerta -> Qué regla saltó -> Árbol de procesos -> Línea de comando -> Usuario y equipo -> Fichero (hash, firma, prevalencia) -> Red y persistencia -> Veredicto\n```\n\n| Paso | Pregunta | Dato del EDR |\n|---|---|---|\n| 1 | ¿Qué detectó exactamente? | Nombre de la regla, técnica ATT&CK, severidad |\n| 2 | ¿Quién lanzó a quién? | Proceso padre, abuelo e hijos |\n| 3 | ¿Qué se ejecutó? | Línea de comando completa |\n| 4 | ¿Es esperable aquí? | Usuario, rol del equipo, hora |\n| 5 | ¿Es conocido el binario? | Hash, firma, ruta, prevalencia en la organización |\n| 6 | ¿Qué hizo después? | Conexiones, ficheros creados, persistencia |\n| 7 | ¿Hay más? | Mismo hash o comando en otros equipos |\n\n```text\nAlerta: PowerShell codificado lanzado por Office   Severidad: alta   Equipo: PT-AGOMEZ   Usuario: EJEMPLO\\agomez\nOUTLOOK.EXE (3312)\n  WINWORD.EXE (5540)  \"C:\\Users\\agomez\\AppData\\Local\\Temp\\pedido_7731.docm\"\n    powershell.exe (7024)  -NoP -W Hidden -EncodedCommand dwBoAG8AYQBtAGkA\n      whoami.exe (7188)\nRed:      powershell.exe -> 203.0.113.77:443\nFicheros: C:\\Users\\agomez\\AppData\\Roaming\\upd.dll (sin firma, visto en 1 equipo)\n\nPS> [Text.Encoding]::Unicode.GetString([Convert]::FromBase64String('dwBoAG8AYQBtAGkA'))\nwhoami\n```\n\nVeredicto: malicioso. Cadena correo, documento y PowerShell oculto, con conexión externa y DLL sin firma. Aislar y escalar.\n\n> [!warning] Error típico: juzgar el proceso por su nombre. `powershell.exe` es legítimo; lo que decide es quién lo lanzó, con qué argumentos y qué hizo después.",
+ "deep": [
+  "`-EncodedCommand` espera Base64 de texto en UTF-16LE, por eso al decodificar como UTF-8 ves caracteres nulos intercalados. Los administradores y herramientas legítimas también lo usan; no es malicioso en sí, pero combinado con ventana oculta y un padre de Office casi nunca es benigno.",
+  "Los binarios legítimos del sistema usados para ejecutar código (LOLBins: `rundll32`, `regsvr32`, `mshta`, `certutil`, `bitsadmin`) están firmados por Microsoft y tienen prevalencia total. Hash y firma no ayudan: solo la línea de comando y el contexto distinguen el uso malicioso (ATT&CK T1218, System Binary Proxy Execution).",
+  "La prevalencia es de los datos más útiles: un binario visto en un único equipo de 5 000, sin firma y en una carpeta de usuario merece atención aunque ningún motor lo detecte. Uno presente en 3 000 equipos casi siempre es software corporativo.",
+  "El proceso padre puede falsificarse (PPID spoofing, T1134.004) y el código puede inyectarse en un proceso legítimo (T1055). Si un `explorer.exe` o un `svchost.exe` hace conexiones raras, mira eventos de inyección y de carga de módulos, no solo el árbol.",
+  "Un verdadero positivo no siempre es un incidente: puede ser una prueba de red team, un escáner de vulnerabilidades o un administrador con una herramienta agresiva. Se clasifica como verdadero positivo benigno, se confirma con el responsable y se documenta, no se cierra como falso positivo.",
+  "Que el EDR diga 'bloqueado' no cierra el caso. Bloqueó una etapa: falta saber cómo llegó hasta ahí, si hubo etapas previas que sí se ejecutaron, si el usuario introdujo credenciales y si otros equipos recibieron lo mismo.",
+  "En entrevistas es habitual que te den un árbol de procesos y te pidan el veredicto en voz alta. Se valora el método: recorrer los pasos en orden, decir qué dato falta, dar un veredicto con nivel de confianza y proponer contención proporcional."
+ ],
+ "res": ["letsdefend", "atomic"],
+ "predict": "Alerta: `rundll32.exe` firmado por Microsoft, lanzado por `explorer.exe`, carga una DLL desde la carpeta AppData del usuario y conecta a una IP externa. ¿Benigno o malicioso? Apuesta y di qué dato te haría cambiar de opinión.",
+ "do": [
+  "Ordena de memoria los 7 pasos de triage de la tabla y escribe junto a cada uno la pregunta que responde, hasta poder recitarlos en menos de un minuto.",
+  "Genera tu propio comando codificado inofensivo en PowerShell: `[Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes('whoami'))`, ejecútalo con `powershell -EncodedCommand` en tu máquina virtual y decodifícalo de vuelta, hasta entender por qué se usa UTF-16LE.",
+  "Con Sysmon en tu máquina virtual, reproduce una cadena inofensiva (`cmd.exe` que lanza `powershell.exe` que lanza `whoami.exe`) y reconstruye el árbol a partir de los Event ID 1 usando `ProcessGuid` y `ParentProcessGuid`, hasta dibujarlo completo.",
+  "En tu laboratorio, ejecuta una prueba de Atomic Red Team de ejecución con PowerShell (T1059.001) o con un LOLBin (T1218) y haz el triage completo solo con los eventos generados, sin mirar la definición de la prueba hasta el final.",
+  "Escribe 6 alertas inventadas con su árbol de procesos: 2 maliciosas, 2 falsos positivos (software de gestión, script de inicio de sesión) y 2 ambiguas. Clasifícalas al día siguiente e indica para las ambiguas qué dato adicional pedirías.",
+  "Haz un caso de alerta de endpoint en LetsDefend (parte gratuita) y cronometra tu triage, hasta dar un veredicto justificado en menos de 15 minutos.",
+  "Redacta el triage de una de tus alertas maliciosas: resumen, evidencias (árbol, línea de comando decodificada, hash, red), técnicas ATT&CK, veredicto con nivel de confianza, contención recomendada y búsqueda de alcance. Terminado cuando quepa en una página."
+ ],
+ "check": [
+  "Recitas los 7 pasos de triage en orden y explicas qué decide cada uno.",
+  "Decodificas un comando de PowerShell en Base64 y explicas la codificación usada.",
+  "Reconstruyes un árbol de procesos a partir de eventos de Sysmon.",
+  "Clasificas 6 alertas y justificas cada veredicto con al menos 2 evidencias."
+ ],
+ "explain": "Explica por qué el nombre, el hash y la firma de un proceso no bastan para decidir si una alerta de EDR es maliciosa, y qué tres datos de contexto pesan más en tu veredicto.",
+ "cards": [
+  ["¿Qué datos decide el veredicto de un proceso legítimo como powershell.exe?", "Quién lo lanzó, con qué línea de comando y qué hizo después en red y disco."],
+  ["¿Qué codificación espera el parámetro -EncodedCommand de PowerShell?", "Base64 de texto en UTF-16LE, por eso aparecen bytes nulos al decodificarlo como UTF-8."],
+  ["¿Por qué el hash y la firma no sirven con los LOLBins?", "Son binarios legítimos de Microsoft; el uso malicioso solo se distingue por argumentos y contexto."],
+  ["¿Qué aporta la prevalencia de un fichero en el triage?", "Indica en cuántos equipos existe; uno único y sin firma en carpeta de usuario es sospechoso."],
+  ["¿Qué es un verdadero positivo benigno?", "Actividad real que la regla detecta bien pero autorizada, como una prueba de red team."],
+  ["¿Por qué no cierras una alerta solo porque el EDR indica bloqueado?", "Porque bloqueó una etapa; hay que comprobar las anteriores, el origen y otros equipos afectados."],
+  ["¿Qué campos de Sysmon permiten reconstruir un árbol de procesos fiable?", "ProcessGuid y ParentProcessGuid, que son únicos y no se reutilizan como los identificadores de proceso."],
+  ["¿Qué relación padre-hijo es casi siempre maliciosa en un puesto de usuario?", "Una aplicación de Office lanzando PowerShell oculto con un comando codificado y conexión externa."]
+ ],
+ "tpl": "01-triage-de-alerta"
+}

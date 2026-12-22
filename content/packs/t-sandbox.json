@@ -1,0 +1,45 @@
+{
+ "t": "Sandboxing: ANY.RUN y Hybrid Analysis (planes gratuitos)",
+ "why": "Una sandbox ejecuta la muestra por ti y te enseña qué hace. Saber leer su informe, y conocer sus límites, convierte un fichero dudoso en un veredicto con evidencias.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nHash -> ¿Ya analizado? -> Leer informe existente\nMuestra -> Sandbox -> Ejecución vigilada -> Procesos, red, ficheros, registro -> IOC y veredicto\n```\n\n| Sección del informe | Qué buscar | Ejemplo |\n|---|---|---|\n| Árbol de procesos | Padres e hijos anómalos, líneas de comando | `winword.exe` -> `powershell.exe -enc ...` |\n| Red | DNS, HTTP, IP contactadas, descargas | `GET /a.ps1` a un dominio de días |\n| Ficheros | Creados o modificados, rutas | `%APPDATA%`, `%TEMP%`, carpeta de inicio |\n| Registro | Persistencia | Clave `Run` de `CurrentVersion` |\n| Mapeo ATT&CK | Técnicas observadas | T1059.001, T1547.001 |\n| Veredicto y puntuación | Orientativo | malicioso, sospechoso, sin detecciones |\n\n- Interactiva (ANY.RUN): tú manejas la máquina en directo, útil si la muestra pide clics.\n- Automática (Hybrid Analysis): envías y recibes el informe.\n- En los planes gratuitos, lo que subes suele quedar público.\n\n```text\nProcesos\n  WINWORD.EXE (2204)  \"C:\\Users\\lab\\Downloads\\factura_2291.docm\"\n    powershell.exe (5120)  -nop -w hidden -enc SQBFAFgAIAAoAE4AZQB3AC0A...\n      rundll32.exe (6032)  C:\\Users\\lab\\AppData\\Roaming\\upd.dll,Start\nRed\n  DNS   descargas.ejemplo.test -> 203.0.113.45\n  HTTP  GET http://descargas.ejemplo.test/upd.dll  200  application/octet-stream\n  TCP   203.0.113.77:443  (cada 60 s)\nPersistencia\n  HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\Updater = rundll32.exe ...\\upd.dll,Start\n```\n\n> [!warning] Error típico: tomar 'sin detecciones' como 'limpio'. Si la muestra detectó la sandbox, esperó más que el tiempo de análisis o necesitaba una acción del usuario, el informe sale vacío y el fichero sigue siendo malicioso.",
+ "deep": [
+  "El malware evade sandboxes con esperas largas, comprobando rastros de virtualización (controladores, nombres de proceso, pocos núcleos o poca memoria), exigiendo interacción humana o activándose solo con cierto idioma, dominio o fecha. En ATT&CK es T1497 (Virtualization/Sandbox Evasion).",
+  "Un informe con procesos lanzados pero sin actividad de red no significa que no haya C2: el servidor puede estar caído, filtrar por país o IP de origen, o servir la carga útil solo una vez. Repetir el análisis con otra salida de red o en otra fecha cambia el resultado.",
+  "Todo lo subido a un plan gratuito es descargable por otros usuarios. Un documento interno enviado 'por si acaso' es una fuga de datos, y una muestra a medida de un ataque dirigido avisa al atacante de que le han descubierto. La regla operativa: primero buscar el hash, subir solo con autorización.",
+  "Lo valioso del informe no es la puntuación sino los indicadores accionables: dominios, IP, rutas de ficheros, claves de registro, mutex y líneas de comando. Con ellos buscas en tu SIEM qué otros equipos muestran lo mismo: eso es pasar del análisis a la determinación del alcance.",
+  "La sandbox ejecuta una única ruta de ejecución en un entorno concreto. Una DLL que necesita un argumento, un instalador que pide contraseña o una muestra para otra arquitectura no harán nada. Indicar la línea de comando correcta y la versión de sistema adecuada forma parte del trabajo.",
+  "Los indicadores de una sandbox caducan: dominios e IP rotan en días. Las técnicas (Office lanza PowerShell, persistencia en la clave Run, carga con rundll32) duran años. Al escribir la detección, apunta a los comportamientos, tal como explica la Pyramid of Pain.",
+  "En entrevistas es frecuente que te enseñen un árbol de procesos y pidan interpretación. Una buena respuesta recorre: cómo se inició, qué ejecutó, qué descargó, cómo persiste, con quién habla y qué harías para contener, citando la técnica ATT&CK de cada paso."
+ ],
+ "res": ["vt", "letsdefend"],
+ "predict": "Subes un fichero sospechoso a una sandbox y el informe dice 'sin actividad maliciosa' tras 60 segundos de análisis. Antes de practicar: escribe 3 razones por las que el fichero podría seguir siendo malicioso.",
+ "do": [
+  "Crea cuentas gratuitas en ANY.RUN y Hybrid Analysis y localiza en cada una la política de visibilidad de los envíos, hasta poder decir con seguridad qué pasa con un fichero que subes en el plan gratuito.",
+  "Sin subir nada, abre 3 informes públicos ya existentes en esas plataformas (elige familias distintas desde su listado de análisis públicos) y para cada uno anota el árbol de procesos en 3 líneas, hasta poder contar en una frase cómo se inició la ejecución.",
+  "De esos mismos informes, extrae en una tabla los indicadores de red (dominios, IP, URL), de fichero (rutas, hashes) y de persistencia. Hecho cuando cada informe tenga al menos 5 indicadores clasificados por tipo.",
+  "Busca el hash SHA-256 de una de esas muestras en VirusTotal y compara: qué aporta la pestaña de comportamiento frente al informe de la sandbox y en qué difieren, hasta anotar 2 diferencias concretas.",
+  "Envía tú una muestra inofensiva y propia: el fichero de prueba EICAR o un script que solo cree un fichero en `%TEMP%` y haga una petición a `example.com`. Revisa el informe hasta encontrar exactamente las acciones que programaste.",
+  "Mapea el comportamiento de uno de los informes públicos a técnicas ATT&CK (mínimo 4) y decide cuáles de sus indicadores serían buenas detecciones duraderas y cuáles caducan en días.",
+  "Escribe el write-up de una muestra: resumen en 3 líneas, cadena de ejecución, indicadores, técnicas ATT&CK, limitaciones del análisis (qué no pudo verse) y 3 búsquedas que harías en un SIEM para determinar el alcance. Terminado cuando no dependa de abrir el informe original."
+ ],
+ "check": [
+  "Resumes el comportamiento de una muestra pública en menos de 5 líneas con cadena de ejecución completa.",
+  "Tu tabla separa indicadores de red, de fichero y de persistencia, con al menos 5 por informe.",
+  "Citas 3 motivos por los que una sandbox puede no observar actividad maliciosa.",
+  "Explicas qué no se debe subir a una sandbox pública y por qué."
+ ],
+ "explain": "Explica por qué el veredicto de una sandbox es una evidencia más y no una conclusión, y cómo conviertes su informe en búsquedas concretas para saber si otros equipos están afectados.",
+ "cards": [
+  ["¿Qué diferencia una sandbox interactiva de una automática?", "En la interactiva manejas la máquina en directo; la automática ejecuta sola y entrega el informe."],
+  ["¿Qué riesgo tiene subir ficheros a un plan gratuito de sandbox?", "Los envíos suelen ser públicos: puedes filtrar datos internos o avisar al atacante del hallazgo."],
+  ["¿Por qué 'sin detecciones' no significa fichero limpio?", "La muestra pudo detectar la sandbox, esperar más que el análisis o requerir interacción del usuario."],
+  ["¿Qué parte del informe revela cómo se inició la ejecución?", "El árbol de procesos, con la relación entre padres e hijos y sus líneas de comando."],
+  ["¿Qué haces antes de subir una muestra a un servicio público?", "Buscar su hash para ver si ya existe un informe, sin enviar el fichero a terceros."],
+  ["¿Para qué usas los indicadores extraídos de una sandbox?", "Para buscar en el SIEM otros equipos con la misma actividad y determinar el alcance real."],
+  ["¿Qué indicadores de un informe sirven para detecciones duraderas?", "Los comportamientos, como Office lanzando PowerShell, más que dominios o IP que rotan en días."],
+  ["¿Por qué una DLL puede no hacer nada dentro de una sandbox?", "Porque necesita ser cargada con la función y los argumentos correctos para ejecutar su código."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

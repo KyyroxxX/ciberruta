@@ -1,0 +1,45 @@
+{
+ "t": "Bash para análisis de logs (grep, awk, sort, uniq)",
+ "why": "En un incidente a veces solo tienes una terminal y un archivo de varios gigas. Con cinco comandos encadenados respondes en segundos a \"quién, cuántas veces y desde dónde\", sin esperar a que el dato esté en el SIEM.",
+ "min": 45,
+ "kind": "practicar",
+ "lesson": "```flow\ngrep filtra líneas -> awk extrae campo -> sort ordena -> uniq -c cuenta -> sort -rn clasifica -> head recorta\n```\n\n| Comando | Para qué | Opciones clave |\n|---|---|---|\n| `grep` | Quedarte con las líneas que importan | `-E` regex, `-i`, `-v` invierte, `-c` cuenta, `-o` solo lo casado |\n| `awk` | Sacar columnas y filtrar por valor | `-F` separador, `$NF` último campo, `$9 == 404` |\n| `cut` | Columnas de un formato fijo | `-d' ' -f1` |\n| `sort` | Ordenar | `-n` numérico, `-r` inverso, `-u` únicos, `-k` columna |\n| `uniq -c` | Contar repetidos contiguos | Siempre tras `sort` |\n| `wc -l` | Contar líneas | |\n\n```bash\n$ grep \"Failed password\" auth.log | awk '{print $(NF-3)}' | sort | uniq -c | sort -rn | head -3\n    412 203.0.113.7\n     38 198.51.100.23\n      3 10.0.0.15\n\n$ grep \"Failed password\" auth.log | grep -oE \"for (invalid user )?[^ ]+\" | awk '{print $NF}' | sort | uniq -c | sort -rn | head -3\n    198 root\n     77 admin\n     41 oracle\n\n$ awk '$9 == 404 {print $1}' access.log | sort | uniq -c | sort -rn | head -1\n    960 203.0.113.50\n```\n\n- En las líneas de fallo de sshd la IP es el cuarto campo desde el final: `$(NF-3)`.\n- `zgrep` busca dentro de los `.gz` rotados sin descomprimir.\n- `less -S` para mirar líneas largas sin que se partan.\n\n> [!warning] Error típico: usar `uniq -c` sin `sort` delante. Solo agrupa líneas contiguas, así que la misma IP sale repetida con recuentos parciales.",
+ "deep": [
+  "Trabaja siempre sobre una copia y calcula antes su hash (`sha256sum`). Y nunca abras el original con un editor: un guardado accidental cambia el archivo y sus marcas de tiempo, y con ellas la validez de la evidencia.",
+  "Los logs rotan: `auth.log`, `auth.log.1`, `auth.log.2.gz`. Si solo miras el archivo actual, tu cronología empieza a mitad del ataque. `zgrep -h patron auth.log*` los recorre todos.",
+  "`LC_ALL=C` delante de `grep` y `sort` acelera mucho en archivos grandes y hace el orden independiente del idioma del sistema. En un archivo de varios gigas se nota de minutos a segundos.",
+  "El número de campo cambia según la línea: \"invalid user\" añade dos palabras. Contar desde el final (`$NF`, `$(NF-3)`) o extraer con `grep -o` es más robusto que `$11`.",
+  "Ojo al interpretar el top: 400 fallos desde una IP es fuerza bruta ruidosa, pero una IP con 3 fallos contra 300 usuarios distintos es password spraying y no sale en un ranking por IP. Agrupa también por usuario y por par IP-usuario.",
+  "La línea que más importa suele ser la que no es fallo: un `Accepted password` desde la misma IP que acumuló cientos de fallos. Tras cada ranking, cruza los orígenes sospechosos con los accesos correctos.",
+  "El contenido del log lo escribe en parte el atacante (usuario, agente de navegador, ruta). Puede contener secuencias de escape de terminal; revisar con `less` o `cat -v` es más seguro que volcarlo con `cat`."
+ ],
+ "res": [],
+ "predict": "Antes de teclear: tienes un auth.log con 10 000 fallos. ¿Qué te parece más peligroso, una IP con 5 000 fallos contra root o una IP con 40 fallos repartidos entre 40 usuarios distintos y un acierto? Escribe cuál y con qué comando lo descubrirías.",
+ "do": [
+  "Genera un `auth.log` sintético de unas 500 líneas con un bucle de bash: fallos de sshd con y sin `invalid user` desde cuatro IP de 203.0.113.0/24, algunos `Accepted password` y ruido de cron. Termina cuando `wc -l auth.log` dé el número esperado.",
+  "Responde con una sola línea cada una: número total de fallos, número de IP distintas que fallan y las tres IP con más fallos, hasta que los resultados coincidan con lo que tu generador escribió.",
+  "Saca en una línea los cinco usuarios más atacados y, en otra, cuántos de los intentos eran contra usuarios inexistentes, hasta que ambas cifras cuadren con el total de fallos.",
+  "Detecta el spraying: en una línea, cuenta cuántos usuarios distintos ha probado cada IP (pista: imprime \"IP usuario\", `sort -u`, y cuenta por IP), hasta obtener un ranking distinto del ranking por volumen.",
+  "Cruza fallos y aciertos: lista las IP que tienen al menos un `Accepted password` y más de diez fallos previos, hasta dar con la que tu generador marcó como compromiso.",
+  "Agrupa los fallos por hora (`awk '{print $1, $2, substr($3,1,2)}'`) para ver cuándo empieza y acaba el ataque. Después comprime una copia con `gzip` y repite una de las consultas con `zgrep` hasta obtener el mismo número.",
+  "Escribe una chuleta con tus diez preguntas y su línea de comando, más tres frases de conclusión sobre lo que ocurrió en el log como si informaras a tu responsable de turno."
+ ],
+ "check": [
+  "Respondes las diez preguntas con una única línea de comandos cada una, sin editar el archivo.",
+  "Tus recuentos coinciden con los valores que escribió tu generador.",
+  "Identificas la IP que hace spraying aunque no esté la primera por volumen.",
+  "El resultado con `zgrep` sobre el archivo comprimido es idéntico al del original."
+ ],
+ "explain": "Explica por qué `sort | uniq -c | sort -rn` es el patrón más usado en análisis de logs, qué hace cada una de las tres partes y qué tipo de ataque se te escapa si solo miras el ranking de IP con más fallos.",
+ "cards": [
+  ["¿Por qué uniq -c necesita un sort delante?", "Porque solo agrupa líneas idénticas contiguas; sin ordenar, el mismo valor aparece repetido con recuentos parciales."],
+  ["¿Qué hace la opción -o de grep?", "Imprime únicamente la parte de la línea que casa con el patrón, no la línea completa."],
+  ["¿Qué significa $NF en awk?", "Es el último campo de la línea; NF contiene el número total de campos de esa línea."],
+  ["¿Para qué sirve sort -rn al final de la cadena?", "Ordena numéricamente de mayor a menor, dejando arriba los valores con más apariciones en el log."],
+  ["¿Cómo buscas en logs rotados y comprimidos sin descomprimir?", "Con zgrep, que acepta varios archivos a la vez, tanto comprimidos como en texto plano."],
+  ["¿Por qué contar campos desde el final en las líneas de sshd?", "Porque el texto invalid user desplaza las posiciones desde el inicio y el final de la línea es estable."],
+  ["¿Qué patrón delata un password spraying en un auth.log?", "Una misma IP con pocos fallos por usuario pero repartidos entre muchos usuarios distintos del sistema."],
+  ["¿Qué haces con el log original antes de analizarlo?", "Calcular su hash y trabajar sobre una copia, sin abrir el original con ningún editor de texto."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

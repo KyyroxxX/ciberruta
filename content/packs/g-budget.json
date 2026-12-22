@@ -1,0 +1,45 @@
+{
+ "t": "Justificar una inversión en seguridad",
+ "why": "Saber qué control hace falta no sirve de nada si no consigues que lo financien. Un caso de negocio de una página, en el lenguaje de dirección, es lo que distingue a un perfil sénior.",
+ "min": 75,
+ "kind": "proyecto",
+ "lesson": "```flow\nRiesgo en euros -> Opciones -> Coste total -> Riesgo reducido -> Comparar -> Recomendar -> Medir después\nProblema de negocio -> Propuesta -> Decisión que se pide\n```\n\n| Concepto | Fórmula o contenido |\n|---|---|\n| Coste total (TCO) | Implantación + licencias + operación interna, a 3 años |\n| Reducción de riesgo | Pérdida anual esperada antes − después del control |\n| ROSI | (reducción de riesgo − coste) / coste |\n| Opción cero | Coste de no hacer nada: el riesgo actual, aceptado por escrito |\n| Otros motores | Requisito legal o de cliente, condición del seguro, eficiencia |\n\nEjemplo: caso de negocio de Norvia Logística (ficticia).\n\n```text\nPROPUESTA  MFA en VPN y cuentas privilegiadas · Solicita: CISO · Decide: comité\n\nProblema   La VPN admite acceso solo con contraseña. Un acceso con credenciales\n           robadas puede cifrar el SGA y parar la expedición 3-10 días (R-012).\n\n                                 A: No hacer nada   B: MFA (recomendada)   C: Sustituir VPN\nCoste a 3 años                   0 €                48 000 €               140 000 €\nPérdida anual esperada (media)   ~200 000 €         ~48 000 €              ~40 000 €\nReducción a 3 años (prudente,    -                  225 000 €              240 000 €\n  50 % de la estimada)\nROSI a 3 años (prudente)         -                  ~370 %                 ~70 %\nPlazo de implantación            -                  6 semanas              9 meses\n\nAdemás     Condición de renovación del ciberseguro · Exigido por 2 clientes\nSupuestos  Rangos y fuentes en anexo. El más sensible: frecuencia de intentos.\nSe pide    Aprobar 24 000 € el primer año y 12 000 €/año después. Si no, aceptación de R-012\n           firmada por dirección.\nMedición   % de accesos remotos con MFA (objetivo 100 % en 8 semanas)\n```\n\n> [!warning] Error típico: justificar con miedo o con jerga («nos van a hackear», «necesitamos ZTNA»). Dirección compara inversiones: necesita coste, beneficio, alternativas y qué decide.",
+ "deep": [
+  "El ROSI es tan fiable como la estimación de riesgo que lo alimenta, y un porcentaje enorme despierta desconfianza en un director financiero. Presentar un escenario prudente y decir qué supuesto lo cambiaría da más credibilidad que la cifra más alta.",
+  "La seguridad no genera ingresos: evita pérdidas, y eso se compara mal con proyectos que sí los generan. Ayuda traducir el beneficio a lo que finanzas ya entiende: reducción de la pérdida esperada, menor prima o franquicia del seguro, contratos que exigen el control y coste evitado de incumplimiento.",
+  "El coste que se olvida es el interno: horas de implantación, operación, formación, fricción para los usuarios y coste de retirar lo anterior. Un control barato de licencia y caro de operar acaba desatendido, que es peor que no tenerlo.",
+  "Cuando el motivo es una obligación legal o contractual, el caso no es de retorno sino de coste mínimo para cumplir: se comparan formas de cumplir, no cumplir frente a no cumplir. Mezclar ambos argumentos debilita el caso.",
+  "Ofrecer tres opciones, incluida la de no hacer nada con su aceptación de riesgo firmada, convierte una petición en una decisión. La opción cero deja de ser gratis cuando alguien tiene que poner su nombre debajo del riesgo.",
+  "Dirección pregunta siempre lo mismo: por qué ahora, qué pasa si esperamos un año, qué dejamos de hacer para pagarlo y cómo sabremos que ha funcionado. Llevar esas cuatro respuestas preparadas vale más que el anexo técnico.",
+  "Los controles tienen rendimientos decrecientes y se solapan: el segundo control sobre el mismo riesgo reduce menos que el primero. Sumar las reducciones de varios proyectos sobre el mismo escenario cuenta dos veces el beneficio; hay que recalcular sobre el riesgo que queda."
+ ],
+ "res": ["cis-controls", "incibe"],
+ "predict": "Un control cuesta 16 000 € al año y reduce la pérdida anual esperada de 200 000 € a 48 000 €. ¿Cuál es su ROSI anual aproximado: 90 %, 850 % o 1 150 %? Calcúlalo a mano antes de seguir y piensa si un director financiero se lo creería.",
+ "do": [
+  "Elige el riesgo más alto de tu registro y un control que lo reduzca, y describe el problema en tres líneas sin ninguna sigla técnica, hasta que un director financiero lo entendiera.",
+  "Calcula el coste total a tres años separando implantación, licencias y horas internas de operación, con tus supuestos de precio declarados como supuestos, hasta que no falte el coste interno.",
+  "Estima la pérdida anual esperada antes y después del control con rangos (reutiliza tu estimación FAIR si la tienes), hasta tener la reducción anual en un escenario medio y otro prudente.",
+  "Calcula el ROSI a tres años en ambos escenarios y haz un análisis de sensibilidad: cambia el supuesto más incierto a la mitad y al doble, hasta saber con qué valor el proyecto deja de compensar.",
+  "Define dos alternativas reales, incluida no hacer nada, con su coste, riesgo resultante y plazo, hasta que tu recomendación se sostenga frente a ellas.",
+  "Añade los motores no económicos (obligación legal, exigencia de clientes, condición del seguro) y la métrica con la que demostrarás el resultado a los tres meses.",
+  "Redacta el caso de negocio en una sola página con problema, opciones, cifras, supuestos, petición y medición, y ensaya en voz alta la respuesta a «¿qué pasa si esperamos un año?»."
+ ],
+ "check": [
+  "El caso cabe en una página y termina con una petición concreta en euros y fecha.",
+  "El coste a tres años incluye horas internas y está separado por conceptos.",
+  "Hay tres opciones comparadas, incluida la de no hacer nada con su aceptación de riesgo.",
+  "El análisis de sensibilidad indica en qué punto el proyecto deja de compensar."
+ ],
+ "explain": "Explica cómo defenderías ante dirección una inversión cuyo beneficio es una pérdida que quizá nunca ocurra, y por qué incluir la opción de no hacer nada refuerza tu propuesta.",
+ "cards": [
+  ["¿Cómo se calcula el ROSI?", "Reducción de la pérdida esperada menos el coste del control, dividido entre ese mismo coste."],
+  ["¿Qué incluye el coste total de un control?", "Implantación, licencias, horas internas de operación, formación y la fricción que causa a los usuarios."],
+  ["¿Por qué presentar un escenario prudente?", "Porque un retorno enorme genera desconfianza y el prudente resiste mejor las preguntas de finanzas."],
+  ["¿Qué papel tiene la opción de no hacer nada?", "Convierte la petición en decisión: alguien debe firmar la aceptación del riesgo que queda."],
+  ["¿Cómo se plantea un control exigido por ley?", "Como elección de la forma más eficiente de cumplir, no como cálculo de retorno de inversión."],
+  ["¿Qué cuatro preguntas hace siempre dirección?", "Por qué ahora, qué pasa si esperamos, qué dejamos de hacer y cómo mediremos el resultado."],
+  ["¿Qué error se comete al sumar beneficios de varios controles?", "Contar dos veces la misma reducción; el segundo control actúa sobre el riesgo ya reducido."],
+  ["¿Para qué sirve el análisis de sensibilidad?", "Para saber qué supuesto cambia más el resultado y con qué valor deja de compensar."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

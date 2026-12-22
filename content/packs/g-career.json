@@ -1,0 +1,45 @@
+{
+ "t": "Certificaciones y carrera en GRC",
+ "why": "GRC es una de las entradas a la ciberseguridad más accesibles para perfiles no técnicos y una salida natural para técnicos que quieren ganar visión de negocio. Elegir bien la primera certificación te ahorra dinero y meses.",
+ "min": 45,
+ "kind": "proyecto",
+ "lesson": "```flow\nBase técnica y normativa -> Primer puesto junior -> Certificación acorde al puesto -> Especialización -> Responsable o auditor jefe\n```\n\n| Certificación | Entidad | Para qué perfil | Qué mirar en la web oficial |\n|---|---|---|---|\n| ISO 27001 Lead Auditor | Varias entidades de formación y certificación de personas | Auditar SGSI | Reconocimiento del curso, examen, experiencia en auditorías |\n| ISO 27001 Lead Implementer | Varias | Implantar SGSI | Lo mismo |\n| CISA | ISACA | Auditoría de sistemas | Dominios, años de experiencia exigidos, mantenimiento |\n| CISM | ISACA | Gestión de seguridad | Dominios, experiencia en gestión, mantenimiento |\n| CRISC | ISACA | Gestión de riesgos TI | Dominios y experiencia |\n\n- Puestos de entrada: analista de GRC, técnico de cumplimiento, consultor junior de SGSI o ENS, auditor interno.\n- En España pesan además el conocimiento del **ENS** y del **RGPD**, y la figura de delegado de protección de datos.\n\n```text\nPLAN PERSONAL DE CARRERA - ejemplo (datos inventados)\nSituación:   Técnica de soporte, 2 años, sin experiencia en auditoría\nObjetivo:    Analista de GRC en 12 meses\nMes 1-3:     Módulo GRC completo + SoA y plan de auditoría en portafolio\nMes 4-6:     Curso ISO 27001 Lead Implementer o Auditor (comparar 3)\nMes 7-9:     Participar en la auditoría interna de mi empresa\nMes 10-12:   Candidaturas; preparar CISA cuando sume experiencia\nEvidencias:  4 documentos de portafolio, 1 auditoría real acompañada\nPresupuesto: anotar precios vigentes de curso, examen y cuotas\n```\n\n> [!warning] Error típico: pagar una certificación avanzada sin la experiencia que exige. Puedes aprobar el examen, pero no obtendrás la certificación hasta acreditar los años requeridos.",
+ "deep": [
+  "Hacer un curso de Lead Auditor no te convierte en auditor jefe de una entidad de certificación: estas exigen además formación específica, un número de auditorías realizadas como auditor en prácticas y evaluación propia. El título abre la puerta; el registro de auditorías la cruza.",
+  "CISA y CISM requieren acreditar varios años de experiencia profesional en sus ámbitos, con convalidaciones parciales por estudios u otras certificaciones, y después créditos de formación continua y una cuota anual. Consulta en ISACA los requisitos vigentes antes de planificar, porque cambian.",
+  "CISA cubre el proceso de auditoría de sistemas, gobierno y gestión de TI, adquisición y desarrollo, operaciones y resiliencia, y protección de activos. CISM cubre gobierno de la seguridad, gestión de riesgos, programa de seguridad y gestión de incidentes. Leer los dominios te dice cuál encaja con tu puesto.",
+  "El perfil de GRC más valorado no es el que solo conoce normas: es el que entiende la tecnología lo suficiente para saber si una evidencia es buena. Mantener un laboratorio y saber leer una configuración o un registro marca la diferencia frente a quien solo rellena plantillas.",
+  "En el mercado español, la combinación ISO 27001 más ENS más RGPD cubre la mayoría de ofertas de consultoría y de sector público; NIS2 y DORA han disparado la demanda en operadores de servicios y en el sector financiero. Comprueba la demanda leyendo ofertas reales, no opiniones.",
+  "Un portafolio de GRC sí existe: una SoA razonada, un plan y un informe de auditoría, un análisis de aplicabilidad de NIS2 y una notificación de brecha, todos con datos ficticios. Enseñan criterio y redacción, que es justo lo que se evalúa en la entrevista.",
+  "La carrera suele bifurcarse: consultoría e implantación, auditoría (interna o de certificación), privacidad, o gestión de riesgos de terceros. Más arriba están las funciones de responsable de seguridad, donde GRC es la mitad del trabajo."
+ ],
+ "res": ["incibe"],
+ "predict": "Sin mirar ninguna web: ¿cuál de estas crees que puedes obtener sin experiencia previa y cuál exige años de trabajo acreditados: un curso de ISO 27001 Lead Auditor, CISA o CISM? Anota tu respuesta y compruébala en la práctica.",
+ "do": [
+  "Entra en las webs oficiales de ISACA y de al menos dos entidades que ofrezcan ISO 27001 Lead Auditor y anota en una tabla, para cada certificación: requisitos de experiencia, formato del examen, idioma, mantenimiento y precio vigente, citando la fecha de consulta.",
+  "Lee los dominios oficiales de CISA y CISM y marca cuáles ya has tocado en este módulo y cuáles no, hasta saber qué porcentaje aproximado del temario te resulta familiar.",
+  "Busca 10 ofertas de empleo reales de GRC en España (analista, consultor, auditor) y cuenta qué certificaciones, normas y habilidades se repiten, hasta tener una tabla de frecuencias.",
+  "Compara tu tabla de ofertas con tu perfil actual y lista 5 carencias ordenadas por cuántas ofertas las piden.",
+  "Reúne en una carpeta los documentos que has producido en este módulo (alcance, SoA, plan de auditoría, no conformidades, categorización ENS, notificación de brecha) y revisa uno para dejarlo presentable como pieza de portafolio.",
+  "Redacta tu plan a 12 meses con hitos trimestrales, certificación elegida con su justificación, presupuesto y evidencias de portafolio previstas.",
+  "Escribe un párrafo de presentación de 80 palabras para una candidatura a analista de GRC junior apoyado en tu portafolio."
+ ],
+ "check": [
+  "Tu tabla compara al menos 3 certificaciones con datos tomados de las webs oficiales y fecha de consulta.",
+  "Has analizado 10 ofertas reales y sabes qué 3 requisitos se repiten más.",
+  "Tu plan a 12 meses tiene hitos trimestrales, una certificación justificada y un presupuesto.",
+  "Tienes al menos una pieza de portafolio revisada y lista para enseñar."
+ ],
+ "explain": "Explica qué certificación elegirías primero en tu situación concreta y por qué, y qué harías en los próximos tres meses para que esa certificación vaya acompañada de algo que puedas demostrar.",
+ "cards": [
+  ["¿A qué perfil se dirige CISA?", "A profesionales de auditoría, control y aseguramiento de sistemas de información, y la emite la asociación ISACA."],
+  ["¿A qué perfil se dirige CISM?", "A quienes gestionan o dirigen programas de seguridad de la información, con foco en gobierno, riesgo e incidentes."],
+  ["¿Qué diferencia a Lead Auditor de Lead Implementer en ISO 27001?", "El primero forma para auditar un sistema de gestión; el segundo, para diseñarlo, implantarlo y mantenerlo en una organización."],
+  ["¿Qué ocurre si apruebas CISA sin la experiencia requerida?", "Tienes el examen aprobado, pero no obtienes la certificación hasta acreditar los años de experiencia que exige ISACA."],
+  ["¿Basta un curso de Lead Auditor para auditar en una entidad de certificación?", "No: la entidad exige además auditorías realizadas en prácticas, formación propia y una evaluación de competencia."],
+  ["¿Qué combinación normativa cubre más ofertas de GRC en España?", "ISO 27001, Esquema Nacional de Seguridad y RGPD, a las que se suman NIS2 y DORA según el sector."],
+  ["¿Qué piezas componen un portafolio de GRC creíble?", "Una declaración de aplicabilidad, un plan e informe de auditoría y una notificación de brecha, con datos ficticios."],
+  ["¿Por qué un perfil de GRC necesita base técnica?", "Para juzgar si una evidencia demuestra de verdad el control y no limitarse a rellenar plantillas de cumplimiento."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

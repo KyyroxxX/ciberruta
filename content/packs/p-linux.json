@@ -1,0 +1,45 @@
+{
+ "t": "Linux para pentesting: permisos, procesos y red",
+ "why": "La mayoría de servidores que pruebas son Linux. Moverte a mano por permisos, procesos y red es la base para enumerar y escalar sin depender de herramientas.",
+ "min": 45,
+ "kind": "practicar",
+ "lesson": "```flow\nUsuarios -> Permisos y SUID -> Procesos y servicios -> Puertos y red\n```\n\nEn un sistema comprometido, lo primero es saber quién eres, qué puedes tocar y qué está escuchando. Todo sale de comandos nativos.\n\n| Objetivo | Comando |\n|---|---|\n| Quién soy / grupos | `id`, `whoami` |\n| Usuarios del sistema | `cat /etc/passwd` |\n| Binarios SUID | `find / -perm -4000 2>/dev/null` |\n| Procesos | `ps aux` |\n| Puertos a la escucha | `ss -tlnp` |\n| Permisos de un archivo | `ls -l`, `stat` |\n\n- `rwx` = lectura, escritura, ejecución para dueño, grupo y otros.\n- SUID (`s` en el dueño) ejecuta el binario con los permisos del propietario.\n- `sudo -l` lista qué puedes ejecutar como root.\n\n```bash\n$ id\nuid=1001(ana) gid=1001(ana) groups=1001(ana),27(sudo)\n$ find / -perm -4000 -type f 2>/dev/null\n/usr/bin/passwd\n/usr/bin/find        # <- SUID inusual, posible vía de escalada\n$ ss -tlnp\nLISTEN 0 128 0.0.0.0:22   users:((\"sshd\",pid=712))\n```\n\n> [!warning] Error típico: olvidar `2>/dev/null` en el `find` de SUID. La pantalla se llena de errores de permiso y no ves los binarios que importan.",
+ "deep": [
+  "El bit SUID es la vía de escalada local más clásica: un binario SUID root que permite leer archivos o ejecutar comandos (ver GTFOBins) te da root sin exploit.",
+  "`/etc/passwd` ya no guarda hashes (están en `/etc/shadow`, solo root), pero sí revela usuarios, shells y cuentas de servicio que amplían tu superficie.",
+  "Diferencia capabilities de SUID: `getcap -r / 2>/dev/null` muestra binarios con capacidades como cap_setuid, que escalan igual pero sin el bit SUID visible.",
+  "`ss` sustituyó a `netstat` en sistemas modernos; saber ambos importa porque en máquinas viejas solo tendrás netstat.",
+  "Los cron jobs (`/etc/crontab`, `/etc/cron.*`) ejecutados por root sobre scripts que tú puedes escribir son otra vía de escalada muy común.",
+  "En entrevistas piden enumerar a mano 'sin LinPEAS': demuestra que entiendes qué busca cada comando y no dependes de un script que a veces no puedes subir.",
+  "Cada comando de enumeración deja rastro: procesos, lecturas de archivos y, con auditd, eventos; por eso el defensor puede detectar un `find` masivo de SUID."
+ ],
+ "res": ["gtfobins"],
+ "predict": "Si encuentras `/usr/bin/find` con bit SUID activo en tu laboratorio, ¿crees que eso ayuda a escalar privilegios? ¿Por qué?",
+ "do": [
+  "En tu VM de laboratorio, ejecuta `id`, `whoami` y `groups` y anota a qué grupos perteneces, hasta entender tu nivel de acceso.",
+  "Lista los usuarios reales de `/etc/passwd` (shell válida) separándolos de las cuentas de servicio, hasta tener las dos listas.",
+  "Busca todos los binarios SUID con `find / -perm -4000 -type f 2>/dev/null` y marca cuáles son inusuales comparando con una lista estándar.",
+  "Lista procesos con `ps aux` y servicios a la escucha con `ss -tlnp`, hasta relacionar cada puerto abierto con su proceso.",
+  "Comprueba `sudo -l` y `getcap -r / 2>/dev/null` para ver privilegios y capabilities, hasta anotar qué puedes ejecutar elevado.",
+  "Consulta en GTFOBins uno de los binarios SUID que encontraste y entiende la técnica de escalada (sin ejecutarla aún), hasta explicarla.",
+  "Escribe una nota de laboratorio con tu enumeración: usuario, SUID sospechosos, puertos y posibles vías de escalada."
+ ],
+ "check": [
+  "Separo usuarios reales de cuentas de servicio en /etc/passwd",
+  "Tengo la lista de binarios SUID y marco los inusuales",
+  "Relaciono cada puerto a la escucha con su proceso",
+  "Mi nota recoge al menos una posible vía de escalada con su justificación"
+ ],
+ "explain": "Explica qué es el bit SUID y por qué un binario SUID root mal elegido puede convertir a un usuario normal en root.",
+ "cards": [
+  ["¿Qué muestra el comando `id`?", "Tu uid, gid y los grupos a los que perteneces, clave para saber tu nivel de acceso."],
+  ["¿Qué es el bit SUID?", "Un permiso que hace que el binario se ejecute con los privilegios de su propietario, no de quien lo lanza."],
+  ["¿Cómo buscas binarios SUID en todo el sistema?", "Con find / -perm -4000 -type f 2>/dev/null, redirigiendo los errores de permiso."],
+  ["¿Dónde se guardan hoy los hashes de contraseña en Linux?", "En /etc/shadow, legible solo por root, no en /etc/passwd."],
+  ["¿Para qué sirve `sudo -l`?", "Lista qué comandos puede ejecutar tu usuario como root u otro usuario mediante sudo."],
+  ["¿Qué comando lista los puertos TCP a la escucha?", "ss -tlnp, que además asocia cada puerto con su proceso y PID."],
+  ["¿Qué son las capabilities en Linux?", "Privilegios concretos asignados a un binario que permiten escalar sin el bit SUID visible."],
+  ["¿Por qué enumerar a mano y no solo con LinPEAS?", "Porque entiendes qué busca cada comando y no dependes de subir un script que puede no ejecutarse."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

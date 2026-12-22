@@ -1,0 +1,45 @@
+{
+ "t": "CSRF y cómo lo frenan los tokens y SameSite",
+ "why": "El CSRF hace que la víctima ejecute acciones sin querer solo por estar autenticada. Entenderlo te enseña a la vez el ataque y las dos defensas que todo desarrollador debería conocer: tokens y SameSite.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nVictima logueada -> Visita pagina trampa -> Navegador envia cookie\nPeticion con efecto -> Servidor la acepta -> Accion no querida\n```\n\n| Pieza | Papel en el CSRF |\n|---|---|\n| Cookie de sesión | El navegador la adjunta sola a cada petición |\n| Acción con efecto | Cambiar email, transferir, borrar |\n| Token anti-CSRF | Valor secreto por sesión que el atacante no conoce |\n| `SameSite` | Limita el envío de la cookie entre sitios |\n| Comprobación de origen | Cabeceras `Origin` y `Referer` |\n\nPetición vulnerable (sin token) que el atacante replica desde su sitio:\n\n```html\n<!-- En pagina-trampa.ejemplo.test, la victima solo tiene que visitarla -->\n<form action=\"https://banco.ejemplo.test/cambiar-email\" method=\"POST\">\n  <input type=\"hidden\" name=\"email\" value=\"atacante@correo.test\">\n</form>\n<script>document.forms[0].submit()</script>\n```\n\n- Funciona solo si la acción no exige un token impredecible y la cookie se envía entre sitios.\n- Corrección: token anti-CSRF por formulario y cookie de sesión `SameSite=Lax` o `Strict`.\n\n> [!warning] Error típico: creer que cambiar la acción a `POST` o pedir JSON ya protege. Un formulario puede enviar POST entre sitios; lo que corta el ataque es el token impredecible y el SameSite, no el método.",
+ "deep": [
+  "El CSRF explota que el navegador adjunta la cookie de sesión automáticamente a cualquier petición hacia ese dominio, venga de donde venga. Por eso no sirve para leer la respuesta (eso lo frena la política de mismo origen), solo para provocar acciones con efecto.",
+  "El token anti-CSRF (patrón synchronizer token) debe ser impredecible, único por sesión y validado en el servidor; el atacante no puede leerlo desde otro origen, así que no puede falsificar la petición. Es la defensa principal.",
+  "`SameSite=Lax` (hoy el valor por defecto en navegadores modernos) impide que la cookie viaje en peticiones POST entre sitios, lo que corta el CSRF clásico; `Strict` es más estricto pero rompe algunos flujos de navegación legítimos. Conviene conocer el matiz.",
+  "SameSite no basta por sí solo: no cubre ataques del mismo sitio (subdominios comprometidos) ni todos los métodos, y su comportamiento ha variado entre versiones de navegador. La recomendación profesional es tokens más SameSite, en capas.",
+  "Las APIs que se autentican con un token en cabecera `Authorization` (por ejemplo JWT en un header) en vez de con cookies no son vulnerables a CSRF clásico, porque el navegador no añade esa cabecera sola. Cambiar a cookies lo reintroduce.",
+  "Un XSS anula cualquier defensa anti-CSRF, porque el atacante ejecuta código en el propio origen y puede leer el token. Por eso el CSRF se analiza junto al XSS: resolver uno sin el otro deja la acción expuesta.",
+  "Detección: peticiones con efecto cuyo `Origin` o `Referer` apunta a un dominio externo, ausencia o repetición del token, y picos de una misma acción sensible desde muchos usuarios a la vez. Registrar `Origin` en acciones críticas ayuda a investigar."
+ ],
+ "res": ["portswigger"],
+ "predict": "Si una acción sensible usa POST pero no lleva token anti-CSRF y la cookie no tiene SameSite, ¿crees que un formulario alojado en otro sitio podría dispararla? ¿Qué impediría al atacante leer la respuesta?",
+ "do": [
+  "Monta un laboratorio de CSRF (Web Security Academy o DVWA) con una acción con efecto, como cambiar el email, hasta poder ejecutarla normalmente con el proxy.",
+  "Captura la petición de esa acción y comprueba si incluye un token anti-CSRF y si la cookie tiene `SameSite`, hasta saber qué defensas hay y cuáles faltan.",
+  "Crea una página HTML en tu propio equipo que replique la petición y, con una sesión de prueba abierta, ábrela, hasta confirmar si la acción se ejecuta sin tu consentimiento.",
+  "Activa el token anti-CSRF en el laboratorio (o simula su validación) y repite el ataque, hasta ver que la petición falsificada ahora se rechaza.",
+  "Cambia el flag `SameSite` de la cookie entre ninguno, `Lax` y `Strict` y repite, hasta poder describir qué bloquea cada valor.",
+  "Comprueba qué pasa si la acción se autentica por cabecera `Authorization` en lugar de cookie, hasta explicar por qué entonces el CSRF clásico no aplica.",
+  "Escribe un hallazgo con la prueba de concepto en laboratorio, el impacto, las dos correcciones (token y SameSite) y qué señales en los logs delatarían el ataque (Origin externo, token ausente)."
+ ],
+ "check": [
+  "Has ejecutado un CSRF en laboratorio y lo has bloqueado después con un token.",
+  "Puedes explicar qué envío de cookie permite o impide cada valor de SameSite.",
+  "Sabes por qué una API autenticada por cabecera no sufre CSRF clásico.",
+  "Tu hallazgo incluye las dos defensas en capas y las señales de detección."
+ ],
+ "explain": "Explica por qué el CSRF puede provocar una acción pero no leer la respuesta, y por qué la combinación de token anti-CSRF y SameSite es más robusta que cualquiera de los dos por separado.",
+ "cards": [
+  ["¿Qué permite que exista el CSRF?", "Que el navegador adjunta la cookie de sesión automáticamente a las peticiones hacia el dominio, vengan de donde vengan."],
+  ["¿Por qué el CSRF no puede leer la respuesta?", "Porque la política de mismo origen impide al sitio atacante leer la respuesta; solo puede provocar la acción con efecto."],
+  ["¿Qué requisitos debe cumplir un token anti-CSRF?", "Ser impredecible, único por sesión y validarse en el servidor, de modo que un sitio externo no pueda falsificarlo."],
+  ["¿Qué hace SameSite=Lax frente al CSRF?", "Impide que la cookie viaje en peticiones POST entre sitios distintos, cortando el CSRF clásico por defecto."],
+  ["¿Por qué cambiar la acción a POST no basta como defensa?", "Porque un formulario puede enviar POST entre sitios; solo el token impredecible y SameSite cortan el ataque."],
+  ["¿Por qué una API autenticada por cabecera no sufre CSRF clásico?", "Porque el navegador no añade sola la cabecera Authorization, así que el sitio atacante no puede incluir la credencial."],
+  ["¿Qué relación hay entre XSS y las defensas anti-CSRF?", "Un XSS ejecuta código en el propio origen y puede leer el token, anulando cualquier protección anti-CSRF."],
+  ["¿Cómo detecta un defensor un ataque CSRF?", "Por acciones con efecto cuyo Origin o Referer es externo y con el token anti-CSRF ausente o repetido."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

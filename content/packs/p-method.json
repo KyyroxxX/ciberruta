@@ -1,0 +1,45 @@
+{
+ "t": "Metodología de un pentest: fases y entregables",
+ "why": "Trabajar por fases evita que te pierdas y asegura que entregas lo que el cliente paga: hallazgos reproducibles y accionables, no una lista de IPs.",
+ "min": 45,
+ "kind": "aprender",
+ "lesson": "```flow\nPreparación -> Reconocimiento -> Análisis -> Explotación -> Post-explotación -> Informe\n```\n\nUn pentest no es \"lanzar herramientas\": es un proceso repetible. Metodologías de referencia: **PTES**, **OWASP WSTG** (web) y **OSSTMM**.\n\n| Fase | Qué haces | Qué entregas |\n|---|---|---|\n| Preparación | Alcance, ROE, accesos | Documento firmado |\n| Reconocimiento | Mapear la superficie | Inventario de activos |\n| Análisis | Detectar vulnerabilidades | Lista priorizada |\n| Explotación | Demostrar el impacto | Evidencias |\n| Post-explotación | Pivotar, persistir (si procede) | Alcance real del fallo |\n| Informe | Redactar y presentar | Informe + retest |\n\n- Cada hallazgo necesita: evidencia, impacto, riesgo y solución.\n- Documenta **mientras** trabajas, no al final.\n- El retest comprueba que el cliente corrigió de verdad.\n\n```text\nhallazgo-007\n  titulo: Credenciales por defecto en panel admin\n  activo: app.ejemplo.test/admin\n  evidencia: captura login admin:admin -> sesión válida\n  riesgo: Alto (CVSS 8.8)\n  solucion: forzar cambio de credenciales + MFA\n```\n\n> [!warning] Error típico: dejar toda la escritura para el último día. Sin notas y capturas por fase, el informe queda flojo y los hallazgos no son reproducibles.",
+ "deep": [
+  "PTES define siete fases incluyendo 'threat modeling' e 'intelligence gathering', que muchos juniors se saltan y por eso atacan sin entender el negocio del cliente.",
+  "Caja negra, gris y blanca cambian el esfuerzo: en caja blanca tienes código y credenciales, así que gastas el tiempo en profundidad en vez de en descubrimiento.",
+  "El objetivo no es 'conseguir root' sino demostrar impacto en el negocio: a veces un leak de datos vale más que un RCE en un servidor aislado sin información.",
+  "La post-explotación solo se hace si el ROE lo permite; en muchos encargos demostrar el acceso basta y pivotar más allá sería salirse del alcance.",
+  "En entrevistas preguntan qué entregables produce un pentest: informe ejecutivo, informe técnico, resumen de hallazgos priorizados y, si se pacta, un retest.",
+  "OWASP WSTG te da un checklist por categoría (autenticación, sesión, entrada, lógica), útil para no olvidar pruebas en aplicaciones web complejas.",
+  "La trazabilidad importa: cada hallazgo debe poder reproducirse paso a paso, porque el equipo que lo arregla necesita verlo fallar antes y pasar después."
+ ],
+ "res": ["owasp-wstg"],
+ "predict": "Si solo tuvieras tiempo para una fase y ya hiciste reconocimiento, ¿priorizarías explotar o documentar lo encontrado? ¿Por qué?",
+ "do": [
+  "Dibuja las fases del pentest en un diagrama y anota, en una línea por fase, qué entregas al cliente en cada una, hasta cubrir las seis fases.",
+  "Descarga el índice de OWASP WSTG y clasifica 5 de sus categorías de prueba dentro de las fases de tu diagrama.",
+  "Escribe la diferencia entre caja negra, gris y blanca en una frase cada una, con qué información recibes en cada modalidad.",
+  "Redacta un hallazgo de ejemplo completo (título, activo, evidencia, riesgo, solución) sobre app.ejemplo.test, hasta que sea reproducible por otra persona.",
+  "Define tu sistema de notas: carpeta por fase, convención de nombres de capturas y dónde guardas comandos, hasta tenerlo montado en tu laboratorio.",
+  "Haz una checklist de 'entregables' que repasarás al cerrar cualquier encargo.",
+  "Redacta una nota de estudio de una página con el flujo de fases y los entregables asociados."
+ ],
+ "check": [
+  "Mi diagrama cubre las seis fases con su entregable",
+  "Distingo caja negra, gris y blanca y qué información implica cada una",
+  "Mi hallazgo de ejemplo incluye evidencia, impacto, riesgo y solución",
+  "Tengo una convención de notas y capturas lista para usar"
+ ],
+ "explain": "Explica por qué un informe de pentest sin pasos para reproducir cada hallazgo es casi inútil para el equipo que tiene que corregir.",
+ "cards": [
+  ["¿Cuáles son las fases típicas de un pentest?", "Preparación, reconocimiento, análisis, explotación, post-explotación e informe."],
+  ["¿Qué metodología de referencia se usa en web?", "OWASP WSTG, que ofrece un checklist de pruebas por categoría de la aplicación."],
+  ["Diferencia entre caja negra y caja blanca", "En caja negra no tienes información previa; en caja blanca recibes código fuente y credenciales."],
+  ["¿Qué debe incluir cada hallazgo del informe?", "Evidencia reproducible, impacto en el negocio, nivel de riesgo y una solución concreta."],
+  ["¿Cuándo haces post-explotación?", "Solo si las reglas de enfrentamiento lo permiten; si no, basta con demostrar el acceso."],
+  ["¿Cuál es el objetivo real de un pentest?", "Demostrar el impacto en el negocio, no simplemente conseguir el máximo privilegio técnico."],
+  ["¿Qué es el retest?", "Una comprobación posterior de que el cliente corrigió realmente los hallazgos reportados."],
+  ["¿Por qué documentar durante y no al final?", "Porque sin notas y capturas por fase los hallazgos no son reproducibles y el informe pierde valor."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

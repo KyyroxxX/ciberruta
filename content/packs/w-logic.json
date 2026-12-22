@@ -1,0 +1,45 @@
+{
+ "t": "Fallos de lógica de negocio",
+ "why": "Son los fallos que ningún escáner encuentra: la aplicación hace exactamente lo que programaron, pero esa lógica se puede abusar. Encontrarlos demuestra que entiendes el negocio, no solo la técnica, y suelen tener impacto económico directo.",
+ "min": 75,
+ "kind": "practicar",
+ "lesson": "```flow\nEntender el flujo -> Que asume el programador -> Romper la asuncion\nSaltar pasos | Repetir | Valores extremos | Concurrencia\n```\n\n| Patrón | Abuso típico |\n|---|---|\n| Confianza en el cliente | Precio o total enviado por el navegador |\n| Saltar pasos | Llegar al pago sin validar el carrito |\n| Valores límite | Cantidad negativa, cero, enorme |\n| Flujo alterno | Aplicar un cupón dos veces |\n| Condición de carrera | Dos peticiones a la vez para gastar un saldo una sola vez |\n\nPetición de compra donde el cliente manda el precio:\n\n```http\nPOST /comprar HTTP/1.1\nCookie: session=ana\n\nproducto=1337&cantidad=-2&precio=0.01\n# cantidad negativa o precio controlado por el cliente:\n# el servidor deberia calcular el precio, no aceptarlo\n```\n\n- No hay payload mágico: el fallo es que el servidor confía en un dato o permite un estado imposible.\n- Se encuentra preguntándose qué dio por hecho quien lo programó.\n\n> [!warning] Error típico: buscar fallos de lógica con herramientas automáticas. No los detectan porque no hay sintaxis maliciosa; se encuentran entendiendo el proceso y probando lo que no se esperaba que nadie hiciera.",
+ "deep": [
+  "La corrección general es que el servidor sea la única fuente de verdad: calcula precios y totales, valida transiciones de estado y no acepta valores que representen estados imposibles. Todo dato con valor (precio, descuento, saldo) que venga del cliente es sospechoso.",
+  "Las condiciones de carrera (race conditions) explotan la ventana entre comprobar y actuar: enviar muchas peticiones casi simultáneas para, por ejemplo, canjear un saldo o un cupón más veces de las permitidas. Se mitigan con bloqueos o transacciones atómicas e idempotencia.",
+  "Los valores límite revelan asunciones: cantidades negativas que generan abono, un cero que divide, números enormes que desbordan. El profesional prueba sistemáticamente los bordes de cada campo numérico y cada cantidad.",
+  "Saltar pasos de un flujo multi-etapa (forced browsing del proceso) descubre validaciones que solo existen en la interfaz: ir directo al endpoint final sin pasar por las comprobaciones intermedias que el servidor da por hechas.",
+  "Estos fallos no tienen una CWE única; se documentan según el abuso concreto (por ejemplo control de acceso, validación insuficiente o condición de carrera). En el OWASP Top 10 2021 se relacionan con A04 Insecure Design.",
+  "En entrevistas se valora describir un fallo de lógica real y cómo se razonó, porque demuestra pensamiento de atacante. La pregunta clave que se repite es: ¿qué asumió el desarrollador que el usuario nunca haría?",
+  "Detección: difícil por firmas; se vigilan anomalías de negocio (pedidos con total anómalo, muchos canjes del mismo cupón, cantidades negativas, ráfagas de la misma acción en milisegundos). Son alertas de lógica que define el equipo de fraude o el propio negocio, no un IDS genérico."
+ ],
+ "res": ["portswigger"],
+ "predict": "En una tienda, ¿qué pasaría si pudieras enviar una cantidad negativa de un producto al carrito? Antes de probar, escribe qué asunción del programador estarías rompiendo y qué efecto económico tendría.",
+ "do": [
+  "Usa los laboratorios de business logic vulnerabilities de Web Security Academy o una tienda vulnerable propia (Juice Shop), hasta tener un flujo de compra que puedas recorrer con el proxy.",
+  "Dibuja el flujo completo paso a paso y anota en cada paso qué está asumiendo el servidor (que el precio es el del catálogo, que la cantidad es positiva, que se pasó por el paso anterior), hasta tener una lista de asunciones.",
+  "Prueba a manipular valores que el cliente no debería controlar (precio, total, descuento) y a usar valores límite (negativo, cero, enorme), hasta provocar un estado que no debería ser posible.",
+  "Intenta saltar un paso del flujo yendo directo al endpoint final, hasta comprobar si se validan las etapas intermedias.",
+  "Prueba una condición de carrera enviando varias peticiones casi simultáneas sobre una acción de un solo uso (un cupón, un saldo), hasta ver si se aplica más veces de lo permitido.",
+  "Para uno de los fallos, propón la corrección (servidor como fuente de verdad, validación de estado, operación atómica) y verifica mentalmente o en tu reproducción que cierra el abuso.",
+  "Entrega un hallazgo que explique la asunción rota, los pasos de reproducción, el impacto económico, la corrección y qué anomalía de negocio lo detectaría."
+ ],
+ "check": [
+  "Tienes el flujo documentado con las asunciones del servidor en cada paso.",
+  "Has provocado al menos un estado imposible (valor manipulado, paso saltado o carrera).",
+  "Tu corrección sitúa la validación en el servidor como fuente de verdad.",
+  "Tu hallazgo explica el impacto en términos de negocio, no solo técnicos."
+ ],
+ "explain": "Explica por qué los fallos de lógica de negocio no los detecta un escáner y qué pregunta te haces sistemáticamente para encontrarlos, con un ejemplo de asunción del desarrollador que hayas roto.",
+ "cards": [
+  ["¿Por qué un escáner no encuentra fallos de lógica de negocio?", "Porque no hay sintaxis maliciosa; la app hace lo programado y el abuso surge de romper una asunción del flujo."],
+  ["¿Cuál es la corrección general de los fallos de lógica?", "Que el servidor sea la única fuente de verdad: calcula valores, valida estados y rechaza estados imposibles."],
+  ["¿Qué es una condición de carrera en lógica de negocio?", "Explotar la ventana entre comprobar y actuar con peticiones simultáneas para repetir una acción de un solo uso."],
+  ["¿Por qué probar valores límite como cantidades negativas?", "Porque revelan asunciones del programador, como que una cantidad siempre es positiva, y pueden generar abonos o errores."],
+  ["¿Qué descubre saltar pasos de un flujo multi-etapa?", "Validaciones que solo existen en la interfaz y que el servidor da por hechas al no recorrer las etapas intermedias."],
+  ["¿Con qué categoría del OWASP Top 10 2021 se relacionan?", "Con A04 Insecure Design, porque suelen nacer de cómo se diseñó la función, no de un error de implementación puntual."],
+  ["¿Qué pregunta guía la búsqueda de fallos de lógica?", "Qué asumió el desarrollador que el usuario nunca haría, para luego hacer exactamente eso."],
+  ["¿Cómo se detectan estos abusos en producción?", "Con alertas de anomalía de negocio: totales anómalos, canjes repetidos de un cupón o ráfagas de una acción en milisegundos."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

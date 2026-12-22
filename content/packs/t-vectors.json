@@ -1,0 +1,45 @@
+{
+ "t": "Vectores de ataque más comunes y cómo se detectan",
+ "why": "Toda investigación acaba en la misma pregunta: ¿por dónde entraron? Si conoces los vectores y qué log ve cada uno, sabes dónde mirar primero.",
+ "min": 45,
+ "kind": "aprender",
+ "lesson": "```flow\nVector de entrada -> Técnica ATT&CK -> Fuente de log -> Detección\n```\n\n| Vector | ATT&CK | Quién lo ve |\n|---|---|---|\n| Phishing (adjunto o enlace) | T1566 | Pasarela de correo, proxy, EDR |\n| Credenciales válidas robadas | T1078 | Logs de inicio de sesión (IdP, VPN, 4624) |\n| Servicio expuesto vulnerable | T1190 | WAF, logs del servidor web, IDS |\n| Acceso remoto expuesto (VPN, RDP) | T1133 | Firewall, concentrador VPN, 4625 |\n| Web comprometida (drive-by) | T1189 | Proxy, DNS, EDR |\n| USB | T1091 | EDR, eventos de dispositivo |\n| Proveedor o software de terceros | T1195 / T1199 | Logs de acceso de terceros, inventario |\n\n- Táctica **Initial Access** (TA0001): todas las técnicas anteriores cuelgan de ella.\n- Fuerza bruta y password spraying (T1110) son Credential Access, pero suelen ser el paso previo a T1078.\n\n```text\n2025-03-11T02:14:07Z vpn-gw01 action=login result=FAIL user=jlopez  src=198.51.100.23\n2025-03-11T02:14:09Z vpn-gw01 action=login result=FAIL user=mgarcia src=198.51.100.23\n2025-03-11T02:14:12Z vpn-gw01 action=login result=FAIL user=rsanz   src=198.51.100.23\n2025-03-11T02:14:15Z vpn-gw01 action=login result=OK   user=aperez  src=198.51.100.23\n```\n\nUna IP, muchos usuarios, un intento por usuario y al final un éxito: password spraying que termina en acceso con cuenta válida.\n\n> [!warning] Error típico: buscar solo los fallos. La línea importante es el `result=OK` del final; un inicio de sesión correcto no genera alerta por sí mismo y es justo lo que el atacante quería.",
+ "deep": [
+  "Las credenciales válidas son el vector más difícil de detectar porque no hay exploit ni malware: solo un inicio de sesión correcto. Se detecta por contexto: país, hora, dispositivo, ASN o viaje imposible.",
+  "Un vector solo es detectable si existe el log: de poco sirve conocer T1190 si el servidor expuesto no envía sus logs web al SIEM. Mapear vector → fuente de log revela huecos de cobertura antes del incidente.",
+  "Password spraying evita el bloqueo de cuentas probando una contraseña contra muchos usuarios; la fuerza bruta clásica prueba muchas contra uno. Las detecciones son distintas: contar usuarios distintos por origen frente a fallos por usuario.",
+  "En phishing con enlace, la pasarela de correo ve el mensaje pero no el clic; el clic lo ve el proxy o el DNS, y la introducción de credenciales solo el IdP. Hay que correlacionar tres fuentes para saber si alguien cayó.",
+  "Los proxies inversos de phishing (adversary-in-the-middle, T1557) capturan la cookie de sesión tras el MFA; el inicio de sesión parece legítimo y con segundo factor. La pista es que la sesión se usa después desde otra IP o dispositivo.",
+  "La explotación de un servicio expuesto suele dejar una web shell (T1505.003): un proceso del servidor web (w3wp.exe, httpd, php-fpm) lanzando cmd, PowerShell o sh es una de las detecciones más fiables que existen.",
+  "Pregunta habitual de entrevista: «te llega un equipo infectado, ¿cómo averiguas el vector?». Respuesta: retrocede en el árbol de procesos hasta el primer proceso anómalo y cruza esa hora con correo, proxy, USB e inicios de sesión."
+ ],
+ "res": ["mitre", "navigator"],
+ "predict": "¿Qué vector crees que es más difícil de detectar: un adjunto malicioso o un inicio de sesión con una contraseña robada? Mójate y di qué log usarías en cada caso.",
+ "do": [
+  "Construye una tabla con 8 vectores y las columnas: técnica ATT&CK (id), fuente de log que lo ve, campo clave que mirarías y un falso positivo habitual; hasta que ninguna celda esté vacía.",
+  "Abre ATT&CK, entra en la táctica Initial Access y comprueba que tus 8 ids existen y están bien escritos; corrige los que no y anota 2 sub-técnicas de T1566.",
+  "En ATT&CK Navigator, crea una capa y colorea las técnicas de Initial Access según si en tu laboratorio tienes log que las vería (verde) o no (rojo), hasta tener todas coloreadas.",
+  "Genera 30 líneas de log de VPN sintéticas en un fichero de texto (IP solo de 198.51.100.0/24 y 203.0.113.0/24) que escondan un password spraying con éxito final y una fuerza bruta contra un usuario.",
+  "Con PowerShell o con sort, uniq y awk, cuenta usuarios distintos por IP de origen y fallos por usuario, hasta aislar las dos IP atacantes y el usuario comprometido.",
+  "Para el vector «servicio expuesto», escribe en pseudocódigo o Sigma la condición «proceso del servidor web lanza un intérprete de comandos» y enumera qué procesos padre e hijo incluirías.",
+  "Escribe una nota de una página: «Dónde miro primero según el vector», con el orden de consulta de logs para phishing, credenciales válidas y servicio expuesto."
+ ],
+ "check": [
+  "Tu tabla tiene 8 vectores con ids ATT&CK verificados en la web de MITRE.",
+  "Encuentras la IP del spraying y la cuenta comprometida en tus 30 líneas en menos de 5 minutos.",
+  "Sabes decir qué fuente de log ve el correo, cuál el clic y cuál la introducción de credenciales.",
+  "Tu capa de Navigator muestra al menos un hueco de cobertura y sabes qué log lo cerraría."
+ ],
+ "explain": "Explica por qué un inicio de sesión correcto puede ser el evento más importante de un ataque y cómo lo distinguirías de uno legítimo.",
+ "cards": [
+  ["¿Qué táctica de ATT&CK agrupa los vectores de entrada?", "Initial Access (TA0001), que incluye phishing, cuentas válidas, servicios expuestos y cadena de suministro."],
+  ["¿En qué se diferencia el password spraying de la fuerza bruta?", "El spraying prueba una contraseña contra muchos usuarios; la fuerza bruta, muchas contraseñas contra uno."],
+  ["¿Qué técnica ATT&CK es el uso de credenciales robadas?", "T1078, Valid Accounts: el atacante inicia sesión como un usuario legítimo sin usar exploit."],
+  ["¿Qué fuente de log ve el clic en un enlace de phishing?", "El proxy web o el DNS; la pasarela de correo solo ve la llegada del mensaje."],
+  ["¿Qué señal delata una web shell en un servidor?", "El proceso del servidor web lanzando un intérprete de comandos como cmd, PowerShell o sh."],
+  ["¿Cómo se detecta un acceso con cuenta válida robada?", "Por contexto anómalo: país, hora, dispositivo o proveedor de red distintos a los habituales."],
+  ["¿Por qué mapear cada vector a su fuente de log?", "Porque revela qué ataques no podrías ver hoy por falta de logs en el SIEM."],
+  ["¿Qué captura un ataque adversary-in-the-middle de phishing?", "La cookie de sesión emitida tras el MFA, con la que entra sin credenciales después."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

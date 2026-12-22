@@ -1,0 +1,45 @@
+{
+ "t": "Security Hub y AWS Config: cumplimiento continuo",
+ "why": "En cloud la mayoría de brechas son configuraciones mal puestas, no exploits. Config y Security Hub son el mecanismo que las detecta de forma continua y el que alimenta las auditorías de cumplimiento.",
+ "min": 75,
+ "kind": "aprender",
+ "lesson": "```flow\nCambio en un recurso -> Config registra el estado -> Regla lo evalúa -> NON_COMPLIANT -> Hallazgo en Security Hub -> Corrección\n```\n\n| Pieza | Función | Dato concreto |\n|---|---|---|\n| Configuration recorder | Guarda el estado de cada recurso y sus cambios | Sin él, las reglas no evalúan nada |\n| Regla de Config | Compara el estado con lo esperado | `restricted-ssh`, `s3-bucket-public-read-prohibited` |\n| Estándar de Security Hub | Conjunto de controles | FSBP, CIS AWS Foundations, PCI DSS |\n| Control | Comprobación con identificador | `S3.8`, `EC2.19`, `IAM.6` |\n| Hallazgo (ASFF) | Formato común de resultados | `Compliance.Status`, `Workflow.Status` |\n\nHallazgo de un control fallido, reducido a lo que miras primero:\n\n```\n{\n  \"Title\": \"S3 general purpose buckets should block public access\",\n  \"GeneratorId\": \"aws-foundational-security-best-practices/v/1.0.0/S3.8\",\n  \"Severity\": { \"Label\": \"HIGH\" },\n  \"Compliance\": { \"Status\": \"FAILED\" },\n  \"Workflow\": { \"Status\": \"NEW\" },\n  \"RecordState\": \"ACTIVE\",\n  \"Resources\": [\n    { \"Type\": \"AwsS3Bucket\", \"Id\": \"arn:aws:s3:::lab-datos-ejemplo\", \"Region\": \"eu-west-1\" }\n  ]\n}\n```\n\nVer qué recursos incumplen una regla de Config:\n\n```\n$ aws configservice get-compliance-details-by-config-rule \\\n    --config-rule-name restricted-ssh --compliance-types NON_COMPLIANT \\\n    --query 'EvaluationResults[].EvaluationResultIdentifier.EvaluationResultQualifier.ResourceId'\n[\n    \"sg-0fedcba9876543210\"\n]\n```\n\n> [!warning] Error típico: marcar un hallazgo como `RESOLVED` a mano sin corregir el recurso. En la siguiente evaluación vuelve a `FAILED` y el historial delata el atajo.",
+ "deep": [
+  "Security Hub no evalúa por sí mismo la mayoría de controles: crea reglas de Config vinculadas al servicio y lee su resultado. Si el recorder no está activo en una región o no registra ese tipo de recurso, el control queda sin datos y parece que todo va bien.",
+  "Hay reglas disparadas por cambio y reglas periódicas. Las primeras reaccionan en minutos; las segundas pueden tardar horas, así que entre el fallo y el hallazgo hay una ventana. Es detección, no prevención: para impedir el cambio hacen falta SCP o políticas de IAM.",
+  "`Compliance.Status` lo pone el control (PASSED, FAILED, WARNING, NOT_AVAILABLE); `Workflow.Status` lo gestiona el analista (NEW, NOTIFIED, SUPPRESSED, RESOLVED); `RecordState` indica si el hallazgo está activo o archivado. Confundirlos da métricas de cumplimiento falsas.",
+  "Una excepción justificada se documenta suprimiendo el hallazgo con una nota, o desactivando el control con motivo, no ignorándolo. En una auditoría de ISO 27001 o del ENS lo que se revisa es que la excepción esté aprobada, razonada y tenga fecha de revisión.",
+  "La remediación automática existe, mediante acciones de Config con documentos de automatización de Systems Manager o reglas de EventBridge con Lambda, pero cerrar algo en producción sin contexto puede causar una caída. Lo habitual es automatizar lo inequívoco y dejar el resto en un ticket.",
+  "El porcentaje de controles superados no mide riesgo: un 95 % puede esconder un bucket público con datos personales. Prioriza por severidad, exposición a Internet y criticidad del recurso, y agrega por cuenta mediante la región de agregación y un administrador delegado.",
+  "Desde 2025 AWS llama Security Hub CSPM a esta funcionalidad clásica de estándares y controles, y reserva el nombre Security Hub para una capa de correlación más amplia. En ofertas de empleo y en documentación verás los dos nombres para lo mismo."
+ ],
+ "res": ["aws-free", "aws-sb"],
+ "predict": "Alguien abre el puerto 22 a `0.0.0.0/0` en un security group a las 10:00 y lo vuelve a cerrar a las 10:20. ¿Quedará constancia en Config? ¿Y un hallazgo en Security Hub? ¿En qué estado estaría ese hallazgo a las 11:00?",
+ "do": [
+  "Dibuja la cadena completa desde un cambio de configuración hasta un ticket, indicando en cada paso qué servicio actúa, cuánto puede tardar y qué dato pasa al siguiente. No necesitas cuenta para esta tarea.",
+  "Opción sin coste: instala la herramienta de código abierto Prowler en tu equipo y ejecútala contra tu cuenta de pruebas con un usuario de solo lectura. Solo hace llamadas de consulta a la API. Continúa hasta obtener el informe con controles superados y fallidos.",
+  "Opción con posible coste: activa Config y Security Hub con el estándar de buenas prácticas fundamentales en una sola región. Config cobra por elemento de configuración registrado y por evaluación, y Security Hub tras su periodo de prueba; en una cuenta casi vacía es poco, pero desactiva ambos al terminar.",
+  "Provoca un fallo controlado en un recurso de laboratorio sin datos: crea un security group que no uses con el puerto 22 abierto a `0.0.0.0/0`. Localiza el resultado en tu herramienta (control de grupos de seguridad con puertos de riesgo abiertos) y apunta cuánto tardó en aparecer.",
+  "Corrige el recurso y fuerza una nueva evaluación (vuelve a ejecutar Prowler, o usa `aws configservice start-config-rules-evaluation --config-rule-names <regla>`), hasta ver el control superado y comprobar qué pasó con el hallazgo anterior.",
+  "Elige cinco controles fallidos de tu informe y ordénalos por riesgo real, no por severidad nominal, justificando el orden en una línea cada uno con exposición, datos afectados y facilidad de explotación.",
+  "Escribe una nota de estudio de una página que explique cómo un fallo de configuración llega a ser un hallazgo, con tu diagrama, los tres campos de estado del ASFF y un ejemplo de excepción bien documentada. Borra el security group y desactiva los servicios."
+ ],
+ "check": [
+  "Tu diagrama nombra el recorder, la regla, el control, el hallazgo y la vía de notificación, con el retraso aproximado de cada paso.",
+  "Has visto un mismo control pasar de fallido a superado tras corregir el recurso.",
+  "Distingues sin dudar `Compliance.Status`, `Workflow.Status` y `RecordState` y quién cambia cada uno.",
+  "Tu priorización de cinco controles no coincide exactamente con el orden por severidad y sabes defender por qué."
+ ],
+ "explain": "Explica el recorrido completo de un error de configuración desde que alguien lo comete hasta que un analista lo cierra, qué puede hacer que ese recorrido falle en silencio y por qué un porcentaje alto de cumplimiento no garantiza que la cuenta sea segura.",
+ "cards": [
+  ["¿Qué hace el configuration recorder de AWS Config?", "Registra el estado de los recursos y cada cambio, que es la materia prima que evalúan las reglas."],
+  ["¿Qué relación hay entre un control de Security Hub y Config?", "La mayoría de controles se evalúan mediante reglas de Config creadas y gestionadas por el propio Security Hub."],
+  ["¿Qué indica `Compliance.Status: FAILED`?", "Que el recurso no cumple el control en la última evaluación; lo fija el servicio, no el analista."],
+  ["¿Para qué sirve `Workflow.Status`?", "Para reflejar el estado de la investigación: nuevo, notificado al responsable, suprimido como excepción o resuelto."],
+  ["¿Qué es el ASFF?", "El formato JSON común en que Security Hub recibe y almacena hallazgos de servicios de AWS y de terceros."],
+  ["¿Por qué Config no previene un cambio inseguro?", "Porque evalúa después de que el cambio ocurre; impedirlo requiere SCP, políticas de IAM u otros controles preventivos."],
+  ["¿Qué diferencia hay entre una regla por cambio y una periódica?", "La primera se evalúa cuando cambia el recurso; la segunda a intervalos fijos, con más retraso."],
+  ["¿Cómo se gestiona correctamente una excepción a un control?", "Suprimiendo el hallazgo o desactivando el control con motivo documentado, aprobación y fecha de revisión."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

@@ -1,0 +1,45 @@
+{
+ "t": "Búsquedas guardadas y macros reutilizables",
+ "why": "En un SOC nadie escribe desde cero la misma consulta cada turno. Las macros y las búsquedas guardadas son la biblioteca compartida del equipo: un cambio en un sitio arregla veinte detecciones a la vez.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nConsulta que repites -> Macro con argumentos -> Búsqueda guardada -> Programación -> Informe o alerta\n```\n\n| Objeto | Qué es | Dónde se guarda |\n|---|---|---|\n| Macro | Trozo de SPL reutilizable, con o sin argumentos | `macros.conf` |\n| Búsqueda guardada (report) | Consulta completa con rango y, si quieres, horario | `savedsearches.conf` |\n| Alerta | Búsqueda guardada con condición y acciones | `savedsearches.conf` |\n\n- Se invoca entre acentos graves: `` `nombre(arg1, arg2)` ``.\n- El número de argumentos forma parte del nombre: `fallos_auth(2)`.\n- En la definición, cada argumento va entre dólares: `$umbral$`.\n- Ctrl+Shift+E en la barra de búsqueda muestra la macro expandida.\n- Permisos: privada, de la app o global.\n\n```ini\n# macros.conf\n[indices_auth]\ndefinition = (index=wineventlog OR index=linux OR index=vpn) tag=authentication\n\n[fallos_auth(2)]\nargs = umbral, ventana\ndefinition = `indices_auth` action=failure \\\n| bin _time span=$ventana$ \\\n| stats count AS fallos dc(user) AS usuarios BY _time src \\\n| where fallos>=$umbral$\n```\n\n```spl\n`fallos_auth(20, 10m)`\n| lookup ips_conocidas ip AS src OUTPUT etiqueta\n```\n\n> [!warning] Error típico: dejar la macro como privada y usarla en una alerta compartida. A ti te funciona; al resto del equipo le da error de macro no encontrada.",
+ "deep": [
+  "Las macros de índice (una macro que solo contiene `index=...`) son práctica estándar: cuando cambian los índices se edita un único sitio. El contenido de detección publicado por los fabricantes suele depender de macros así, y hay que definirlas al instalarlo.",
+  "Patrón de filtro por detección: cada regla termina en una macro propia, vacía por defecto (`search *`), donde se añaden las exclusiones locales. Así el ajuste fino no toca la lógica y sobrevive a las actualizaciones de la regla.",
+  "Una búsqueda programada se ejecuta con los permisos de su propietario. Si esa persona se va y se borra su cuenta, la búsqueda queda huérfana y deja de ejecutarse: una alerta crítica menos y nadie lo nota.",
+  "`| loadjob savedsearch=\"propietario:app:nombre\"` recupera los resultados de la última ejecución programada sin relanzar la consulta; es la forma de alimentar paneles pesados sin multiplicar la carga.",
+  "Macros anidadas en tres niveles son muy difíciles de depurar. Expande siempre antes de dar por buena una consulta ajena: lo que crees que filtra puede no ser lo que filtra.",
+  "Macros y búsquedas guardadas son ficheros `.conf` dentro de una app: se pueden versionar en git, revisar por pares y desplegar. Eso es \"detección como código\" y es lo que piden los equipos maduros.",
+  "Los argumentos se sustituyen como texto, sin más. Un argumento con comillas o barras mal puestas cambia la consulta entera; las macros admiten una expresión de validación para rechazar valores no esperados."
+ ],
+ "res": ["splunk-courses", "splunk-dl"],
+ "predict": "Tu equipo tiene 30 alertas que empiezan por `index=windows`. Mañana ese índice se divide en dos. ¿Cuántos cambios hay que hacer si cada alerta lo lleva escrito, y cuántos si usan una macro? ¿Qué riesgo nuevo introduce la macro?",
+ "do": [
+  "Elige tu mejor consulta de sesiones anteriores (por ejemplo, fallos de login por origen) y señala qué partes son fijas y cuáles cambian según el caso (umbral, ventana, índice).",
+  "Crea en Settings > Advanced search > Search macros una macro sin argumentos `indices_auth` con tus índices de laboratorio, hasta que `` `indices_auth` | stats count BY sourcetype `` devuelva datos.",
+  "Crea `fallos_auth(2)` con los argumentos `umbral` y `ventana` reutilizando la macro anterior, hasta que `` `fallos_auth(5, 10m)` `` y `` `fallos_auth(50, 1h)` `` devuelvan resultados distintos y coherentes.",
+  "Expande la macro con Ctrl+Shift+E y comprueba, línea a línea, que el SPL resultante es el que esperabas.",
+  "Guarda la consulta como report, prográmala cada hora y recupera su último resultado con `| loadjob`, hasta que cargue al instante sin relanzar la búsqueda.",
+  "Cambia los permisos de la macro de privada a compartida en la app y verifica desde un segundo usuario de laboratorio que puede usarla; vuelve a ponerla privada y anota el error exacto que ve.",
+  "Escribe una nota con el catálogo de 5 macros que crearías en un SOC (nombre, argumentos, para qué) y la convención de nombres que seguirías."
+ ],
+ "check": [
+  "Tu macro con argumentos devuelve resultados distintos al cambiar umbral y ventana.",
+  "Sabes expandir una macro y leer el SPL resultante.",
+  "Has reproducido el error de permisos con un segundo usuario.",
+  "Tu catálogo incluye al menos una macro de índice y una de filtro."
+ ],
+ "explain": "Explica qué significa \"detección como código\" y por qué las macros y los ficheros `.conf` la hacen posible en Splunk.",
+ "cards": [
+  ["¿Cómo se invoca una macro en SPL?", "Escribiendo su nombre entre acentos graves, con los argumentos entre paréntesis si los tiene."],
+  ["¿Qué significa el `(2)` en `fallos_auth(2)`?", "Es el número de argumentos; forma parte del nombre y distingue macros con igual nombre."],
+  ["¿Cómo se referencia un argumento en la definición?", "Con el nombre del argumento entre símbolos de dólar, que se sustituye como texto literal."],
+  ["¿Para qué sirve una macro de índice?", "Centraliza qué índices se consultan, de modo que un cambio se hace en un único lugar."],
+  ["¿Qué atajo muestra una macro expandida?", "Ctrl+Shift+E en la barra de búsqueda abre la consulta completa con todas las macros resueltas."],
+  ["¿Con qué permisos se ejecuta una búsqueda programada?", "Con los de su propietario; si la cuenta desaparece, la búsqueda queda huérfana y no corre."],
+  ["¿Qué hace `loadjob` con una búsqueda guardada?", "Recupera los resultados de su última ejecución programada sin volver a lanzar la consulta."],
+  ["¿Qué es el patrón de macro de filtro por detección?", "Una macro vacía al final de cada regla donde se añaden exclusiones sin tocar la lógica."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

@@ -1,0 +1,45 @@
+{
+ "t": "TLS y certificados: qué se ve y qué no",
+ "why": "Casi todo el tráfico va cifrado. Un analista tiene que saber exprimir lo poco que queda a la vista para detectar C2 y phishing sin descifrar nada.",
+ "min": 60,
+ "kind": "aprender",
+ "lesson": "```flow\nClientHello (SNI, cifrados) -> ServerHello -> Certificado -> Claves -> Datos cifrados\n```\n\n| Dato | ¿Visible sin descifrar? | Dónde |\n|---|---|---|\n| IP y puerto de destino | Sí | Cabeceras IP y TCP |\n| SNI (nombre del servidor) | Sí, salvo con ECH | ClientHello |\n| Versión, cifrados y extensiones | Sí | ClientHello: base de JA3 y JA4 |\n| Certificado del servidor | Sí en TLS 1.2; cifrado en TLS 1.3 | Handshake |\n| URL, cabeceras, cuerpo | No | Datos de aplicación |\n| Tamaño, duración, ritmo | Sí | Metadatos del flujo |\n\n- JA3: hash MD5 de campos del ClientHello (versión, cifrados, extensiones, curvas). Identifica la librería cliente, no al usuario.\n- Certificado: mira `subject`, `issuer`, validez y los nombres alternativos (SAN).\n\n```text\n$ tshark -r captura.pcap -Y \"tls.handshake.type == 1\" -T fields -e ip.src -e ip.dst -e tls.handshake.extensions_server_name\n10.1.4.23   203.0.113.44   actualizaciones.ejemplo.test\n10.1.4.23   198.51.100.9   cdn-estatico.example\n10.1.4.23   203.0.113.77\n\n$ openssl s_client -connect lab.ejemplo.test:443 -servername lab.ejemplo.test </dev/null 2>/dev/null | openssl x509 -noout -subject -issuer -dates\nsubject=CN = lab.ejemplo.test\nissuer=CN = lab.ejemplo.test\nnotBefore=Dec 20 08:00:00 2026 GMT\nnotAfter=Dec 20 08:00:00 2027 GMT\n```\n\nLa tercera conexión no lleva SNI: va directa a una IP. El certificado tiene `subject` igual a `issuer`: es autofirmado.\n\n> [!warning] Error típico: creer que el candado significa sitio fiable. Los sitios de phishing también usan HTTPS con certificados válidos y gratuitos: TLS protege el canal, no dice nada de quién está al otro lado.",
+ "deep": [
+  "En TLS 1.3 el certificado viaja cifrado, así que un sensor pasivo ya no puede leer emisor ni validez. Quedan el SNI, la IP, el fingerprint del ClientHello y los metadatos del flujo. Con Encrypted Client Hello (ECH) desaparece además el SNI real.",
+  "JA3 perdió fiabilidad cuando los navegadores basados en Chromium empezaron a aleatorizar el orden de las extensiones: el mismo navegador produce hashes distintos. JA4 ordena los campos antes de calcular para resistirlo. Un JA3 coincidente es una pista débil, nunca un veredicto.",
+  "Muchos frameworks de C2 permiten personalizar su perfil TLS y usar certificados válidos gratuitos. El certificado autofirmado por defecto delata al operador descuidado, no al cuidadoso: no bases toda tu detección en él.",
+  "La inspección TLS de un proxy corporativo es un adversary-in-the-middle autorizado: instala su CA en los equipos y vuelve a firmar cada certificado. Falla con aplicaciones que usan certificate pinning y suele excluirse por privacidad en banca y salud, lo que deja huecos de visibilidad conocidos.",
+  "Certificate Transparency obliga a publicar los certificados emitidos por las CA públicas en registros abiertos. Sirve para descubrir dominios que imitan a tu marca nada más pedir certificado, y a un atacante para enumerar tus subdominios.",
+  "En ATT&CK: T1573 (Encrypted Channel) para el C2 cifrado, T1071.001 (Web Protocols) y T1090.004 (Domain Fronting), donde el SNI apunta a un dominio legítimo de una CDN y la cabecera Host cifrada pide otro distinto.",
+  "Pregunta de entrevista habitual: qué ve un SOC en HTTPS sin descifrar. Respuesta completa: IP y puerto, SNI, fingerprint del cliente, certificado si es TLS 1.2, volumen, duración y periodicidad. Con eso se detecta beaconing y destinos raros aunque no se lea el contenido."
+ ],
+ "res": ["wireshark"],
+ "predict": "Un equipo visita por HTTPS la URL https://tienda.ejemplo.test/admin/login?user=ana. Sin inspección TLS, ¿qué partes exactas de esa URL puede ver el SOC en la red? Escribe tu respuesta antes de capturar nada.",
+ "do": [
+  "En tu máquina virtual captura con Wireshark mientras abres 3 webs HTTPS y aplica el filtro `tls.handshake.type == 1`, hasta localizar el SNI de cada una dentro del ClientHello.",
+  "En esa misma captura busca el paquete Certificate. Anota en cuáles lo ves en claro y en cuáles no, y relaciónalo con la versión negociada en el ServerHello hasta poder explicar la diferencia entre TLS 1.2 y 1.3.",
+  "Intenta encontrar en la captura la ruta de la URL o una cabecera HTTP. Hecho cuando hayas comprobado por ti mismo que solo aparecen datos de aplicación cifrados.",
+  "Crea un certificado autofirmado con `openssl req -x509 -newkey rsa:2048 -nodes -keyout clave.pem -out cert.pem -days 30 -subj \"/CN=lab.ejemplo.test\"` y sírvelo con `openssl s_server -accept 4443 -cert cert.pem -key clave.pem -www`. Conéctate con `openssl s_client -connect 127.0.0.1:4443` hasta ver el error de verificación del certificado.",
+  "Extrae de tu captura una tabla con IP de origen, IP de destino y SNI usando tshark con `-T fields -e ip.src -e ip.dst -e tls.handshake.extensions_server_name`, y marca cualquier conexión sin SNI hasta explicar qué la generó.",
+  "Compara el ClientHello de tu navegador con el de `curl https://example.com` en la misma captura: anota 3 diferencias (número de cifrados, extensiones, versiones ofrecidas) hasta entender por qué un fingerprint distingue clientes.",
+  "Escribe una nota de estudio titulada 'Qué ve un SOC en tráfico cifrado' con una tabla visible / no visible y 4 señales de sospecha que se pueden detectar sin descifrar. Terminada cuando responda a la pregunta de entrevista en menos de 10 líneas."
+ ],
+ "check": [
+  "Enumeras 5 datos visibles y 3 no visibles de una conexión HTTPS sin inspección.",
+  "Encuentras el SNI de una conexión en una captura en menos de un minuto.",
+  "Explicas qué cambia entre TLS 1.2 y TLS 1.3 para un sensor pasivo.",
+  "Distingues un certificado autofirmado de uno emitido por una CA mirando subject e issuer."
+ ],
+ "explain": "Explica cómo detectarías un C2 que usa HTTPS con un certificado válido y un dominio recién registrado, sin poder descifrar el tráfico. ¿Qué datos usarías y cuál es el más débil?",
+ "cards": [
+  ["¿Qué es el SNI y por qué es útil para un SOC?", "El nombre del servidor que el cliente envía en claro en el ClientHello; revela el dominio de destino."],
+  ["¿Qué pierde un sensor pasivo al pasar de TLS 1.2 a TLS 1.3?", "El certificado del servidor, que en TLS 1.3 viaja cifrado y ya no puede leerse en la red."],
+  ["¿Qué identifica realmente un hash JA3?", "La librería o aplicación cliente según su ClientHello, no a un usuario ni a una familia de malware."],
+  ["¿Qué demuestra que un sitio tenga un certificado válido y candado?", "Solo que el canal está cifrado y el dominio está validado; no que el sitio sea legítimo."],
+  ["¿Cómo reconoces un certificado autofirmado al examinarlo?", "El campo subject y el campo issuer son idénticos y ninguna CA de confianza lo respalda."],
+  ["¿Qué es la inspección TLS de un proxy corporativo?", "Un intermediario autorizado que descifra y vuelve a firmar el tráfico con una CA instalada en los equipos."],
+  ["¿Por qué JA3 es menos fiable con navegadores modernos?", "Porque aleatorizan el orden de las extensiones y un mismo navegador genera hashes distintos en cada conexión."],
+  ["¿Qué se puede detectar en tráfico cifrado sin leer el contenido?", "Destinos raros, periodicidad de beaconing, volúmenes anómalos y clientes TLS poco habituales en la red."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

@@ -1,0 +1,44 @@
+{
+ "t": "Qué es GRC y qué hace cada rol",
+ "why": "GRC decide qué se protege, cuánto y cómo se demuestra. Sin entenderlo, los controles técnicos se compran sin criterio y nadie puede probar que funcionan.",
+ "min": 45,
+ "kind": "aprender",
+ "lesson": "```flow\nGobierno -> Riesgo -> Cumplimiento\nDirección decide -> Riesgo prioriza -> Controles -> Evidencias -> Auditoría\n```\n\n| Pilar | Pregunta que responde | Entregable típico | Quién lo lleva |\n|---|---|---|---|\n| Gobierno | ¿Quién decide y quién responde? | Política de seguridad, actas de comité | CISO, comité |\n| Riesgo | ¿Qué puede salir mal y cuánto importa? | Registro de riesgos, plan de tratamiento | Analista de riesgos |\n| Cumplimiento | ¿Podemos demostrar lo que decimos? | Matriz de requisitos, evidencias | Analista de cumplimiento |\n| Auditoría | ¿Es verdad lo que se demuestra? | Informe con no conformidades | Auditor interno o externo |\n\n- GRC no opera los controles: los define, los mide y pide evidencia a quien los opera.\n- Un control sin evidencia no existe para un auditor.\n- El dueño del riesgo es negocio, no el equipo de seguridad.\n\nEjemplo: plan trimestral del equipo GRC de Norvia Logística (ficticia, 200 personas).\n\n```text\nPLAN GRC · T1 · Norvia Logística\nID     Pilar         Tarea                                   Responsable     Entregable\nG-01   Gobierno      Revisar política de seguridad           CISO            Política v3 aprobada en comité\nR-04   Riesgo        Reevaluar riesgo de ransomware en SGA   Analista GRC    Fila R-012 actualizada\nC-07   Cumplimiento  Recoger evidencia de copias (muestra 5) Analista GRC    5 informes de restauración\nC-09   Cumplimiento  Seguimiento de 3 no conformidades       Resp. sistemas  Acciones cerradas con prueba\n```\n\n> [!warning] Error típico: creer que GRC es rellenar plantillas. Si un documento no cambia ninguna decisión ni se puede comprobar, sobra.",
+ "deep": [
+  "Cumplir no es estar seguro: una organización puede superar una auditoría con un alcance pequeño y bien elegido y tener fuera de ese alcance justo los sistemas que la paran si caen. Lo primero que se mira en cualquier certificado es el alcance.",
+  "El modelo de las tres líneas reparte papeles: la primera opera y posee el riesgo (TI, negocio), la segunda lo supervisa y da método (riesgos, cumplimiento, seguridad), la tercera es auditoría interna independiente. GRC suele ser segunda línea; si además opera controles, pierde independencia.",
+  "La evidencia tiene que ser fechada, atribuible y reproducible: una captura de pantalla sin fecha ni sistema visible no demuestra nada. Los auditores piden población completa y muestrean ellos, no aceptan la muestra que tú elijas.",
+  "Marcos que conviene distinguir en una entrevista: ISO/IEC 27001 es certificable y define un sistema de gestión; NIST CSF es un marco voluntario organizado en funciones; el ENS es obligatorio para el sector público español y sus proveedores; el RGPD es ley y protege datos personales, no sistemas.",
+  "GRC técnico existe: revisar una configuración exportada, leer una regla de cortafuegos o consultar un SIEM para comprobar que un control opera. El analista que solo sabe leer documentos depende de lo que le cuenten.",
+  "La trampa habitual en producción es el cumplimiento en papel: la política dice que se revisan accesos cada trimestre y la última revisión real fue hace dos años. La diferencia entre control diseñado y control operando es la pregunta central de cualquier auditoría.",
+  "Pregunta de entrevista frecuente: diferencia entre política, riesgo y control. Respuesta corta: la política fija la intención, el riesgo justifica por qué importa y el control es lo que realmente se hace para reducirlo."
+ ],
+ "res": ["nist-csf", "incibe"],
+ "predict": "Una empresa acaba de aprobar una auditoría de seguridad sin ninguna no conformidad. ¿Significa eso que su riesgo es bajo? Escribe sí o no y la razón antes de seguir.",
+ "do": [
+  "Inventa una organización de unas 200 personas (o usa Norvia Logística) y escribe en cinco líneas a qué se dedica, qué sistemas la paran si caen y qué datos personales trata, hasta que otra persona pueda entenderla sin preguntarte nada.",
+  "Escribe un ejemplo concreto de gobierno, otro de riesgo y otro de cumplimiento para esa organización, cada uno con su entregable y su responsable, hasta que ninguno de los tres pueda confundirse con otro pilar.",
+  "Coge diez tareas reales de un equipo de seguridad (revisar accesos, parchear, aprobar una excepción, responder a un cuestionario de cliente, etc.) y clasifícalas en gobierno, riesgo, cumplimiento u operación, hasta que puedas justificar cada una en una frase.",
+  "Para tres controles (copias de seguridad, MFA, baja de usuarios) define qué evidencia pedirías, quién la genera y cada cuánto, hasta que cada evidencia tenga fecha, origen y criterio de aceptación.",
+  "Dibuja las tres líneas de tu organización ficticia con nombres de puesto y marca un conflicto de independencia que detectes, hasta que puedas explicar por qué es un conflicto.",
+  "Escribe una nota de estudio de media página titulada «Qué hace GRC y qué no» con tu plan trimestral de cuatro filas como el del ejemplo."
+ ],
+ "check": [
+  "Tienes tres ejemplos, uno por pilar, cada uno con entregable y responsable.",
+  "Las diez tareas están clasificadas y ninguna justificación supera una frase.",
+  "Cada una de las tres evidencias indica fecha, origen y criterio de aceptación.",
+  "Tu nota incluye un plan trimestral con al menos cuatro filas completas."
+ ],
+ "explain": "Explica a un director financiero por qué cumplir una norma y gestionar el riesgo no son lo mismo, usando un ejemplo en el que se cumple y aun así se sufre un incidente grave.",
+ "cards": [
+  ["¿Qué pregunta responde el pilar de gobierno dentro de GRC?", "Quién decide sobre seguridad, con qué autoridad y quién responde de cada resultado ante dirección."],
+  ["¿Qué pregunta responde el pilar de riesgo?", "Qué puede salir mal, con qué probabilidad e impacto, y qué se decide hacer con ello."],
+  ["¿Qué pregunta responde el pilar de cumplimiento?", "Si la organización puede demostrar con evidencias que hace lo que la norma y sus políticas exigen."],
+  ["¿Por qué superar una auditoría no garantiza un riesgo bajo?", "Porque la auditoría solo comprueba el alcance y los requisitos definidos, no todo lo que puede dañar al negocio."],
+  ["¿Quién es el dueño de un riesgo de seguridad?", "El responsable de negocio que sufre el impacto y tiene autoridad para decidir, no el equipo de seguridad."],
+  ["¿Qué hace que una evidencia sea aceptable para un auditor?", "Que tenga fecha, origen identificable y pueda reproducirse o contrastarse con la población completa del control."],
+  ["¿Qué papel tiene la segunda línea en el modelo de tres líneas?", "Supervisa y da método a quien opera los controles, sin operarlos ella misma para conservar independencia."],
+  ["¿Qué diferencia hay entre control diseñado y control operando?", "El diseñado existe en el papel; el operando se ejecuta de verdad y deja evidencia periódica de ello."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

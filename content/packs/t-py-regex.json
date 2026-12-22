@@ -1,0 +1,45 @@
+{
+ "t": "Python: expresiones regulares para logs",
+ "why": "Los logs llegan como texto y cada producto los escribe a su manera. Con expresiones regulares sacas IP, usuario y hora de cualquier formato, que es el primer paso de casi todo script de análisis y de muchos parsers de SIEM.",
+ "min": 45,
+ "kind": "practicar",
+ "lesson": "```flow\nLínea de log -> Patrón con grupos -> re.search -> groupdict -> Validar y contar\n```\n\n| Sintaxis | Significa | Ejemplo |\n|---|---|---|\n| `\\d{1,3}` | De uno a tres dígitos | Octeto de una IP |\n| `\\S+` | Uno o más caracteres sin espacios | Usuario, ruta |\n| `(?P<ip>...)` | Grupo con nombre | `m.group(\"ip\")` |\n| `.*?` | Lo mínimo posible (lazy) | Texto entre dos marcas |\n| `(?:...)` | Agrupa sin capturar | `(?:invalid user )?` |\n| `\\b` | Límite de palabra | Evita casar medio número |\n\n```python\nimport re\nfrom collections import Counter\n\nPAT = re.compile(\n    r\"^(?P<hora>\\w{3}\\s+\\d+ \\d\\d:\\d\\d:\\d\\d) \\S+ sshd\\[\\d+\\]: \"\n    r\"Failed password for (?:invalid user )?(?P<user>\\S+) \"\n    r\"from (?P<ip>\\d{1,3}(?:\\.\\d{1,3}){3}) port \\d+\"\n)\n\nlineas = [\n    \"Mar  4 10:15:02 srv01 sshd[2211]: Failed password for invalid user admin from 203.0.113.7 port 51234 ssh2\",\n    \"Mar  4 10:15:04 srv01 sshd[2213]: Failed password for root from 203.0.113.7 port 51240 ssh2\",\n    \"Mar  4 10:16:10 srv01 sshd[2290]: Accepted password for ana from 10.0.0.5 port 40022 ssh2\",\n]\nfallos = Counter()\nfor l in lineas:\n    m = PAT.search(l)\n    if m:\n        fallos[m.group(\"ip\")] += 1\n        print(m.groupdict())\nprint(fallos.most_common(3))\n```\n\n```text\n{'hora': 'Mar  4 10:15:02', 'user': 'admin', 'ip': '203.0.113.7'}\n{'hora': 'Mar  4 10:15:04', 'user': 'root', 'ip': '203.0.113.7'}\n[('203.0.113.7', 2)]\n```\n\n- Escribe los patrones siempre como cadena cruda: `r\"...\"`.\n- `re.compile` una vez, fuera del bucle.\n- `search` busca en toda la línea; `match` solo desde el inicio.\n\n> [!warning] Error típico: usar `.*` entre dos campos. Es codicioso: se traga todo hasta la última coincidencia de la línea y captura el campo equivocado.",
+ "deep": [
+  "El patrón de dígitos acepta 999.999.999.999. Extrae con la regex y valida después con `ipaddress.ip_address()` dentro de un `try`; así descartas basura y de paso distingues privadas de públicas con `.is_private`.",
+  "Inyección en logs: el nombre de usuario lo elige el atacante. Si intenta entrar como `root from 10.0.0.1`, un patrón poco anclado atribuye el fallo a la IP falsa. Ancla con `^`, el nombre del proceso y el final de la línea.",
+  "Un patrón con cuantificadores anidados, como `(a+)+$`, puede tardar minutos con una línea maliciosa (backtracking catastrófico). En un parser que procesa entradas de terceros eso es una denegación de servicio.",
+  "Las horas de syslog clásico no llevan año ni zona horaria. Antes de correlacionar con otra fuente, normaliza a UTC y decide de dónde sale el año; es una causa frecuente de cronologías mal ordenadas.",
+  "Si el log es JSON, CSV o clave=valor bien formado, no uses regex: usa el parser del formato. Las expresiones regulares son para texto libre y para rematar un campo ya extraído.",
+  "Lo que aprendes aquí se reutiliza tal cual en el SIEM: el comando `rex` de Splunk y las extracciones de campos usan grupos con nombre con una sintaxis casi idéntica.",
+  "Cuenta siempre las líneas que no casan. Un parser que descarta en silencio el 30 % del log da conclusiones falsas; lo profesional es informar de cuántas líneas quedaron sin interpretar y mirar una muestra."
+ ],
+ "res": [],
+ "predict": "Antes de ejecutar: con el patrón `from (.*) port` sobre la línea `Failed password for bob from 10.0.0.9 port 22 ssh2: retry from 10.0.0.9 port 23`, ¿qué captura exactamente el grupo? Escríbelo carácter a carácter.",
+ "do": [
+  "Crea un archivo `auth.log` sintético con 30 líneas de sshd (fallos con y sin `invalid user`, y aciertos) usando solo IP de 203.0.113.0/24 y 10.0.0.0/8. Ejecuta el código de la lección sobre él hasta que el recuento por IP coincida con el que cuentas a mano.",
+  "Crea 20 líneas en formato de acceso web combinado (IP, fecha entre corchetes, petición entre comillas, código y tamaño) y escribe un patrón con grupos con nombre para ip, hora, método, ruta y código, hasta que `groupdict()` devuelva los cinco campos en todas.",
+  "Crea 20 líneas de un cortafuegos en formato clave=valor (`src=10.0.0.5 dst=198.51.100.9 dpt=443 action=deny`) y extrae todos los pares con `re.findall(r\"(\\w+)=(\\S+)\", linea)` convertido en diccionario, hasta obtener un dict por línea.",
+  "Añade validación: pasa cada IP extraída por `ipaddress.ip_address()`, mete a propósito una línea con 999.1.1.1 y comprueba que tu script la descarta y la cuenta como inválida.",
+  "Reproduce el fallo de la pregunta de predicción con `.*`, corrígelo con `.*?` y después con un patrón específico de IP, hasta entender por qué el tercero es el más seguro de los tres.",
+  "Haz que el script imprima al final, para cada formato, líneas leídas, líneas interpretadas y las cinco primeras que no casaron, hasta que la suma cuadre con el total del archivo.",
+  "Escribe una nota con tus tres patrones comentados grupo a grupo y un caso de línea maliciosa que rompería una versión menos estricta de cada uno."
+ ],
+ "check": [
+  "Tus tres patrones extraen IP, usuario u hora correctamente del 100 % de las líneas válidas de sus archivos.",
+  "El script informa de cuántas líneas no ha podido interpretar y esa cifra coincide con las que añadiste mal formadas.",
+  "La IP 999.1.1.1 no aparece en ningún recuento.",
+  "Sabes explicar la diferencia de resultado entre `.*`, `.*?` y un patrón específico en tu propio ejemplo."
+ ],
+ "explain": "Explica por qué el nombre de usuario de un log de autenticación es un dato controlado por el atacante y cómo puede aprovecharlo para engañar a un parser basado en expresiones regulares mal ancladas.",
+ "cards": [
+  ["¿Qué diferencia hay entre re.search y re.match?", "search busca la coincidencia en cualquier posición de la cadena y match solo la acepta desde el principio."],
+  ["¿Por qué se escriben los patrones como cadenas crudas r\"...\"?", "Para que Python no interprete las barras invertidas antes de que lleguen al motor de expresiones regulares."],
+  ["¿Qué hace el cuantificador .*? frente a .*?", "Captura la menor cantidad posible de caracteres en lugar de extenderse hasta la última coincidencia de la línea."],
+  ["¿Para qué sirve un grupo con nombre (?P<ip>...)?", "Permite recuperar el valor por su nombre con group o groupdict en vez de por su posición."],
+  ["¿Por qué validar la IP con el módulo ipaddress tras extraerla?", "Porque el patrón de dígitos acepta valores imposibles como 999 y la validación descarta esas falsas direcciones."],
+  ["¿Qué es el backtracking catastrófico?", "Un patrón con cuantificadores anidados que tarda tiempo exponencial ante ciertas entradas y bloquea el programa."],
+  ["¿Cuándo no deberías usar expresiones regulares para un log?", "Cuando viene en JSON o CSV bien formado, porque el parser propio del formato es más fiable."],
+  ["¿Por qué contar las líneas que el patrón no reconoce?", "Porque descartar parte del log en silencio produce recuentos falsos y oculta formatos que no habías previsto."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

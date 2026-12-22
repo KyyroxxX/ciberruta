@@ -1,0 +1,45 @@
+{
+ "t": "Nmap a fondo: descubrimiento, puertos y scripts",
+ "why": "Nmap es la herramienta de enumeración activa que usarás en casi todos los encargos. Saber qué hace cada flag, y cuánto ruido mete, te separa del que copia comandos.",
+ "min": 45,
+ "kind": "practicar",
+ "lesson": "```flow\nHost discovery -> Escaneo de puertos -> Versiones y SO -> Scripts NSE\n```\n\nNmap hace cuatro cosas: ver qué hosts viven, qué puertos tienen abiertos, qué servicio y versión corren, y lanzar scripts (NSE). Más información = más ruido.\n\n| Flag | Qué hace |\n|---|---|\n| `-sn` | Solo descubrimiento (ping sweep) |\n| `-sS` | SYN scan (requiere root) |\n| `-sT` | TCP connect (sin root, más ruidoso) |\n| `-sV` | Detecta versión del servicio |\n| `-O` | Detecta sistema operativo |\n| `-p-` | Los 65535 puertos |\n| `-sC` | Scripts por defecto (NSE) |\n\n- `-T0` a `-T5`: control de velocidad; `-T4` es rápido y notorio.\n- `-Pn`: no hagas ping (útil si bloquean ICMP).\n- Combina en dos pasos: descubrir puertos, luego `-sV -sC` sobre los abiertos.\n\n```text\n$ nmap -sS -sV -p- --min-rate 1000 10.10.10.6\nPORT    STATE SERVICE VERSION\n22/tcp  open  ssh     OpenSSH 8.2p1\n80/tcp  open  http    Apache httpd 2.4.41\n445/tcp open  smb     Samba smbd 4.11\n```\n\n> [!warning] Error típico: lanzar `-A -T5 -p-` de golpe contra todo. Es lentísimo en redes grandes, ruidosísimo y dispara alertas del IDS. Escanea por fases.",
+ "deep": [
+  "El SYN scan (-sS) no completa el handshake TCP (envía SYN, recibe SYN-ACK, responde RST), por eso se llama 'half-open' y antes evadía logs; hoy los IDS modernos lo detectan igual.",
+  "Un puerto 'filtered' significa que un firewall descarta los paquetes sin responder; distinto de 'closed', que responde RST. Interpretar esto bien ahorra tiempo.",
+  "`--min-rate` fuerza paquetes por segundo y acelera muchísimo frente a `-T`, pero sube el ruido; en un encargo sigiloso bajas la tasa aunque tardes horas.",
+  "Los scripts NSE van de inofensivos (banner) a intrusivos o de exploit; `--script vuln` puede tumbar servicios frágiles, así que en producción se usa con cuidado.",
+  "UDP (-sU) es lento y poco fiable pero imprescindible para SNMP (161), DNS (53) y SNMP; muchos pentests flojos se olvidan de UDP y pierden hallazgos.",
+  "En ATT&CK esto es Network Service Discovery (T1046); desde el lado defensor, una ráfaga de SYN a muchos puertos desde una IP es la firma clásica de un escaneo.",
+  "Guarda siempre la salida con -oA (los tres formatos): el .gnmap y el .xml se parsean luego para alimentar informes y otras herramientas."
+ ],
+ "res": ["nmap-doc"],
+ "predict": "Antes de escanear tu VM: ¿qué diferencia de ruido esperas entre `-sS` (SYN) y `-sT` (TCP connect)? ¿Cuál completa el handshake?",
+ "do": [
+  "Escanea tu VM víctima solo con descubrimiento (`-sn`) sobre el rango interno, hasta confirmar qué hosts viven.",
+  "Haz un escaneo de todos los puertos con `-sS -p- --min-rate 1000` y anota los abiertos, hasta tener la lista completa.",
+  "Sobre los puertos abiertos, lanza `-sV -sC` y anota servicio, versión y qué revelan los scripts por defecto.",
+  "Repite el escaneo con `-sT` y compáralo con `-sS`: tiempos y lo que verías en los logs del servidor.",
+  "Lanza un escaneo UDP dirigido a puertos típicos (`-sU -p 53,161`) y explica por qué UDP tarda y es poco fiable.",
+  "Guarda toda la salida con `-oA` y abre el fichero .nmap resultante, hasta entender su estructura.",
+  "Escribe una nota comparando las tres formas de escanear: qué ve cada una y cuánto ruido hace."
+ ],
+ "check": [
+  "Tengo la lista completa de puertos abiertos de mi VM",
+  "Distingo estados open, closed y filtered con un ejemplo de cada",
+  "Comparo el ruido de -sS frente a -sT",
+  "Mi salida está guardada con -oA y entiendo el formato"
+ ],
+ "explain": "Explica por qué escanear en fases (descubrir puertos y luego versiones) es mejor que lanzar `-A -p-` de golpe contra toda una red.",
+ "cards": [
+  ["¿Qué hace el flag `-sS` de Nmap?", "Un SYN scan half-open: envía SYN y no completa el handshake, requiere privilegios de root."],
+  ["Diferencia entre puerto 'filtered' y 'closed'", "Filtered es un firewall que descarta sin responder; closed responde con RST indicando que no hay servicio."],
+  ["¿Para qué sirve `-sV`?", "Detecta el servicio y la versión que corre en cada puerto abierto."],
+  ["¿Qué hace `-p-` en Nmap?", "Escanea los 65535 puertos TCP en vez del millar más común por defecto."],
+  ["¿Cuándo usas `-Pn`?", "Cuando el objetivo bloquea ICMP, para que Nmap no descarte el host por no responder al ping."],
+  ["¿Por qué incluir escaneos UDP?", "Servicios como DNS, SNMP y otros corren en UDP y se pierden si solo escaneas TCP."],
+  ["¿Qué riesgo tienen los scripts NSE de categoría vuln?", "Pueden ser intrusivos y llegar a tumbar servicios frágiles en producción."],
+  ["¿Qué técnica de ATT&CK describe un escaneo de puertos?", "Network Service Discovery (T1046); el defensor la ve como SYN a muchos puertos desde una IP."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}

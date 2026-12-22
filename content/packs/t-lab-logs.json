@@ -1,0 +1,45 @@
+{
+ "t": "Generar datos de laboratorio realistas",
+ "why": "Una regla que solo has probado contra el ataque no está probada: en producción casi todos los eventos son actividad legítima que se parece a la maliciosa. Sin ruido normal en tu lab no puedes medir ni ajustar falsos positivos.",
+ "min": 60,
+ "kind": "proyecto",
+ "lesson": "```flow\nDefinir escenario normal -> Automatizarlo -> Dejarlo correr -> Inyectar ataque -> Etiquetar la verdad -> Medir la regla\n```\n\n| Actividad normal | Evento que deja | Se confunde con |\n|---|---|---|\n| Usuario que teclea mal la clave | 4625, luego 4624 | Fuerza bruta |\n| Tarea de copia nocturna | 4698, 4688 a las 02:00 | Persistencia T1053.005 |\n| Administrador con PowerShell remoto | 4624 tipo 3, 4104 | Movimiento lateral |\n| Inventario que consulta servicios | Muchos 4769 | Kerberoasting |\n| Actualización de software | Proceso nuevo desde carpeta temporal | Ejecución de malware |\n\nRuido programado en el cliente del lab:\n\n```powershell\nschtasks /create /tn \"Copia-Nocturna\" /sc daily /st 02:00 `\n  /tr \"robocopy C:\\Datos \\\\FS01\\copias /MIR\"\n\n# tres fallos y un acierto, como un usuario despistado\n1..3 | ForEach-Object { net use \\\\FS01\\compartida \"ClaveMala$_\" /user:LAB\\ana.ruiz 2>$null }\nnet use \\\\FS01\\compartida /user:LAB\\ana.ruiz\n```\n\nHoja de verdad (ground truth), una línea por acción:\n\n```text\nhora_inicio,hora_fin,equipo,usuario,accion,etiqueta\n2026-03-04T09:02,2026-03-04T09:03,WS01,ana.ruiz,3 fallos + acceso a FS01,benigno\n2026-03-04T10:15,2026-03-04T10:16,WS01,ana.ruiz,peticion de 4 tickets de servicio,malicioso\n```\n\n- Sin hoja de verdad no puedes contar aciertos ni falsos positivos.\n- El ruido debe correr horas o días, no cinco minutos.\n- Mezcla horarios: jornada, noche y fin de semana.\n\n> [!warning] Error típico: generar solo el ataque sobre una máquina recién instalada. Cualquier regla parece perfecta cuando no hay nada más en el log.",
+ "deep": [
+  "Los falsos positivos más duros no vienen de usuarios, sino de administradores y herramientas de gestión: hacen legítimamente lo mismo que un atacante (PowerShell remoto, tareas programadas, consultas masivas al directorio). Tu lab necesita al menos un escenario de administración.",
+  "La proporción importa (falacia de la tasa base): si lo malicioso es un evento entre un millón, una regla con un 1 % de falsos positivos entierra cada acierto bajo miles de alertas falsas. Por eso se mide la precisión, no solo si detecta.",
+  "Los datos sintéticos son demasiado regulares: mismo intervalo, mismo equipo, misma hora. Introduce aleatoriedad en esperas y orden (`Start-Sleep` con `Get-Random`) o tus umbrales quedarán ajustados a un patrón que no existe fuera.",
+  "Un conjunto de datos público como BOTS es bueno para practicar búsquedas, pero no conoces toda su verdad. El tuyo es pequeño, pero sabes qué es cada línea, y eso es lo que permite medir.",
+  "Verdadero positivo benigno: la regla acierta sobre lo que describe, pero la acción era autorizada (un pentest, un administrador). No es un fallo de la regla; se resuelve con contexto o con una excepción documentada y acotada.",
+  "Cada excepción que añades para callar ruido es un sitio donde esconderse. Exclúyelas por la combinación más estrecha posible (cuenta, equipo y proceso), nunca por un solo campo que el atacante pueda imitar.",
+  "Guarda los datos generados y la hoja de verdad como conjunto de regresión: cuando cambies una regla, la vuelves a pasar y compruebas que no has roto lo que antes detectaba."
+ ],
+ "res": ["atomic", "win-events"],
+ "predict": "Antes de generar nada: tu regla de fuerza bruta salta con 3 fallos de inicio de sesión en 5 minutos. Si simulas a cinco usuarios normales durante un día, ¿cuántas veces crees que saltará sin que haya ningún ataque? Escribe un número.",
+ "do": [
+  "Define por escrito tres escenarios de actividad normal para tu dominio (usuario de oficina, administrador y tarea automática): qué hace cada uno, a qué hora, desde qué equipo y qué eventos esperas, hasta tener una ficha de cinco líneas por escenario.",
+  "Automatiza los tres con scripts de PowerShell y tareas programadas en tu lab, con esperas aleatorias entre acciones, hasta que se ejecuten solos sin que toques nada.",
+  "Déjalos correr al menos tres horas (mejor una noche) y comprueba en el SIEM o en el Visor de eventos que aparecen los eventos previstos de cada escenario. Corrige la auditoría hasta que no falte ninguno.",
+  "Crea la hoja de verdad en CSV con el formato de la lección y registra cada bloque de actividad benigna. Después inyecta dos acciones maliciosas de tu laboratorio (por ejemplo dos pruebas atómicas) y anótalas con su hora exacta.",
+  "Pasa dos de tus reglas sobre todo el periodo y clasifica cada resultado contra la hoja de verdad: verdadero positivo, falso positivo o no detectado, hasta tener los tres recuentos por regla.",
+  "Ajusta la regla con más falsos positivos (umbral, ventana o una exclusión estrecha) y vuelve a pasarla, hasta reducirlos al menos a la mitad sin perder ninguna de las acciones maliciosas.",
+  "Escribe la nota de resultados: escenarios, volumen de eventos generado, recuentos antes y después del ajuste, qué exclusión añadiste y qué riesgo introduce."
+ ],
+ "check": [
+  "Tienes tres escenarios benignos automatizados y evidencias de sus eventos en el log.",
+  "La hoja de verdad cubre todo el periodo y distingue benigno de malicioso con horas.",
+  "Puedes dar, para cada regla, el número de verdaderos positivos, falsos positivos y no detectados antes y después del ajuste.",
+  "Tras el ajuste, las acciones maliciosas inyectadas siguen detectándose."
+ ],
+ "explain": "Explica por qué una regla probada solo contra el ataque no dice nada sobre su utilidad real, qué es la hoja de verdad y cómo decides si una exclusión para reducir ruido es aceptable o es un agujero.",
+ "cards": [
+  ["¿Para qué sirve la hoja de verdad de un conjunto de datos?", "Indica qué acciones eran benignas o maliciosas y cuándo, para poder contar aciertos y falsos positivos."],
+  ["¿Qué actividad legítima se confunde más con movimiento lateral?", "La administración remota: sesiones de red de administradores con PowerShell y herramientas de gestión entre equipos."],
+  ["¿Por qué una regla parece perfecta en un laboratorio vacío?", "Porque no hay actividad normal que se parezca al ataque y, por tanto, no puede dar falsos positivos."],
+  ["¿Qué es un verdadero positivo benigno?", "Una alerta que describe bien lo ocurrido, pero la acción estaba autorizada, como una prueba o una tarea administrativa."],
+  ["¿Por qué añadir aleatoriedad a los scripts que generan ruido?", "Porque los intervalos idénticos crean un patrón artificial y los umbrales se ajustan a algo que no existe."],
+  ["¿Cómo debe definirse una exclusión para reducir falsos positivos?", "Con la combinación más estrecha posible de cuenta, equipo y proceso, nunca por un único campo imitable."],
+  ["¿Qué enseña la falacia de la tasa base aplicada a alertas?", "Que con eventos maliciosos muy escasos, un porcentaje pequeño de falsos positivos sepulta los aciertos reales."],
+  ["¿Para qué guardar los datos generados como conjunto de regresión?", "Para volver a pasar cada regla modificada y comprobar que sigue detectando lo que antes ya detectaba."]
+ ],
+ "tpl": "09-documentar-deteccion"
+}

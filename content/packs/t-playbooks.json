@@ -1,0 +1,45 @@
+{
+ "t": "Escribir playbooks y runbooks útiles",
+ "why": "A las 3 de la madrugada, con una cuenta comprometida y sin nadie a quien preguntar, un buen runbook es lo que evita saltarse un paso crítico. Escribirlos bien es una de las formas más visibles de aportar valor a un SOC.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nDisparador -> Verificar -> Preservar evidencia -> Contener -> Erradicar -> Comprobar -> Cerrar o escalar\n```\n\n| | Playbook | Runbook |\n|---|---|---|\n| Responde a | Qué hacer y quién decide | Cómo se hace, paso a paso |\n| Nivel | Tipo de incidente (phishing, ransomware) | Tarea concreta (bloquear una cuenta) |\n| Contenido | Fases, roles, criterios de escalado | Comandos, pantallas, comprobaciones |\n\nCada paso de un runbook: acción, cómo comprobar que funcionó y qué hacer si falla.\n\n```\nRUNBOOK RB-012 · Cuenta de dominio comprometida · v1.3 · Revisado 2025-02 · Dueño: SOC N2\nDisparador: alerta confirmada de uso indebido de credenciales, o aviso del propio usuario.\nEscalar a N2 de inmediato si: cuenta privilegiada, cuenta de servicio o más de una cuenta afectada.\n\n1. Preservar: exporta inicios de sesión de la cuenta (últimos 7 días) y adjúntalos al ticket.\n2. Contener:  Disable-ADAccount -Identity j.mora\n   Comprobar: (Get-ADUser j.mora).Enabled devuelve False\n3. Cortar sesiones: cierra las sesiones abiertas y revoca los tokens en el proveedor de identidad.\n4. Credenciales: restablece la contraseña (Set-ADAccountPassword -Reset) y revisa los métodos MFA registrados.\n5. Persistencia: revisa reglas de buzón, reenvíos y aplicaciones con consentimiento concedido.\n6. Alcance: ¿a qué equipos y datos accedió la cuenta desde la primera actividad anómala?\n7. Restaurar: reactiva la cuenta tras hablar con el usuario por un canal verificado.\n```\n\n> [!warning] Error típico: un runbook que solo dice \"restablecer la contraseña\". Las sesiones y tokens ya emitidos siguen siendo válidos y el atacante continúa dentro.",
+ "deep": [
+  "Cambiar la contraseña no expulsa al atacante: los tokens de sesión en la nube siguen valiendo hasta que se revocan, y los tickets Kerberos ya emitidos, hasta que caducan (horas). Por eso el runbook separa \"cortar sesiones\" de \"cambiar credenciales\".",
+  "Tras comprometer una cuenta, lo habitual es dejar persistencia: reglas de reenvío en el buzón (T1114.003), nuevos métodos MFA o credenciales añadidas (T1098) y aplicaciones con permisos concedidos. Sin ese paso, el acceso (T1078) reaparece.",
+  "El orden importa: preserva la evidencia antes de contener. Deshabilitar y limpiar primero puede borrar justo los registros que necesitas para saber el alcance, y algunos solo se conservan unos días.",
+  "Un runbook útil tiene puntos de decisión explícitos con criterios, no \"usa tu criterio\": cuándo escalar, cuándo se necesita aprobación (por ejemplo, para deshabilitar a un directivo o una cuenta de servicio) y quién la da.",
+  "Las cuentas de servicio rompen el runbook genérico: deshabilitarlas puede tumbar una aplicación crítica. Deben tener su propia rama con el dueño del servicio identificado y un plan de rotación de credenciales.",
+  "Un runbook que no se prueba no funciona. Se ensaya en laboratorio y en ejercicios de mesa, lleva versión, dueño y fecha de revisión, y se corrige después de cada incidente real en que se usa.",
+  "En plataformas SOAR, los runbooks se automatizan por partes: enriquecer y recopilar evidencias de forma automática, y dejar las acciones con impacto (deshabilitar, aislar) tras una aprobación humana, al menos hasta confiar en la detección."
+ ],
+ "res": ["mitre", "incibe"],
+ "predict": "Un atacante tiene la contraseña de una cuenta y una sesión abierta en el correo web. Restableces la contraseña. ¿Sigue teniendo acceso? ¿Qué otros dos pasos crees que faltan?",
+ "do": [
+  "En tu laboratorio (una VM con Active Directory de evaluación, o una máquina con usuarios locales si no tienes dominio) crea una cuenta de prueba, inicia sesión con ella desde otra máquina y deja una sesión abierta.",
+  "Escribe el primer borrador del runbook \"cuenta comprometida\" en una página: disparador, criterios de escalado y 6-8 pasos, cada uno con su comprobación.",
+  "Ejecuta tu runbook al pie de la letra contra la cuenta de prueba, sin improvisar; anota cada punto donde dudaste, faltaba un dato o el paso no decía cómo comprobar el resultado.",
+  "Verifica el problema de las sesiones: tras restablecer la contraseña, comprueba si la sesión abierta sigue funcionando y qué hace falta para cerrarla; incorpora el resultado al runbook.",
+  "Añade la rama de persistencia y la de excepciones (cuenta privilegiada, cuenta de servicio, directivo), con quién aprueba cada acción.",
+  "Dale el runbook a otra persona (o retómalo tú al día siguiente) y pídele que lo ejecute sin preguntarte; corrige cada paso que no se entienda a la primera.",
+  "Deja la versión final en una página, con versión, fecha, dueño, y un pequeño playbook de media página que la enmarque (fases, roles y cuándo se cierra)."
+ ],
+ "check": [
+  "Tu runbook cabe en una página y cada paso tiene una comprobación.",
+  "Separa explícitamente cortar sesiones, cambiar credenciales y revisar persistencia.",
+  "Incluye criterios de escalado y quién aprueba las acciones de impacto.",
+  "Lo has ejecutado de principio a fin en tu laboratorio al menos una vez."
+ ],
+ "explain": "Explica la diferencia entre playbook y runbook con el ejemplo de la cuenta comprometida, y por qué preservar evidencia va antes que contener.",
+ "cards": [
+  ["¿En qué se diferencia un playbook de un runbook?", "El playbook define qué hacer y quién decide; el runbook detalla cómo ejecutar cada tarea."],
+  ["¿Qué tres elementos lleva cada paso de un runbook?", "La acción a realizar, cómo comprobar que funcionó y qué hacer si el paso falla."],
+  ["¿Por qué no basta con restablecer la contraseña?", "Las sesiones y tokens ya emitidos siguen siendo válidos hasta que se revocan o caducan."],
+  ["¿Por qué preservar evidencia antes de contener?", "La contención puede destruir o hacer caducar los registros necesarios para determinar el alcance."],
+  ["¿Qué persistencia hay que revisar en una cuenta comprometida?", "Reglas de reenvío del buzón, métodos MFA añadidos y aplicaciones con permisos concedidos."],
+  ["¿Por qué las cuentas de servicio necesitan su propia rama?", "Deshabilitarlas puede detener una aplicación crítica; requieren al dueño del servicio y un plan."],
+  ["¿Cómo se sabe que un runbook funciona?", "Ejecutándolo en laboratorio o en un ejercicio, y corrigiéndolo tras cada uso en un incidente."],
+  ["¿Qué acciones se dejan con aprobación humana en un SOAR?", "Las de impacto, como deshabilitar cuentas o aislar equipos, hasta confiar en la detección."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

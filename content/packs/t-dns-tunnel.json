@@ -1,0 +1,45 @@
+{
+ "t": "DNS tunneling y exfiltración por DNS",
+ "why": "El DNS sale de casi cualquier red sin que nadie lo mire. Es el canal favorito para sacar datos y mantener un C2 cuando todo lo demás está bloqueado.",
+ "min": 75,
+ "kind": "practicar",
+ "lesson": "```flow\nDato robado -> Codificado en subdominio -> Resolver interno -> Servidor autoritativo del atacante\nOrden del C2 -> Respuesta TXT o CNAME -> Equipo infectado\n```\n\n| Señal | Normal | Túnel |\n|---|---|---|\n| Longitud del nombre | Corta, legible | Etiquetas largas, cerca de 63 caracteres |\n| Subdominios únicos por dominio | Pocos | Cientos o miles |\n| Tipos de registro | A, AAAA, CNAME | Mucho TXT, NULL, CNAME, MX |\n| Entropía del subdominio | Baja (palabras) | Alta (base32, base64, hex) |\n| Volumen por cliente | Repartido | Un equipo, un dominio, sin parar |\n| Antigüedad del dominio | Años | Días |\n\n- Límites del protocolo: 63 bytes por etiqueta y unos 253 caracteres por nombre completo.\n- Fuentes: logs del resolver, Zeek `dns.log`, Sysmon Event ID 22 (consulta DNS con el proceso que la hace).\n\n```text\n09:14:02 10.1.4.23 TXT mzxw6ytboi4dcmjqgezdgnbvgy3tqojqmfrggzdfmztwq2lk.a1.ns.actualiza-soporte.example\n09:14:02 10.1.4.23 TXT nbswy3dpeb3w64tmmqqgc3dmebuw4idunbuxgidjom2dcmrt.a2.ns.actualiza-soporte.example\n09:14:03 10.1.4.23 TXT orugs4zanfzsa5dsmfzwk4ramvxgg33emvsca2lomzxxe3lb.a3.ns.actualiza-soporte.example\n```\n\n```spl\nindex=dns\n| rex field=query \"(?<dominio>[^.]+\\.[^.]+)$\"\n| eval longitud=len(query)\n| stats count dc(query) as unicos avg(longitud) as long_media by src_ip dominio\n| where unicos > 500 AND long_media > 50\n```\n\n> [!warning] Error típico: alertar solo por nombres largos. Las CDN, los antivirus y algunos servicios de reputación hacen consultas larguísimas y legítimas: la señal fuerte es la combinación de subdominios únicos, dominio nuevo y un único cliente.",
+ "deep": [
+  "El equipo infectado no necesita salida directa a Internet: basta con que el resolver interno resuelva por él. Bloquear el puerto 53 saliente en el firewall no corta el túnel, porque la consulta viaja de forma recursiva a través de tu propio DNS.",
+  "Los operadores cuidadosos van despacio: pocas consultas por minuto, etiquetas más cortas y solo registros A o AAAA. Los umbrales por volumen fallan; lo que resiste es contar subdominios únicos por dominio registrado en ventanas largas (24 horas o más).",
+  "Extraer el dominio registrado con una expresión regular de dos etiquetas falla con sufijos como `co.uk` o `com.es`. En producción se usa la Public Suffix List (por ejemplo, con URL Toolbox en Splunk) para no agrupar mal ni generar falsos positivos.",
+  "DNS sobre HTTPS (DoH) y DNS sobre TLS esconden las consultas dentro de tráfico cifrado al 443 o al 853: tu resolver deja de verlas. Controles habituales: forzar el DNS corporativo, bloquear los resolvers DoH públicos conocidos y registrar DNS en el endpoint.",
+  "ATT&CK lo reparte en tres técnicas según el uso: T1071.004 (Application Layer Protocol: DNS) para el C2, T1048 (Exfiltration Over Alternative Protocol) para sacar datos y T1572 (Protocol Tunneling) cuando encapsula otro protocolo completo.",
+  "El ancho de banda es muy bajo: cada consulta transporta unas decenas de bytes útiles. Exfiltrar 100 MB exige cientos de miles de consultas, lo que da tiempo a detectarlo. Por eso se usa más para C2 y para datos pequeños y valiosos (credenciales, claves).",
+  "Sysmon Event ID 22 añade lo que el log del resolver no tiene: el proceso que hizo la consulta. Un `powershell.exe` o un binario en una carpeta temporal generando miles de consultas TXT es una señal mucho más fuerte que cualquier umbral de red."
+ ],
+ "res": ["mitre", "wireshark"],
+ "predict": "Ves 1000 consultas DNS largas a un dominio registrado hace 3 días. Antes de practicar, escribe los 3 datos que pedirías para decidir si es un túnel o un servicio legítimo, y cuál de los tres pesa más.",
+ "do": [
+  "Lee en MITRE ATT&CK las técnicas T1071.004 y T1048 y anota para cada una 2 fuentes de datos y 1 mitigación, hasta poder explicar en qué se diferencian sin mirar.",
+  "Genera un log DNS sintético con un script propio (Python o bash): 2000 consultas normales a 30 dominios y 800 consultas con subdominios aleatorios en base32 a un único dominio `*.example` desde la IP 10.1.4.23. Hecho cuando tengas un CSV con hora, IP, tipo y nombre.",
+  "Calcula sobre tu CSV, con Python o con `awk | sort | uniq -c`, el número de subdominios únicos y la longitud media por dominio registrado, hasta que el dominio del túnel aparezca primero en el ranking con mucha diferencia.",
+  "Añade a tu script el cálculo de la entropía de Shannon del subdominio y compara la media de los dominios normales con la del túnel, hasta proponer un umbral que los separe en tus datos.",
+  "En tu laboratorio, con dos máquinas virtuales propias en una red aislada, monta un túnel con iodine o dnscat2 entre ellas y captura el tráfico con Wireshark o tcpdump en el puerto 53, hasta identificar en la captura los tipos de registro y la longitud de las etiquetas.",
+  "Ajusta el cliente del túnel para ir más lento o simula en tu CSV 1 consulta por minuto durante 24 horas, y comprueba qué detecciones de las anteriores siguen funcionando y cuáles dejan de hacerlo.",
+  "Documenta la detección: lógica, campos, umbral elegido, 3 falsos positivos esperables (CDN, antivirus, reputación de correo) y cómo investigar la alerta paso a paso. Terminada cuando otra persona pueda implementarla solo con tu documento."
+ ],
+ "check": [
+  "Tu análisis coloca el dominio del túnel en primera posición usando subdominios únicos, no solo longitud.",
+  "Nombras 3 fuentes legítimas de consultas DNS largas que habría que excluir.",
+  "Explicas por qué bloquear el puerto 53 saliente de los puestos no detiene el túnel.",
+  "Tu detección documentada indica umbral, ventana de tiempo y pasos de investigación."
+ ],
+ "explain": "Explica cómo llega un dato desde un equipo sin salida a Internet hasta el servidor del atacante usando solo DNS, y en qué punto exacto del recorrido puede verlo el defensor.",
+ "cards": [
+  ["¿Por qué funciona un túnel DNS aunque el equipo no tenga salida directa a Internet?", "Porque el resolver interno reenvía la consulta de forma recursiva hasta el servidor autoritativo del atacante."],
+  ["¿Cuál es la señal más robusta de un túnel DNS?", "Un número muy alto de subdominios únicos bajo un mismo dominio registrado desde un único cliente."],
+  ["¿Cuál es el tamaño máximo de una etiqueta DNS?", "63 bytes por etiqueta, con un límite aproximado de 253 caracteres para el nombre completo."],
+  ["¿Por qué alertar solo por longitud del nombre genera falsos positivos?", "Porque CDN, antivirus y servicios de reputación hacen consultas largas y totalmente legítimas a diario."],
+  ["¿Qué aporta Sysmon Event ID 22 frente al log del resolver?", "El proceso que hizo la consulta, lo que permite distinguir un navegador de un binario sospechoso."],
+  ["¿Cómo evade un atacante los umbrales por volumen en DNS?", "Bajando el ritmo a pocas consultas por minuto y usando etiquetas más cortas y registros A."],
+  ["¿Qué problema crea DNS sobre HTTPS para el SOC?", "Las consultas viajan cifradas al 443 hacia un resolver externo y el DNS corporativo no las registra."],
+  ["¿Qué técnica de ATT&CK describe el uso de DNS como canal de mando?", "T1071.004, Application Layer Protocol: DNS, dentro de la táctica de Command and Control."]
+ ],
+ "tpl": "09-documentar-deteccion"
+}

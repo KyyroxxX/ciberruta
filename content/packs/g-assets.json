@@ -1,0 +1,45 @@
+{
+ "t": "Inventario y clasificación de activos e información",
+ "why": "No se puede proteger ni analizar el riesgo de lo que no se sabe que existe. El inventario es la base de todo lo demás: riesgos, parches, incidentes y continuidad.",
+ "min": 45,
+ "kind": "practicar",
+ "lesson": "```flow\nDescubrir -> Registrar -> Asignar dueño -> Clasificar -> Etiquetar -> Revisar\nProceso de negocio -> Información -> Aplicación -> Servidor -> Proveedor\n```\n\n| Nivel | Qué es | Ejemplo | Trato mínimo |\n|---|---|---|---|\n| Público | Difundible sin daño | Web corporativa, tarifas | Control de integridad |\n| Interno | Uso de la plantilla | Procedimientos, organigrama | Acceso autenticado |\n| Confidencial | Daño serio si se filtra | Contratos, nóminas, datos de clientes | Acceso por necesidad, cifrado |\n| Restringido | Daño grave o legal | Datos de salud, credenciales, claves | Cifrado, MFA, registro de accesos |\n\n- Valora por separado confidencialidad, integridad y disponibilidad: la web es pública pero su integridad importa.\n- La columna `depende_de` es la que luego permite calcular impactos en cadena.\n\nEjemplo: extracto del inventario de Norvia Logística (ficticia).\n\n```csv\nid,activo,tipo,dueño,custodio,ubicacion,clasif,C,I,D,datos_personales,depende_de\nA-001,SGA (gestión de almacén),aplicación,Dir. Operaciones,Sistemas,srv-sga01 10.20.1.15,Confidencial,M,A,A,sí,A-004;A-009\nA-004,Base de datos pedidos,información,Dir. Operaciones,Sistemas,srv-db02 10.20.1.22,Confidencial,A,A,A,sí,A-011\nA-007,Nóminas,información,Dir. RR.HH.,Gestoría externa,SaaS nominas.example,Restringido,A,A,M,sí,P-003\nA-009,Directorio activo,servicio,Dir. Sistemas,Sistemas,dc01 10.20.0.10,Restringido,A,A,A,sí,-\nA-015,Web corporativa,aplicación,Dir. Marketing,Agencia externa,www.norvia.example,Público,B,M,B,no,P-006\n```\n\n> [!warning] Error típico: inventariar solo hardware. Lo que tiene valor es la información y el proceso; el servidor solo hereda ese valor.",
+ "deep": [
+  "El valor se hereda hacia abajo por dependencias: un servidor que aloja datos restringidos pasa a necesitar la protección del dato más sensible que contiene. MAGERIT lo formaliza como dependencias entre activos y valor acumulado.",
+  "Un inventario manual en hoja de cálculo caduca en semanas. En producción se concilia con fuentes automáticas (directorio activo, EDR, DHCP, consola del proveedor de nube, escáner de red) y la diferencia entre ellas es el hallazgo: equipos sin agente, cuentas sin dueño.",
+  "Los dos primeros controles de CIS Controls son precisamente inventario de activos y de software, por delante de cualquier herramienta defensiva. En entrevistas se pregunta por qué: porque todos los demás controles se aplican sobre esa lista.",
+  "El shadow IT es lo que no aparece: un SaaS contratado con tarjeta por marketing, un NAS bajo una mesa, una cuenta de nube personal. Se descubre mirando gastos, registros DNS y de proxy y los inicios de sesión OAuth, no preguntando.",
+  "Con más de cuatro niveles de clasificación la gente deja de clasificar o lo marca todo como confidencial, y la etiqueta deja de significar algo. La prueba de un esquema es que dos personas clasifiquen igual el mismo documento.",
+  "El ENS valora cinco dimensiones (confidencialidad, integridad, disponibilidad, autenticidad y trazabilidad) y de esa valoración sale la categoría del sistema: básica, media o alta. La categoría determina qué medidas son exigibles.",
+  "Clasificar datos personales no sustituye al registro de actividades de tratamiento del RGPD, pero deben ser coherentes: si el inventario dice que un sistema no tiene datos personales y el registro dice que sí, uno de los dos está mal."
+ ],
+ "res": ["cis-controls", "ens"],
+ "predict": "¿Qué activo clasificarías con mayor exigencia: el servidor de base de datos o los datos de clientes que contiene? Anota tu respuesta y por qué antes de construir el inventario.",
+ "do": [
+  "Para tu empresa ficticia, lista cinco procesos de negocio (por ejemplo: recibir pedidos, facturar, pagar nóminas) y, para cada uno, la información que usa, hasta que cada proceso tenga al menos una información asociada.",
+  "Inventaría quince activos en una hoja de cálculo con las columnas del ejemplo (id, activo, tipo, dueño, custodio, ubicación, clasificación, C, I, D, datos personales, dependencias), hasta que no quede ninguna celda vacía.",
+  "Define en una tabla tus cuatro niveles de clasificación con un criterio de daño y dos ejemplos por nivel, hasta que puedas clasificar un documento nuevo en menos de un minuto.",
+  "Rellena la columna de dependencias y recalcula la valoración de cada activo de soporte con el valor más alto de lo que depende de él, hasta que ningún servidor valga menos que el dato que aloja.",
+  "En tu propio equipo o red doméstica, obtén un inventario real: lista de dispositivos del router o `nmap -sn 10.0.0.0/24` adaptado a tu rango, y software instalado con `Get-Package` en PowerShell o `dpkg -l` en Linux; compáralo con lo que creías tener, hasta anotar al menos dos diferencias.",
+  "Escribe para tres activos la regla de manejo según su nivel (quién accede, cómo se comparte, cómo se destruye), hasta que cada regla sea comprobable.",
+  "Redacta una nota de una página con el inventario resumido, los tres activos más críticos y por qué lo son."
+ ],
+ "check": [
+  "El inventario tiene quince filas completas, todas con dueño que es un puesto de negocio y no «TI» genérico.",
+  "Ningún activo de soporte tiene una valoración inferior a la información que aloja.",
+  "Has anotado al menos dos diferencias entre el inventario real de tu red y el que esperabas.",
+  "Cada nivel de clasificación tiene criterio de daño y dos ejemplos."
+ ],
+ "explain": "Explica por qué el dueño de un activo de información debe ser alguien de negocio y no el administrador que mantiene el servidor.",
+ "cards": [
+  ["¿Por qué el inventario es el primer control de seguridad?", "Porque todos los demás controles se aplican sobre la lista de activos; lo no inventariado queda sin proteger."],
+  ["¿Qué diferencia al dueño del custodio de un activo?", "El dueño decide su valor y quién accede; el custodio lo opera y protege siguiendo esas decisiones."],
+  ["¿Cómo hereda un servidor su nivel de clasificación?", "Toma el nivel de la información más sensible que almacena o procesa, a través de las dependencias."],
+  ["¿Por qué se valoran por separado C, I y D?", "Porque un activo puede ser público y aun así requerir alta integridad o alta disponibilidad."],
+  ["¿Cómo se detecta el shadow IT?", "Revisando gastos, registros DNS y de proxy y autorizaciones OAuth, no confiando en lo que declaran las áreas."],
+  ["¿Qué problema crean demasiados niveles de clasificación?", "La gente clasifica todo igual o deja de hacerlo, y la etiqueta pierde su utilidad práctica."],
+  ["¿Con qué se concilia un inventario para mantenerlo vivo?", "Con fuentes automáticas como directorio, EDR, DHCP y consola de nube; las diferencias son hallazgos."],
+  ["¿Qué dimensiones añade el ENS a la tríada CIA?", "Autenticidad y trazabilidad, valoradas junto con confidencialidad, integridad y disponibilidad para fijar la categoría."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

@@ -1,0 +1,45 @@
+{
+ "t": "CV y LinkedIn para SOC: lo que mira un reclutador",
+ "why": "Antes de que alguien técnico valore lo que sabes, tu perfil pasa un filtro rápido por palabras clave y por evidencias. Un CV que traduce tu laboratorio al idioma de la oferta consigue la entrevista; el mismo contenido mal contado, no.",
+ "min": 45,
+ "kind": "practicar",
+ "lesson": "```flow\nLeer 3 ofertas -> Subrayar requisitos repetidos -> Emparejar con tus evidencias -> Reescribir logros -> Titular y extracto -> Revisar con otra persona\n```\n\n| Sección | Qué debe tener | Qué sobra |\n|---|---|---|\n| Titular | Puesto al que aspiras y dos tecnologías | \"Apasionado de la ciberseguridad\" |\n| Resumen | Tres líneas: qué sabes hacer y con qué lo demuestras | Objetivos genéricos |\n| Proyectos | Acción, herramienta, resultado medible, enlace | Lista de cursos sin producto |\n| Competencias | Las de la oferta que puedes defender | Barras de porcentaje |\n| Experiencia previa | Lo transferible: turnos, incidencias, clientes, procedimientos | Tareas sin relación, en detalle |\n| Formación y certificaciones | Fecha y estado real (\"en curso\") | Cursos de dos horas |\n\nUna misma línea, antes y después:\n\n```text\nANTES\n- Conocimientos de Splunk y Active Directory.\n\nDESPUÉS\n- Monté un dominio Active Directory con Sysmon y Splunk; ejecuté 10 técnicas\n  de ATT&CK y escribí 6 detecciones documentadas (repositorio enlazado).\n- Reduje los falsos positivos de mi regla de Kerberoasting de 40 a 2 al día\n  con una cuenta señuelo y un umbral por número de servicios.\n```\n\n- Fórmula de cada viñeta: verbo en pasado + qué + con qué + resultado.\n- Usa las palabras exactas de la oferta cuando sean verdad (\"triage\", \"SIEM\", \"escalado\").\n- Una o dos páginas, en PDF con texto seleccionable y sin columnas complicadas.\n\n> [!warning] Error típico: listar herramientas que solo has abierto una vez. Todo lo que aparece en el CV es una invitación a que te pregunten diez minutos sobre ello.",
+ "deep": [
+  "Muchas empresas filtran primero con un sistema de seguimiento de candidatos que lee el texto del PDF. Tablas, columnas, iconos e imágenes con texto pueden leerse mal: el diseño sencillo no es estético, es funcional.",
+  "Sin experiencia en el sector, el proyecto ocupa el lugar de la experiencia y va arriba. Lo que evalúan en un N1 es que sabes seguir un procedimiento, documentar y escalar con criterio, y eso se demuestra con write-ups, no con adjetivos.",
+  "Tu trabajo anterior cuenta si lo traduces: atención al cliente es gestión de incidencias con presión de tiempo; turnos rotativos es disponibilidad para un 24x7; logística es seguir procedimientos y registrar. Dilo con esas palabras.",
+  "No publiques en LinkedIn detalles de la seguridad de tu empresa actual o pasada (herramientas concretas, versiones, incidentes). Los atacantes usan esos perfiles para reconocimiento, y un reclutador de seguridad lo verá como falta de criterio.",
+  "Un perfil de seguridad se investiga: revisarán tu repositorio, tus publicaciones y si lo que dices en el CV coincide con LinkedIn. Las incoherencias de fechas o de nivel pesan más que la falta de un requisito.",
+  "Las ofertas mezclan requisitos imprescindibles con una lista de deseos. Si cumples buena parte de lo esencial y puedes demostrarlo, presenta la candidatura; el nivel de inglés y la disponibilidad de turnos suelen ser los filtros reales.",
+  "Adapta el CV a cada familia de ofertas (SOC, respuesta a incidentes, cloud) en lugar de tener uno genérico: mismo contenido, distinto orden y distintas palabras en el titular y el resumen."
+ ],
+ "res": [],
+ "predict": "Antes de reescribir: abre tu CV o perfil actual y cuenta cuántas líneas contienen un resultado medible o un enlace a una prueba. Escribe el número. ¿Cuántas crees que debería tener para un puesto de analista SOC?",
+ "do": [
+  "Busca tres ofertas reales y actuales de analista SOC N1 o júnior y copia sus requisitos en una tabla. Marca los términos que se repiten en al menos dos, hasta tener una lista de 10 a 15 palabras clave.",
+  "Para cada palabra clave escribe al lado tu evidencia (proyecto, write-up, sesión de laboratorio) o \"no la tengo\". Termina cuando cada término esté en una de las dos columnas, sin maquillar.",
+  "Reescribe cinco líneas de tu CV con la fórmula verbo, qué, con qué y resultado, hasta que las cinco tengan un número o un enlace y usen al menos una palabra clave de tu lista.",
+  "Traduce tu experiencia previa no técnica en tres viñetas con vocabulario de operaciones (incidencias, procedimientos, turnos, escalado, registro), sin inventar funciones que no tuviste.",
+  "Redacta el titular y un extracto de tres o cuatro líneas para LinkedIn con el puesto objetivo, dos tecnologías y tu proyecto enlazado. Léelo en voz alta hasta que no quede ninguna frase que valga para cualquier candidato.",
+  "Pasa la prueba de la pregunta incómoda: para cada herramienta o técnica de tu CV escribe una pregunta técnica que te harían y respóndela en dos frases. Elimina del CV lo que no hayas sabido responder.",
+  "Exporta el CV a PDF, copia y pega su texto en un editor plano para comprobar que se lee en orden, y pide a una persona que lo mire 30 segundos. Anota en tu nota qué entendió y qué cambiaste."
+ ],
+ "check": [
+  "Al menos cinco líneas de tu CV contienen un resultado medible o un enlace a una evidencia.",
+  "Tu CV usa como mínimo ocho de las palabras clave que se repiten en las ofertas, todas defendibles.",
+  "El texto copiado del PDF se lee en el orden correcto y sin caracteres raros.",
+  "Sabes responder una pregunta técnica sobre cada elemento que has dejado en el CV."
+ ],
+ "explain": "Explica por qué \"conocimientos de Splunk\" no le dice nada a quien selecciona y cómo convertirías esa línea en una evidencia, y por qué exagerar el nivel en un CV de seguridad es más arriesgado que en otros sectores.",
+ "cards": [
+  ["¿Qué fórmula sigue una buena viñeta de CV técnico?", "Verbo en pasado, qué hiciste, con qué herramienta y qué resultado medible o evidencia obtuviste."],
+  ["¿Por qué usar las mismas palabras que aparecen en la oferta?", "Porque los filtros automáticos y quienes seleccionan buscan esos términos exactos al cribar candidaturas."],
+  ["¿Dónde va el proyecto de laboratorio si no tienes experiencia en el sector?", "Arriba, ocupando el lugar de la experiencia, con resultados y un enlace al repositorio o write-up."],
+  ["¿Por qué evitar columnas, iconos e imágenes con texto en el PDF?", "Porque los sistemas de seguimiento de candidatos pueden leerlos desordenados o perder directamente esa información."],
+  ["¿Cómo se presenta la experiencia de un trabajo no técnico?", "Traduciéndola a lo transferible: gestión de incidencias, turnos, cumplimiento de procedimientos y trato con clientes."],
+  ["¿Qué riesgo tiene listar una herramienta que apenas conoces?", "Que te pregunten en detalle por ella y la falta de base reste credibilidad a todo lo demás."],
+  ["¿Qué no deberías publicar nunca en tu perfil profesional?", "Detalles de las defensas, versiones o incidentes de tu empresa, porque sirven de reconocimiento a un atacante."],
+  ["¿Cuándo presentar candidatura si no cumples todos los requisitos?", "Cuando cumples buena parte de los esenciales y puedes demostrarlo; el resto suele ser lista de deseos."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

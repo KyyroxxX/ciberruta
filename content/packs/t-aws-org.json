@@ -1,0 +1,45 @@
+{
+ "t": "AWS Organizations y SCP",
+ "why": "En una empresa no hay una cuenta de AWS, hay decenas o cientos. Las SCP son el control preventivo que fija lo que nadie puede hacer en ellas, ni siquiera un administrador, y diseñarlas bien es trabajo de arquitectura de seguridad.",
+ "min": 75,
+ "kind": "aprender",
+ "lesson": "```flow\nRaíz de la organización -> Unidad organizativa -> Cuenta -> Identidad IAM\nSCP de cada nivel -> Intersección -> Permiso máximo de la cuenta\n```\n\n| Idea | Detalle |\n|---|---|\n| Una SCP no concede nada | Solo limita; el permiso sigue viniendo de IAM |\n| A quién afecta | A todas las identidades de las cuentas miembro, incluido su usuario raíz |\n| A quién no afecta | A la cuenta de administración ni a los roles vinculados a servicios |\n| Herencia | El `Allow` debe existir en todos los niveles; un `Deny` en cualquiera gana |\n| Por defecto | `FullAWSAccess` adjunta a todo: se trabaja con lista de denegación |\n\nSCP que impide apagar el registro, con excepción para un rol de emergencia:\n\n```\n{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [{\n    \"Sid\": \"ProtegerCloudTrail\",\n    \"Effect\": \"Deny\",\n    \"Action\": [\n      \"cloudtrail:StopLogging\",\n      \"cloudtrail:DeleteTrail\",\n      \"cloudtrail:UpdateTrail\",\n      \"cloudtrail:PutEventSelectors\"\n    ],\n    \"Resource\": \"*\",\n    \"Condition\": {\n      \"ArnNotLike\": {\n        \"aws:PrincipalArn\": \"arn:aws:iam::*:role/rol-emergencia-seguridad\"\n      }\n    }\n  }]\n}\n```\n\n```\n$ aws organizations create-policy --name proteger-cloudtrail \\\n    --type SERVICE_CONTROL_POLICY --description \"No tocar el registro\" \\\n    --content file://scp-cloudtrail.json\n$ aws organizations attach-policy --policy-id p-examplo1 --target-id ou-ab12-cdef3456\n```\n\n> [!warning] Error típico: adjuntar una SCP nueva directamente a la raíz. Un error de lógica bloquea todas las cuentas a la vez; pruébala antes en una unidad organizativa de ensayo.",
+ "deep": [
+  "Como las SCP no se aplican a la cuenta de administración, esa cuenta es el punto más sensible de la organización: no debe alojar cargas de trabajo y su acceso debe ser mínimo. Las tareas de seguridad se delegan en una cuenta de administrador delegado.",
+  "Una SCP de regiones usa `aws:RequestedRegion` con `Deny`, pero los servicios globales (IAM, STS, Organizations, CloudFront, Route 53, soporte) deben excluirse con `NotAction`. Olvidarlo deja la cuenta sin poder gestionar identidades.",
+  "Las SCP limitan a los principales de tus cuentas, no el acceso que una política de recurso concede a un principal externo. Para eso existen las políticas de control de recursos (RCP), añadidas después: fijan el máximo sobre los recursos, por ejemplo impedir acceso a buckets desde fuera de la organización.",
+  "Cuando una SCP bloquea una acción, el mensaje de acceso denegado suele indicar que hay una denegación explícita en una política de control de servicios. Saber leerlo ahorra horas de buscar el fallo en políticas de IAM que están bien.",
+  "Tienen límites de tamaño y de número de políticas adjuntas por entidad, así que no se puede expresar todo con una SCP por caso: se agrupan sentencias y se reparte la lógica entre niveles de la jerarquía.",
+  "Un atacante con control de una cuenta miembro puede intentar sacarla de la organización para librarse de las SCP y del registro centralizado. Denegar `organizations:LeaveOrganization` es una de las SCP básicas, y el evento correspondiente merece alerta.",
+  "Las SCP son prevención y no sustituyen a la detección: no avisan cuando bloquean. Lo habitual es combinar una SCP con un trail de organización y una alerta sobre los intentos denegados, que revelan errores de despliegue o a alguien probando límites."
+ ],
+ "res": ["aws-iam", "aws-sb"],
+ "predict": "La raíz de la organización tiene `FullAWSAccess`. Una unidad organizativa tiene una SCP que deniega `s3:DeleteBucket`. Una cuenta dentro de esa unidad tiene un usuario con `AdministratorAccess`. ¿Puede borrar un bucket ese usuario? ¿Y el usuario raíz de esa cuenta? ¿Y un administrador de la cuenta de administración?",
+ "do": [
+  "Dibuja una organización ficticia con raíz, tres unidades organizativas (seguridad, producción, pruebas) y seis cuentas, indicando qué cuenta guarda los registros y cuál es la de administración. No necesitas AWS para esta tarea.",
+  "Escribe tres SCP preventivas en JSON: una que impida salir de la organización, una que proteja el registro como la de la lección y una que limite las regiones permitidas excluyendo los servicios globales con `NotAction`. Cada una con su `Sid` descriptivo.",
+  "Valida la sintaxis de las tres con `aws accessanalyzer validate-policy --policy-type SERVICE_CONTROL_POLICY --policy-document file://scp.json` desde cualquier cuenta de pruebas, hasta que no devuelva errores. Esta validación no tiene coste.",
+  "Para cada SCP anota en una tabla: qué riesgo evita, qué operación legítima podría romper, quién necesita excepción y cómo se implementa esa excepción con `aws:PrincipalArn`.",
+  "Opcional: crea una organización real con tu cuenta de pruebas y una segunda cuenta miembro (Organizations no tiene coste, pero la cuenta nueva necesita otro correo). Activa el tipo de política con `aws organizations enable-policy-type`, adjunta la SCP de regiones a una unidad de ensayo y verifica desde la cuenta miembro que una acción en una región no permitida falla.",
+  "Resuelve tres casos de herencia por escrito: un `Allow` que falta en un nivel intermedio, un `Deny` en la raíz con `Allow` en la cuenta, y una acción hecha por un rol vinculado a un servicio. Indica el resultado de cada uno y por qué.",
+  "Redacta una nota de estudio con las tres SCP, la tabla de riesgos y excepciones, y un plan de despliegue en fases: unidad de ensayo, verificación, ampliación y vuelta atrás."
+ ],
+ "check": [
+  "Las tres SCP pasan la validación sin errores y ninguna usa `Effect: Allow` para intentar conceder permisos.",
+  "Tu SCP de regiones excluye los servicios globales y sabes explicar qué pasaría si no lo hiciera.",
+  "Resuelves correctamente los tres casos de herencia sin consultar la documentación.",
+  "El plan de despliegue incluye una prueba previa en una unidad de ensayo y un procedimiento de vuelta atrás."
+ ],
+ "explain": "Explica qué puede y qué no puede hacer una SCP, cómo se combina con las políticas de IAM para decidir una petición, por qué la cuenta de administración es un caso especial y qué riesgos tiene desplegar una SCP sin probarla.",
+ "cards": [
+  ["¿Concede permisos una SCP?", "No, solo fija el máximo permitido; el permiso efectivo sigue necesitando un Allow en una política de IAM."],
+  ["¿Afectan las SCP al usuario raíz de una cuenta miembro?", "Sí, es uno de los pocos controles que limitan también al usuario raíz de las cuentas miembro."],
+  ["¿A qué cuenta no se aplican las SCP?", "A la cuenta de administración de la organización, por lo que debe usarse lo mínimo posible."],
+  ["¿Cómo se heredan las SCP en la jerarquía?", "El permiso debe estar permitido en todos los niveles superiores y un Deny en cualquiera lo bloquea."],
+  ["¿Qué es `FullAWSAccess`?", "La SCP por defecto que lo permite todo; sobre ella se añaden denegaciones concretas."],
+  ["¿Qué clave de condición se usa para limitar regiones?", "`aws:RequestedRegion`, dentro de un Deny que excluye los servicios globales mediante `NotAction`."],
+  ["¿Por qué denegar `organizations:LeaveOrganization`?", "Porque una cuenta que abandona la organización deja de estar sujeta a sus SCP y controles centralizados."],
+  ["¿Qué cubren las RCP que no cubren las SCP?", "El acceso que las políticas de recurso conceden a principales externos a la organización."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

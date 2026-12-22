@@ -1,0 +1,45 @@
+{
+ "t": "Autenticación en Windows: NTLM frente a Kerberos",
+ "why": "Pass-the-hash, Kerberoasting o golden ticket son abusos de estos dos protocolos. Si entiendes el flujo normal y qué evento deja cada paso, entiendes de golpe medio ATT&CK de credenciales.",
+ "min": 60,
+ "kind": "aprender",
+ "lesson": "```flow\nKerberos: Cliente -> AS-REQ al KDC -> TGT -> TGS-REQ -> Ticket de servicio -> Servidor\nNTLM: Cliente -> Negociación -> Reto del servidor -> Respuesta con hash -> DC valida\n```\n\n| | Kerberos | NTLM |\n|---|---|---|\n| Base | Tickets emitidos por el KDC (puerto 88) | Reto-respuesta con el hash NT |\n| Requisitos | Dominio, SPN, reloj sincronizado (5 min) | Ninguno especial |\n| Cuándo se usa | Acceso por nombre en dominio | Acceso por IP, cuentas locales, fallback |\n| Eventos en el DC | 4768 (TGT), 4769 (servicio), 4771 (fallo preauth) | 4776 (validación) |\n| En el destino | 4624 / 4625 | 4624 / 4625 |\n\n- 4624 `LogonType`: 2 interactivo, 3 red, 5 servicio, 10 RDP.\n- `AuthenticationPackageName` dice qué protocolo se usó de verdad.\n- `klist` muestra los tickets de tu sesión; `klist purge` los borra.\n\n```text\nEventID: 4624   Equipo: SRV-FICH-02\nTargetUserName: adm_jmoreno      TargetDomainName: EJEMPLO\nLogonType: 3\nAuthenticationPackageName: NTLM   LmPackageName: NTLM V2\nWorkstationName: PC-VENTAS-11     IpAddress: 10.20.4.57\n```\n\nUn administrador entrando por red con NTLM desde un PC de ventas: en un dominio lo esperable sería Kerberos. Es el patrón que deja un pass-the-hash.\n\n> [!warning] Error típico: buscar los eventos Kerberos (4768, 4769) en el equipo cliente o en el servidor de destino. Solo se registran en los controladores de dominio; si no recoges los logs de los DC, no los verás.",
+ "deep": [
+  "En NTLM la respuesta se calcula con el hash NT, no con la contraseña: quien roba el hash puede autenticarse sin conocerla (pass-the-hash, T1550.002). Cambiar la contraseña invalida el hash; reiniciar el equipo no.",
+  "El TGT va cifrado con la clave de la cuenta krbtgt. Quien obtiene ese hash puede fabricar TGT válidos para cualquier usuario (golden ticket, T1558.001); por eso tras un compromiso del dominio se cambia la contraseña de krbtgt dos veces.",
+  "Un ticket de servicio va cifrado con la clave de la cuenta que ejecuta el servicio. Cualquier usuario del dominio puede pedirlo y crackearlo offline si esa cuenta tiene contraseña débil: eso es Kerberoasting (T1558.003).",
+  "Si una cuenta no exige preautenticación Kerberos, cualquiera puede pedir un AS-REP cifrado con su clave y crackearlo (AS-REP roasting, T1558.004). En el 4768 se ve como tipo de preautenticación 0.",
+  "Acceder a `\\\\10.0.0.10\\recurso` por IP hace que se use NTLM porque no hay SPN que resolver; por nombre se usa Kerberos. Es la forma más simple de ver los dos protocolos en un laboratorio y una causa habitual de NTLM legítimo.",
+  "NTLMv1 es criptográficamente débil y debería estar deshabilitado; el campo LmPackageName del 4624 permite inventariar quién lo sigue usando antes de bloquearlo.",
+  "Los ataques de NTLM relay (T1557.001) no roban el hash: reenvían la autenticación de la víctima a otro servidor. Se mitigan con firma SMB y protección extendida, y se detectan porque la IP de origen no coincide con el equipo indicado en WorkstationName."
+ ],
+ "res": ["win-events", "mitre", "win-eval"],
+ "predict": "Si un atacante roba el hash NT de un administrador pero no su contraseña, ¿puede entrar en otros equipos? ¿Con qué protocolo y por qué?",
+ "do": [
+  "Dibuja el flujo completo de Kerberos (AS-REQ, AS-REP, TGS-REQ, TGS-REP, AP-REQ) y el de NTLM (negociación, reto, respuesta, validación en el DC), indicando qué clave cifra cada mensaje.",
+  "Añade a tu dibujo qué Event ID genera cada paso y en qué máquina se registra (cliente, servidor o DC), hasta que cada flecha tenga su evento o un «ninguno».",
+  "En tu VM Windows, provoca un inicio de sesión correcto y uno fallido y localiza los 4624 y 4625 con `Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4624,4625} -MaxEvents 20`; anota LogonType y AuthenticationPackageName de cada uno.",
+  "Desde otra VM, accede a una carpeta compartida de la primera por IP con una cuenta local y encuentra el 4624 de tipo 3 con NTLM y el 4776, hasta identificar el equipo y la IP de origen.",
+  "Si tienes un dominio de laboratorio (Windows Server de evaluación), accede al mismo recurso por nombre y por IP, ejecuta `klist` tras cada acceso y compara: ticket de servicio en un caso, NTLM en el otro; busca el 4769 en el DC.",
+  "Haz una tabla de 5 ataques (pass-the-hash, pass-the-ticket, Kerberoasting, AS-REP roasting, golden ticket) con protocolo abusado, qué se roba, técnica ATT&CK y evento donde se vería.",
+  "Escribe una nota de una página que explique ambos flujos y termine con 3 señales concretas en 4624, 4769 y 4776 que te harían escalar."
+ ],
+ "check": [
+  "Tu dibujo indica para cada evento en qué máquina se registra.",
+  "Has visto en tu propio laboratorio al menos un 4624 con NTLM y sabes decir de dónde venía.",
+  "Puedes explicar por qué el acceso por IP usa NTLM y por nombre Kerberos.",
+  "Tu tabla de 5 ataques tiene ids ATT&CK correctos y un evento asociado a cada uno."
+ ],
+ "explain": "Explica, sin usar siglas sin definir, por qué robar un hash NT equivale a robar la contraseña en NTLM y por qué en Kerberos lo valioso es la cuenta krbtgt.",
+ "cards": [
+  ["¿Qué evento registra la petición de un TGT?", "El 4768, en el controlador de dominio, con el usuario, la IP de origen y el cifrado."],
+  ["¿Qué evento registra la petición de un ticket de servicio?", "El 4769, en el controlador de dominio, con el nombre del servicio y el tipo de cifrado."],
+  ["¿Qué evento deja la validación NTLM de una cuenta?", "El 4776, en el controlador de dominio o en el propio equipo si la cuenta es local."],
+  ["¿Por qué funciona el pass-the-hash en NTLM?", "Porque la respuesta al reto se calcula con el hash NT, sin necesitar la contraseña original."],
+  ["¿Qué permite tener el hash de la cuenta krbtgt?", "Fabricar tickets TGT válidos para cualquier usuario del dominio, lo que se llama golden ticket."],
+  ["¿Qué campo del 4624 indica el protocolo usado?", "AuthenticationPackageName, que vale Kerberos, NTLM o Negotiate según cómo se autenticó la sesión."],
+  ["¿Qué LogonType corresponde a un acceso por red?", "El tipo 3, típico de carpetas compartidas; el tipo 10 corresponde a Escritorio remoto."],
+  ["¿Por qué acceder a un recurso por IP usa NTLM?", "Porque Kerberos necesita un nombre de servicio que resolver y una dirección IP no lo tiene."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

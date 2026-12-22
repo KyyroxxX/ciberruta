@@ -1,0 +1,45 @@
+{
+ "t": "Purple team: medir qué detectas y qué no",
+ "why": "Un SOC maduro no dice \"tenemos SIEM\": dice qué técnicas detecta, cuáles solo registra y cuáles no ve. Saber producir esa tabla de cobertura te diferencia de quien solo ha cerrado alertas.",
+ "min": 75,
+ "kind": "proyecto",
+ "lesson": "```flow\nElegir técnica -> Ejecutar prueba atómica -> Buscar telemetría -> Buscar alerta -> Clasificar resultado -> Cerrar hueco -> Repetir prueba\n```\n\n| Nivel | Significa | Acción |\n|---|---|---|\n| 0 Nada | No queda ningún log | Activar la fuente de datos |\n| 1 Telemetría | Hay log, pero nadie lo mira | Escribir la detección |\n| 2 Detección | La consulta lo encuentra si la lanzas | Convertirla en alerta |\n| 3 Alerta | Salta sola, con contexto | Ajustar falsos positivos |\n\nEjecución con Atomic Red Team, solo en tu laboratorio:\n\n```powershell\nInvoke-AtomicTest T1053.005 -ShowDetailsBrief\nInvoke-AtomicTest T1053.005 -TestNumbers 1 -CheckPrereqs\nInvoke-AtomicTest T1053.005 -TestNumbers 1\nInvoke-AtomicTest T1053.005 -TestNumbers 1 -Cleanup\n```\n\nFila de la tabla de cobertura:\n\n```text\nTécnica     Prueba  Hora   Fuente esperada        Nivel  Hueco                    Acción\nT1053.005   #1      10:42  Security 4698, Sysmon 1  1    4698 no auditado en WS01  GPO auditoría + regla\nT1059.001   #1      10:55  PowerShell 4104          3    -                        Ninguna\nT1003.001   #2      11:10  Sysmon 10                0    Sysmon sin regla de LSASS Actualizar configuración\n```\n\n- Apunta la hora exacta de cada prueba: es tu clave para buscar.\n- Una técnica tiene muchas variantes; una prueba no la cubre entera.\n- Ejecuta siempre `-Cleanup` y revierte a la instantánea al acabar.\n\n> [!warning] Error típico: marcar una técnica como \"cubierta\" porque existe una regla con ese identificador. Cobertura es lo que has visto saltar tras ejecutar la prueba, no lo que hay escrito.",
+ "deep": [
+  "Pintar ATT&CK de verde engaña: una técnica como T1059.001 tiene decenas de procedimientos. Informa por prueba ejecutada y fecha, no por técnica, y di cuántas variantes probaste.",
+  "Las pruebas atómicas son ruidosas y conocidas: los antivirus las bloquean por firma. Un bloqueo es un resultado válido (prevención), pero anótalo aparte, porque no demuestra que tu SIEM hubiera visto una variante no bloqueada.",
+  "La cobertura caduca: un cambio de configuración de Sysmon, un agente caído o una migración de índices rompen detecciones sin avisar. Por eso los equipos maduros reejecutan las pruebas de forma periódica (validación continua).",
+  "La prioridad no la marca la matriz completa, sino las técnicas que usan los adversarios relevantes para tu sector y las que dan acceso a credenciales o movimiento lateral. Diez técnicas bien elegidas valen más que cien al azar.",
+  "Mide también el tiempo: minutos desde la ejecución hasta que el evento es buscable y hasta que salta la alerta. Una detección que llega 40 minutos tarde por retraso de ingesta es un hallazgo.",
+  "En purple team el objetivo no es que gane el rojo ni el azul: es acortar el ciclo ejecutar, observar, corregir y repetir, con los dos lados mirando la misma pantalla.",
+  "Pregunta típica de entrevista: \"¿cómo sabes que tus detecciones funcionan?\". La respuesta profesional menciona pruebas ejecutadas, resultados con fecha y huecos priorizados, no el número de reglas."
+ ],
+ "res": ["atomic", "navigator", "mitre"],
+ "predict": "Antes de ejecutar nada: de las 10 técnicas que vas a probar, ¿cuántas crees que tu laboratorio detectará con alerta, cuántas dejarán solo log y cuántas no dejarán nada? Escribe los tres números; los compararás con el resultado.",
+ "do": [
+  "Elige 10 técnicas de ATT&CK relevantes para un puesto Windows (ejecución, persistencia, credenciales y descubrimiento) que tengan prueba en Atomic Red Team. Para cada una anota la fuente de datos donde esperas verla, hasta tener la tabla con las columnas de la lección rellenas salvo Nivel.",
+  "Haz una instantánea de la máquina víctima de tu lab e instala Invoke-AtomicRedTeam. Ejecuta `-ShowDetailsBrief` y `-CheckPrereqs` de cada prueba hasta saber cuáles puedes lanzar sin instalar nada más.",
+  "Ejecuta las pruebas de una en una, anotando la hora de inicio con precisión de minuto, y lanza `-Cleanup` tras cada una, hasta tener las 10 ejecutadas o marcadas como bloqueadas por el antivirus.",
+  "Para cada prueba busca en tu SIEM, o en el Visor de eventos, en una ventana de 5 minutos alrededor de la hora anotada. Clasifícala en nivel 0, 1, 2 o 3, pegando el evento o la consulta que lo demuestra.",
+  "Elige dos huecos de nivel 0 o 1 y ciérralos: activa la auditoría o ajusta Sysmon y escribe la consulta. Repite esas dos pruebas hasta que suban al menos un nivel.",
+  "Marca los resultados en ATT&CK Navigator con una puntuación de 0 a 3 por técnica y exporta la capa, hasta tener una imagen que se entienda sin explicación.",
+  "Redacta el informe de una página: alcance y fecha, tabla de cobertura, los tres huecos más graves con su riesgo, lo que corregiste y lo que queda pendiente con prioridad."
+ ],
+ "check": [
+  "Tu tabla tiene 10 filas con hora de ejecución, nivel y evidencia (evento o consulta) en cada una.",
+  "Al menos dos técnicas han subido de nivel tras tu corrección y lo demuestras con la repetición de la prueba.",
+  "Comparas por escrito tu predicción inicial con el resultado real.",
+  "La máquina víctima vuelve a la instantánea limpia al terminar."
+ ],
+ "explain": "Explica la diferencia entre tener telemetría, tener una detección y tener una alerta, con un ejemplo de tu tabla para cada caso, y por qué una matriz ATT&CK toda en verde debería hacer desconfiar a un responsable de seguridad.",
+ "cards": [
+  ["¿Qué diferencia hay entre telemetría y detección en una tabla de cobertura?", "Telemetría es que el log existe; detección es que una consulta escrita lo encuentra entre el ruido."],
+  ["¿Por qué una sola prueba atómica no cubre una técnica entera?", "Porque cada técnica admite muchos procedimientos distintos y la prueba solo valida una de esas variantes concretas."],
+  ["¿Para qué sirve el parámetro -Cleanup de Invoke-AtomicTest?", "Deshace los cambios de la prueba, como tareas o claves creadas, para no contaminar las siguientes ejecuciones."],
+  ["¿Qué debes anotar siempre al ejecutar cada prueba?", "La hora exacta de inicio, el equipo y el usuario, para acotar después la búsqueda en los logs."],
+  ["Si el antivirus bloquea la prueba, ¿cómo lo registras?", "Como prevención, aparte de la detección, porque no demuestra que el SIEM vería una variante no bloqueada."],
+  ["¿Por qué la cobertura medida hoy puede ser falsa dentro de tres meses?", "Porque cambios de configuración, agentes caídos o migraciones rompen detecciones en silencio si nadie repite las pruebas."],
+  ["¿Con qué criterio priorizas qué técnicas probar primero?", "Las que usan los adversarios relevantes para tu sector y las que dan credenciales o movimiento lateral."],
+  ["¿Qué mide el tiempo entre ejecutar la prueba y recibir la alerta?", "El retraso real de ingesta y correlación, que determina cuánto margen tiene el atacante antes de ser visto."]
+ ],
+ "tpl": "09-documentar-deteccion"
+}

@@ -1,0 +1,45 @@
+{
+ "t": "PowerShell avanzado para respuesta a incidentes",
+ "why": "Cuando salta una alerta en un equipo Windows, lo primero es saber qué se está ejecutando, con quién habla y cómo sobrevive a un reinicio. PowerShell viene instalado, funciona en remoto y te da esas respuestas en minutos.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nAlerta en equipo -> Sesión remota WinRM -> Procesos y padres -> Conexiones por proceso -> Persistencia -> Exportar a CSV -> Hash de evidencias\n```\n\n| Pregunta | Cmdlet | Campo clave |\n|---|---|---|\n| ¿Qué se ejecuta y quién lo lanzó? | `Get-CimInstance Win32_Process` | `CommandLine`, `ParentProcessId` |\n| ¿Con quién habla? | `Get-NetTCPConnection` | `RemoteAddress`, `OwningProcess` |\n| ¿Cómo persiste? | `Get-ScheduledTask`, `Get-Service` | `Actions.Execute`, `PathName` |\n| ¿Qué pasó antes? | `Get-WinEvent -FilterHashtable` | `Id`, `StartTime` |\n| ¿Es el binario legítimo? | `Get-FileHash`, `Get-AuthenticodeSignature` | `Hash`, `Status` |\n\n```powershell\n$out = \"C:\\IR\\$env:COMPUTERNAME\"\nNew-Item -ItemType Directory -Force $out | Out-Null\n\nGet-CimInstance Win32_Process |\n  Select-Object ProcessId, ParentProcessId, Name, CommandLine, CreationDate |\n  Export-Csv \"$out\\procesos.csv\" -NoTypeInformation -Encoding UTF8\n\nGet-NetTCPConnection -State Established, Listen |\n  Select-Object LocalPort, RemoteAddress, RemotePort, State, OwningProcess |\n  Export-Csv \"$out\\conexiones.csv\" -NoTypeInformation -Encoding UTF8\n\nGet-ScheduledTask | Where-Object { $_.TaskPath -notlike '\\Microsoft\\*' } |\n  Select-Object TaskName, TaskPath, State,\n    @{n='Accion'; e={ \"$($_.Actions.Execute) $($_.Actions.Arguments)\" }} |\n  Export-Csv \"$out\\tareas.csv\" -NoTypeInformation -Encoding UTF8\n\nGet-ChildItem $out | Get-FileHash -Algorithm SHA256\n```\n\nEn remoto, desde tu equipo de análisis:\n\n```powershell\nInvoke-Command -ComputerName WS01 -FilePath .\\triage.ps1\n```\n\n- WinRM escucha en 5985 (HTTP) y 5986 (HTTPS).\n- `Get-Process` no muestra la línea de comandos en Windows PowerShell 5.1; por eso se usa CIM.\n- Une conexiones y procesos por `OwningProcess` = `ProcessId`.\n\n> [!warning] Error típico: mirar solo el nombre del proceso. Un `svchost.exe` lanzado desde una carpeta de usuario o con un padre extraño es el hallazgo; el nombre lo elige el atacante.",
+ "deep": [
+  "Orden de volatilidad: recoge primero lo que desaparece (memoria, conexiones, procesos) y después lo que persiste en disco. Reiniciar o apagar el equipo \"para limpiarlo\" destruye justo lo más valioso.",
+  "Una sesión de WinRM con Kerberos es un inicio de sesión de red: tus credenciales no quedan en la memoria del equipo comprometido. Entrar por escritorio remoto con una cuenta privilegiada sí las deja al alcance del atacante.",
+  "Las herramientas en vivo preguntan al propio sistema, y un sistema comprometido a nivel de kernel puede mentir. Si lo que ves no cuadra con el tráfico de red o con el SIEM, la respuesta está en una imagen de memoria, no en más cmdlets.",
+  "La persistencia no acaba en las tareas programadas: claves Run del registro, servicios, carpeta de inicio y suscripciones de eventos WMI (`Get-CimInstance -Namespace root\\subscription -ClassName __EventFilter`). Un triage que solo mira tareas deja huecos.",
+  "Tu propio script queda registrado: con el registro de bloques de script activado genera eventos 4104 en el log de PowerShell. Es bueno para la trazabilidad de tu actuación y es la misma fuente con la que se caza el PowerShell del atacante.",
+  "La política de ejecución (ExecutionPolicy) no es una barrera de seguridad, es una protección contra errores: se salta con un parámetro. Lo que restringe de verdad es el control de aplicaciones y el modo de lenguaje restringido.",
+  "Escribir los resultados en el disco del equipo investigado altera la evidencia y puede sobrescribir datos borrados recuperables. En un caso real se vuelcan a un recurso de red o se devuelven por la propia sesión remota."
+ ],
+ "res": ["lolbas"],
+ "predict": "Antes de ejecutarlo: en un Windows recién arrancado y sin abrir nada, ¿cuántos procesos, conexiones establecidas y tareas programadas fuera de la ruta de Microsoft crees que listará tu script? Escribe los tres números.",
+ "do": [
+  "En una máquina virtual Windows de tu lab ejecuta el script de la lección como administrador, hasta obtener los tres CSV y sus hashes. Compara los recuentos con tu predicción.",
+  "Planta tres señales benignas pero sospechosas: una tarea programada que lance `notepad.exe` cada hora, un `powershell.exe -NoProfile -Command Start-Sleep 600` y una conexión abierta a otro equipo del lab. Vuelve a ejecutar el script hasta localizar las tres en los CSV.",
+  "Mejora el script: cruza conexiones con procesos para que cada conexión muestre nombre y línea de comandos del proceso dueño, y añade a cada proceso el nombre de su padre, hasta ver el árbol de tu PowerShell plantado.",
+  "Añade persistencia y cuentas: claves Run de HKLM y HKCU, servicios que no estén en `C:\\Windows`, miembros del grupo local de administradores y suscripciones WMI, hasta tener un CSV por cada fuente.",
+  "Añade historial: con `Get-WinEvent -FilterHashtable` saca los inicios de sesión (4624) y las tareas creadas (4698) de las últimas 24 horas, hasta encontrar el evento de la tarea que plantaste.",
+  "Ejecútalo en remoto con `Invoke-Command` desde otra máquina del dominio de tu lab, devolviendo los objetos por la sesión en lugar de escribir en el disco remoto, hasta generar los CSV en tu equipo de análisis.",
+  "Escribe el informe de triage de una página: qué recogiste, a qué hora, los tres hallazgos con su evidencia (archivo y fila), qué no pudiste comprobar con herramientas en vivo y qué harías a continuación."
+ ],
+ "check": [
+  "Tu script produce un CSV por fuente y un listado de hashes SHA256 de todos ellos.",
+  "Localizas las tres señales plantadas indicando archivo, fila y campo que las delata.",
+  "La ejecución remota no deja ningún archivo en el disco del equipo investigado.",
+  "El informe distingue hechos observados de hipótesis."
+ ],
+ "explain": "Explica por qué en un equipo sospechoso recoges antes los procesos y las conexiones que los archivos del disco, y por qué es más seguro investigarlo por WinRM que iniciando sesión por escritorio remoto con una cuenta de administrador.",
+ "cards": [
+  ["¿Por qué usar Win32_Process en lugar de Get-Process en un triage?", "Porque devuelve la línea de comandos completa y el identificador del proceso padre de cada proceso."],
+  ["¿Con qué campo relacionas una conexión TCP con su proceso?", "OwningProcess de la conexión coincide con el ProcessId del proceso que abrió ese socket en el equipo."],
+  ["¿Qué significa el orden de volatilidad?", "Recoger primero la evidencia que desaparece antes: memoria y conexiones antes que los archivos en disco."],
+  ["¿Por qué WinRM es más seguro que el escritorio remoto para investigar?", "Porque el inicio de sesión de red con Kerberos no deja credenciales reutilizables en el equipo remoto."],
+  ["¿Qué registra el evento 4104 de PowerShell?", "El contenido de los bloques de script ejecutados, incluido el código ya decodificado de comandos ofuscados."],
+  ["¿Por qué ExecutionPolicy no es una medida de seguridad?", "Porque se evita con un simple parámetro; solo protege contra la ejecución accidental de scripts."],
+  ["¿Qué ubicaciones de persistencia revisas además de las tareas programadas?", "Claves Run del registro, servicios, carpeta de inicio y suscripciones de eventos WMI del sistema."],
+  ["¿Por qué no escribir los resultados en el disco investigado?", "Porque altera la evidencia y puede sobrescribir datos borrados que aún eran recuperables por el forense."]
+ ],
+ "tpl": "02-informe-de-incidente"
+}

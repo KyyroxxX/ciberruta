@@ -1,0 +1,45 @@
+{
+ "t": "Hashes, firmas y su límite como indicador",
+ "why": "El hash es el identificador con el que se comparten y se buscan ficheros maliciosos. Tienes que calcularlo sin pensar y saber exactamente hasta dónde llega como prueba.",
+ "min": 45,
+ "kind": "practicar",
+ "lesson": "```flow\nFichero -> Función hash -> Huella de tamaño fijo -> Buscar en VirusTotal o en el SIEM\nCambio de 1 byte -> Huella totalmente distinta\n```\n\n| Algoritmo | Tamaño | Estado |\n|---|---|---|\n| MD5 | 128 bits, 32 caracteres hexadecimales | Colisiones prácticas; solo como referencia |\n| SHA-1 | 160 bits, 40 caracteres | Colisiones demostradas; en retirada |\n| SHA-256 | 256 bits, 64 caracteres | Estándar actual para indicadores |\n\n- Windows: `Get-FileHash fichero -Algorithm SHA256` o `certutil -hashfile fichero SHA256`.\n- Linux: `sha256sum fichero`, `md5sum fichero`.\n- Un hash identifica el contenido, no el nombre ni la ruta del fichero.\n- Firma digital: `Get-AuthenticodeSignature fichero` dice quién firmó y si la firma es válida.\n\n```text\n$ : > prueba.txt\n$ sha256sum prueba.txt\ne3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  prueba.txt\n$ md5sum prueba.txt\nd41d8cd98f00b204e9800998ecf8427e  prueba.txt\n\n$ printf 'a' > prueba.txt\n$ sha256sum prueba.txt\nca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb  prueba.txt\n\n$ cp prueba.txt factura_final.pdf\n$ sha256sum factura_final.pdf\nca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb  factura_final.pdf\n```\n\nFichero vacío, luego un solo byte: la huella cambia entera (efecto avalancha). Cambiar el nombre no cambia nada.\n\n> [!warning] Error típico: concluir que un fichero es benigno porque su hash 'no aparece en VirusTotal'. Solo significa que nadie ha subido ese contenido exacto; el malware a medida siempre es desconocido.",
+ "deep": [
+  "El hash está en la base de la Pyramid of Pain: es el indicador más preciso y el más barato de cambiar para el atacante. Recompilar, añadir un byte al final o empaquetar de nuevo produce un hash distinto, y muchas familias generan un fichero único por víctima.",
+  "Aun así el hash exacto es insustituible en respuesta a incidentes: permite afirmar sin ambigüedad que el fichero del equipo A es el mismo que el del equipo B, buscarlo en todo el parque y demostrar que una evidencia no se ha alterado desde que se recogió (cadena de custodia).",
+  "Para agrupar variantes existen huellas de similitud: ssdeep y TLSH comparan contenido parecido, e imphash resume las funciones importadas de un ejecutable de Windows. Ayudan a relacionar muestras de una misma familia, con más falsos positivos que un hash exacto.",
+  "Las colisiones de MD5 son prácticas desde hace años y las de SHA-1 están demostradas: se pueden fabricar dos ficheros distintos con el mismo valor. Para buscar un indicador conocido siguen sirviendo, pero para firmar o garantizar integridad frente a un adversario se exige SHA-256 o superior.",
+  "Una firma digital válida dice quién firmó, no que el fichero sea benigno. Existen certificados robados o comprados con identidades falsas (ATT&CK T1553.002, Code Signing), y los binarios legítimos de Microsoft usados como LOLBins están perfectamente firmados.",
+  "La carga lateral de DLL (DLL side-loading, dentro de T1574, Hijack Execution Flow) aprovecha un ejecutable legítimo y firmado para cargar una DLL maliciosa que está en su misma carpeta. El hash y la firma del ejecutable son impecables: el indicador está en la DLL y en la ruta desde la que se ejecuta.",
+  "Reconoce los hashes del fichero vacío (SHA-256 que empieza por `e3b0c442`, MD5 `d41d8cd9...`): si aparecen como indicador en un informe o en una lista de bloqueo, alguien calculó el hash de una descarga fallida y vas a tener miles de coincidencias falsas."
+ ],
+ "res": ["vt", "pop"],
+ "predict": "Añades un espacio al final de un ejecutable malicioso conocido. ¿Cuántos de los 64 caracteres de su SHA-256 cambiarán, más o menos: uno, unos pocos o alrededor de todos? ¿Y seguirá detectándolo una lista de bloqueo por hash?",
+ "do": [
+  "Crea un fichero de texto con una frase y calcula su MD5, SHA-1 y SHA-256 en Linux (`md5sum`, `sha1sum`, `sha256sum`) y en Windows (`Get-FileHash` con `-Algorithm`), hasta comprobar que ambos sistemas dan exactamente los mismos valores.",
+  "Cambia una sola letra del fichero, recalcula el SHA-256 y cuenta cuántos caracteres hexadecimales difieren entre los dos valores, hasta poder explicar el efecto avalancha con tus propios números.",
+  "Renombra el fichero, cámbiale la extensión y muévelo de carpeta, y recalcula, hasta comprobar por ti mismo qué cambia el hash y qué no.",
+  "Genera el fichero de prueba EICAR siguiendo la cadena oficial publicada por EICAR dentro de una máquina virtual, calcula su SHA-256 y búscalo en VirusTotal solo por hash, sin subir nada. Después añádele un byte y busca el nuevo hash: anota la diferencia de resultados.",
+  "Comprueba la firma de 3 ejecutables de tu máquina virtual Windows con `Get-AuthenticodeSignature` (uno del sistema, uno de un programa instalado y un script propio sin firmar) y anota firmante y estado de cada uno.",
+  "Instala ssdeep en tu máquina virtual Linux, crea dos versiones casi idénticas de un fichero grande de texto y compara sus huellas con `ssdeep -d` o `ssdeep -p`, hasta ver la puntuación de similitud que el SHA-256 no puede darte.",
+  "Escribe una nota de estudio que responda: qué demuestra un hash, qué no demuestra, cuándo usar hash exacto, similitud o firma, y por qué 'no está en VirusTotal' no es un veredicto. Terminada cuando incluya tus resultados de las tareas anteriores como ejemplos."
+ ],
+ "check": [
+  "Calculas el SHA-256 de un fichero en Windows y en Linux y coinciden.",
+  "Explicas con tu propio experimento qué cambia el hash y qué no.",
+  "Distingues lo que demuestra una firma válida de lo que no demuestra.",
+  "Das dos situaciones en que el hash exacto es imprescindible y dos en que no basta."
+ ],
+ "explain": "Explica por qué el hash es a la vez el indicador más preciso y el más frágil, y qué usarías en su lugar para detectar una familia de malware que cambia de hash en cada víctima.",
+ "cards": [
+  ["¿Qué identifica exactamente un hash de fichero?", "El contenido byte a byte; no depende del nombre, la extensión ni la ruta del fichero."],
+  ["¿Qué es el efecto avalancha?", "Que un cambio mínimo en la entrada altera aproximadamente la mitad de los bits del resultado."],
+  ["¿Por qué el hash está en la base de la Pyramid of Pain?", "Porque al atacante le cuesta casi nada cambiarlo: basta recompilar o añadir un byte."],
+  ["¿Qué significa que un hash no aparezca en VirusTotal?", "Solo que nadie subió ese contenido exacto; no dice nada sobre si es benigno o malicioso."],
+  ["¿Qué demuestra una firma digital válida en un ejecutable?", "Quién lo firmó y que no se ha modificado después, no que su comportamiento sea legítimo."],
+  ["¿Para qué sirven ssdeep, TLSH o imphash?", "Para relacionar ficheros parecidos o variantes de una familia cuando el hash exacto ya no coincide."],
+  ["¿Por qué no se usa MD5 para garantizar integridad frente a un adversario?", "Porque pueden fabricarse dos ficheros distintos con el mismo MD5 mediante colisiones prácticas."],
+  ["¿Cuándo es imprescindible el hash exacto en un incidente?", "Para confirmar que dos ficheros son idénticos y que una evidencia no se alteró tras recogerla."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

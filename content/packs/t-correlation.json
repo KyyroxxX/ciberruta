@@ -1,0 +1,45 @@
+{
+ "t": "Correlación multi-fuente: unir endpoint, red e identidad",
+ "why": "Un 4625 suelto es ruido, una conexión VPN es rutina y una alerta EDR puede ser un falso positivo. Los tres sobre el mismo usuario en una hora son un incidente. Correlacionar es ver la historia que ninguna fuente cuenta sola.",
+ "min": 75,
+ "kind": "practicar",
+ "lesson": "```flow\nIdentidad (4625) -> Red (VPN) -> Endpoint (EDR) -> Clave común normalizada -> Una sola historia\n```\n\n| Fuente | Campo de usuario típico | Formato |\n|---|---|---|\n| Windows Security | `TargetUserName` | `ana.ruiz` o `EJEMPLO\\ana.ruiz` |\n| VPN | `user` | `ana.ruiz@ejemplo.test` |\n| EDR | `account_name` | `EJEMPLO\\Ana.Ruiz` |\n\n- Paso 1: normalizar la clave (minúsculas, sin dominio).\n- Paso 2: agrupar por clave y ventana de tiempo.\n- Paso 3: exigir varias fuentes distintas y conservar el orden.\n\n```spl\n(index=wineventlog EventCode=4625) OR (index=vpn action=connect) OR (index=edr severity=high)\n| eval usuario=lower(coalesce(TargetUserName, user, account_name))\n| eval usuario=replace(usuario, \"^.*\\\\\\\\|@.*$\", \"\")\n| bin _time span=1h\n| stats dc(index) AS fuentes values(index) AS origen values(src_ip) AS ips\n        min(eval(if(index==\"edr\",_time,null()))) AS t_edr\n        max(eval(if(index==\"wineventlog\",_time,null()))) AS t_fallo\n        BY usuario _time\n| where fuentes>=3\n```\n\n```\nusuario   fuentes  origen                 ips\nj.mora    3        edr, vpn, wineventlog  203.0.113.45, 10.20.8.3\n```\n\nCon `t_fallo` y `t_edr` compruebas el orden: fallos antes, alerta en el endpoint después.\n\n> [!warning] Error típico: correlacionar sin normalizar la clave. `EJEMPLO\\Ana.Ruiz` y `ana.ruiz@ejemplo.test` son la misma persona y Splunk los trata como dos.",
+ "deep": [
+  "Cada condición que añades con AND reduce falsos positivos y a la vez crea una forma de evasión: si exiges las tres fuentes y el equipo atacado no tiene EDR, la regla nunca salta. Decide qué combinación mínima ya merece aviso.",
+  "Si una fuente deja de enviar datos, la correlación deja de dispararse en silencio y parece que todo va bien. Toda regla multi-fuente necesita al lado una vigilancia de salud de cada fuente que usa.",
+  "El tiempo engaña: relojes desincronizados, zonas horarias mal interpretadas al ingerir y fuentes que marcan la hora de envío en vez de la del suceso. Antes de afirmar \"A ocurrió antes que B\", valida la hora de cada fuente con un evento conocido.",
+  "Las ventanas fijas (`bin span=1h`) parten una secuencia que cruza el límite de la hora. Para secuencias se usan ventanas deslizantes (`streamstats time_window`) o se compara cada evento con el anterior del mismo usuario.",
+  "La IP no es una identidad estable: NAT, DHCP y VPN hacen que varias personas compartan IP o que una cambie de IP. Correlacionar por IP exige la tabla de asignaciones del momento exacto del evento.",
+  "Coincidencia no es secuencia. El orden importa: muchos fallos, luego acceso VPN correcto y después ejecución sospechosa describe un compromiso; el orden inverso puede ser un usuario que olvidó su contraseña tras una alerta.",
+  "A gran escala, la alternativa a escribir cada combinación es la puntuación de riesgo: cada señal suma puntos a la entidad y se alerta al superar un umbral. Es la base del enfoque basado en riesgo de los SIEM actuales."
+ ],
+ "res": ["splunk-dl", "mitre"],
+ "predict": "Tienes tres fuentes y una regla que exige que el mismo usuario aparezca en las tres en una hora. ¿Qué dos cosas, ajenas al atacante, pueden hacer que esa regla no salte nunca aunque el ataque ocurra?",
+ "do": [
+  "Crea en tu laboratorio tres fuentes sintéticas en índices o sourcetypes distintos: fallos 4625 (`TargetUserName`), conexiones VPN (`user` con formato de correo, `src_ip`) y alertas EDR (`account_name` con dominio y mayúsculas), con 5 usuarios y una historia completa solo para `j.mora`.",
+  "Ejecuta la correlación sin normalizar (`stats dc(index) BY` cada campo original) y comprueba que no une nada; anota por qué.",
+  "Normaliza la clave con `coalesce`, `lower` y `replace`, hasta que `stats dc(index) AS fuentes BY usuario` muestre a `j.mora` con 3 fuentes y al resto con menos.",
+  "Añade la ventana temporal y los tiempos mínimo y máximo por fuente, hasta poder afirmar con datos el orden fallo, VPN, EDR.",
+  "Rompe la regla de tres formas y documenta cada una: desplaza un evento al otro lado del límite de la hora, deja de generar la fuente EDR y adelanta 2 horas el reloj de la VPN.",
+  "Rediseña para resistir al menos dos de esos fallos (ventana deslizante o solapada, y un aviso cuando una fuente lleve más de 30 minutos sin eventos).",
+  "Escribe la ficha de la detección: fuentes, clave y cómo se normaliza, ventana, orden exigido, qué pasa si falta una fuente y qué técnica de ATT&CK describe cada señal."
+ ],
+ "check": [
+  "Tu consulta une las tres fuentes para `j.mora` y para nadie más.",
+  "Puedes demostrar el orden temporal de las tres señales.",
+  "Has reproducido tres formas de que la regla falle sin intervención de un atacante.",
+  "Tu ficha dice explícitamente qué ocurre cuando falta una fuente."
+ ],
+ "explain": "Explica por qué añadir condiciones a una correlación mejora la precisión pero puede empeorar la cobertura, y cómo decidirías cuántas señales exigir.",
+ "cards": [
+  ["¿Qué es lo primero que hay que hacer para correlacionar fuentes?", "Normalizar la clave común, por ejemplo el usuario en minúsculas y sin dominio ni sufijo."],
+  ["¿Qué función de SPL elige el primer campo no vacío entre varios?", "`coalesce`, que devuelve el primer valor no nulo de la lista de campos indicada."],
+  ["¿Cómo se cuenta en cuántas fuentes aparece una entidad?", "Con `dc(index)` o `dc(sourcetype)` agrupando por la clave normalizada y la ventana de tiempo."],
+  ["¿Qué riesgo tiene exigir muchas fuentes con AND?", "Si falta una fuente en el equipo atacado, la regla no salta aunque el ataque ocurra."],
+  ["¿Por qué una ventana fija puede romper una correlación?", "Porque una secuencia que cruza el límite del intervalo queda repartida en dos grupos distintos."],
+  ["¿Por qué la IP es una mala clave de correlación?", "NAT, DHCP y VPN hacen que cambie de dueño o que varias personas la compartan."],
+  ["¿Qué hay que vigilar junto a toda regla multi-fuente?", "La salud de cada fuente, porque si una deja de enviar la regla calla en silencio."],
+  ["¿Qué diferencia hay entre coincidencia y secuencia?", "La secuencia exige un orden temporal concreto entre señales; la coincidencia solo que aparezcan juntas."]
+ ],
+ "tpl": "09-documentar-deteccion"
+}

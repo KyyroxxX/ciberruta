@@ -1,0 +1,45 @@
+{
+ "t": "Presentar tu proyecto en 2 minutos",
+ "why": "En casi todas las entrevistas te pedirán \"cuéntame algo que hayas hecho\". Y en un SOC resumes incidentes a diario a gente sin tiempo: explicar algo técnico en dos minutos es una habilidad de trabajo, no solo de entrevista.",
+ "min": 60,
+ "kind": "proyecto",
+ "lesson": "```flow\nProblema -> Qué construí -> Un caso concreto -> Resultado con número -> Qué aprendí -> Siguiente paso\n```\n\n| Bloque | Tiempo | Contenido |\n|---|---|---|\n| Problema | 15 s | Por qué existe el proyecto, en lenguaje llano |\n| Qué construí | 25 s | Tres piezas como mucho |\n| Caso concreto | 40 s | Una técnica: la lancé, no se vio, lo arreglé |\n| Resultado | 20 s | Un número y su evidencia |\n| Aprendizaje y cierre | 20 s | Un error tuyo y qué harías ahora |\n\nGuion de ejemplo, unas 110 palabras del bloque central:\n\n```text\nQuería saber si un ataque real a un dominio Windows se vería en los logs,\nasí que monté un dominio aislado con Sysmon y Splunk.\nProbé Kerberoasting: un usuario normal pide tickets de varias cuentas de\nservicio para romperlos fuera de la red. Mi primera búsqueda no encontró nada:\nel controlador de dominio no estaba auditando esos tickets.\nActivé la auditoría, repetí la prueba y escribí una regla que cuenta\ncuántos servicios distintos pide una misma cuenta en cinco minutos.\nDe diez técnicas que probé, ahora detecto seis con alerta.\nLo que me llevé: antes de escribir una regla, comprueba que el dato existe.\n```\n\n- Dos minutos hablando con calma son unas 260-300 palabras: escribe y cuenta.\n- Un solo caso bien contado, no la lista de todo lo que hiciste.\n- Prepara una versión de 30 segundos (problema, resultado, aprendizaje).\n\n> [!warning] Error típico: recitar herramientas (\"usé Splunk, Sysmon, Atomic...\"). Nadie recuerda una lista; se recuerda una historia con un problema y un número.",
+ "deep": [
+  "El entrevistador no evalúa el laboratorio, evalúa cómo razonas: por eso el momento \"no funcionó, y esto hice para averiguar por qué\" es la parte más valiosa del guion, no una debilidad que esconder.",
+  "Ajusta el vocabulario a quien escucha. A una persona de selección: \"un ataque para robar contraseñas de cuentas de servicio\". A un responsable técnico: \"4769 con RC4 y cardinalidad de SPN por cuenta\". Prepara las dos versiones.",
+  "Cada frase del guion abre una pregunta de seguimiento. Di solo lo que puedes defender durante cinco minutos más: si mencionas AES, te preguntarán por qué RC4 es peor.",
+  "\"No lo sé, pero lo comprobaría así\" es una respuesta correcta en una entrevista de SOC. Inventar se detecta enseguida y descalifica más que no saber.",
+  "La misma estructura sirve para el traspaso de turno y para informar de un incidente: situación, qué se hizo, estado actual, siguiente paso. Practicar el proyecto es practicar el parte diario.",
+  "Grabarte es incómodo y por eso funciona: las muletillas, la velocidad y las frases que no terminas solo se ven desde fuera. La mejora entre la primera y la tercera toma suele ser la mayor.",
+  "No memorices el texto palabra por palabra: memoriza los cinco bloques y la frase de apertura y la de cierre. Si te interrumpen, vuelves al bloque, no al renglón."
+ ],
+ "res": [],
+ "predict": "Antes de grabarte: ¿cuánto crees que durará tu explicación si la sueltas ahora sin guion, y cuántas herramientas nombrarás? Escribe los dos números y compáralos con la primera toma.",
+ "do": [
+  "Grábate explicando tu proyecto sin preparar nada. Mide la duración y cuenta herramientas nombradas, muletillas y números citados, hasta tener esas cuatro cifras apuntadas.",
+  "Escribe el guion con los cinco bloques de la tabla y sus tiempos, eligiendo un solo caso concreto. Recorta hasta quedarte entre 260 y 300 palabras.",
+  "Subraya cada término técnico del guion y escribe al lado la pregunta de seguimiento que provocará y tu respuesta en dos frases, hasta que no quede ningún término sin respuesta.",
+  "Grábate tres veces más con el guion delante solo como esquema de bloques, hasta que una toma dure entre 1:50 y 2:10 sin leer.",
+  "Prepara la versión de 30 segundos (problema, resultado, aprendizaje) y la versión para público no técnico, y grábalas hasta que ninguna use jerga sin explicar.",
+  "Pide a alguien que te escuche y te haga tres preguntas, o hazlas tú desde el paso 3 con un temporizador. Responde en voz alta cada una en menos de 45 segundos.",
+  "Escribe en tu nota el guion final, las cuatro cifras de la primera y la última toma, y las tres cosas que cambiaste entre una y otra."
+ ],
+ "check": [
+  "Tu toma final dura entre 1:50 y 2:10 y contiene un problema, un caso, un número y un aprendizaje.",
+  "Nombras como máximo tres herramientas en toda la explicación.",
+  "Tienes respuesta escrita para la pregunta de seguimiento de cada término técnico.",
+  "La versión de 30 segundos se entiende sin conocer el sector."
+ ],
+ "explain": "Explica por qué contar un único caso con su fallo y su arreglo transmite más competencia que enumerar todo lo que montaste, y cómo adaptarías el mismo contenido para una persona de selección y para un jefe de SOC.",
+ "cards": [
+  ["¿Con qué debe empezar una presentación de proyecto de dos minutos?", "Con el problema que querías resolver, dicho en lenguaje llano, antes de nombrar ninguna herramienta ni tecnología."],
+  ["¿Cuántas palabras caben aproximadamente en dos minutos hablando con calma?", "Entre unas doscientas sesenta y trescientas; si tu guion tiene más, acabarás corriendo o cortando el final."],
+  ["¿Por qué contar un solo caso en vez de todos?", "Porque una historia con problema y resultado se recuerda, mientras que una lista de tareas se olvida enseguida."],
+  ["¿Qué parte del guion demuestra mejor tu forma de razonar?", "El momento en que algo falló y explicas cómo averiguaste la causa y cómo lo corregiste."],
+  ["¿Qué haces si te preguntan algo que no sabes?", "Reconocerlo y explicar cómo lo comprobarías; inventar una respuesta se detecta y resta mucha más credibilidad."],
+  ["¿Por qué preparar la pregunta de seguimiento de cada término técnico?", "Porque cada término que mencionas invita a profundizar y debes poder defenderlo durante varios minutos más."],
+  ["¿Qué memorizas en lugar del texto completo?", "Los cinco bloques y las frases de apertura y cierre, para poder retomar el hilo si te interrumpen."],
+  ["¿En qué se parece esta presentación a un traspaso de turno?", "Sigue la misma estructura: situación, qué se hizo, estado actual y siguiente paso, en muy poco tiempo."]
+ ],
+ "tpl": "12-nota-de-estudio"
+}

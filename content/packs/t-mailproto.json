@@ -1,0 +1,45 @@
+{
+ "t": "Correo: SMTP, SPF, DKIM y DMARC en profundidad",
+ "why": "Para decidir si un correo es suplantación tienes que leer sus cabeceras y saber qué comprueba cada mecanismo. Es la base de todo análisis de phishing.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nRemitente -> Servidor de envío -> DNS (MX) -> Servidor receptor -> Buzón\nReceptor -> SPF -> DKIM -> DMARC (alineación) -> Entregar, cuarentena o rechazar\n```\n\n| Mecanismo | Qué comprueba | Contra qué dominio | Registro DNS |\n|---|---|---|---|\n| SPF | Que la IP emisora está autorizada | El del sobre (`MAIL FROM`, Return-Path) | TXT en el dominio: `v=spf1 ... -all` |\n| DKIM | Firma de cabeceras y cuerpo | El de `d=` en la firma | TXT en `selector._domainkey.dominio` |\n| DMARC | Que SPF o DKIM pasen y estén alineados | El del `From:` visible | TXT en `_dmarc.dominio`: `p=none`, `quarantine` o `reject` |\n\n- Hay dos remitentes: el del sobre SMTP y el `From:` que ve el usuario. Pueden ser distintos.\n- Las cabeceras `Received` se leen de abajo arriba: la más baja es el primer salto.\n- Puertos: 25 entre servidores, 587 para envío autenticado.\n\n```text\nReturn-Path: <bounce@envios-masivos.example>\nReceived: from mail.envios-masivos.example (203.0.113.25) by mx.ejemplo.test; Tue, 22 Dec 2026 09:14:02 +0100\nAuthentication-Results: mx.ejemplo.test;\n  spf=pass smtp.mailfrom=envios-masivos.example;\n  dkim=pass header.d=envios-masivos.example header.s=s1;\n  dmarc=fail (p=none) header.from=banco-ejemplo.test\nFrom: \"Banco Ejemplo\" <alertas@banco-ejemplo.test>\nReply-To: soporte@atencion-clientes.example\nSubject: Verifique su cuenta\n```\n\nSPF y DKIM pasan, pero para otro dominio: no hay alineación con el `From:`, así que DMARC falla. Con `p=none` el correo se entrega igualmente.\n\n> [!warning] Error típico: ver `spf=pass` y dar el correo por legítimo. SPF solo dice que esa IP puede enviar en nombre del dominio del sobre, que puede ser del propio atacante.",
+ "deep": [
+  "El reenvío rompe SPF, porque la IP que entrega pasa a ser la del servidor que reenvía, pero DKIM sobrevive si no se altera el mensaje. Las listas de correo que añaden pie o cambian el asunto rompen DKIM. ARC existe para conservar el resultado de la autenticación a lo largo de esos saltos.",
+  "DMARC tiene alineación relajada (basta compartir el dominio organizativo, por ejemplo un subdominio) o estricta (dominio idéntico), con las etiquetas `aspf` y `adkim`. Un `p=none` solo recoge informes: no protege a nadie, y muchas organizaciones se quedan ahí años.",
+  "SPF admite como máximo 10 consultas DNS entre `include`, `a`, `mx` y similares. Si se supera, el resultado es `permerror` y muchos receptores lo tratan como fallo. Es una causa típica de correo legítimo que deja de llegar tras contratar otro proveedor de envío.",
+  "DMARC solo protege el dominio exacto. No impide dominios parecidos (una letra cambiada, otro TLD) ni que el nombre visible diga 'Director General' con una dirección de correo gratuito. Un correo con SPF, DKIM y DMARC en `pass` puede ser phishing perfectamente autenticado.",
+  "Solo son fiables las cabeceras que añadió tu propio servidor de entrada. Las `Received` y `Authentication-Results` anteriores las pudo escribir el emisor. Localiza el primer salto que controla tu organización y lee desde ahí hacia arriba.",
+  "Las cuentas legítimas comprometidas pasan todos los controles, porque el correo sale de verdad del servidor autorizado. Es la base del BEC y del phishing interno (ATT&CK T1534), y ahí la detección depende del contenido y del comportamiento, no de la autenticación.",
+  "El correo de phishing se mapea en T1566 (.001 adjunto, .002 enlace). En una entrevista te pueden dar unas cabeceras y pedirte el veredicto: nombra los dos remitentes, el resultado de cada mecanismo, la alineación y el Reply-To antes de opinar."
+ ],
+ "res": ["mxtoolbox"],
+ "predict": "Un correo llega con spf=pass, dkim=pass y dmarc=fail. ¿Cómo es posible que los dos primeros pasen y el tercero falle? Escribe tu hipótesis antes de seguir.",
+ "do": [
+  "Consulta los registros de un dominio público de pruebas con `dig +short TXT example.com`, `dig +short TXT _dmarc.example.com` y `dig +short MX example.com`, y explica cada etiqueta que aparezca, hasta poder leer una política SPF y una DMARC sin ayuda.",
+  "Escribe a mano un registro SPF y uno DMARC para el dominio ficticio `ejemplo.test` que autorice un único servidor (203.0.113.25), rechace todo lo demás y pida cuarentena. Hecho cuando justifiques cada etiqueta.",
+  "Monta un servidor SMTP de pruebas en tu laboratorio (por ejemplo `python3 -m aiosmtpd -n -l 127.0.0.1:8025`) y envíale un correo con `swaks` o con el módulo smtplib de Python usando un `MAIL FROM` y un `From:` distintos, hasta ver ambos remitentes en la salida del servidor.",
+  "Redacta las cabeceras de 3 correos de ejemplo con datos sintéticos: uno legítimo alineado, una suplantación con SPF correcto pero sin alineación, y un reenvío con SPF roto y DKIM válido. Hecho cuando cada uno tenga Return-Path, Received, Authentication-Results, From y Reply-To.",
+  "Pega esas cabeceras sintéticas en el analizador de cabeceras de MXToolbox (nunca cabeceras reales) y compara su lectura con la tuya, hasta que coincidan los saltos y los resultados.",
+  "Para cada uno de los 3 correos escribe el veredicto en dos líneas: dominio del sobre, dominio del From, alineación, resultado de DMARC y qué haría el receptor según la política.",
+  "Redacta el análisis de phishing del segundo correo: indicadores (dominios, IP, Reply-To), resultado de autenticación explicado, veredicto y acciones (bloquear remitente, buscar otros destinatarios, avisar al usuario). Terminado cuando ocupe menos de una página."
+ ],
+ "check": [
+  "En 3 cabeceras de ejemplo identificas dominio del sobre, dominio del From y si hay alineación.",
+  "Explicas por qué spf=pass no implica correo legítimo con un ejemplo concreto.",
+  "Escribes un registro SPF y uno DMARC válidos para un dominio ficticio.",
+  "Dices qué mecanismo sobrevive a un reenvío y cuál no, y por qué."
+ ],
+ "explain": "Explica a alguien no técnico por qué un correo que 'pasa todas las comprobaciones' puede seguir siendo una estafa, y a alguien técnico qué significa exactamente la alineación en DMARC.",
+ "cards": [
+  ["¿Qué dominio comprueba SPF?", "El del sobre SMTP (MAIL FROM o Return-Path), no el del From que ve el usuario."],
+  ["¿Qué exige DMARC para dar un correo por válido?", "Que SPF o DKIM pasen y que su dominio esté alineado con el del From visible."],
+  ["¿Por qué un reenvío suele romper SPF pero no DKIM?", "Cambia la IP que entrega el correo, pero la firma del mensaje sigue intacta si no se modifica."],
+  ["¿Qué efecto tiene una política DMARC con p=none?", "Ninguno sobre la entrega: solo genera informes, y los correos que fallan llegan igualmente al buzón."],
+  ["¿En qué orden se leen las cabeceras Received?", "De abajo arriba: la inferior es el primer salto y la superior el último servidor receptor."],
+  ["¿Qué límite de SPF provoca fallos al añadir proveedores de envío?", "El máximo de 10 consultas DNS; superarlo devuelve permerror y muchos receptores lo tratan como fallo."],
+  ["¿Contra qué no protege DMARC aunque esté en p=reject?", "Contra dominios parecidos y contra nombres visibles falsos enviados desde un dominio que controla el atacante."],
+  ["¿Qué indica un Reply-To distinto del From en un correo urgente?", "Que las respuestas irán a otra dirección, señal habitual de suplantación y de fraude tipo BEC."]
+ ],
+ "tpl": "05-analisis-de-phishing"
+}

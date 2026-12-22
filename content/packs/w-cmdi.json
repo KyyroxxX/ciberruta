@@ -1,0 +1,45 @@
+{
+ "t": "Inyección de comandos",
+ "why": "Si una entrada acaba en un comando del sistema, el atacante ejecuta en el servidor: es de los fallos de mayor impacto. Entenderlo te enseña a revisar cualquier punto donde la app llama al sistema operativo.",
+ "min": 60,
+ "kind": "practicar",
+ "lesson": "```flow\nEntrada -> Se concatena en un comando de shell -> Se ejecuta\n; | && -> Encadenas tu comando -> Salida en la respuesta\n```\n\n| Separador | Efecto en shell |\n|---|---|\n| `;` | Ejecuta un segundo comando |\n| `|` | Pasa la salida al siguiente |\n| `&&` / `\\|\\|` | Según éxito o fallo del anterior |\n| `$(...)` / backtick | Sustitución de comando |\n| Ciega | No ves salida: confirmas con retardo o fuera de banda |\n\nCódigo vulnerable frente a la forma segura:\n\n```php\n// Vulnerable: la entrada entra en la shell\nsystem('ping -c 1 ' . $_GET['host']);\n// host=10.0.0.5; id   -> ejecuta 'id' tambien\n\n// Seguro: sin shell y con argumentos separados\n$res = shell_exec('ping -c 1 ' . escapeshellarg($host)); // mejor:\n// usar una API que reciba el comando y sus args como lista, sin shell\n```\n\n- Señal: tras un valor normal añades `; id` o `| whoami` y aparece la salida.\n- Ciega: usa un `sleep 5` y mira si la respuesta tarda, o una petición fuera de banda.\n\n> [!warning] Error típico: intentar sanear metacaracteres a mano. Son muchos y dependen de la shell. Lo correcto es no invocar una shell: pasar el comando y sus argumentos como una lista a una API que no interprete separadores.",
+ "deep": [
+  "La raíz del problema es invocar una shell que interpreta metacaracteres. La corrección profesional es usar APIs que ejecutan un binario con sus argumentos como lista (sin shell), de modo que ningún `;` o `|` del usuario se interprete como separador. Sanear a mano es frágil.",
+  "Si la aplicación debe pasar datos del usuario, van como argumentos, nunca concatenados en la línea de comando, y validados por lista blanca (por ejemplo, confirmar que `host` es una IP o un nombre válido). Escapar es el último recurso, no el primero.",
+  "La inyección ciega es frecuente: no ves la salida del comando. Se confirma con técnicas basadas en tiempo (`sleep`/`timeout`) o fuera de banda (que el servidor haga una petición DNS o HTTP a un servidor tuyo), igual que en SQLi y SSRF ciegas.",
+  "El impacto es casi siempre ejecución de código en el servidor, que en ATT&CK corresponde a Command and Scripting Interpreter (T1059). Desde ahí el atacante busca persistencia, escalada de privilegios y movimiento lateral; de ahí su criticidad.",
+  "La defensa en profundidad incluye ejecutar el proceso con el mínimo privilegio y en un entorno aislado (contenedor sin herramientas, usuario sin permisos), de forma que una inyección exitosa tenga el menor alcance posible.",
+  "Los metacaracteres varían entre shells y sistemas: lo que funciona en bash puede no hacerlo en cmd de Windows o en PowerShell, y al revés. Identificar el sistema operativo subyacente orienta las pruebas y la corrección.",
+  "Detección: procesos hijo inesperados lanzados por el proceso del servidor web (por ejemplo el servicio web ejecutando `whoami`, `id` o un intérprete), picos de latencia por inyección temporal, y en EDR la relación padre-hijo anómala. Registrar la creación de procesos (en Windows, con Sysmon) delata estas cadenas."
+ ],
+ "res": ["portswigger"],
+ "predict": "Si una función de 'comprobar si un host responde' ejecuta `ping` con el valor que escribes, ¿qué añadirías tras una IP válida para ejecutar un segundo comando, y cómo lo confirmarías si no vieras la salida?",
+ "do": [
+  "Usa un laboratorio de OS command injection de Web Security Academy o DVWA, hasta tener una función que ejecute un comando con tu entrada.",
+  "Confirma la inyección con salida visible añadiendo un separador y un comando inofensivo (`; id` o `| whoami`), hasta ver el resultado en la respuesta.",
+  "Practica la inyección ciega basada en tiempo con un `sleep` y mide la diferencia de respuesta, hasta confirmarla sin ver la salida.",
+  "Monta en tu laboratorio un servidor que registre peticiones y provoca una confirmación fuera de banda (que el servidor te haga una petición), hasta verla en tus logs.",
+  "Reescribe tú el código vulnerable usando una API sin shell que reciba el binario y sus argumentos como lista, más validación por lista blanca del parámetro, hasta que tus payloads dejen de ejecutar nada.",
+  "Si tienes Sysmon o el registro de creación de procesos en tu laboratorio, reproduce el ataque y localiza el proceso hijo anómalo, hasta describir la relación padre-hijo que lo delata.",
+  "Entrega un hallazgo con la prueba, el tipo (visible o ciega), el impacto, la corrección sin shell y la regla de detección basada en creación de procesos."
+ ],
+ "check": [
+  "Has confirmado una inyección de comandos visible y una ciega en laboratorio.",
+  "Tu versión corregida sin shell resiste la entrada que antes ejecutaba.",
+  "Sabes explicar por qué sanear metacaracteres a mano es peor que no usar shell.",
+  "Has identificado (o descrito) el proceso hijo anómalo que detectaría el ataque."
+ ],
+ "explain": "Explica por qué la corrección correcta de la inyección de comandos es no invocar una shell y pasar los argumentos como lista, en lugar de intentar filtrar los metacaracteres peligrosos.",
+ "cards": [
+  ["¿Cuál es la causa raíz de la inyección de comandos?", "Concatenar entrada del usuario en un comando que se ejecuta a través de una shell que interpreta metacaracteres."],
+  ["¿Cuál es la corrección correcta de la inyección de comandos?", "No invocar una shell y pasar el binario y sus argumentos como lista, validando además el parámetro por lista blanca."],
+  ["¿Por qué no basta sanear los metacaracteres a mano?", "Porque son muchos y dependen de la shell y el sistema; siempre se escapa alguno, así que es una defensa frágil."],
+  ["¿Cómo se confirma una inyección de comandos ciega?", "Con técnicas de tiempo como sleep o con una petición fuera de banda que el servidor hace a un servidor del atacante."],
+  ["¿Qué separadores encadenan comandos en una shell?", "El punto y coma, la barra vertical, los operadores && y ||, y la sustitución con dólar-paréntesis o comillas invertidas."],
+  ["¿Con qué técnica de ATT&CK se asocia este fallo?", "Con Command and Scripting Interpreter, ya que permite ejecutar comandos del sistema en el servidor."],
+  ["¿Qué aporta ejecutar el proceso con privilegio mínimo?", "Reduce el alcance de una inyección exitosa, limitando lo que el atacante puede hacer en el sistema."],
+  ["¿Cómo detecta un defensor una inyección de comandos?", "Por procesos hijo inesperados del servidor web, como whoami o id, y por relaciones padre-hijo anómalas en el EDR."]
+ ],
+ "tpl": "13-laboratorio-write-up"
+}
