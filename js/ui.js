@@ -52,7 +52,7 @@ const mins = v => Math.max(1, Math.round(((v.e || v.len) - (v.s || 0)) / 60));
 export function videoCard(v) {
   return `<div class="vid" data-v="${esc(v.id)}" data-s="${v.s || 0}" data-e="${v.e || 0}" data-l="${esc(v.lang)}">
     <button class="vid-play" type="button" aria-label="Reproducir: ${esc(v.t)}"><span class="vid-btn">${icon('play', 22)}</span>
-      <span class="vid-t"><b>${esc(v.t)}</b><span>${esc(v.by)} · ${mins(v)} min${v.s || v.e ? ' · solo el fragmento útil' : ''}${v.lang === 'en' ? ' · inglés con subtítulos' : ''}</span></span></button></div>`;
+      <span class="vid-t"><b>${esc(v.t)}</b><span>${esc(v.by)} · ${mins(v)} min${v.lang === 'en' ? ' · inglés con subtítulos' : ''}</span></span></button></div>`;
 }
 export function mountVideos(root) {
   root.querySelectorAll('.vid').forEach(el => el.querySelector('.vid-play')?.addEventListener('click', () => {
