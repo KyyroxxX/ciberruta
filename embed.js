@@ -48,7 +48,7 @@
         + '<div class="bar" role="img" aria-label="' + pct + ' %"><i style="width:' + pct + '%"></i></div>'
         + '<div class="k">' + kpi(pct + ' %', T.done)
         + kpi(num(d.sessions) + (num(d.sessions_total) ? '/' + num(d.sessions_total) : ''), T.ses)
-        + (hours ? kpi(fh(hours), T.hrs) : '') + kpi(num(d.level) || 1, T.lvl) + kpi(num(d.cases), T.cases)
+        + kpi(fh(hours), T.hrs) + kpi(num(d.level) || 1, T.lvl) + kpi(num(d.cases), T.cases)
         + (num(d.investigations) ? kpi(num(d.investigations), T.inv) : '') + (num(d.streak) ? kpi(num(d.streak), T.streak) : '') + '</div>'
         + (mods.length ? '<div class="m">' + mods.map(function (m) { var p = num(m.pct, 100); return '<div><div class="r"><span>' + esc(m.t) + '</span><em>' + (m.ok ? T.proven + ' · ' : '') + num(m.done) + '/' + num(m.total) + ' · ' + p + ' %' + (+m.h > 0 ? ' · ' + fh(Math.round(+m.h * 10) / 10) : '') + '</em></div><div class="bar"><i style="width:' + p + '%"></i></div></div>'; }).join('') + '</div>' : '')
         + (certs.length ? '<div class="t" aria-label="' + T.certs + '">' + certs.map(function (c) { return '<span>' + esc(c) + '</span>'; }).join('') + '</div>' : '')
