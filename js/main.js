@@ -19,7 +19,6 @@ import { applyTheme, effective } from './themes.js';
 import { levelOf } from './quiz.js';
 import { maybeTour } from './tour.js';
 import * as chatdock from './chatdock.js';
-import * as publish from './publish.js';
 import * as capstone from './views/capstone.js';
 import * as cloud from './cloud.js';
 import * as community from './community.js';
@@ -98,7 +97,7 @@ async function boot() {
   applyTheme(effective(store.get()));
   try { window.__feed = await fetch('data/feed.json?v=' + today()).then(r => r.json()); } catch { window.__feed = { items: [], updated: '' }; }
   addEventListener('hashchange', router);
-  publish.init(); notes.repairNotes().catch(() => {}); cloud.init(); community.init();
+  notes.repairNotes().catch(() => {}); cloud.init(); community.init();
   store.onChange(() => { const due = dueCards().length; const b = $('.nav-item[data-h=repaso] .badge'); if (b) b.textContent = due; const f = $('.side-foot'); if (f && !store.isDemo()) f.firstChild.textContent = `Ruta al ${percent()}% · Nivel ${levelOf(store.get().xp)}`; });
   router();
 }

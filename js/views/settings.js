@@ -7,11 +7,11 @@ import { addMemory } from '../profile.js';
 import { SPECIALTIES } from '../../data/specialties.js';
 
 import { THEMES, applyTheme, effective } from '../themes.js';
-import * as pub from '../publish.js';
 import { play } from '../sound.js';
 import * as cloud from '../cloud.js';
+import { isPublic, publishProfile, unpublish } from '../community.js';
 export function render(root) {
-  const s = store.get(), c = s.settings.ai, k = store.getKeys(), u = ai.usageSummary(), pf = pub.cfg();
+  const s = store.get(), c = s.settings.ai, k = store.getKeys(), u = ai.usageSummary();
   root.innerHTML = pageH('Ajustes', 'Tu cuenta, tu perfil, la IA y tus datos.') + `
   <div class="card" style="margin-bottom:18px" id="acct"></div>
   <div class="card" style="margin-bottom:18px"><div class="row"><div style="flex:1"><h2>Sonidos</h2><p class="muted sm" style="margin:4px 0 0">Al acertar, fallar, completar un paso y subir de nivel.</p></div><label class="row sm" style="gap:8px"><input type="checkbox" id="snd" ${s.settings.sound !== false ? 'checked' : ''}> Activados</label><button class="btn sm" id="sndT">Probar</button></div></div>
@@ -44,18 +44,7 @@ export function render(root) {
     <div class="list" id="memList">${(s.memory || []).length ? s.memory.slice().reverse().map(m => `<div class="item"><span class="t"><b style="font-weight:550">${esc(m.t)}</b><span>${m.date} · ${m.src === 'chat' ? 'del chat' : 'añadido por ti'}</span></span><button class="btn ghost sm" data-del="${m.id}" aria-label="Borrar">${icon('trash', 15)}</button></div>`).join('') : '<div class="empty" style="padding:22px">Todavía no hay nada. Cuéntale cosas al mentor en el chat.</div>'}</div>
     <div class="row" style="margin-top:12px"><input type="text" id="memNew" placeholder="Añade algo que el mentor deba recordar…" style="flex:1;min-width:220px"><button class="btn" id="memAdd">Añadir</button></div>
   </div>
-  <div class="card"><h2 style="margin-bottom:6px">Publicar tu progreso en tu portfolio</h2>
-    <p class="muted sm">Si tienes una web o portfolio en GitHub, CiberRuta puede dejar allí un archivo con tu avance para que lo muestre siempre al día. Solo se publican porcentajes por módulo, tu nivel y tu especialidad. <b>Nunca</b> tu nombre, tus notas, tu memoria ni tus claves.</p>
-    <div class="row" style="gap:12px;align-items:flex-end;flex-wrap:wrap">
-      <span style="flex:1;min-width:160px"><label class="f" for="pfo">Usuario de GitHub</label><input type="text" id="pfo" value="${esc(pf.owner)}" placeholder="tu-usuario" autocomplete="off"></span>
-      <span style="flex:1;min-width:160px"><label class="f" for="pfr">Repositorio</label><input type="text" id="pfr" value="${esc(pf.repo)}" placeholder="mi-portfolio" autocomplete="off"></span>
-      <span style="flex:1;min-width:160px"><label class="f" for="pfp">Archivo</label><input type="text" id="pfp" value="${esc(pf.path)}" autocomplete="off"></span>
-    </div>
-    <label class="f" for="pft">Token de GitHub (solo para ese repositorio)</label><input type="password" id="pft" value="${esc(k.github || '')}" placeholder="github_pat_…" autocomplete="off">
-    <div class="xs faint" style="margin-top:6px">Créalo en GitHub → Settings → Developer settings → Fine-grained tokens: acceso <b>solo a ese repositorio</b> y permiso <b>Contents: Read and write</b>. Se guarda igual que tu clave de IA: solo en este navegador.</div>
-    <label class="row sm" style="margin-top:12px;gap:8px"><input type="checkbox" id="pfa" ${pf.auto ? 'checked' : ''}> Publicar automáticamente cuando avance (como mucho cada 10 minutos)</label>
-    <div class="row" style="margin-top:12px"><button class="btn primary" id="pfs">Guardar y publicar ahora</button><button class="btn ghost" id="pfv">Ver qué se publica</button><span id="pfm" class="sm">${pf.err ? `<b style="color:var(--bad)">${esc(pf.err)}</b>` : pf.last ? `Última publicación: ${esc(pf.last)}` : ''}</span></div>
-  </div>
+  <div class="card" id="embed"></div>
   <div class="card"><h2 style="margin-bottom:6px">Tus datos</h2><p class="muted sm">Sin cuenta, todo está en este navegador. Haz copias de seguridad de vez en cuando.</p>
     <div class="row" style="margin-top:12px"><button class="btn" id="ex">${icon('download', 16)} Exportar copia</button><button class="btn" id="im">Importar copia o perfil</button><input type="file" id="fi" accept=".json" hidden><span class="sp"></span><button class="btn ghost" id="demo">Ver con datos de ejemplo</button><button class="btn ghost" id="rs" style="color:var(--bad)">Borrar todo</button></div></div>`;
   const cfg = () => {
@@ -92,17 +81,7 @@ export function render(root) {
   root.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => { store.update(st => { st.memory = (st.memory || []).filter(m => m.id !== b.dataset.del); }); render(root); }));
   const addMem = () => { const v = $('#memNew', root).value.trim(); if (!v) return; addMemory(v, 'manual'); render(root); };
   $('#memAdd', root).addEventListener('click', addMem); $('#memNew', root).addEventListener('keydown', e => { if (e.key === 'Enter') addMem(); });
-  $('#pfv', root).addEventListener('click', () => modal(`<h2 style="margin-bottom:8px">Esto es todo lo que se publica</h2><p class="muted sm">Un archivo público en tu repositorio con estos datos y nada más.</p><pre style="max-height:50vh;overflow:auto;font-size:12px;margin-top:12px">${esc(JSON.stringify(pub.snapshot(), null, 2))}</pre>`));
-  $('#pfs', root).addEventListener('click', async () => {
-    const m = $('#pfm', root), v = id => $(id, root).value.trim();
-    const owner = v('#pfo').replace(/^@/, ''), repo = v('#pfr').replace(/^.*\//, ''), path = v('#pfp').replace(/^\/+/, '') || 'data/ciberruta.json';
-    store.setKeys({ ...store.getKeys(), github: v('#pft') }, !!store.get().settings.ai.remember);
-    store.update(st => { st.settings.portfolio = { ...pub.cfg(), owner, repo, path, auto: $('#pfa', root).checked }; });
-    if (!pub.ready()) { m.innerHTML = '<b style="color:var(--bad)">Rellena usuario, repositorio y token.</b>'; return; }
-    m.innerHTML = '<span class="spin"></span> Publicando…';
-    try { await pub.publish({ force: true }); m.innerHTML = `<b style="color:var(--ok)">Publicado.</b> Tu portfolio lo mostrará en un minuto o dos.`; } catch (e) { m.innerHTML = `<b style="color:var(--bad)">${esc(e.message)}</b>`; }
-  });
-  $('#pfa', root).addEventListener('change', e => store.update(st => { st.settings.portfolio = { ...pub.cfg(), auto: e.target.checked }; }));
+  drawEmbed($('#embed', root));
   $('#ex', root).addEventListener('click', store.exportAll);
   $('#im', root).addEventListener('click', () => $('#fi', root).click());
   $('#fi', root).addEventListener('change', async e => { try { store.importAll(await e.target.files[0].text()); } catch (er) { toast('Archivo no válido'); } });
@@ -131,4 +110,27 @@ function drawAccount(el) {
   const off = cloud.onStatus(() => { const c = $('#cs', el); if (c) c.innerHTML = line(); else off(); });
   $('#cnow', el).addEventListener('click', async () => toast((await cloud.push()) ? 'Guardado en tu cuenta' : cloud.getStatus().msg));
   $('#cout', el).addEventListener('click', async () => { await cloud.signOut(); toast('Sesión cerrada. Tus datos siguen en este navegador'); location.reload(); });
+}
+
+/* Tarjeta para pegar en tu web: una línea de HTML, sin tokens */
+function drawEmbed(el) {
+  if (!el) return;
+  const s = cloud.session(), pub = isPublic(), H = '<h2 style="margin-bottom:6px">Enseña tu progreso en tu web</h2>';
+  if (store.isDemo() || !s) { el.innerHTML = `${H}<p class="muted sm" style="margin:0">Una tarjeta con tu avance que se actualiza sola en tu portfolio o en cualquier web. Para usarla, entra con tu cuenta aquí arriba.</p>`; return; }
+  const code = `<script src="https://kyyroxxx.github.io/ciberruta/embed.js" data-user="${String(s.username || '')}" async></script>`;
+  el.innerHTML = `${H}<p class="muted sm" style="margin:0 0 12px">Pega esta línea donde quieras que aparezca la tarjeta. Se actualiza sola desde cualquier equipo, sin tokens. Muestra solo tu resumen público: ruta, porcentaje, nivel, casos, racha y certificaciones.</p>
+    <label class="row sm" style="gap:8px;margin-bottom:12px"><input type="checkbox" id="epub" ${pub ? 'checked' : ''}> Hacer público mi resumen (también te añade a la clasificación)</label>
+    <div id="ebox" ${pub ? '' : 'hidden'}><textarea id="ecode" readonly rows="3" style="width:100%;font-family:var(--mono);font-size:12.5px" aria-label="Código para pegar">${esc(code)}</textarea>
+    <div class="row" style="margin-top:10px"><button class="btn primary" id="ecopy">Copiar</button><button class="btn ghost" id="eprev">Ver cómo queda</button><span class="xs faint">Opciones: <code>data-theme="light"</code> · <code>data-lang="en"</code> · <code>data-modules="no"</code></span></div>
+    <div id="eview" style="margin-top:14px"></div></div>`;
+  $('#epub', el).addEventListener('change', async e => {
+    store.update(x => { x.settings.publicProfile = e.target.checked; });
+    if (e.target.checked) toast((await publishProfile()) ? 'Resumen publicado' : 'No se pudo publicar'); else { await unpublish(); toast('Resumen retirado'); }
+    drawEmbed(el);
+  });
+  $('#ecopy', el)?.addEventListener('click', async () => { try { await navigator.clipboard.writeText(code); toast('Copiado'); } catch { $('#ecode', el).select(); toast('Selecciona y copia con Ctrl+C'); } });
+  $('#eprev', el)?.addEventListener('click', async () => {
+    const v = $('#eview', el); v.innerHTML = '<span class="spin"></span>'; await publishProfile(); v.innerHTML = '';
+    const sc = document.createElement('script'); sc.src = 'embed.js?t=' + Date.now(); sc.dataset.user = String(s.username || ''); v.appendChild(sc);
+  });
 }
