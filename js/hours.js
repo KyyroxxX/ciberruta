@@ -37,9 +37,11 @@ export function catalog() {
   CERT_PATH[goal].forEach(c => out.push({ key: 'c:' + c.name, t: 'Certificación: ' + c.name, kind: 'certificación', h: CERT_H[c.name] || 60, mods: [...c.after] }));
   return out;
 }
-export function addExternal({ key = '', t, h, mods = [], kind = '' }) {
+export function addExternal({ key = '', t, h, mods = [], kind = '', v = null }) {
   h = Math.max(0, Math.min(2000, +h || 0)); t = String(t || '').trim().slice(0, 120); if (!t || !h || store.isDemo()) return false;
-  store.update(s => { s.ext = s.ext || []; s.ext.push({ id: Math.random().toString(36).slice(2, 10), key, t, h, mods, kind, date: today() }); });
+  store.update(s => { s.ext = s.ext || []; s.ext.push({ id: Math.random().toString(36).slice(2, 10), key, t, h, mods, kind, v, date: today() }); });
   return true;
 }
+/* Horas de fuera que pasaron la comprobación al volver */
+export const verifiedExt = () => externals().filter(e => e.v === true).reduce((a, e) => a + (+e.h || 0), 0);
 export const removeExternal = id => store.update(s => { s.ext = (s.ext || []).filter(e => e.id !== id); });

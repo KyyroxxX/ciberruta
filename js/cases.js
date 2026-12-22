@@ -2,6 +2,7 @@
    No hay nada que memorizar: la única forma de acertar es analizar los datos.
    Todas las IP son de rangos reservados para documentación (RFC 5737) o privadas; nada es real. */
 
+import { GEN2, BY_MOD2 } from './cases2.js';
 function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function kit(seed) {
   const r = rng(seed), int = (a, b) => a + Math.floor(r() * (b - a + 1)), pick = a => a[int(0, a.length - 1)];
@@ -136,11 +137,11 @@ function web(seed, o = {}) {
     ] };
 }
 
-const GEN = { auth, winlogon, sysmon, phish, web };
+const GEN = { auth, winlogon, sysmon, phish, web, ...GEN2 };
 const BY_STEP = { s05: 'winlogon', s06: 'winlogon', s07: 'sysmon', s08: 'sysmon', s09: 'sysmon', s19: 'auth', s20: 'phish', s21: 'phish', s22: 'auth',
   't-linux-logs': 'auth', 't-auditd': 'auth', 't-win-auth': 'winlogon', 't-ad-events': 'winlogon', 't-ps-logging': 'sysmon', 't-lolbins': 'sysmon', 't-persist-reg': 'sysmon',
   't-mailproto': 'phish', 't-phish-adv': 'phish', 't-bec': 'phish', 't-url-analysis': 'phish', 't-det-brute': 'winlogon', 't-acct-comp': 'winlogon' };
-const BY_MOD = { m2: ['winlogon', 'sysmon', 'auth'], m4: ['web'], m5: ['phish', 'auth'] };
+const BY_MOD = { m2: ['winlogon', 'sysmon', 'auth'], m4: ['web'], m5: ['phish', 'auth'], ...BY_MOD2 };
 
 /* Qué tipo de caso le toca a un paso (null si su módulo aún no tiene casos) */
 export function kindFor(id, mod) {
@@ -149,7 +150,9 @@ export function kindFor(id, mod) {
   let h = 0; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   return l[h % l.length];
 }
-export const build = (kind, seed) => GEN[kind] ? GEN[kind](seed) : null;
+/* d: dificultad 1-4. Los casos nuevos cambian de volumen y de preguntas; en todos, a partir de 3 no hay pistas. */
+export const build = (kind, seed, d = 1) => { if (!GEN[kind]) return null; const c = GEN[kind](seed, { d }); if (c) c.d = Math.max(1, Math.min(4, d)); return c; };
+export const KINDS = Object.keys(GEN);
 export const newSeed = () => Math.floor(Math.random() * 2 ** 31);
 
 /* ---------- Investigación final de un módulo: varios archivos de un mismo incidente ---------- */
@@ -175,4 +178,4 @@ export function investigation(mod, seed) {
   }
   return null;
 }
-export const kindsOf = mod => BY_MOD[mod] || (mod === 'm11' ? ['web'] : []);
+export const kindsOf = mod => BY_MOD[mod] || [];

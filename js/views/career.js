@@ -10,7 +10,10 @@ import { LEAP, ADVANCED } from '../../data/career.js';
 import { certPlan, resourceRow } from '../guide.js';
 import * as pl from '../placement.js';
 import * as hrs from '../hours.js';
-import { INVESTIGABLE } from '../cases.js';
+import { INVESTIGABLE, kindsOf, build, newSeed } from '../cases.js';
+import { ask } from '../quiz.js';
+import { caseWidget } from '../caseui.js';
+import { levelOf, record } from '../casesrs.js';
 
 /* Escalón actual: lo eliges tú; si no, se deduce de tu experiencia. -1 = aún no trabajo en esto */
 export function rung() {
@@ -58,18 +61,19 @@ export function render(root) {
   ${adv.length ? `<div class="mod-h"><h2>Práctica de nivel medio y alto</h2></div><div class="list">${adv.map(resourceRow).join('')}</div>` : ''}
 
   <div class="mod-h" id="horas"><h2>Horas estudiadas</h2><span class="pill">${hrs.fmt(tot.all)}</span></div>
-  <div class="card"><div class="row" style="gap:22px;flex-wrap:wrap"><div><span class="big" style="font-size:26px">${hrs.fmt(tot.all)}</span><div class="xs faint">en total</div></div><div><b>${hrs.fmt(tot.app)}</b><div class="xs faint">en CiberRuta</div></div><div><b>${hrs.fmt(tot.ext)}</b><div class="xs faint">fuera (estimación)</div></div></div>
+  <div class="card"><div class="row" style="gap:22px;flex-wrap:wrap"><div><span class="big" style="font-size:26px">${hrs.fmt(tot.all)}</span><div class="xs faint">en total</div></div><div><b>${hrs.fmt(tot.app)}</b><div class="xs faint">en CiberRuta</div></div><div><b>${hrs.fmt(tot.ext)}</b><div class="xs faint">fuera · ${hrs.fmt(hrs.verifiedExt())} verificadas</div></div></div>
     ${rows.length ? `<div style="margin-top:16px;display:grid;gap:10px">${rows.map(([m, x]) => `<div><div class="row sm"><span>${esc(m === 'otros' ? 'Sin tema concreto' : modById[m]?.t || m)}</span><span class="sp"></span><span class="faint">${hrs.fmt(x.app + x.ext)}${x.ext ? ` · ${hrs.fmt(x.ext)} fuera` : ''}</span></div><div class="bar" style="margin-top:5px"><i style="width:${Math.round(100 * (x.app + x.ext) / max)}%"></i></div></div>`).join('')}</div>` : '<p class="muted sm" style="margin:12px 0 0">Todavía no hay horas. Se suman solas al completar sesiones.</p>'}
     <p class="xs faint" style="margin:14px 0 0">Cada sesión suma su duración prevista y cada investigación, hora y media. Lo que convalidas en la prueba de nivel no suma. Lo de fuera es una media orientativa que puedes corregir al apuntarlo.</p></div>
 
-  <div class="card"><h2 style="margin-bottom:6px">Apunta lo que haces fuera</h2><p class="muted sm" style="margin:0 0 12px">Cursos, laboratorios y certificaciones a los que te manda la guía. Elige uno y ajusta las horas a lo que te llevó de verdad.</p>
+  <div class="card"><h2 style="margin-bottom:6px">Apunta lo que haces fuera</h2><p class="muted sm" style="margin:0 0 12px">Cursos, laboratorios y certificaciones a los que te manda la guía. Elige uno y ajusta las horas a lo que te llevó de verdad. Al apuntarlo pasas una comprobación corta del tema: así las horas quedan verificadas.</p>
     <div class="row" style="gap:10px;align-items:flex-end;flex-wrap:wrap">
       <span style="flex:2;min-width:220px"><label class="f" for="xsel">Qué has hecho</label><select id="xsel">${hrs.catalog().map((c, i) => `<option value="${i}">${esc(c.t)} (${esc(c.kind)})</option>`).join('')}<option value="otro">Otra cosa…</option></select></span>
       <span style="flex:2;min-width:180px" id="xow" hidden><label class="f" for="xname">Nombre</label><input type="text" id="xname" maxlength="120"></span>
       <span style="flex:1;min-width:150px" id="xmw" hidden><label class="f" for="xmod">Tema</label><select id="xmod"><option value="">Sin tema concreto</option>${Object.values(modById).map(m => `<option value="${m.id}">${esc(m.t)}</option>`).join('')}</select></span>
       <span style="width:110px"><label class="f" for="xh">Horas</label><input type="number" id="xh" min="0.5" max="2000" step="0.5"></span>
       <button class="btn primary" id="xadd">Apuntar</button></div>
-    <div class="list" style="margin-top:14px">${hrs.externals().slice().reverse().map(e => `<div class="item" style="cursor:default"><span class="dot done">${icon('check', 12)}</span><span class="t"><b>${esc(e.t)}</b><span>${hrs.fmt(e.h)} · ${esc(e.date)}${(e.mods || []).length ? ' · ' + esc(e.mods.map(m => modById[m]?.t || m).join(', ')) : ''}</span></span><button class="btn ghost sm" data-rm="${e.id}" aria-label="Quitar ${esc(e.t)}">${icon('trash', 15)}</button></div>`).join('')}</div></div>`;
+    <div id="xcheck"></div>
+    <div class="list" style="margin-top:14px">${hrs.externals().slice().reverse().map(e => `<div class="item" style="cursor:default"><span class="dot done">${icon('check', 12)}</span><span class="t"><b>${esc(e.t)}</b><span>${hrs.fmt(e.h)} · ${e.v === true ? 'verificado' : 'sin verificar'} · ${esc(e.date)}${(e.mods || []).length ? ' · ' + esc(e.mods.map(m => modById[m]?.t || m).join(', ')) : ''}</span></span><button class="btn ghost sm" data-rm="${e.id}" aria-label="Quitar ${esc(e.t)}">${icon('trash', 15)}</button></div>`).join('')}</div></div>`;
 
   $('#rung', root).querySelectorAll('button').forEach(b => b.addEventListener('click', () => { store.update(s => { s.profile.rung = { goal, i: +b.dataset.v }; }); render(root); }));
   const cat = hrs.catalog(), sel = $('#xsel', root), hI = $('#xh', root);
@@ -77,9 +81,28 @@ export function render(root) {
   sel.addEventListener('change', pick); pick();
   $('#xadd', root).addEventListener('click', () => {
     const o = sel.value === 'otro', c = o ? null : cat[+sel.value];
-    const ok = hrs.addExternal(o ? { t: $('#xname', root).value, h: hI.value, mods: $('#xmod', root).value ? [$('#xmod', root).value] : [] } : { key: c.key, t: c.t, h: hI.value, mods: c.mods, kind: c.kind });
-    if (!ok) { toast(store.isDemo() ? 'En modo demo no se guarda' : 'Pon un nombre y las horas'); return; }
-    toast('Apuntado'); render(root); document.getElementById('horas')?.scrollIntoView();
+    const entry = o ? { t: $('#xname', root).value.trim(), h: hI.value, mods: $('#xmod', root).value ? [$('#xmod', root).value] : [] } : { key: c.key, t: c.t, h: hI.value, mods: c.mods, kind: c.kind };
+    if (store.isDemo() || !entry.t || !(+entry.h > 0)) { toast(store.isDemo() ? 'En modo demo no se guarda' : 'Pon un nombre y las horas'); return; }
+    const fin = v => { hrs.addExternal({ ...entry, v }); toast(v === true ? 'Apuntado y verificado' : 'Apuntado, sin verificar'); render(root); document.getElementById('horas')?.scrollIntoView(); };
+    verify($('#xcheck', root), entry, fin);
   });
   root.querySelectorAll('[data-rm]').forEach(b => b.addEventListener('click', () => { hrs.removeExternal(b.dataset.rm); render(root); }));
+}
+
+/* Comprobación al volver de un curso o laboratorio: tres preguntas del tema y, si lo hay, un caso práctico.
+   Las horas se apuntan igual, pero solo constan como verificadas si se supera. */
+function verify(box, entry, fin) {
+  const mods = (entry.mods || []).filter(m => modById[m]), pool = pl.allPool();
+  const qs = pool.filter(c => mods.includes(c.mod)).sort(() => Math.random() - .5).slice(0, 3), kinds = mods.flatMap(kindsOf), kind = kinds.length ? kinds[Math.floor(Math.random() * kinds.length)] : null;
+  if (!qs.length && !kind) return fin(null);
+  let i = 0, right = 0;
+  box.innerHTML = '<div class="card flat" style="margin-top:14px"><div class="row"><b>Comprobación de vuelta</b><span class="sp"></span><button class="btn ghost sm" id="vskip">Apuntar sin verificar</button></div><div id="vq" style="margin-top:12px"></div></div>';
+  $('#vskip', box).addEventListener('click', () => fin(false));
+  const q = $('#vq', box), need = Math.max(1, qs.length - 1);
+  const doCase = () => { const c = build(kind, newSeed(), levelOf(kind)); caseWidget(q, c, { eyebrow: 'Demuéstralo con un caso', onSolved: clean => { record(kind, clean); fin(true); } }); };
+  const next = () => {
+    if (i >= qs.length) { if (qs.length && right < need) { q.innerHTML = `<p class="muted">${right} de ${qs.length}. No basta para darlo por verificado: se apunta sin verificar. Repasa el tema y vuelve a apuntarlo cuando quieras.</p><button class="btn primary" id="vend">Entendido</button>`; $('#vend', q).addEventListener('click', () => fin(false)); return; } return kind ? doCase() : fin(true); }
+    ask(q, qs[i], { pool, mode: 'choice', cont: 'Siguiente', onDone: ({ ok }) => { if (ok) right++; i++; next(); } });
+  };
+  next(); box.scrollIntoView({ block: 'center' });
 }

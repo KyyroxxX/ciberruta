@@ -6,7 +6,7 @@ import { dueCards, allCards } from '../core.js';
 import { schedule } from '../srs.js';
 import { ask, confetti, levelProgress, addXP } from '../quiz.js';
 import { build, newSeed } from '../cases.js';
-import { dueCases, reviewed, NAMES } from '../casesrs.js';
+import { dueCases, reviewed, NAMES, record, struggled, levelOf } from '../casesrs.js';
 import { caseWidget } from '../caseui.js';
 
 export function render(root) {
@@ -48,10 +48,10 @@ export function render(root) {
 
 /* Un caso que ya resolviste vuelve con datos nuevos */
 function reviewCase(root, kind, pending) {
-  const c = build(kind, newSeed());
+  const c = build(kind, newSeed(), levelOf(kind));
   root.innerHTML = pageH('Repaso', 'Antes de las tarjetas: un caso que ya resolviste, con datos nuevos.') + `<div class="row xs" style="margin-bottom:12px"><span class="pill">${esc(NAMES[kind] || kind)}</span><span class="faint">${pending > 1 ? pending + ' casos pendientes' : '1 caso pendiente'}</span></div><div id="rc"></div>`;
   caseWidget($('#rc', root), c, { eyebrow: 'Caso de repaso',
-    onSolved: () => { const r = reviewed(kind, true); addXP(15); confetti(30); store.markToday(); toast(`Resuelto · vuelve el ${r.due.split('-').reverse().join('/')}`); render(root); },
+    onSolved: clean => { record(kind, clean); const r = reviewed(kind, true); addXP(15); confetti(30); store.markToday(); toast(`Resuelto · vuelve el ${r.due.split('-').reverse().join('/')}`); render(root); },
     actions: '<button class="btn ghost sm" id="later">No me sale: mañana</button>' });
-  $('#later', root).addEventListener('click', () => { reviewed(kind, false); toast('Te lo vuelvo a poner mañana'); render(root); });
+  $('#later', root).addEventListener('click', () => { struggled(kind); reviewed(kind, false); toast('Te lo vuelvo a poner mañana'); render(root); });
 }

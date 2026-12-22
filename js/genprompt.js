@@ -43,7 +43,7 @@ export function validate(o, topic) {
     id: topic.id, mod: topic.mod, generated: true, t: o.t.trim().slice(0, 140), why: String(o.why || '').slice(0, 400), min: Math.max(15, Math.min(180, +o.min || topic.min || 60)),
     kind: ['aprender', 'practicar', 'proyecto'].includes(o.kind) ? o.kind : 'practicar', lesson: o.lesson.trim().slice(0, 6000),
     res: (Array.isArray(o.res) ? o.res : []).filter(r => ids.has(r)).slice(0, 3), predict: o.predict.trim(), do: doIt.slice(0, 8), check: check.slice(0, 5), explain: o.explain.trim(),
-    cards: cards.slice(0, 10), tpl: tpls.includes(o.tpl) ? o.tpl : '12-nota-de-estudio', lib: [], portfolio: topic.lv >= 2 && /proyecto|lab|detecci|informe/i.test(o.t + ' ' + o.kind)
+    cards: cards.slice(0, 10), deep: (Array.isArray(o.deep) ? o.deep : []).filter(str).map(x => x.trim().slice(0, 500)).slice(0, 8), tpl: tpls.includes(o.tpl) ? o.tpl : '12-nota-de-estudio', lib: [], portfolio: topic.lv >= 2 && /proyecto|lab|detecci|informe/i.test(o.t + ' ' + o.kind)
   };
 }
 export function parseJSON(text) { const m = String(text).match(/\{[\s\S]*\}/); if (!m) return null; try { return JSON.parse(m[0]); } catch { return null; } }

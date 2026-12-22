@@ -43,7 +43,7 @@ export async function ensureContent(id, { allowAI = true, onStatus } = {}) {
   const topic = topicById[id]; if (!topic) return null;
   topic.min = topicMin(topic);
   const idx = await packIndex();
-  if (idx.includes(id)) { try { const p = await fetch(`content/packs/${id}.json`).then(r => r.json()); packCache[id] = p; store.update(s => { s.gen = s.gen || {}; s.gen[id] = p; }); return p; } catch {} }
+  if (idx.includes(id)) { try { const p = validate(await fetch(`content/packs/${id}.json`).then(r => r.json()), topic); if (!p) throw new Error('pack'); p.generated = false; p.pack = true; packCache[id] = p; store.update(s => { s.gen = s.gen || {}; s.gen[id] = p; }); return p; } catch {} }
   /* Antes de gastar IA: ¿alguien la generó ya y está aprobada? */
   if (!store.isDemo()) { const sh = validate(await shared.lesson(id), topic); if (sh) { store.update(s => { s.gen = s.gen || {}; s.gen[id] = { ...sh, shared: true }; }); return store.get().gen[id]; } }
   if (allowAI && ai.hasAI() && !store.isDemo()) {

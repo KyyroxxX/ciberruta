@@ -54,7 +54,7 @@ function test(root, mod) {
     else box.innerHTML = `<h2>Todavía no: ${pct} %</h2><p class="muted">Este módulo te conviene hacerlo entero. No es tiempo perdido: es donde más vas a mejorar. Puedes repetir la prueba mañana.</p><div class="row" style="margin-top:14px"><a class="btn primary" href="#/ruta">Ir a mi ruta</a><a class="btn" href="#/nivel">Otro módulo</a></div>`;
   };
   const doCase = () => {
-    const c = build(kind, newSeed());
+    const c = build(kind, newSeed(), 2);
     box.innerHTML = '<div id="cw"></div><div class="row" style="margin-top:14px"><span class="sp"></span><button class="btn ghost" id="giveup">No sé resolverlo: terminar</button></div>';
     caseWidget($('#cw', box), c, { eyebrow: 'Caso práctico de la prueba', onSolved: () => finish(true) });
     $('#giveup', box).addEventListener('click', () => finish(false));

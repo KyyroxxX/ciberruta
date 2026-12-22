@@ -9,7 +9,7 @@ import { play } from '../sound.js';
 import { resourcesOf, resourceRow } from '../guide.js';
 import { kindFor, build, newSeed } from '../cases.js';
 import { copy, download } from '../util.js';
-import { learned } from '../casesrs.js';
+import { learned, record, struggled, levelOf as caseLevel, DIFF } from '../casesrs.js';
 import { modById } from '../../data/course.js';
 import { ensureContent, regenerate } from '../curriculum.js';
 import { allCards, nextStep } from '../core.js';
@@ -76,6 +76,7 @@ const PHASES = [
     box.innerHTML = `<h2>${vids.length ? 'Míralo' : 'Lo justo'}</h2>
     ${vids.length ? `<div class="vids">${vids.map(videoCard).join('')}</div>` : ''}
     ${st.lesson ? `<div style="margin:14px 0">${md(st.lesson)}</div>` : ''}
+    ${(st.deep || []).length ? `<details class="more"><summary>Nivel profesional (${st.deep.length})</summary><ul style="margin:10px 0 0;padding-left:1.2em">${st.deep.map(d => `<li style="margin:7px 0">${md(d).replace(/^<div class="md">|<\/div>$/g, '').replace(/^<p>|<\/p>$/g, '')}</li>`).join('')}</ul></details>` : ''}
     ${st.fallback ? `<div class="callout warn sm" style="margin:14px 0">Versión básica, sin IA. ${ai.hasAI() ? '<button class="btn sm primary" id="regen" style="margin-left:8px">Generar con IA</button>' : '<a href="#/ajustes">Conectar una IA</a>'}</div>` : ''}
     ${st.res.length ? (vids.length || st.lesson ? `<details class="more"><summary>Para ampliar (${st.res.length})</summary>${st.res.map(r => resLinkSafe(r)).join('')}</details>` : st.res.map(r => resLinkSafe(r)).join('')) : ''}
     ${resourcesOf(st.mod).length ? `<details class="more"><summary>Dónde aprenderlo a fondo (${resourcesOf(st.mod).length})</summary>${resourcesOf(st.mod).map(resourceRow).join('')}</details>` : ''}
@@ -193,14 +194,14 @@ function resLinkSafe(id) { return resLink(id); }
 /* Caso práctico: datos generados, respuestas que se comprueban solas */
 function drawCase(box, st, id) {
   const kind = kindFor(id, st.mod), el = $('#case', box); if (!kind || !el) return;
-  if (!store.get().progress[id].caseSeed) save(id, { caseSeed: newSeed(), caseAns: [], caseTries: 0 });
-  const p = store.get().progress[id], c = build(kind, p.caseSeed), ans = p.caseAns || [];
-  el.innerHTML = `<div class="case ${p.caseOk ? 'ok' : ''}"><div class="row"><span class="eyebrow" style="margin:0">Caso práctico</span><span class="sp"></span>${p.caseOk ? `<span class="pill ok">Resuelto${p.caseN > 1 ? ' · ' + p.caseN + ' casos' : ''}</span>` : '<span class="pill warn">Necesario para completar el paso</span>'}</div>
+  if (!store.get().progress[id].caseSeed) save(id, { caseSeed: newSeed(), caseD: caseLevel(kind), caseAns: [], caseTries: 0, caseHint: false });
+  const p = store.get().progress[id], c = build(kind, p.caseSeed, p.caseD || 1), ans = p.caseAns || [];
+  el.innerHTML = `<div class="case ${p.caseOk ? 'ok' : ''}"><div class="row"><span class="eyebrow" style="margin:0">Caso práctico</span><span class="pill">${DIFF[c.d]}${c.d >= 3 ? ' · sin pistas' : ''}</span><span class="sp"></span>${p.caseOk ? `<span class="pill ok">Resuelto${p.caseN > 1 ? ' · ' + p.caseN + ' casos' : ''}</span>` : '<span class="pill warn">Necesario para completar el paso</span>'}</div>
     <h2 style="margin:8px 0 4px">${esc(c.title)}</h2><p class="muted" style="margin:0 0 12px">${esc(c.intro)}</p>
     ${c.files.map((f, i) => `<div class="case-f"><div class="row"><b class="mono">${esc(f.name)}</b><span class="xs faint">${f.text.split('\n').length} líneas</span><span class="sp"></span><button class="btn sm" data-cp="${i}">Copiar</button><button class="btn sm" data-dl="${i}">Descargar</button></div><pre>${esc(f.text)}</pre></div>`).join('')}
     ${c.questions.map((q, i) => `<div class="case-q"><label class="f" for="cq${i}">${i + 1}. ${esc(q.q)}</label><div class="row"><input type="text" id="cq${i}" data-i="${i}" autocomplete="off" spellcheck="false" value="${esc(ans[i] || '')}"><span class="case-r" id="cr${i}"></span></div><div class="xs faint" id="ch${i}" hidden>${esc(q.hint)}</div></div>`).join('')}
-    <div class="row" style="margin-top:14px"><button class="btn primary" id="caseGo">Comprobar</button><button class="btn" id="caseHint">Pista</button><span class="sp"></span><button class="btn ghost sm" id="caseNew">Otro caso</button></div>
-    <div class="xs faint" style="margin-top:8px">Datos inventados que cambian en cada caso: no hay respuesta que memorizar.</div></div>`;
+    <div class="row" style="margin-top:14px"><button class="btn primary" id="caseGo">Comprobar</button>${c.d >= 3 ? '' : '<button class="btn" id="caseHint">Pista</button>'}<span class="sp"></span><button class="btn ghost sm" id="caseNew">${p.caseOk && p.caseDone === p.caseSeed && caseLevel(kind) > c.d ? 'Siguiente nivel: ' + DIFF[caseLevel(kind)] : 'Otro caso'}</button></div>
+    <div class="xs faint" style="margin-top:8px">Datos inventados que cambian en cada caso: no hay respuesta que memorizar. La dificultad sube sola cuando resuelves dos seguidos a la primera, hasta «Experto», que es más duro que un incidente normal.</div></div>`;
   const val = i => $('#cq' + i, el).value;
   $$('input[data-i]', el).forEach(inp => inp.addEventListener('input', () => { const a = [...(store.get().progress[id].caseAns || [])]; a[+inp.dataset.i] = inp.value; save(id, { caseAns: a }); }));
   $$('[data-cp]', el).forEach(b => b.addEventListener('click', async () => toast((await copy(c.files[+b.dataset.cp].text)) ? 'Copiado' : 'No se pudo copiar')));
@@ -211,12 +212,15 @@ function drawCase(box, st, id) {
     if (good === res.length) {
       const was = store.get().progress[id].caseOk; save(id, { caseOk: true, caseN: (store.get().progress[id].caseN || 0) + (store.get().progress[id].caseDone === p.caseSeed ? 0 : 1), caseDone: p.caseSeed });
       learned(kind);
+      const fresh = store.get().progress[id].caseRec !== p.caseSeed; let up = 0;
+      if (fresh) { save(id, { caseRec: p.caseSeed }); up = record(kind, !(store.get().progress[id].caseTries) && !store.get().progress[id].caseHint); }
+      if (up) setTimeout(() => toast(`Subes a nivel «${DIFF[up]}» en este tipo de caso`, 5000), 1800);
       if (!was) { addXP(25); confetti(40); toast('Caso resuelto · +25 XP'); } else toast('Otro caso resuelto');
       drawCase(box, st, id); mark();
-    } else { play('bad'); save(id, { caseTries: (store.get().progress[id].caseTries || 0) + 1 }); toast(`${good} de ${res.length}. Revisa las marcadas con ✗`); }
+    } else { play('bad'); save(id, { caseTries: (store.get().progress[id].caseTries || 0) + 1 }); if (store.get().progress[id].caseTries === 4 && !store.get().progress[id].caseOk) struggled(kind); toast(`${good} de ${res.length}. Revisa las marcadas con ✗`); }
   });
-  $('#caseHint', el).addEventListener('click', () => { const res = mark(), i = res.findIndex(x => !x); if (i < 0) return toast('Ya las tienes todas'); $('#ch' + i, el).hidden = false; $('#cq' + i, el).focus(); });
-  $('#caseNew', el).addEventListener('click', () => { save(id, { caseSeed: newSeed(), caseAns: [] }); drawCase(box, st, id); });
+  $('#caseHint', el)?.addEventListener('click', () => { save(id, { caseHint: true }); const res = mark(), i = res.findIndex(x => !x); if (i < 0) return toast('Ya las tienes todas'); $('#ch' + i, el).hidden = false; $('#cq' + i, el).focus(); });
+  $('#caseNew', el).addEventListener('click', () => { save(id, { caseSeed: newSeed(), caseD: caseLevel(kind), caseAns: [], caseTries: 0, caseHint: false }); drawCase(box, st, id); });
   if (p.caseOk && p.caseDone === p.caseSeed) mark();
 }
 function workPrompt(st, p) {
