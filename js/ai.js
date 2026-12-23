@@ -34,10 +34,19 @@ export function usageSummary() {
   return { calls: cur.length, input: cur.reduce((a, x) => a + x.i, 0), output: cur.reduce((a, x) => a + x.o, 0), searches: cur.reduce((a, x) => a + x.w, 0) };
 }
 
+const THINK_ROOM = 6000;
+function emptyReason(stop) {
+  if (stop === 'refusal' || stop === 'content_filter') return 'El filtro de seguridad de la IA no ha querido responder a este texto. Pasa a veces con temas de ataques. Aclara que es un ejercicio con datos inventados y vuelve a probar.';
+  if (stop === 'max_tokens') return 'La IA se quedó sin espacio antes de escribir la respuesta. Vuelve a pulsar; si se repite, acorta tu texto.';
+  return 'La IA devolvió una respuesta vacía. Vuelve a probar en unos segundos.';
+}
+
 async function callAnthropic({ system, messages, tier, web, maxTokens }) {
   const key = store.getKeys().anthropic;
   const model = tier === 'deep' ? MODELS.deep : (store.get().settings.ai.anthropicModel || MODELS.fast);
-  const body = { model, max_tokens: maxTokens || 1200, system, messages };
+  /* Los modelos actuales piensan antes de escribir y eso gasta del mismo límite: se deja margen para que siempre quede sitio para la respuesta */
+  const body = { model, max_tokens: (maxTokens || 1200) + THINK_ROOM, system, messages };
+  if (tier !== 'deep' && /^claude-(haiku|sonnet|opus)-5/.test(model)) body.output_config = { effort: 'low' };
   if (web) body.tools = [{ type: 'web_search_20250305', name: 'web_search', max_uses: 4 }];
   const r = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
@@ -48,6 +57,7 @@ async function callAnthropic({ system, messages, tier, web, maxTokens }) {
   if (!r.ok) throw new Error(j.error?.message || `Error ${r.status} de la API de Anthropic`);
   logUse(tier || 'fast', j.usage);
   const text = (j.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
+  if (!text.trim()) throw new Error(emptyReason(j.stop_reason));
   const sources = []; (j.content || []).forEach(b => (b.citations || []).forEach(c => c.url && !sources.find(s => s.url === c.url) && sources.push({ url: c.url, title: c.title })));
   return { text, sources, truncated: j.stop_reason === 'max_tokens' };
 }
@@ -61,7 +71,9 @@ async function callOpenAI({ system, messages, maxTokens }) {
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.error?.message || `Error ${r.status}`);
   logUse('openai', j.usage);
-  return { text: j.choices?.[0]?.message?.content || '', sources: [], truncated: j.choices?.[0]?.finish_reason === 'length' };
+  const text = j.choices?.[0]?.message?.content || '';
+  if (!text.trim()) throw new Error(emptyReason(j.choices?.[0]?.finish_reason === 'length' ? 'max_tokens' : j.choices?.[0]?.finish_reason));
+  return { text, sources: [], truncated: j.choices?.[0]?.finish_reason === 'length' };
 }
 
 export const webgpuOk = () => !!navigator.gpu;

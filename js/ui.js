@@ -36,15 +36,19 @@ export function aiStatus() {
 
 /* Ejecuta una petición de IA con estado de carga y gestiona errores/progreso de la IA local */
 export async function runAI(target, opts, { fallbackText } = {}) {
-  target.innerHTML = '<span class="spin"></span> <span class="muted">Pensando…</span>';
+  if (target.dataset.busy) return null;
+  target.dataset.busy = '1';
+  target.innerHTML = '<span class="spin"></span> <span class="muted">Pensando… puede tardar unos segundos</span>';
+  target.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   try {
     const r = await ai.ask({ ...opts, onProgress: (t, p) => { target.innerHTML = `<span class="spin"></span> <span class="muted">${esc(t || 'Cargando modelo local…')} ${p ? Math.round(p * 100) + ' %' : ''}</span>`; } });
-    target.innerHTML = aiBox(r.text, r.sources);
+    if (!(r.text || '').trim()) throw new Error('La IA devolvió una respuesta vacía. Vuelve a probar.');
+    target.innerHTML = aiBox(r.text, r.sources) + (r.truncated ? '<p class="xs faint">La respuesta se ha cortado por longitud.</p>' : '');
     return r;
   } catch (e) {
     target.innerHTML = `<div class="callout warn"><b>No pude usar la IA.</b> ${esc(e.message)}<div class="row" style="margin-top:10px"><a class="btn sm" href="#/ajustes">Configurar IA</a>${fallbackText ? copyPromptBtn(() => fallbackText) : ''}</div></div>`;
     return null;
-  }
+  } finally { delete target.dataset.busy; target.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
 }
 
 /* Vídeo dentro de la app. No se conecta con YouTube hasta que pulsas reproducir. */
