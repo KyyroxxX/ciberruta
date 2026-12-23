@@ -1,6 +1,6 @@
 {
  "hilo": "Sabrás ajustar una regla ruidosa con números delante y escribir qué dejas de ver a cambio.",
- "mira": "¿Qué es un falso positivo y qué opciones da el vídeo para gestionarlo sin apagar la regla?",
+ "mira": "¿Por qué la regla salta 40 veces un lunes y cómo la reescriben para que salte solo cuando importa?",
  "caso": {
   "t": "La regla que salta todos los días",
   "intro": "La regla de fuerza bruta de tu SOC cansa al turno. Te piden proponer un ajuste. Tienes la regla y las doce alertas de la última semana, ya investigadas.",

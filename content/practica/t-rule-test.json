@@ -1,5 +1,5 @@
 {
  "hilo": "Sabrás pasar una regla por un día de datos, contar aciertos, falsos positivos y ataques que se le escapan, y mejorarla.",
- "mira": "¿Qué se pierde si solo te dedicas a quitar falsos positivos?",
+ "mira": "¿Qué cambia entre la primera regla y la reescrita, y por qué ninguna sirve si un servidor no envía sus logs?",
  "puente": "Has medido una regla ajena; ahora escribes la tuya, la provocas de tres maneras en tu laboratorio y la ajustas midiendo cada cambio."
 }

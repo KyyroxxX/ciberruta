@@ -1,6 +1,6 @@
 {
  "hilo": "Decir qué capa vio cada acción, qué hueco quedó sin cubrir y qué cambio lo cierra, con eventos en la mano.",
- "mira": "",
+ "mira": "¿Qué ve un EDR que un antivirus por firmas no puede ver?",
  "caso": {
   "t": "El silencio de las 03:20",
   "intro": "Durante un ejercicio autorizado, el equipo de pruebas hizo varias acciones en PC-31. La dirección pregunta por qué solo hubo una alerta. Tienes los eventos y la configuración.",

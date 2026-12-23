@@ -1,6 +1,6 @@
 {
  "hilo": "Sabrás revisar cómo cifra y firma una organización y señalar qué clave o qué capa deja los datos al aire.",
- "mira": "",
+ "mira": "¿Qué problema tiene el cifrado simétrico al compartir la clave y cómo lo resuelve el asimétrico?",
  "caso": {
   "t": "Todo está cifrado, según el informe",
   "intro": "Laboratorio Valdoro (ficticio) analiza muestras médicas y asegura que «todo está cifrado». Te piden revisarlo antes de renovar un contrato. Tienes su inventario criptográfico y las notas de la visita.",

@@ -1,6 +1,6 @@
 {
  "hilo": "Sabrás leer un inicio de sesión con SSO y MFA, ver dónde se rompe la confianza y elegir el factor y el modelo de acceso correctos.",
- "mira": "",
+ "mira": "¿Por qué dos contraseñas distintas no cuentan como MFA?",
  "caso": {
   "t": "El MFA funcionó y aun así entraron",
   "intro": "Trabajas en seguridad de una gestoría inventada. Marta Roca (mroca) avisa a las 08:40: «El móvil no paraba de pedirme que aprobase algo y al final acepté para que se callase». Tienes el registro del IdP y la configuración de la app de nóminas.",

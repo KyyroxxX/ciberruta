@@ -1,6 +1,6 @@
 {
  "hilo": "Sabrás qué hacer, en qué orden y qué no tocar en la primera media hora de un ransomware.",
- "mira": "De los cinco pasos del vídeo, ¿cuáles sirven antes del ataque y cuáles cuando ya está ocurriendo?",
+ "mira": "¿Qué tres medidas permiten a la empresa no pagar el rescate y cuáles tenían que estar listas antes del ataque?",
  "caso": {
   "t": "Las 03:05",
   "intro": "Estás de guardia en el SOC. Salta una alerta de cambios masivos de archivos en un servidor. Son las 03:05 del 18 de mayo y tienes los eventos de los últimos veinte minutos y el estado de las copias.",
