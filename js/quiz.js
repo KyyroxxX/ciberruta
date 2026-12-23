@@ -2,6 +2,8 @@ import * as store from './store.js';
 import { $, $$, esc } from './util.js';
 import { icon } from './icons.js';
 import { play } from './sound.js';
+import { md } from './md.js';
+import * as ai from './ai.js';
 
 /* ---------- XP y nivel ---------- */
 export const levelOf = xp => Math.floor(Math.sqrt((xp || 0) / 60)) + 1;
@@ -64,19 +66,41 @@ export function ask(box, card, opts = {}) {
   body.innerHTML = `<textarea class="qz-in" placeholder="Escribe lo que recuerdes… (Ctrl+Intro para comprobar)"></textarea>
     <div class="row" style="margin-top:12px"><button class="btn primary" id="qzCheck">Comprobar</button><button class="btn ghost" id="qzDk">No lo sé</button></div><div class="qz-after"></div>`;
   const ta = $('.qz-in', body); ta.focus();
-  const check = (unknown) => {
-    if (root.dataset.done) return; root.dataset.done = 1;
-    const ans = unknown ? '' : ta.value.trim(), g = grade(ans, card.a);
-    const sug = !ans ? 0 : g.score >= .85 && Date.now() - t0 < 30000 ? 3 : g.score >= .6 ? 2 : g.score >= .3 ? 1 : 0;
-    ta.disabled = true; $('#qzCheck', body).hidden = true; $('#qzDk', body).hidden = true;
-    const marked = esc(card.a);
+  const RATE = [['Otra vez', 'hoy'], ['Difícil', 'pronto'], ['Bien', 'más adelante'], ['Fácil', 'mucho después']];
+  const showResult = (ans, verdict, sug) => {
     $('.qz-after', body).innerHTML = `<div class="qz-cmp"><div><div class="xs faint">Tu respuesta</div><div class="qz-ans">${ans ? esc(ans) : '<i class="faint">En blanco</i>'}</div></div>
-      <div><div class="xs faint">Respuesta correcta</div><div class="qz-ans good">${marked}</div></div></div>
-      ${ans ? `<div class="qz-msg ${sug >= 2 ? 'ok' : 'bad'}">${sug >= 2 ? 'Vas bien.' : 'Te faltan ideas.'} Cubres ${Math.round(g.score * 100)} % de los conceptos clave${g.miss.length && sug < 3 ? `. Revisa: <b>${esc(g.miss.slice(0, 5).join(', '))}</b>` : ''}.</div>` : '<div class="qz-msg bad">No pasa nada: ahora la has visto. Vuelve a intentarla pronto.</div>'}
+      <div><div class="xs faint">Respuesta correcta</div><div class="qz-ans good">${esc(card.a)}</div></div></div>
+      ${verdict}
       <div class="xs faint" style="margin:12px 0 6px">Sé honesto: ¿cómo te ha ido?</div>
-      <div class="rate">${[['Otra vez', 'hoy'], ['Difícil', 'pronto'], ['Bien', 'más adelante'], ['Fácil', 'mucho después']].map((r, i) => `<button class="btn ${i === sug ? 'sug' : ''}" data-q="${i}">${r[0]}<small>${i === sug ? 'sugerido' : r[1]}</small></button>`).join('')}</div>`;
-    feedback(sug >= 2, 6 + sug * 2);
-    $$('[data-q]', body).forEach(b => b.addEventListener('click', () => { const q = +b.dataset.q; finish(q, q >= 2, q === 0 ? 2 : 6 + q * 2); }));
+      <div class="rate">${RATE.map((r, i) => `<button class="btn ${i === sug ? 'sug' : ''}" data-q="${i}">${r[0]}<small>${i === sug ? 'sugerido' : r[1]}</small></button>`).join('')}</div>`;
+    $$('[data-q]', body).forEach(b => b.addEventListener('click', () => { const q = +b.dataset.q, xp = q === 0 ? 2 : 6 + q * 2; feedback(q >= 2, xp); finish(q, q >= 2, xp); }));
+  };
+  const check = async (unknown) => {
+    if (root.dataset.done) return; root.dataset.done = 1;
+    const ans = unknown ? '' : ta.value.trim();
+    ta.disabled = true; $('#qzCheck', body).hidden = true; $('#qzDk', body).hidden = true;
+    if (!ans) { showResult('', '<div class="qz-msg bad">No pasa nada: ahora la has visto. Vuelve a intentarla pronto.</div>', 0); return; }
+    /* Con IA, el mentor corrige por el SIGNIFICADO, no por las palabras */
+    if (ai.hasAI() || store.isDemo()) {
+      $('.qz-after', body).innerHTML = '<div class="qz-msg"><span class="spin"></span> <span class="muted">El profesor está leyendo tu respuesta…</span></div>';
+      try {
+        const r = await ai.ask({
+          system: ai.mentorSystem('Eres su profesor y corriges una respuesta de recuerdo por su SIGNIFICADO, nunca por las palabras exactas: si la idea es correcta aunque la diga con otras palabras, es correcta. Háblale de tú, con respeto y sin adular. Sé concreto y breve.'),
+          messages: [{ role: 'user', content: `Pregunta: ${card.q}\nRespuesta de referencia: ${card.a}\nRespuesta del alumno: ${ans}\n\nEn una o dos frases dile qué ha captado bien y qué le falta o ha confundido de la IDEA. Después, en la última línea y sin nada más, escribe exactamente: VALORACION: X (X es uno de: otra_vez si no acierta la idea, dificil si está a medias, bien si la idea es correcta, facil si está completa y precisa).` }],
+          tier: 'fast', maxTokens: 400,
+          demo: 'Has captado lo esencial: un SIEM sirve para correlacionar y gestionar alertas. Te falta decir que recoge registros (logs) de muchas fuentes distintas.\nVALORACION: bien'
+        });
+        const m = (r.text || '').match(/VALORACION:\s*(otra_vez|dificil|facil|bien)/i);
+        const idx = { otra_vez: 0, dificil: 1, bien: 2, facil: 3 };
+        const sug = m ? idx[m[1].toLowerCase()] : 2;
+        const txt = (r.text || '').replace(/\s*VALORACION:.*$/is, '').trim() || 'Respuesta evaluada.';
+        showResult(ans, `<div class="qz-msg ai">${icon('spark', 14)} ${md(txt).replace(/^<div class="md">|<\/div>$/g, '').replace(/^<p>|<\/p>$/g, '')}</div>`, sug);
+        return;
+      } catch (e) { /* si la IA falla, caemos a la comparación manual */ }
+    }
+    const g = grade(ans, card.a), fast = Date.now() - t0 < 30000;
+    const sug = g.score >= .7 && fast ? 3 : g.score >= .15 ? 2 : 1;
+    showResult(ans, `<div class="qz-msg">Compara tu respuesta con la de referencia y puntúate con honestidad: lo que cuenta es la idea, no las palabras exactas.${g.miss.length ? ` Mira si has recogido esto de la modelo: <b>${esc(g.miss.slice(0, 6).join(', '))}</b>.` : ' La has cubierto bien.'}</div>`, sug);
   };
   $('#qzCheck', body).addEventListener('click', () => check(false)); $('#qzDk', body).addEventListener('click', () => check(true));
   ta.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); check(false); } });
