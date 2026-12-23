@@ -1,6 +1,6 @@
 {
  "hilo": "Reconstruirás con el log del proxy qué hizo un usuario antes y después de una descarga sospechosa.",
- "mira": "Si toda la navegación de la oficina pasa por un proxy, ¿qué puede anotar de cada visita y qué puede bloquear?",
+ "mira": "Cuando la navegación pasa por un proxy, ¿qué IP ve la web, y en qué se diferencian el control de accesos y el filtrado de contenidos?",
  "caso": {
   "t": "El presupuesto que nadie pidió",
   "intro": "El antivirus de Olivo, una empresa inventada, avisa de un archivo raro en una descarga de esta mañana. No dice de quién es ni de dónde salió. Tienes el log del proxy, en formato de Squid y sin inspección de HTTPS.",

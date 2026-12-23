@@ -1,6 +1,6 @@
 {
  "hilo": "Leerás peticiones HTTP y decidirás, por el código y el tamaño de la respuesta, si un ataque web funcionó.",
- "mira": "¿Qué te dicen los códigos que empiezan por 2, por 4 y por 5, y qué cabecera cuenta con qué programa navega el cliente?",
+ "mira": "¿Qué diferencia hay entre un código 4xx y un 5xx, y qué te dice un 401, un 403 y un 404?",
  "caso": {
   "t": "¿Se llevó algo?",
   "intro": "El WAF de Alba, una tienda inventada, estuvo apagado diez minutos. Te pasan el log de acceso de ese rato y te preguntan si alguno de los intentos funcionó.",

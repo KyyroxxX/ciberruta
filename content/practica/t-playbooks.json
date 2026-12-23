@@ -1,6 +1,6 @@
 {
  "hilo": "Sabrás escribir un runbook que otra persona pueda seguir de madrugada, con orden, comprobaciones y escalado.",
- "mira": "¿En qué orden van las fases de respuesta a un incidente? Ese orden te servirá para revisar los pasos del runbook.",
+ "mira": "¿Cuáles son los cuatro playbooks indispensables y qué es lo primero que manda hacer cada uno?",
  "caso": {
   "t": "El runbook que falló a las dos de la mañana",
   "intro": "Anoche se usó por primera vez el runbook de cuenta comprometida de tu SOC y el atacante siguió dentro. Te piden corregirlo. Tienes el documento y el registro de lo que hizo la persona de guardia, paso a paso.",

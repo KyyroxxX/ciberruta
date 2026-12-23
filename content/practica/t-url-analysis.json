@@ -1,6 +1,6 @@
 {
  "hilo": "Sabrás decir a qué servidor lleva de verdad un enlace y dar un veredicto sin abrirlo ni exponer a la víctima.",
- "mira": "¿Qué te enseña VirusTotal al buscar una URL y qué significa que solo unos pocos motores la marquen, o ninguno?",
+ "mira": "¿Por qué un resultado «inofensivo» en VirusTotal no basta para fiarse, y en qué apartado se ven las URL e IP relacionadas?",
  "caso": {
   "t": "Cinco enlaces y un solo banco",
   "intro": "Varios empleados han recibido mensajes que dicen ser de Banco Lario, cuyo dominio real es bancolario.example. Te pasan cinco enlaces, ya desarmados, y los datos que un compañero ha reunido sin visitarlos.",

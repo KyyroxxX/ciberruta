@@ -1,6 +1,6 @@
 {
  "hilo": "Decidir quién manda, a quién se avisa y en cuánto tiempo durante un incidente grave.",
- "mira": "¿En qué orden van las fases de la respuesta a un incidente? Piensa en cuáles hace falta que decida dirección y no el equipo técnico.",
+ "mira": "¿En qué orden van las fases de la respuesta a un incidente, y qué decisiones y avisos le tocan a dirección y no al equipo técnico?",
  "caso": {
   "t": "La noche en que nadie sabía quién decidía",
   "intro": "Distribuidora Valmar sufrió anoche un cifrado de servidores. El servicio ya se recupera. Te piden comparar la bitácora con la matriz de escalado para la reunión de lecciones aprendidas.",

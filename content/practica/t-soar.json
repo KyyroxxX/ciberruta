@@ -1,6 +1,6 @@
 {
  "hilo": "Diseñar un playbook que enriquezca una IP y abra el ticket sin perder alertas ni bloquear a quien no debe.",
- "mira": "¿Qué trabajo repetitivo le quita un SOAR al analista y qué piezas forman un flujo en Shuffle?",
+ "mira": "¿Qué trabajo repetitivo le quita un SOAR al analista, y qué diferencia hay entre orquestar, automatizar y responder?",
  "caso": {
   "t": "El playbook que pierde alertas",
   "intro": "Tu SOC activó ayer su primer playbook. Esta mañana falta una alerta y un cliente se queja de que su proveedor de pagos no conecta. Te toca repasar el diseño y la ejecución de hoy.",
